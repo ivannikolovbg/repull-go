@@ -10311,16 +10311,16 @@ func (e CreateConnectSessionJSONBodyScope) Valid() bool {
 
 // Defines values for SubmitMewsCredentialsJSONBodyCredentialsEnvironment.
 const (
-	SubmitMewsCredentialsJSONBodyCredentialsEnvironmentDemo       SubmitMewsCredentialsJSONBodyCredentialsEnvironment = "demo"
-	SubmitMewsCredentialsJSONBodyCredentialsEnvironmentProduction SubmitMewsCredentialsJSONBodyCredentialsEnvironment = "production"
+	Demo       SubmitMewsCredentialsJSONBodyCredentialsEnvironment = "demo"
+	Production SubmitMewsCredentialsJSONBodyCredentialsEnvironment = "production"
 )
 
 // Valid indicates whether the value is a known member of the SubmitMewsCredentialsJSONBodyCredentialsEnvironment enum.
 func (e SubmitMewsCredentialsJSONBodyCredentialsEnvironment) Valid() bool {
 	switch e {
-	case SubmitMewsCredentialsJSONBodyCredentialsEnvironmentDemo:
+	case Demo:
 		return true
-	case SubmitMewsCredentialsJSONBodyCredentialsEnvironmentProduction:
+	case Production:
 		return true
 	default:
 		return false
@@ -10698,16 +10698,16 @@ func (e ListConversationsParamsPlatform) Valid() bool {
 
 // Defines values for ListConversationsParamsOrder.
 const (
-	ListConversationsParamsOrderCreated ListConversationsParamsOrder = "created"
-	ListConversationsParamsOrderRecent  ListConversationsParamsOrder = "recent"
+	Created ListConversationsParamsOrder = "created"
+	Recent  ListConversationsParamsOrder = "recent"
 )
 
 // Valid indicates whether the value is a known member of the ListConversationsParamsOrder enum.
 func (e ListConversationsParamsOrder) Valid() bool {
 	switch e {
-	case ListConversationsParamsOrderCreated:
+	case Created:
 		return true
-	case ListConversationsParamsOrderRecent:
+	case Recent:
 		return true
 	default:
 		return false
@@ -11482,354 +11482,6 @@ func (e ListMarketBrowseParamsSort) Valid() bool {
 	case ListingsDesc:
 		return true
 	case NameAsc:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannexJSONBodyEnvironment.
-const (
-	ImportFromChannexJSONBodyEnvironmentProduction ImportFromChannexJSONBodyEnvironment = "production"
-	ImportFromChannexJSONBodyEnvironmentStaging    ImportFromChannexJSONBodyEnvironment = "staging"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannexJSONBodyEnvironment enum.
-func (e ImportFromChannexJSONBodyEnvironment) Valid() bool {
-	switch e {
-	case ImportFromChannexJSONBodyEnvironmentProduction:
-		return true
-	case ImportFromChannexJSONBodyEnvironmentStaging:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitch.
-const (
-	ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitchRequired    ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitch = "required"
-	ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitchSwitched    ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitch = "switched"
-	ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitchUnsupported ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitch = "unsupported"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitch enum.
-func (e ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitch) Valid() bool {
-	switch e {
-	case ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitchRequired:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitchSwitched:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitchUnsupported:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex200JSONResponseBodyDataChannelsStatus.
-const (
-	ImportFromChannex200JSONResponseBodyDataChannelsStatusCreated     ImportFromChannex200JSONResponseBodyDataChannelsStatus = "created"
-	ImportFromChannex200JSONResponseBodyDataChannelsStatusMatched     ImportFromChannex200JSONResponseBodyDataChannelsStatus = "matched"
-	ImportFromChannex200JSONResponseBodyDataChannelsStatusNeedsAction ImportFromChannex200JSONResponseBodyDataChannelsStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex200JSONResponseBodyDataChannelsStatus enum.
-func (e ImportFromChannex200JSONResponseBodyDataChannelsStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex200JSONResponseBodyDataChannelsStatusCreated:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataChannelsStatusMatched:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataChannelsStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex200JSONResponseBodyDataEnvironment.
-const (
-	ImportFromChannex200JSONResponseBodyDataEnvironmentProduction ImportFromChannex200JSONResponseBodyDataEnvironment = "production"
-	ImportFromChannex200JSONResponseBodyDataEnvironmentStaging    ImportFromChannex200JSONResponseBodyDataEnvironment = "staging"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex200JSONResponseBodyDataEnvironment enum.
-func (e ImportFromChannex200JSONResponseBodyDataEnvironment) Valid() bool {
-	switch e {
-	case ImportFromChannex200JSONResponseBodyDataEnvironmentProduction:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataEnvironmentStaging:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex200JSONResponseBodyDataPropertiesStatus.
-const (
-	ImportFromChannex200JSONResponseBodyDataPropertiesStatusCreated     ImportFromChannex200JSONResponseBodyDataPropertiesStatus = "created"
-	ImportFromChannex200JSONResponseBodyDataPropertiesStatusMatched     ImportFromChannex200JSONResponseBodyDataPropertiesStatus = "matched"
-	ImportFromChannex200JSONResponseBodyDataPropertiesStatusNeedsAction ImportFromChannex200JSONResponseBodyDataPropertiesStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex200JSONResponseBodyDataPropertiesStatus enum.
-func (e ImportFromChannex200JSONResponseBodyDataPropertiesStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex200JSONResponseBodyDataPropertiesStatusCreated:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataPropertiesStatusMatched:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataPropertiesStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex200JSONResponseBodyDataRatePlansStatus.
-const (
-	ImportFromChannex200JSONResponseBodyDataRatePlansStatusCreated     ImportFromChannex200JSONResponseBodyDataRatePlansStatus = "created"
-	ImportFromChannex200JSONResponseBodyDataRatePlansStatusMatched     ImportFromChannex200JSONResponseBodyDataRatePlansStatus = "matched"
-	ImportFromChannex200JSONResponseBodyDataRatePlansStatusNeedsAction ImportFromChannex200JSONResponseBodyDataRatePlansStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex200JSONResponseBodyDataRatePlansStatus enum.
-func (e ImportFromChannex200JSONResponseBodyDataRatePlansStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex200JSONResponseBodyDataRatePlansStatusCreated:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataRatePlansStatusMatched:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataRatePlansStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex200JSONResponseBodyDataRoomTypesStatus.
-const (
-	ImportFromChannex200JSONResponseBodyDataRoomTypesStatusCreated     ImportFromChannex200JSONResponseBodyDataRoomTypesStatus = "created"
-	ImportFromChannex200JSONResponseBodyDataRoomTypesStatusMatched     ImportFromChannex200JSONResponseBodyDataRoomTypesStatus = "matched"
-	ImportFromChannex200JSONResponseBodyDataRoomTypesStatusNeedsAction ImportFromChannex200JSONResponseBodyDataRoomTypesStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex200JSONResponseBodyDataRoomTypesStatus enum.
-func (e ImportFromChannex200JSONResponseBodyDataRoomTypesStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex200JSONResponseBodyDataRoomTypesStatusCreated:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataRoomTypesStatusMatched:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataRoomTypesStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex200JSONResponseBodyDataSigningKeysStatus.
-const (
-	ImportFromChannex200JSONResponseBodyDataSigningKeysStatusCreated     ImportFromChannex200JSONResponseBodyDataSigningKeysStatus = "created"
-	ImportFromChannex200JSONResponseBodyDataSigningKeysStatusMatched     ImportFromChannex200JSONResponseBodyDataSigningKeysStatus = "matched"
-	ImportFromChannex200JSONResponseBodyDataSigningKeysStatusNeedsAction ImportFromChannex200JSONResponseBodyDataSigningKeysStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex200JSONResponseBodyDataSigningKeysStatus enum.
-func (e ImportFromChannex200JSONResponseBodyDataSigningKeysStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex200JSONResponseBodyDataSigningKeysStatusCreated:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataSigningKeysStatusMatched:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataSigningKeysStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex200JSONResponseBodyDataWebhooksStatus.
-const (
-	ImportFromChannex200JSONResponseBodyDataWebhooksStatusCreated     ImportFromChannex200JSONResponseBodyDataWebhooksStatus = "created"
-	ImportFromChannex200JSONResponseBodyDataWebhooksStatusMatched     ImportFromChannex200JSONResponseBodyDataWebhooksStatus = "matched"
-	ImportFromChannex200JSONResponseBodyDataWebhooksStatusNeedsAction ImportFromChannex200JSONResponseBodyDataWebhooksStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex200JSONResponseBodyDataWebhooksStatus enum.
-func (e ImportFromChannex200JSONResponseBodyDataWebhooksStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex200JSONResponseBodyDataWebhooksStatusCreated:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataWebhooksStatusMatched:
-		return true
-	case ImportFromChannex200JSONResponseBodyDataWebhooksStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitch.
-const (
-	ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitchRequired    ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitch = "required"
-	ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitchSwitched    ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitch = "switched"
-	ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitchUnsupported ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitch = "unsupported"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitch enum.
-func (e ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitch) Valid() bool {
-	switch e {
-	case ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitchRequired:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitchSwitched:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitchUnsupported:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex201JSONResponseBodyDataChannelsStatus.
-const (
-	ImportFromChannex201JSONResponseBodyDataChannelsStatusCreated     ImportFromChannex201JSONResponseBodyDataChannelsStatus = "created"
-	ImportFromChannex201JSONResponseBodyDataChannelsStatusMatched     ImportFromChannex201JSONResponseBodyDataChannelsStatus = "matched"
-	ImportFromChannex201JSONResponseBodyDataChannelsStatusNeedsAction ImportFromChannex201JSONResponseBodyDataChannelsStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex201JSONResponseBodyDataChannelsStatus enum.
-func (e ImportFromChannex201JSONResponseBodyDataChannelsStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex201JSONResponseBodyDataChannelsStatusCreated:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataChannelsStatusMatched:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataChannelsStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex201JSONResponseBodyDataEnvironment.
-const (
-	ImportFromChannex201JSONResponseBodyDataEnvironmentProduction ImportFromChannex201JSONResponseBodyDataEnvironment = "production"
-	ImportFromChannex201JSONResponseBodyDataEnvironmentStaging    ImportFromChannex201JSONResponseBodyDataEnvironment = "staging"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex201JSONResponseBodyDataEnvironment enum.
-func (e ImportFromChannex201JSONResponseBodyDataEnvironment) Valid() bool {
-	switch e {
-	case ImportFromChannex201JSONResponseBodyDataEnvironmentProduction:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataEnvironmentStaging:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex201JSONResponseBodyDataPropertiesStatus.
-const (
-	ImportFromChannex201JSONResponseBodyDataPropertiesStatusCreated     ImportFromChannex201JSONResponseBodyDataPropertiesStatus = "created"
-	ImportFromChannex201JSONResponseBodyDataPropertiesStatusMatched     ImportFromChannex201JSONResponseBodyDataPropertiesStatus = "matched"
-	ImportFromChannex201JSONResponseBodyDataPropertiesStatusNeedsAction ImportFromChannex201JSONResponseBodyDataPropertiesStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex201JSONResponseBodyDataPropertiesStatus enum.
-func (e ImportFromChannex201JSONResponseBodyDataPropertiesStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex201JSONResponseBodyDataPropertiesStatusCreated:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataPropertiesStatusMatched:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataPropertiesStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex201JSONResponseBodyDataRatePlansStatus.
-const (
-	ImportFromChannex201JSONResponseBodyDataRatePlansStatusCreated     ImportFromChannex201JSONResponseBodyDataRatePlansStatus = "created"
-	ImportFromChannex201JSONResponseBodyDataRatePlansStatusMatched     ImportFromChannex201JSONResponseBodyDataRatePlansStatus = "matched"
-	ImportFromChannex201JSONResponseBodyDataRatePlansStatusNeedsAction ImportFromChannex201JSONResponseBodyDataRatePlansStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex201JSONResponseBodyDataRatePlansStatus enum.
-func (e ImportFromChannex201JSONResponseBodyDataRatePlansStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex201JSONResponseBodyDataRatePlansStatusCreated:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataRatePlansStatusMatched:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataRatePlansStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex201JSONResponseBodyDataRoomTypesStatus.
-const (
-	ImportFromChannex201JSONResponseBodyDataRoomTypesStatusCreated     ImportFromChannex201JSONResponseBodyDataRoomTypesStatus = "created"
-	ImportFromChannex201JSONResponseBodyDataRoomTypesStatusMatched     ImportFromChannex201JSONResponseBodyDataRoomTypesStatus = "matched"
-	ImportFromChannex201JSONResponseBodyDataRoomTypesStatusNeedsAction ImportFromChannex201JSONResponseBodyDataRoomTypesStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex201JSONResponseBodyDataRoomTypesStatus enum.
-func (e ImportFromChannex201JSONResponseBodyDataRoomTypesStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex201JSONResponseBodyDataRoomTypesStatusCreated:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataRoomTypesStatusMatched:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataRoomTypesStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex201JSONResponseBodyDataSigningKeysStatus.
-const (
-	ImportFromChannex201JSONResponseBodyDataSigningKeysStatusCreated     ImportFromChannex201JSONResponseBodyDataSigningKeysStatus = "created"
-	ImportFromChannex201JSONResponseBodyDataSigningKeysStatusMatched     ImportFromChannex201JSONResponseBodyDataSigningKeysStatus = "matched"
-	ImportFromChannex201JSONResponseBodyDataSigningKeysStatusNeedsAction ImportFromChannex201JSONResponseBodyDataSigningKeysStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex201JSONResponseBodyDataSigningKeysStatus enum.
-func (e ImportFromChannex201JSONResponseBodyDataSigningKeysStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex201JSONResponseBodyDataSigningKeysStatusCreated:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataSigningKeysStatusMatched:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataSigningKeysStatusNeedsAction:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for ImportFromChannex201JSONResponseBodyDataWebhooksStatus.
-const (
-	ImportFromChannex201JSONResponseBodyDataWebhooksStatusCreated     ImportFromChannex201JSONResponseBodyDataWebhooksStatus = "created"
-	ImportFromChannex201JSONResponseBodyDataWebhooksStatusMatched     ImportFromChannex201JSONResponseBodyDataWebhooksStatus = "matched"
-	ImportFromChannex201JSONResponseBodyDataWebhooksStatusNeedsAction ImportFromChannex201JSONResponseBodyDataWebhooksStatus = "needs_action"
-)
-
-// Valid indicates whether the value is a known member of the ImportFromChannex201JSONResponseBodyDataWebhooksStatus enum.
-func (e ImportFromChannex201JSONResponseBodyDataWebhooksStatus) Valid() bool {
-	switch e {
-	case ImportFromChannex201JSONResponseBodyDataWebhooksStatusCreated:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataWebhooksStatusMatched:
-		return true
-	case ImportFromChannex201JSONResponseBodyDataWebhooksStatusNeedsAction:
 		return true
 	default:
 		return false
@@ -29188,69 +28840,6 @@ type ListMigrationsParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
-// ImportFromChannexJSONBody defines parameters for ImportFromChannex.
-type ImportFromChannexJSONBody struct {
-	// ApiKey Your Channex API key (the `user-api-key` header value). Used for this request only.
-	ApiKey string `json:"apiKey"`
-
-	// DryRun Match and report without writing anything.
-	DryRun *bool `json:"dryRun,omitempty"`
-
-	// Environment `production` reads app.channex.io, `staging` reads staging.channex.io.
-	Environment *ImportFromChannexJSONBodyEnvironment `json:"environment,omitempty"`
-}
-
-// ImportFromChannexJSONBodyEnvironment defines parameters for ImportFromChannex.
-type ImportFromChannexJSONBodyEnvironment string
-
-// ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitch defines parameters for ImportFromChannex.
-type ImportFromChannex200JSONResponseBodyDataChannelsProviderSwitch string
-
-// ImportFromChannex200JSONResponseBodyDataChannelsStatus defines parameters for ImportFromChannex.
-type ImportFromChannex200JSONResponseBodyDataChannelsStatus string
-
-// ImportFromChannex200JSONResponseBodyDataEnvironment defines parameters for ImportFromChannex.
-type ImportFromChannex200JSONResponseBodyDataEnvironment string
-
-// ImportFromChannex200JSONResponseBodyDataPropertiesStatus defines parameters for ImportFromChannex.
-type ImportFromChannex200JSONResponseBodyDataPropertiesStatus string
-
-// ImportFromChannex200JSONResponseBodyDataRatePlansStatus defines parameters for ImportFromChannex.
-type ImportFromChannex200JSONResponseBodyDataRatePlansStatus string
-
-// ImportFromChannex200JSONResponseBodyDataRoomTypesStatus defines parameters for ImportFromChannex.
-type ImportFromChannex200JSONResponseBodyDataRoomTypesStatus string
-
-// ImportFromChannex200JSONResponseBodyDataSigningKeysStatus defines parameters for ImportFromChannex.
-type ImportFromChannex200JSONResponseBodyDataSigningKeysStatus string
-
-// ImportFromChannex200JSONResponseBodyDataWebhooksStatus defines parameters for ImportFromChannex.
-type ImportFromChannex200JSONResponseBodyDataWebhooksStatus string
-
-// ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitch defines parameters for ImportFromChannex.
-type ImportFromChannex201JSONResponseBodyDataChannelsProviderSwitch string
-
-// ImportFromChannex201JSONResponseBodyDataChannelsStatus defines parameters for ImportFromChannex.
-type ImportFromChannex201JSONResponseBodyDataChannelsStatus string
-
-// ImportFromChannex201JSONResponseBodyDataEnvironment defines parameters for ImportFromChannex.
-type ImportFromChannex201JSONResponseBodyDataEnvironment string
-
-// ImportFromChannex201JSONResponseBodyDataPropertiesStatus defines parameters for ImportFromChannex.
-type ImportFromChannex201JSONResponseBodyDataPropertiesStatus string
-
-// ImportFromChannex201JSONResponseBodyDataRatePlansStatus defines parameters for ImportFromChannex.
-type ImportFromChannex201JSONResponseBodyDataRatePlansStatus string
-
-// ImportFromChannex201JSONResponseBodyDataRoomTypesStatus defines parameters for ImportFromChannex.
-type ImportFromChannex201JSONResponseBodyDataRoomTypesStatus string
-
-// ImportFromChannex201JSONResponseBodyDataSigningKeysStatus defines parameters for ImportFromChannex.
-type ImportFromChannex201JSONResponseBodyDataSigningKeysStatus string
-
-// ImportFromChannex201JSONResponseBodyDataWebhooksStatus defines parameters for ImportFromChannex.
-type ImportFromChannex201JSONResponseBodyDataWebhooksStatus string
-
 // CheckMigrationCutoverJSONBody defines parameters for CheckMigrationCutover.
 type CheckMigrationCutoverJSONBody struct {
 	Reservations []struct {
@@ -30228,9 +29817,6 @@ type PullListingFromAirbnbJSONRequestBody = ListingPullAirbnbRequest
 
 // PullListingFromVrboJSONRequestBody defines body for PullListingFromVrbo for application/json ContentType.
 type PullListingFromVrboJSONRequestBody PullListingFromVrboJSONBody
-
-// ImportFromChannexJSONRequestBody defines body for ImportFromChannex for application/json ContentType.
-type ImportFromChannexJSONRequestBody ImportFromChannexJSONBody
 
 // CheckMigrationCutoverJSONRequestBody defines body for CheckMigrationCutover for application/json ContentType.
 type CheckMigrationCutoverJSONRequestBody CheckMigrationCutoverJSONBody
