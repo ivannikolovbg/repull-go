@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.63 — 2026-11-28
+
+- Removed (no longer in the API): `POST /v1/migrations/channex`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.62 — 2026-11-27
 
 - Regenerated from the live spec (automated spec refresh).
