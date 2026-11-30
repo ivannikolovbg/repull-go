@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.64 — 2026-11-30
+
+- New: `GET /v1/sandbox`
+- New: `POST /v1/sandbox`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.63 — 2026-11-28
 
 - Removed (no longer in the API): `POST /v1/migrations/channex`
