@@ -2374,12 +2374,12 @@ type ClientInterface interface {
 	// `type` selects the write:
 	//
 	// - `availability` — rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.
-	// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.
+	// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.
 	// - `restrictions` — `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.
 	//
 	// Dates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.
 	//
-	// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 	//
 	// **Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.
 	//
@@ -2395,12 +2395,12 @@ type ClientInterface interface {
 	// `type` selects the write:
 	//
 	// - `availability` — rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.
-	// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.
+	// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.
 	// - `restrictions` — `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.
 	//
 	// Dates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.
 	//
-	// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 	//
 	// **Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.
 	//
@@ -2463,7 +2463,7 @@ type ClientInterface interface {
 	//
 	// Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.
 	//
-	// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2474,7 +2474,7 @@ type ClientInterface interface {
 	//
 	// Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.
 	//
-	// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -11104,12 +11104,12 @@ func (c *Client) GetTiketAvailability(ctx context.Context, params *GetTiketAvail
 // `type` selects the write:
 //
 // - `availability` — rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.
-// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.
+// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.
 // - `restrictions` — `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.
 //
 // Dates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.
 //
-// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 //
 // **Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.
 //
@@ -11135,12 +11135,12 @@ func (c *Client) UpdateTiketAvailabilityWithBody(ctx context.Context, contentTyp
 // `type` selects the write:
 //
 // - `availability` — rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.
-// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.
+// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.
 // - `restrictions` — `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.
 //
 // Dates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.
 //
-// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 //
 // **Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.
 //
@@ -11253,7 +11253,7 @@ func (c *Client) GetTiketListingPricing(ctx context.Context, id int, params *Get
 //
 // Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.
 //
-// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 //
 // Takes any type of body and a specified content type.
 //
@@ -11274,7 +11274,7 @@ func (c *Client) UpdateTiketListingPricingWithBody(ctx context.Context, id int, 
 //
 // Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.
 //
-// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -43219,12 +43219,12 @@ type ClientWithResponsesInterface interface {
 	// `type` selects the write:
 	//
 	// - `availability` — rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.
-	// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.
+	// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.
 	// - `restrictions` — `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.
 	//
 	// Dates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.
 	//
-	// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 	//
 	// **Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.
 	//
@@ -43240,12 +43240,12 @@ type ClientWithResponsesInterface interface {
 	// `type` selects the write:
 	//
 	// - `availability` — rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.
-	// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.
+	// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.
 	// - `restrictions` — `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.
 	//
 	// Dates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.
 	//
-	// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 	//
 	// **Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.
 	//
@@ -43312,7 +43312,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.
 	//
-	// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43323,7 +43323,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.
 	//
-	// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -89194,12 +89194,12 @@ func (c *ClientWithResponses) GetTiketAvailabilityWithResponse(ctx context.Conte
 // `type` selects the write:
 //
 // - `availability` — rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.
-// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.
+// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.
 // - `restrictions` — `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.
 //
 // Dates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.
 //
-// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 //
 // **Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.
 //
@@ -89221,12 +89221,12 @@ func (c *ClientWithResponses) UpdateTiketAvailabilityWithBodyWithResponse(ctx co
 // `type` selects the write:
 //
 // - `availability` — rooms to sell per room type (`availableRooms`). `stopSell` with a `ratePlanCode` also closes that rate plan.
-// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, per room type and rate plan. `currency` defaults to the property currency.
+// - `rates` — `price` on a Room Based property or `occupancyPrices` on an Occupancy Based one, and `childPrices` per age band, per room type and rate plan. `currency` defaults to the property currency.
 // - `restrictions` — `minStay`, `maxStay`, `stopSell`, `closedToArrival`, `closedToDeparture`, `minAdvanceDays`, `maxAdvanceDays`.
 //
 // Dates are inclusive and must fall between today and 500 days ahead. Every update is checked before anything is sent; a problem returns `422 invalid_params` naming each field, and nothing is written.
 //
-// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 //
 // **Every write is read back.** `applied` is `verified` when tiket.com holds what was sent, `mismatch` when it holds something else (see `mismatches`), or `unverified` with `verify: false`. tiket.com's own warnings come back verbatim in `warnings`. A write tiket.com refuses returns `tiket_rejected` with tiket.com's reason and its reference (`echoToken`) in `value_received`.
 //
@@ -89323,7 +89323,7 @@ func (c *ClientWithResponses) GetTiketListingPricingWithResponse(ctx context.Con
 //
 // Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.
 //
-// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -89340,7 +89340,7 @@ func (c *ClientWithResponses) UpdateTiketListingPricingWithBodyWithResponse(ctx 
 //
 // Same contract as `PUT /v1/channels/tiket/availability`, addressed by listing. `roomTypeCode` is always the listing's room; `ratePlanCode` defaults to every rate plan of the room selected for pushes (`pushTarget`), so one update row is sent to each. `type` defaults to `rates`.
 //
-// **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+// **Children rates:** `childPrices` sets a price per age band (`minAge`, `maxAge`, `amount`) with a `rates` write, next to `price` or `occupancyPrices` or on its own. The bands must match the age groups set for the property in the tiket.com extranet. Each room type and rate plan keeps its own children rates, and they are read back like every other field.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

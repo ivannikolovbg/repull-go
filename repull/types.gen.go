@@ -13747,6 +13747,9 @@ type AirbnbReservationDetail struct {
 	// ConfirmationCode Example: HMAS8FEPJM
 	ConfirmationCode string `json:"confirmationCode"`
 
+	// CreatedAt When Repull first stored this reservation.
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+
 	// Currency Example: EUR
 	Currency     *string                 `json:"currency"`
 	CustomFields *map[string]interface{} `json:"customFields,omitempty"`
@@ -13802,6 +13805,9 @@ type AirbnbReservationDetail struct {
 	TotalPrice     *string `json:"totalPrice"`
 	UnitExternalId *string `json:"unitExternalId,omitempty"`
 	UnitName       *string `json:"unitName,omitempty"`
+
+	// UpdatedAt When Repull last changed this reservation.
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
 }
 
 // AirbnbReservationDetailResponse defines model for AirbnbReservationDetailResponse.
@@ -22567,7 +22573,7 @@ type TiketAriUpdate struct {
 	// AvailableRooms `availability`: rooms to sell.
 	AvailableRooms *int `json:"availableRooms,omitempty"`
 
-	// ChildPrices Children prices. **Children rates are paused.** tiket.com has asked every channel manager not to send children rates until it fixes an issue on its side, so a write that includes `childPrices` is refused with `422 invalid_params` and nothing is sent. Children rates set in the tiket.com extranet still apply. Send `price` or `occupancyPrices` without `childPrices`.
+	// ChildPrices Children prices for `rates`, one entry per age band. The bands must match the age groups set for the property in the tiket.com extranet. Can be sent with `price` or `occupancyPrices`, or on its own. Each room type and rate plan keeps its own children prices, and they are read back after the write.
 	ChildPrices *[]TiketChildPrice `json:"childPrices,omitempty"`
 
 	// ClosedToArrival `restrictions`.
@@ -27673,7 +27679,7 @@ type CreateConnectSessionJSONBody struct {
 	// IncludeRequestOnly Also list PMSes Repull doesn't connect yet (`status: request-only` in `GET /v1/connect/providers?includeRequestOnly=true`), plus an Other PMS card. Picking one opens a form that collects the host's contact and access details for the Repull team and ends with "A team member will contact you". No connection is made: the redirect carries `status=requested&provider=<id>`, and no `connect.session.completed` webhook fires. Naming a request-only id in `allowedProviders` offers it without this flag.
 	IncludeRequestOnly *bool `json:"includeRequestOnly,omitempty"`
 
-	// Locale Optional UI language for the hosted Connect pages. Accepts any supported locale code (currently `en`, `fr`, `de`, `es`, `it`, `nl`). When set it pins the language for the whole flow, overriding the workspace `default_language`. Unknown codes are ignored and the page falls back to the workspace default, then `Accept-Language`, then `en`. The end user can still override per-visit with a `?locale=` query param on the hosted page.
+	// Locale Optional UI language for the hosted Connect pages. Accepts any supported locale code (currently `en`, `fr`, `de`, `es`, `it`, `nl`, `pt`, `pl`, `vi`, `id`, `th`, `zh`, `ja`, `he`; `he` renders right to left). When set it pins the language for the whole flow, overriding the workspace `default_language`. Unknown codes are ignored and the page falls back to the workspace default, then `Accept-Language`, then `en`. The end user can still override per-visit with a `?locale=` query param on the hosted page.
 	//
 	// Example: fr
 	Locale *string `json:"locale,omitempty"`
@@ -28149,7 +28155,7 @@ type CreateConnectionJSONBody struct {
 	// AccessType Airbnb only — selects the OAuth scope set. 'read_only' grants read-only scopes; 'messaging' (shown to hosts as "Messaging & reviews") grants read scopes plus message read/send and review writes (reply to guest reviews, submit host reviews — Airbnb's reviews_write) but NOT property management, so it can coexist with another app (e.g. an existing PMS) that already holds property management on the same Airbnb account; 'full_access' (default) grants full host scopes including the exclusive property management (only one app per Airbnb account can hold it). The hosted consent screen normally lets the host pick a tier; passing `accessType` explicitly fixes the tier and hides that choice, so the host can only continue with the tier you requested. Omit it to let the host choose.
 	AccessType *CreateConnectionJSONBodyAccessType `json:"accessType,omitempty"`
 
-	// Locale Airbnb and Booking.com — optional UI language for the hosted Connect pages. Accepts any supported locale code (currently `en`, `fr`, `de`, `es`, `it`, `nl`); unknown codes are ignored and resolution falls back to the workspace `default_language`, then `Accept-Language`, then `en`.
+	// Locale Airbnb and Booking.com — optional UI language for the hosted Connect pages. Accepts any supported locale code (currently `en`, `fr`, `de`, `es`, `it`, `nl`, `pt`, `pl`, `vi`, `id`, `th`, `zh`, `ja`, `he`; `he` renders right to left); unknown codes are ignored and resolution falls back to the workspace `default_language`, then `Accept-Language`, then `en`.
 	//
 	// Example: fr
 	Locale *string `json:"locale,omitempty"`
