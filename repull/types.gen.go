@@ -11935,6 +11935,81 @@ func (e ListReviewsParamsReviewerRole) Valid() bool {
 	}
 }
 
+// Defines values for GetSandbox200JSONResponseBodyDataIsDemo.
+const (
+	GetSandbox200JSONResponseBodyDataIsDemoTrue GetSandbox200JSONResponseBodyDataIsDemo = true
+)
+
+// Valid indicates whether the value is a known member of the GetSandbox200JSONResponseBodyDataIsDemo enum.
+func (e GetSandbox200JSONResponseBodyDataIsDemo) Valid() bool {
+	switch e {
+	case GetSandbox200JSONResponseBodyDataIsDemoTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateSandbox200JSONResponseBodyDataCreated.
+const (
+	CreateSandbox200JSONResponseBodyDataCreatedFalse CreateSandbox200JSONResponseBodyDataCreated = false
+)
+
+// Valid indicates whether the value is a known member of the CreateSandbox200JSONResponseBodyDataCreated enum.
+func (e CreateSandbox200JSONResponseBodyDataCreated) Valid() bool {
+	switch e {
+	case CreateSandbox200JSONResponseBodyDataCreatedFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateSandbox200JSONResponseBodyDataIsDemo.
+const (
+	CreateSandbox200JSONResponseBodyDataIsDemoTrue CreateSandbox200JSONResponseBodyDataIsDemo = true
+)
+
+// Valid indicates whether the value is a known member of the CreateSandbox200JSONResponseBodyDataIsDemo enum.
+func (e CreateSandbox200JSONResponseBodyDataIsDemo) Valid() bool {
+	switch e {
+	case CreateSandbox200JSONResponseBodyDataIsDemoTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateSandbox201JSONResponseBodyDataCreated.
+const (
+	CreateSandbox201JSONResponseBodyDataCreatedTrue CreateSandbox201JSONResponseBodyDataCreated = true
+)
+
+// Valid indicates whether the value is a known member of the CreateSandbox201JSONResponseBodyDataCreated enum.
+func (e CreateSandbox201JSONResponseBodyDataCreated) Valid() bool {
+	switch e {
+	case CreateSandbox201JSONResponseBodyDataCreatedTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateSandbox201JSONResponseBodyDataIsDemo.
+const (
+	CreateSandbox201JSONResponseBodyDataIsDemoTrue CreateSandbox201JSONResponseBodyDataIsDemo = true
+)
+
+// Valid indicates whether the value is a known member of the CreateSandbox201JSONResponseBodyDataIsDemo enum.
+func (e CreateSandbox201JSONResponseBodyDataIsDemo) Valid() bool {
+	switch e {
+	case CreateSandbox201JSONResponseBodyDataIsDemoTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListTransactionsParamsPlatform.
 const (
 	ListTransactionsParamsPlatformAirbnb  ListTransactionsParamsPlatform = "airbnb"
@@ -12084,13 +12159,13 @@ func (e ListWebhookDeliveriesParamsStatus) Valid() bool {
 
 // Defines values for DeactivateWorkspace200JSONResponseBodyDataActive.
 const (
-	False DeactivateWorkspace200JSONResponseBodyDataActive = false
+	DeactivateWorkspace200JSONResponseBodyDataActiveFalse DeactivateWorkspace200JSONResponseBodyDataActive = false
 )
 
 // Valid indicates whether the value is a known member of the DeactivateWorkspace200JSONResponseBodyDataActive enum.
 func (e DeactivateWorkspace200JSONResponseBodyDataActive) Valid() bool {
 	switch e {
-	case False:
+	case DeactivateWorkspace200JSONResponseBodyDataActiveFalse:
 		return true
 	default:
 		return false
@@ -29233,6 +29308,21 @@ type ReplyToReviewJSONBody struct {
 	// Name VRBO: the name the response is signed with (the connected account's host name otherwise). Ignored on other channels.
 	Name *string `json:"name,omitempty"`
 }
+
+// GetSandbox200JSONResponseBodyDataIsDemo defines parameters for GetSandbox.
+type GetSandbox200JSONResponseBodyDataIsDemo bool
+
+// CreateSandbox200JSONResponseBodyDataCreated defines parameters for CreateSandbox.
+type CreateSandbox200JSONResponseBodyDataCreated bool
+
+// CreateSandbox200JSONResponseBodyDataIsDemo defines parameters for CreateSandbox.
+type CreateSandbox200JSONResponseBodyDataIsDemo bool
+
+// CreateSandbox201JSONResponseBodyDataCreated defines parameters for CreateSandbox.
+type CreateSandbox201JSONResponseBodyDataCreated bool
+
+// CreateSandbox201JSONResponseBodyDataIsDemo defines parameters for CreateSandbox.
+type CreateSandbox201JSONResponseBodyDataIsDemo bool
 
 // ListTransactionsParams defines parameters for ListTransactions.
 type ListTransactionsParams struct {

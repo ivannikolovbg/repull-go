@@ -7082,6 +7082,20 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/reviews/{id}/reply (the `ReplyToReview` operationId).
 	ReplyToReview(ctx context.Context, id int, body ReplyToReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetSandbox Get the demo sandbox
+	//
+	// The demo sandbox this workspace opened with `POST /v1/sandbox`, or `404` when it has none. Call it on your own workspace (no `X-Workspace-Id`).
+	//
+	// Corresponds with GET /v1/sandbox (the `GetSandbox` operationId).
+	GetSandbox(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSandbox Open a demo sandbox
+	//
+	// Opens a demo sandbox for this workspace, so you (or your coding agent) can build before connecting a real account: three listings with a year of calendar, about 190 reservations with guests, conversations and messages, reviews, inquiries and payouts, all made up. Returns the existing sandbox when there is one (200), so calling it again is safe; a new one is 201. Read it with your own API key plus `X-Workspace-Id: <workspaceId>`. It is read-only: every write is refused with `403 sandbox_read_only`, which names the real connect step, and every response from it carries `isDemo: true` and the `X-Repull-Demo: true` header. A sandbox is not a sub-workspace: it is not on your plan and its listings are never billed.
+	//
+	// Corresponds with POST /v1/sandbox (the `CreateSandbox` operationId).
+	CreateSandbox(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListCustomSchemas List custom schemas
 	//
 	// Returns every custom schema owned by the workspace, including inactive ones.
@@ -19192,6 +19206,40 @@ func (c *Client) ReplyToReviewWithBody(ctx context.Context, id int, contentType 
 // Corresponds with POST /v1/reviews/{id}/reply (the `ReplyToReview` operationId).
 func (c *Client) ReplyToReview(ctx context.Context, id int, body ReplyToReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewReplyToReviewRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSandbox Get the demo sandbox
+//
+// The demo sandbox this workspace opened with `POST /v1/sandbox`, or `404` when it has none. Call it on your own workspace (no `X-Workspace-Id`).
+//
+// Corresponds with GET /v1/sandbox (the `GetSandbox` operationId).
+func (c *Client) GetSandbox(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSandboxRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSandbox Open a demo sandbox
+//
+// Opens a demo sandbox for this workspace, so you (or your coding agent) can build before connecting a real account: three listings with a year of calendar, about 190 reservations with guests, conversations and messages, reviews, inquiries and payouts, all made up. Returns the existing sandbox when there is one (200), so calling it again is safe; a new one is 201. Read it with your own API key plus `X-Workspace-Id: <workspaceId>`. It is read-only: every write is refused with `403 sandbox_read_only`, which names the real connect step, and every response from it carries `isDemo: true` and the `X-Repull-Demo: true` header. A sandbox is not a sub-workspace: it is not on your plan and its listings are never billed.
+//
+// Corresponds with POST /v1/sandbox (the `CreateSandbox` operationId).
+func (c *Client) CreateSandbox(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSandboxRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -39396,6 +39444,60 @@ func NewReplyToReviewRequestWithBody(server string, id int, contentType string, 
 	return req, nil
 }
 
+// NewGetSandboxRequest constructs an http.Request for the GetSandbox method
+func NewGetSandboxRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/sandbox")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateSandboxRequest constructs an http.Request for the CreateSandbox method
+func NewCreateSandboxRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/sandbox")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListCustomSchemasRequest constructs an http.Request for the ListCustomSchemas method
 func NewListCustomSchemasRequest(server string) (*http.Request, error) {
 	var err error
@@ -48072,6 +48174,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/reviews/{id}/reply (the `ReplyToReview` operationId).
 	ReplyToReviewWithResponse(ctx context.Context, id int, body ReplyToReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplyToReviewClientResponse, error)
+
+	// GetSandboxWithResponse Get the demo sandbox
+	//
+	// The demo sandbox this workspace opened with `POST /v1/sandbox`, or `404` when it has none. Call it on your own workspace (no `X-Workspace-Id`).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/sandbox (the `GetSandbox` operationId).
+	GetSandboxWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSandboxClientResponse, error)
+
+	// CreateSandboxWithResponse Open a demo sandbox
+	//
+	// Opens a demo sandbox for this workspace, so you (or your coding agent) can build before connecting a real account: three listings with a year of calendar, about 190 reservations with guests, conversations and messages, reviews, inquiries and payouts, all made up. Returns the existing sandbox when there is one (200), so calling it again is safe; a new one is 201. Read it with your own API key plus `X-Workspace-Id: <workspaceId>`. It is read-only: every write is refused with `403 sandbox_read_only`, which names the real connect step, and every response from it carries `isDemo: true` and the `X-Repull-Demo: true` header. A sandbox is not a sub-workspace: it is not on your plan and its listings are never billed.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/sandbox (the `CreateSandbox` operationId).
+	CreateSandboxWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CreateSandboxClientResponse, error)
 
 	// ListCustomSchemasWithResponse List custom schemas
 	//
@@ -83825,6 +83945,334 @@ func (r ReplyToReviewClientResponse) ContentType() string {
 	return ""
 }
 
+type GetSandboxClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			Counts *struct {
+				// Conversations Example: 195
+				Conversations *int `json:"conversations,omitempty"`
+
+				// Listings Example: 3
+				Listings *int `json:"listings,omitempty"`
+
+				// Reservations Example: 193
+				Reservations *int `json:"reservations,omitempty"`
+
+				// Reviews Example: 118
+				Reviews *int `json:"reviews,omitempty"`
+			} `json:"counts,omitempty"`
+			CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+			// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+			IsDemo *GetSandbox200JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+			// Name Example: Acme Rentals (demo sandbox)
+			Name *string `json:"name,omitempty"`
+
+			// Usage How to call the sandbox, in one sentence.
+			Usage *string `json:"usage,omitempty"`
+
+			// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+			//
+			// Example: 2210
+			WorkspaceId *string `json:"workspaceId,omitempty"`
+		} `json:"data,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSandboxClientResponse) GetJSON200() *struct {
+	Data *struct {
+		Counts *struct {
+			// Conversations Example: 195
+			Conversations *int `json:"conversations,omitempty"`
+
+			// Listings Example: 3
+			Listings *int `json:"listings,omitempty"`
+
+			// Reservations Example: 193
+			Reservations *int `json:"reservations,omitempty"`
+
+			// Reviews Example: 118
+			Reviews *int `json:"reviews,omitempty"`
+		} `json:"counts,omitempty"`
+		CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+		// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+		IsDemo *GetSandbox200JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+		// Name Example: Acme Rentals (demo sandbox)
+		Name *string `json:"name,omitempty"`
+
+		// Usage How to call the sandbox, in one sentence.
+		Usage *string `json:"usage,omitempty"`
+
+		// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+		//
+		// Example: 2210
+		WorkspaceId *string `json:"workspaceId,omitempty"`
+	} `json:"data,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetSandboxClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetSandboxClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetSandboxClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetSandboxClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSandboxClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSandboxClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSandboxClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSandboxClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateSandboxClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			Counts *struct {
+				// Conversations Example: 195
+				Conversations *int `json:"conversations,omitempty"`
+
+				// Listings Example: 3
+				Listings *int `json:"listings,omitempty"`
+
+				// Reservations Example: 193
+				Reservations *int `json:"reservations,omitempty"`
+
+				// Reviews Example: 118
+				Reviews *int `json:"reviews,omitempty"`
+			} `json:"counts,omitempty"`
+			Created   *CreateSandbox200JSONResponseBodyDataCreated `json:"created,omitempty"`
+			CreatedAt *time.Time                                   `json:"createdAt,omitempty"`
+
+			// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+			IsDemo *CreateSandbox200JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+			// Name Example: Acme Rentals (demo sandbox)
+			Name *string `json:"name,omitempty"`
+
+			// Usage How to call the sandbox, in one sentence.
+			Usage *string `json:"usage,omitempty"`
+
+			// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+			//
+			// Example: 2210
+			WorkspaceId *string `json:"workspaceId,omitempty"`
+		} `json:"data,omitempty"`
+	}
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *struct {
+		Data *struct {
+			Counts *struct {
+				// Conversations Example: 195
+				Conversations *int `json:"conversations,omitempty"`
+
+				// Listings Example: 3
+				Listings *int `json:"listings,omitempty"`
+
+				// Reservations Example: 193
+				Reservations *int `json:"reservations,omitempty"`
+
+				// Reviews Example: 118
+				Reviews *int `json:"reviews,omitempty"`
+			} `json:"counts,omitempty"`
+			Created   *CreateSandbox201JSONResponseBodyDataCreated `json:"created,omitempty"`
+			CreatedAt *time.Time                                   `json:"createdAt,omitempty"`
+
+			// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+			IsDemo *CreateSandbox201JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+			// Name Example: Acme Rentals (demo sandbox)
+			Name *string `json:"name,omitempty"`
+
+			// Usage How to call the sandbox, in one sentence.
+			Usage *string `json:"usage,omitempty"`
+
+			// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+			//
+			// Example: 2210
+			WorkspaceId *string `json:"workspaceId,omitempty"`
+		} `json:"data,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateSandboxClientResponse) GetJSON200() *struct {
+	Data *struct {
+		Counts *struct {
+			// Conversations Example: 195
+			Conversations *int `json:"conversations,omitempty"`
+
+			// Listings Example: 3
+			Listings *int `json:"listings,omitempty"`
+
+			// Reservations Example: 193
+			Reservations *int `json:"reservations,omitempty"`
+
+			// Reviews Example: 118
+			Reviews *int `json:"reviews,omitempty"`
+		} `json:"counts,omitempty"`
+		Created   *CreateSandbox200JSONResponseBodyDataCreated `json:"created,omitempty"`
+		CreatedAt *time.Time                                   `json:"createdAt,omitempty"`
+
+		// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+		IsDemo *CreateSandbox200JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+		// Name Example: Acme Rentals (demo sandbox)
+		Name *string `json:"name,omitempty"`
+
+		// Usage How to call the sandbox, in one sentence.
+		Usage *string `json:"usage,omitempty"`
+
+		// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+		//
+		// Example: 2210
+		WorkspaceId *string `json:"workspaceId,omitempty"`
+	} `json:"data,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateSandboxClientResponse) GetJSON201() *struct {
+	Data *struct {
+		Counts *struct {
+			// Conversations Example: 195
+			Conversations *int `json:"conversations,omitempty"`
+
+			// Listings Example: 3
+			Listings *int `json:"listings,omitempty"`
+
+			// Reservations Example: 193
+			Reservations *int `json:"reservations,omitempty"`
+
+			// Reviews Example: 118
+			Reviews *int `json:"reviews,omitempty"`
+		} `json:"counts,omitempty"`
+		Created   *CreateSandbox201JSONResponseBodyDataCreated `json:"created,omitempty"`
+		CreatedAt *time.Time                                   `json:"createdAt,omitempty"`
+
+		// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+		IsDemo *CreateSandbox201JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+		// Name Example: Acme Rentals (demo sandbox)
+		Name *string `json:"name,omitempty"`
+
+		// Usage How to call the sandbox, in one sentence.
+		Usage *string `json:"usage,omitempty"`
+
+		// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+		//
+		// Example: 2210
+		WorkspaceId *string `json:"workspaceId,omitempty"`
+	} `json:"data,omitempty"`
+} {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateSandboxClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateSandboxClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r CreateSandboxClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateSandboxClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateSandboxClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateSandboxClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateSandboxClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListCustomSchemasClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -95744,6 +96192,36 @@ func (c *ClientWithResponses) ReplyToReviewWithResponse(ctx context.Context, id 
 		return nil, err
 	}
 	return ParseReplyToReviewClientResponse(rsp)
+}
+
+// GetSandboxWithResponse Get the demo sandbox
+//
+// The demo sandbox this workspace opened with `POST /v1/sandbox`, or `404` when it has none. Call it on your own workspace (no `X-Workspace-Id`).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/sandbox (the `GetSandbox` operationId).
+func (c *ClientWithResponses) GetSandboxWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSandboxClientResponse, error) {
+	rsp, err := c.GetSandbox(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSandboxClientResponse(rsp)
+}
+
+// CreateSandboxWithResponse Open a demo sandbox
+//
+// Opens a demo sandbox for this workspace, so you (or your coding agent) can build before connecting a real account: three listings with a year of calendar, about 190 reservations with guests, conversations and messages, reviews, inquiries and payouts, all made up. Returns the existing sandbox when there is one (200), so calling it again is safe; a new one is 201. Read it with your own API key plus `X-Workspace-Id: <workspaceId>`. It is read-only: every write is refused with `403 sandbox_read_only`, which names the real connect step, and every response from it carries `isDemo: true` and the `X-Repull-Demo: true` header. A sandbox is not a sub-workspace: it is not on your plan and its listings are never billed.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/sandbox (the `CreateSandbox` operationId).
+func (c *ClientWithResponses) CreateSandboxWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CreateSandboxClientResponse, error) {
+	rsp, err := c.CreateSandbox(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSandboxClientResponse(rsp)
 }
 
 // ListCustomSchemasWithResponse List custom schemas
@@ -121633,6 +122111,209 @@ func ParseReplyToReviewClientResponse(rsp *http.Response) (*ReplyToReviewClientR
 			return nil, err
 		}
 		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSandboxClientResponse parses an HTTP response from a GetSandboxWithResponse call
+func ParseGetSandboxClientResponse(rsp *http.Response) (*GetSandboxClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSandboxClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				Counts *struct {
+					// Conversations Example: 195
+					Conversations *int `json:"conversations,omitempty"`
+
+					// Listings Example: 3
+					Listings *int `json:"listings,omitempty"`
+
+					// Reservations Example: 193
+					Reservations *int `json:"reservations,omitempty"`
+
+					// Reviews Example: 118
+					Reviews *int `json:"reviews,omitempty"`
+				} `json:"counts,omitempty"`
+				CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+				// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+				IsDemo *GetSandbox200JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+				// Name Example: Acme Rentals (demo sandbox)
+				Name *string `json:"name,omitempty"`
+
+				// Usage How to call the sandbox, in one sentence.
+				Usage *string `json:"usage,omitempty"`
+
+				// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+				//
+				// Example: 2210
+				WorkspaceId *string `json:"workspaceId,omitempty"`
+			} `json:"data,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateSandboxClientResponse parses an HTTP response from a CreateSandboxWithResponse call
+func ParseCreateSandboxClientResponse(rsp *http.Response) (*CreateSandboxClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateSandboxClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				Counts *struct {
+					// Conversations Example: 195
+					Conversations *int `json:"conversations,omitempty"`
+
+					// Listings Example: 3
+					Listings *int `json:"listings,omitempty"`
+
+					// Reservations Example: 193
+					Reservations *int `json:"reservations,omitempty"`
+
+					// Reviews Example: 118
+					Reviews *int `json:"reviews,omitempty"`
+				} `json:"counts,omitempty"`
+				Created   *CreateSandbox200JSONResponseBodyDataCreated `json:"created,omitempty"`
+				CreatedAt *time.Time                                   `json:"createdAt,omitempty"`
+
+				// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+				IsDemo *CreateSandbox200JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+				// Name Example: Acme Rentals (demo sandbox)
+				Name *string `json:"name,omitempty"`
+
+				// Usage How to call the sandbox, in one sentence.
+				Usage *string `json:"usage,omitempty"`
+
+				// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+				//
+				// Example: 2210
+				WorkspaceId *string `json:"workspaceId,omitempty"`
+			} `json:"data,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest struct {
+			Data *struct {
+				Counts *struct {
+					// Conversations Example: 195
+					Conversations *int `json:"conversations,omitempty"`
+
+					// Listings Example: 3
+					Listings *int `json:"listings,omitempty"`
+
+					// Reservations Example: 193
+					Reservations *int `json:"reservations,omitempty"`
+
+					// Reviews Example: 118
+					Reviews *int `json:"reviews,omitempty"`
+				} `json:"counts,omitempty"`
+				Created   *CreateSandbox201JSONResponseBodyDataCreated `json:"created,omitempty"`
+				CreatedAt *time.Time                                   `json:"createdAt,omitempty"`
+
+				// IsDemo Always true. Every write to the sandbox is refused with `403 sandbox_read_only`.
+				IsDemo *CreateSandbox201JSONResponseBodyDataIsDemo `json:"isDemo,omitempty"`
+
+				// Name Example: Acme Rentals (demo sandbox)
+				Name *string `json:"name,omitempty"`
+
+				// Usage How to call the sandbox, in one sentence.
+				Usage *string `json:"usage,omitempty"`
+
+				// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
+				//
+				// Example: 2210
+				WorkspaceId *string `json:"workspaceId,omitempty"`
+			} `json:"data,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 
