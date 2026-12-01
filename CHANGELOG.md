@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.65 — 2026-12-01
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.64 — 2026-11-30
 
 - New: `GET /v1/sandbox`
