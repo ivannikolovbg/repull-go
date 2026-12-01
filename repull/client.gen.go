@@ -4677,6 +4677,13 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/connect/tiket/verify (the `VerifyTiketClaim` operationId).
 	VerifyTiketClaim(ctx context.Context, body VerifyTiketClaimJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// TokeetConnectCallback Tokeet OAuth callback
+	//
+	// Tokeet's OAuth redirect after the host allows or denies access on Tokeet's consent screen. It finishes the Connect session and redirects the host to the hosted Connect page. Called by the host's browser, not by integrators.
+	//
+	// Corresponds with GET /v1/connect/tokeet/callback (the `TokeetConnectCallback` operationId).
+	TokeetConnectCallback(ctx context.Context, params *TokeetConnectCallbackParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SubmitTrackCredentialsWithBody Submit Track credentials for a Connect session
 	//
 	// Completes a credentials-pattern connection for Track (TRACK Hospitality Software) with the property manager's Track domain and an API key + secret.
@@ -15253,6 +15260,23 @@ func (c *Client) VerifyTiketClaimWithBody(ctx context.Context, contentType strin
 // Corresponds with POST /v1/connect/tiket/verify (the `VerifyTiketClaim` operationId).
 func (c *Client) VerifyTiketClaim(ctx context.Context, body VerifyTiketClaimJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewVerifyTiketClaimRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// TokeetConnectCallback Tokeet OAuth callback
+//
+// Tokeet's OAuth redirect after the host allows or denies access on Tokeet's consent screen. It finishes the Connect session and redirects the host to the hosted Connect page. Called by the host's browser, not by integrators.
+//
+// Corresponds with GET /v1/connect/tokeet/callback (the `TokeetConnectCallback` operationId).
+func (c *Client) TokeetConnectCallback(ctx context.Context, params *TokeetConnectCallbackParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTokeetConnectCallbackRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -32727,6 +32751,80 @@ func NewVerifyTiketClaimRequestWithBody(server string, contentType string, body 
 	return req, nil
 }
 
+// NewTokeetConnectCallbackRequest constructs an http.Request for the TokeetConnectCallback method
+func NewTokeetConnectCallbackRequest(server string, params *TokeetConnectCallbackParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/connect/tokeet/callback")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Code != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "code", *params.Code, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "state", params.State, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Error != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "error", *params.Error, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSubmitTrackCredentialsRequest calls the generic SubmitTrackCredentials builder with application/json body
 func NewSubmitTrackCredentialsRequest(server string, body SubmitTrackCredentialsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -45820,6 +45918,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/connect/tiket/verify (the `VerifyTiketClaim` operationId).
 	VerifyTiketClaimWithResponse(ctx context.Context, body VerifyTiketClaimJSONRequestBody, reqEditors ...RequestEditorFn) (*VerifyTiketClaimClientResponse, error)
+
+	// TokeetConnectCallbackWithResponse Tokeet OAuth callback
+	//
+	// Tokeet's OAuth redirect after the host allows or denies access on Tokeet's consent screen. It finishes the Connect session and redirects the host to the hosted Connect page. Called by the host's browser, not by integrators.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/connect/tokeet/callback (the `TokeetConnectCallback` operationId).
+	TokeetConnectCallbackWithResponse(ctx context.Context, params *TokeetConnectCallbackParams, reqEditors ...RequestEditorFn) (*TokeetConnectCallbackClientResponse, error)
 
 	// SubmitTrackCredentialsWithBodyWithResponse Submit Track credentials for a Connect session
 	//
@@ -73926,6 +74033,40 @@ func (r VerifyTiketClaimClientResponse) ContentType() string {
 	return ""
 }
 
+type TokeetConnectCallbackClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+}
+
+// GetBody returns the raw response body bytes
+func (r TokeetConnectCallbackClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r TokeetConnectCallbackClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TokeetConnectCallbackClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TokeetConnectCallbackClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SubmitTrackCredentialsClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -93133,6 +93274,21 @@ func (c *ClientWithResponses) VerifyTiketClaimWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseVerifyTiketClaimClientResponse(rsp)
+}
+
+// TokeetConnectCallbackWithResponse Tokeet OAuth callback
+//
+// Tokeet's OAuth redirect after the host allows or denies access on Tokeet's consent screen. It finishes the Connect session and redirects the host to the hosted Connect page. Called by the host's browser, not by integrators.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/connect/tokeet/callback (the `TokeetConnectCallback` operationId).
+func (c *ClientWithResponses) TokeetConnectCallbackWithResponse(ctx context.Context, params *TokeetConnectCallbackParams, reqEditors ...RequestEditorFn) (*TokeetConnectCallbackClientResponse, error) {
+	rsp, err := c.TokeetConnectCallback(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTokeetConnectCallbackClientResponse(rsp)
 }
 
 // SubmitTrackCredentialsWithBodyWithResponse Submit Track credentials for a Connect session
@@ -115216,6 +115372,22 @@ func ParseVerifyTiketClaimClientResponse(rsp *http.Response) (*VerifyTiketClaimC
 		}
 		response.JSON503 = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParseTokeetConnectCallbackClientResponse parses an HTTP response from a TokeetConnectCallbackWithResponse call
+func ParseTokeetConnectCallbackClientResponse(rsp *http.Response) (*TokeetConnectCallbackClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TokeetConnectCallbackClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
 	}
 
 	return response, nil

@@ -12409,7 +12409,7 @@ type AccountDisconnectedEvent struct {
 	// ApiVersion Example: 2026-04
 	ApiVersion string `json:"apiVersion"`
 
-	// Data Payload for `account.disconnected`. A PMS or channel connection was revoked, expired, or rejected by the upstream provider. Sent for Airbnb, Booking.com Extranet logins, Vrbo logins and PMS connections (Hostaway, Guesty, Smoobu, Lodgify, Beds24, Hospitable, OwnerRez, iGMS, BookingSync, Track, Mews, Cloudbeds, Zeevou, RentalReady, CiiRUS, …). A PMS connection is reported when the PMS refuses its credentials (API key revoked or invalid, 401/403, token refresh refused); timeouts, rate limits and 5xx errors are retried and never reported. Sent once per disconnect, not on every failed sync. When the connection works again — credentials fixed in the PMS, or reconnected — Repull re-imports the changes made while it was down and sends their `reservation.*` events, so nothing missed has to be fetched by hand.
+	// Data Payload for `account.disconnected`. A PMS or channel connection was revoked, expired, or rejected by the upstream provider. Sent for Airbnb, Booking.com Extranet logins, Vrbo logins and PMS connections (Hostaway, Guesty, Smoobu, Lodgify, Beds24, Hospitable, OwnerRez, iGMS, BookingSync, Track, Mews, Cloudbeds, Zeevou, RentalReady, CiiRUS, Tokeet, …). A PMS connection is reported when the PMS refuses its credentials (API key revoked or invalid, 401/403, token refresh refused); timeouts, rate limits and 5xx errors are retried and never reported. Sent once per disconnect, not on every failed sync. When the connection works again — credentials fixed in the PMS, or reconnected — Repull re-imports the changes made while it was down and sends their `reservation.*` events, so nothing missed has to be fetched by hand.
 	Data AccountDisconnectedPayload `json:"data"`
 
 	// Event The event name. This field is `event`, not `type`.
@@ -12430,7 +12430,7 @@ type AccountDisconnectedEvent struct {
 // AccountDisconnectedEventEvent The event name. This field is `event`, not `type`.
 type AccountDisconnectedEventEvent string
 
-// AccountDisconnectedPayload Payload for `account.disconnected`. A PMS or channel connection was revoked, expired, or rejected by the upstream provider. Sent for Airbnb, Booking.com Extranet logins, Vrbo logins and PMS connections (Hostaway, Guesty, Smoobu, Lodgify, Beds24, Hospitable, OwnerRez, iGMS, BookingSync, Track, Mews, Cloudbeds, Zeevou, RentalReady, CiiRUS, …). A PMS connection is reported when the PMS refuses its credentials (API key revoked or invalid, 401/403, token refresh refused); timeouts, rate limits and 5xx errors are retried and never reported. Sent once per disconnect, not on every failed sync. When the connection works again — credentials fixed in the PMS, or reconnected — Repull re-imports the changes made while it was down and sends their `reservation.*` events, so nothing missed has to be fetched by hand.
+// AccountDisconnectedPayload Payload for `account.disconnected`. A PMS or channel connection was revoked, expired, or rejected by the upstream provider. Sent for Airbnb, Booking.com Extranet logins, Vrbo logins and PMS connections (Hostaway, Guesty, Smoobu, Lodgify, Beds24, Hospitable, OwnerRez, iGMS, BookingSync, Track, Mews, Cloudbeds, Zeevou, RentalReady, CiiRUS, Tokeet, …). A PMS connection is reported when the PMS refuses its credentials (API key revoked or invalid, 401/403, token refresh refused); timeouts, rate limits and 5xx errors are retried and never reported. Sent once per disconnect, not on every failed sync. When the connection works again — credentials fixed in the PMS, or reconnected — Repull re-imports the changes made while it was down and sends their `reservation.*` events, so nothing missed has to be fetched by hand.
 type AccountDisconnectedPayload struct {
 	// AccountId The disconnected account's `externalAccountId` — the platform's own account id: Airbnb host id; Booking.com hotel id (`booking`); the Booking.com account id behind the Extranet login (`booking_extranet`); Vrbo's account id (`vrbo`); the PMS's own account or company id. `null` when the platform id is not known yet (a Vrbo sign-in before its account id is captured, a PMS that does not expose one); never a Repull id.
 	//
@@ -15647,6 +15647,11 @@ type ConnectProvider struct {
 
 	// MigrationCapabilities PMS providers: what Repull Migrate can carry across, per entity — `{ read: { listings: { level, notes }, … }, write: { … } }` with `level` `full` | `partial` | `none`. `null` for channels (OTAs).
 	MigrationCapabilities *map[string]interface{} `json:"migrationCapabilities,omitempty"`
+
+	// RequiresPartnerApp PMS providers Repull has no app of its own for (Tokeet): hosts connect only through your own partner app on that PMS, added under Partner apps on your repull.dev Connect page (https://repull.dev/dashboard/connect#partner-apps). Without one, the hosted picker shows the card as "Partner app needed" and `select-provider` refuses it. Omitted when false. See https://repull.dev/docs/connect/partner-apps.
+	//
+	// Example: true
+	RequiresPartnerApp *bool `json:"requiresPartnerApp,omitempty"`
 
 	// Status Pickers should hide / disable `coming-soon` cards. `beta` cards are clickable but show a Beta pill. `request-only` is a PMS Repull doesn't connect yet, listed only with `includeRequestOnly`: picking it collects the host's access details for the Repull team, and the session ends as `requested` instead of connecting.
 	Status ConnectProviderStatus `json:"status"`
@@ -28152,6 +28157,18 @@ type VerifyTiketClaimJSONBody struct {
 	// Name Optional property name to show until tiket.com's is read.
 	Name      *string `json:"name,omitempty"`
 	SessionId string  `json:"sessionId"`
+}
+
+// TokeetConnectCallbackParams defines parameters for TokeetConnectCallback.
+type TokeetConnectCallbackParams struct {
+	// Code Authorization code from Tokeet.
+	Code *string `form:"code,omitempty" json:"code,omitempty"`
+
+	// State The signed Connect state Repull sent to Tokeet.
+	State string `form:"state" json:"state"`
+
+	// Error Set by Tokeet when the host denied access (`access_denied`).
+	Error *string `form:"error,omitempty" json:"error,omitempty"`
 }
 
 // SubmitTrackCredentialsJSONBody defines parameters for SubmitTrackCredentials.
