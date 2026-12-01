@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.67 — 2026-12-01
+
+- New: `POST /v1/reservations/{id}/confirm` — confirm (reinstate) a reservation cancelled in Repull; `confirmedIn` on `reservation.updated`.
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.66 — 2026-12-01
 
 - Cancel a channel booking in Repull only (`scope: "repull"` on reservations cancel); `cancelledIn` on `reservation.cancelled`.
