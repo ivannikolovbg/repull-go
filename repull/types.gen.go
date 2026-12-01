@@ -19921,7 +19921,7 @@ type PmsWritePolicy struct {
 	} `json:"reservations"`
 }
 
-// PostalAddress The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`.
+// PostalAddress The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
 type PostalAddress struct {
 	// City Example: Miami
 	City *string `json:"city"`
@@ -20272,7 +20272,7 @@ type Property struct {
 	// Example: 2700 Northwest 2nd Avenue
 	Address *string `json:"address,omitempty"`
 
-	// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`.
+	// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
 	AddressDetails *PostalAddress `json:"addressDetails,omitempty"`
 
 	// Amenities Amenity rows for the property. Detail endpoint only, and **only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the property has no amenity rows.
@@ -21776,6 +21776,16 @@ type ReservationPmsSectionError struct {
 
 // ReservationPrimaryGuest Inline guest summary resolved by JOIN-ing the `guests` table. Populated for every reservation that has a linked guest row; OMITTED entirely (not null) for owner-blocks / pre-arrival rows / partial-sync gaps. Always optional-chain in SDK consumers.
 type ReservationPrimaryGuest struct {
+	// Address The guest's postal address, in the same shape listings use. Booking.com often sends the booker's street, city and postal code with the country; a part it left out is `null`. `null` when nothing beyond the country is known (Airbnb, Vrbo, or a Booking.com booker who gave only a country). Always present.
+	//
+	// Example: {"city":"Utrecht","countryCode":"NL","line1":"Oudegracht 12","line2":null,"postalCode":"3511 AB","state":null}
+	Address *PostalAddress `json:"address,omitempty"`
+
+	// Country The guest's country of residence, ISO 3166-1 alpha-2. Booking.com reports it for the booker on its reservations; Airbnb and Vrbo do not send it, so it is `null` there unless the guest gave an address another way. Always present: `null` means no country is known.
+	//
+	// Example: NL
+	Country *string `json:"country,omitempty"`
+
 	// Email Primary email contact (or first non-primary if no primary set).
 	Email     *openapi_types.Email `json:"email,omitempty"`
 	FirstName *string              `json:"firstName,omitempty"`
