@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.68 — 2026-12-01
+
+- New: `Country` (ISO 3166-1 alpha-2) and `Address` (`PostalAddress`) on the reservation's `PrimaryGuest` (`ReservationPrimaryGuest`). Both nullable; Booking.com reports them for the booker.
+- Regenerated from the live spec.
+
 ## 0.2.67 — 2026-12-01
 
 - New: `POST /v1/reservations/{id}/confirm` — confirm (reinstate) a reservation cancelled in Repull; `confirmedIn` on `reservation.updated`.
