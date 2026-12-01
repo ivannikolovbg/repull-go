@@ -4720,6 +4720,21 @@ func (e ReservationUpdatedEventEvent) Valid() bool {
 	}
 }
 
+// Defines values for ReservationUpdatedPayloadConfirmedIn.
+const (
+	ReservationUpdatedPayloadConfirmedInRepull ReservationUpdatedPayloadConfirmedIn = "repull"
+)
+
+// Valid indicates whether the value is a known member of the ReservationUpdatedPayloadConfirmedIn enum.
+func (e ReservationUpdatedPayloadConfirmedIn) Valid() bool {
+	switch e {
+	case ReservationUpdatedPayloadConfirmedInRepull:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewPlatform.
 const (
 	ReviewPlatformAirbnb  ReviewPlatform = "airbnb"
@@ -11815,6 +11830,21 @@ const (
 func (e CancelReservation200JSONResponseBodyStatus) Valid() bool {
 	switch e {
 	case CancelReservation200JSONResponseBodyStatusCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ConfirmReservation200JSONResponseBodyConfirmedIn.
+const (
+	ConfirmReservation200JSONResponseBodyConfirmedInRepull ConfirmReservation200JSONResponseBodyConfirmedIn = "repull"
+)
+
+// Valid indicates whether the value is a known member of the ConfirmReservation200JSONResponseBodyConfirmedIn enum.
+func (e ConfirmReservation200JSONResponseBodyConfirmedIn) Valid() bool {
+	switch e {
+	case ConfirmReservation200JSONResponseBodyConfirmedInRepull:
 		return true
 	default:
 		return false
@@ -22081,6 +22111,11 @@ type ReservationUpdatedEventEvent string
 
 // ReservationUpdatedPayload Payload for `reservation.updated`. Dates, status, or any tracked field changed on an existing reservation. `data.object` is the post-change snapshot; `data.previousAttributes` lists ONLY the fields that actually moved, with their prior values. Fields not in `previousAttributes` did not change.
 type ReservationUpdatedPayload struct {
+	// ConfirmedIn Present when a reservation cancelled in Repull was confirmed again in Repull (`POST /v1/reservations/{id}/confirm`, or Confirm in the dashboard): `previousAttributes.status` is `cancelled` and the nights are closed again.
+	//
+	// Example: repull
+	ConfirmedIn *ReservationUpdatedPayloadConfirmedIn `json:"confirmedIn,omitempty"`
+
 	// Object Lightweight reservation snapshot delivered as `data.object` on every reservation webhook event. Stable across `reservation.created`, `reservation.updated`, and `reservation.cancelled`. Fetch the full reservation via `GET /v1/reservations/{id}` if you need pricing, guest contact info, or audit history — those are deliberately omitted to keep deliveries small.
 	//
 	// **Stay terms are the one exception to that rule.** `cancellationPolicy`, `checkInTime` and `checkOutTime` ride on every delivery, because the decisions they drive — is a refund owed, when can housekeeping turn the unit over — are made at the moment the webhook lands, not on a follow-up fetch. They are operational parameters of the booking, not contact or payment data. Guest email, payment method and payment reference stay off the snapshot; see `GET /v1/reservations/{id}`.
@@ -22093,6 +22128,11 @@ type ReservationUpdatedPayload struct {
 	// Example: {"checkinDate":"2026-06-11","checkoutDate":"2026-06-16"}
 	PreviousAttributes *map[string]interface{} `json:"previousAttributes,omitempty"`
 }
+
+// ReservationUpdatedPayloadConfirmedIn Present when a reservation cancelled in Repull was confirmed again in Repull (`POST /v1/reservations/{id}/confirm`, or Confirm in the dashboard): `previousAttributes.status` is `cancelled` and the nights are closed again.
+//
+// Example: repull
+type ReservationUpdatedPayloadConfirmedIn string
 
 // ReservationWebhookObject Lightweight reservation snapshot delivered as `data.object` on every reservation webhook event. Stable across `reservation.created`, `reservation.updated`, and `reservation.cancelled`. Fetch the full reservation via `GET /v1/reservations/{id}` if you need pricing, guest contact info, or audit history — those are deliberately omitted to keep deliveries small.
 //
@@ -29283,7 +29323,7 @@ type CancelReservationJSONBody struct {
 	// Reason Why it was cancelled; recorded on the reservation (and in the PMS's notes).
 	Reason *string `json:"reason,omitempty"`
 
-	// Scope `repull`: cancel a channel booking (Airbnb, Booking.com, Vrbo, tiket.com) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`).
+	// Scope `repull`: cancel a channel booking (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`).
 	Scope *CancelReservationJSONBodyScope `json:"scope,omitempty"`
 }
 
@@ -29311,6 +29351,28 @@ type CancelReservation200JSONResponseBodyChannelBookingStillOnChannel bool
 
 // CancelReservation200JSONResponseBodyStatus defines parameters for CancelReservation.
 type CancelReservation200JSONResponseBodyStatus string
+
+// ConfirmReservationJSONBody defines parameters for ConfirmReservation.
+type ConfirmReservationJSONBody struct {
+	// Reason Why it was confirmed again; recorded on the reservation's timeline.
+	Reason *string `json:"reason,omitempty"`
+}
+
+// ConfirmReservationParams defines parameters for ConfirmReservation.
+type ConfirmReservationParams struct {
+	// IdempotencyKey Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.
+	//
+	// - Same key while the first request is still in flight → `409 idempotency_key_in_use`.
+	// - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request.
+	// - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+
+	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+	XAccountId *string `json:"X-Account-Id,omitempty"`
+}
+
+// ConfirmReservation200JSONResponseBodyConfirmedIn defines parameters for ConfirmReservation.
+type ConfirmReservation200JSONResponseBodyConfirmedIn string
 
 // DeclineReservationRequestJSONBody defines parameters for DeclineReservationRequest.
 type DeclineReservationRequestJSONBody struct {
@@ -30016,6 +30078,9 @@ type UpdateReservationJSONRequestBody = ReservationUpdateRequest
 
 // CancelReservationJSONRequestBody defines body for CancelReservation for application/json ContentType.
 type CancelReservationJSONRequestBody CancelReservationJSONBody
+
+// ConfirmReservationJSONRequestBody defines body for ConfirmReservation for application/json ContentType.
+type ConfirmReservationJSONRequestBody ConfirmReservationJSONBody
 
 // DeclineReservationRequestJSONRequestBody defines body for DeclineReservationRequest for application/json ContentType.
 type DeclineReservationRequestJSONRequestBody DeclineReservationRequestJSONBody

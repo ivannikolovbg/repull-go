@@ -6902,8 +6902,8 @@ type ClientInterface interface {
 	//
 	// - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 	// - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
-	// - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
-	// - **A channel booking with `"scope": "repull"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).
+	// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+	// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 	//
 	// Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
 	//
@@ -6922,8 +6922,8 @@ type ClientInterface interface {
 	//
 	// - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 	// - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
-	// - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
-	// - **A channel booking with `"scope": "repull"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).
+	// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+	// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 	//
 	// Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
 	//
@@ -6935,6 +6935,50 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/reservations/{id}/cancel (the `CancelReservation` operationId).
 	CancelReservation(ctx context.Context, id int, params *CancelReservationParams, body CancelReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmReservationWithBody Confirm a reservation cancelled in Repull
+	//
+	// Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{"scope":"repull"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.
+	//
+	// - The booking goes back to the status it had before the cancellation.
+	// - Its nights close again in Repull and on every connected channel (`channels` says where).
+	// - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.
+	// - `reservation.updated` fires with `previousAttributes.status: "cancelled"` and `confirmedIn: "repull"`.
+	//
+	// **Refused, nothing changed:**
+	// - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.
+	// - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).
+	//
+	// Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.
+	//
+	// `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/reservations/{id}/confirm (the `ConfirmReservation` operationId).
+	ConfirmReservationWithBody(ctx context.Context, id int, params *ConfirmReservationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmReservation Confirm a reservation cancelled in Repull
+	//
+	// Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{"scope":"repull"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.
+	//
+	// - The booking goes back to the status it had before the cancellation.
+	// - Its nights close again in Repull and on every connected channel (`channels` says where).
+	// - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.
+	// - `reservation.updated` fires with `previousAttributes.status: "cancelled"` and `confirmedIn: "repull"`.
+	//
+	// **Refused, nothing changed:**
+	// - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.
+	// - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).
+	//
+	// Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.
+	//
+	// `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/reservations/{id}/confirm (the `ConfirmReservation` operationId).
+	ConfirmReservation(ctx context.Context, id int, params *ConfirmReservationParams, body ConfirmReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeclineReservationRequestWithBody Decline a booking request
 	//
@@ -18934,8 +18978,8 @@ func (c *Client) AcceptReservationRequest(ctx context.Context, id int, params *A
 //
 // - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 // - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
-// - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
-// - **A channel booking with `"scope": "repull"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).
+// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 //
 // Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
 //
@@ -18964,8 +19008,8 @@ func (c *Client) CancelReservationWithBody(ctx context.Context, id int, params *
 //
 // - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 // - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
-// - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
-// - **A channel booking with `"scope": "repull"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).
+// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 //
 // Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
 //
@@ -18978,6 +19022,70 @@ func (c *Client) CancelReservationWithBody(ctx context.Context, id int, params *
 // Corresponds with POST /v1/reservations/{id}/cancel (the `CancelReservation` operationId).
 func (c *Client) CancelReservation(ctx context.Context, id int, params *CancelReservationParams, body CancelReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCancelReservationRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmReservationWithBody Confirm a reservation cancelled in Repull
+//
+// Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{"scope":"repull"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.
+//
+// - The booking goes back to the status it had before the cancellation.
+// - Its nights close again in Repull and on every connected channel (`channels` says where).
+// - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.
+// - `reservation.updated` fires with `previousAttributes.status: "cancelled"` and `confirmedIn: "repull"`.
+//
+// **Refused, nothing changed:**
+// - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.
+// - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).
+//
+// Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.
+//
+// `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/reservations/{id}/confirm (the `ConfirmReservation` operationId).
+func (c *Client) ConfirmReservationWithBody(ctx context.Context, id int, params *ConfirmReservationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmReservationRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmReservation Confirm a reservation cancelled in Repull
+//
+// Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{"scope":"repull"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.
+//
+// - The booking goes back to the status it had before the cancellation.
+// - Its nights close again in Repull and on every connected channel (`channels` says where).
+// - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.
+// - `reservation.updated` fires with `previousAttributes.status: "cancelled"` and `confirmedIn: "repull"`.
+//
+// **Refused, nothing changed:**
+// - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.
+// - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).
+//
+// Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.
+//
+// `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/reservations/{id}/confirm (the `ConfirmReservation` operationId).
+func (c *Client) ConfirmReservation(ctx context.Context, id int, params *ConfirmReservationParams, body ConfirmReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmReservationRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -39066,6 +39174,79 @@ func NewCancelReservationRequestWithBody(server string, id int, params *CancelRe
 	return req, nil
 }
 
+// NewConfirmReservationRequest calls the generic ConfirmReservation builder with application/json body
+func NewConfirmReservationRequest(server string, id int, params *ConfirmReservationParams, body ConfirmReservationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConfirmReservationRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewConfirmReservationRequestWithBody constructs an http.Request for the ConfirmReservation method, with any body, and a specified content type
+func NewConfirmReservationRequestWithBody(server string, id int, params *ConfirmReservationParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/reservations/%s/confirm", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", *params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+		if params.XAccountId != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Account-Id", *params.XAccountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Account-Id", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewDeclineReservationRequestRequest calls the generic DeclineReservationRequest builder with application/json body
 func NewDeclineReservationRequestRequest(server string, id int, params *DeclineReservationRequestParams, body DeclineReservationRequestJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -47995,8 +48176,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 	// - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
-	// - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
-	// - **A channel booking with `"scope": "repull"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).
+	// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+	// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 	//
 	// Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
 	//
@@ -48015,8 +48196,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 	// - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
-	// - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
-	// - **A channel booking with `"scope": "repull"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).
+	// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+	// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 	//
 	// Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
 	//
@@ -48028,6 +48209,50 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/reservations/{id}/cancel (the `CancelReservation` operationId).
 	CancelReservationWithResponse(ctx context.Context, id int, params *CancelReservationParams, body CancelReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*CancelReservationClientResponse, error)
+
+	// ConfirmReservationWithBodyWithResponse Confirm a reservation cancelled in Repull
+	//
+	// Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{"scope":"repull"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.
+	//
+	// - The booking goes back to the status it had before the cancellation.
+	// - Its nights close again in Repull and on every connected channel (`channels` says where).
+	// - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.
+	// - `reservation.updated` fires with `previousAttributes.status: "cancelled"` and `confirmedIn: "repull"`.
+	//
+	// **Refused, nothing changed:**
+	// - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.
+	// - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).
+	//
+	// Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.
+	//
+	// `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/reservations/{id}/confirm (the `ConfirmReservation` operationId).
+	ConfirmReservationWithBodyWithResponse(ctx context.Context, id int, params *ConfirmReservationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmReservationClientResponse, error)
+
+	// ConfirmReservationWithResponse Confirm a reservation cancelled in Repull
+	//
+	// Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{"scope":"repull"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.
+	//
+	// - The booking goes back to the status it had before the cancellation.
+	// - Its nights close again in Repull and on every connected channel (`channels` says where).
+	// - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.
+	// - `reservation.updated` fires with `previousAttributes.status: "cancelled"` and `confirmedIn: "repull"`.
+	//
+	// **Refused, nothing changed:**
+	// - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.
+	// - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).
+	//
+	// Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.
+	//
+	// `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/reservations/{id}/confirm (the `ConfirmReservation` operationId).
+	ConfirmReservationWithResponse(ctx context.Context, id int, params *ConfirmReservationParams, body ConfirmReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmReservationClientResponse, error)
 
 	// DeclineReservationRequestWithBodyWithResponse Decline a booking request
 	//
@@ -83360,7 +83585,7 @@ type CancelReservationClientResponse struct {
 
 		// ChannelBooking Only with `scope: "repull"` on a channel booking: what happened on the channels.
 		ChannelBooking *struct {
-			// Channel The booking's own channel, which still holds it: `airbnb`, `booking`, `vrbo` or `tiket`.
+			// Channel The booking's own channel, which still holds it: `airbnb`, `booking`, `vrbo`, `tiket`, ….
 			//
 			// Example: vrbo
 			Channel *string `json:"channel,omitempty"`
@@ -83419,7 +83644,7 @@ func (r CancelReservationClientResponse) GetJSON200() *struct {
 
 	// ChannelBooking Only with `scope: "repull"` on a channel booking: what happened on the channels.
 	ChannelBooking *struct {
-		// Channel The booking's own channel, which still holds it: `airbnb`, `booking`, `vrbo` or `tiket`.
+		// Channel The booking's own channel, which still holds it: `airbnb`, `booking`, `vrbo`, `tiket`, ….
 		//
 		// Example: vrbo
 		Channel *string `json:"channel,omitempty"`
@@ -83513,6 +83738,157 @@ func (r CancelReservationClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CancelReservationClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ConfirmReservationClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// AlreadyConfirmed Present and true when the reservation was not cancelled. Nothing was changed.
+		AlreadyConfirmed *bool `json:"alreadyConfirmed,omitempty"`
+
+		// Channels Where the nights were closed again.
+		Channels *struct {
+			// ClosedOn Channels that accepted the update.
+			//
+			// Example: ["airbnb","booking","vrbo"]
+			ClosedOn *[]string `json:"closedOn,omitempty"`
+
+			// NotClosedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+			NotClosedOn *[]struct {
+				Channel *string `json:"channel,omitempty"`
+				Error   *string `json:"error,omitempty"`
+			} `json:"notClosedOn,omitempty"`
+
+			// Note Present when no channel was updated: none is connected, or the stay is in the past.
+			Note *string `json:"note,omitempty"`
+		} `json:"channels,omitempty"`
+		CheckIn          *openapi_types.Date `json:"checkIn,omitempty"`
+		CheckOut         *openapi_types.Date `json:"checkOut,omitempty"`
+		ConfirmationCode *string             `json:"confirmationCode,omitempty"`
+
+		// ConfirmedIn Present when it was reinstated.
+		ConfirmedIn *ConfirmReservation200JSONResponseBodyConfirmedIn `json:"confirmedIn,omitempty"`
+		Id          *string                                           `json:"id,omitempty"`
+		ListingId   *string                                           `json:"listingId,omitempty"`
+
+		// Status The status it is back to (normally `confirmed`).
+		//
+		// Example: confirmed
+		Status    *string `json:"status,omitempty"`
+		UpdatedAt *string `json:"updatedAt,omitempty"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ConfirmReservationClientResponse) GetJSON200() *struct {
+	// AlreadyConfirmed Present and true when the reservation was not cancelled. Nothing was changed.
+	AlreadyConfirmed *bool `json:"alreadyConfirmed,omitempty"`
+
+	// Channels Where the nights were closed again.
+	Channels *struct {
+		// ClosedOn Channels that accepted the update.
+		//
+		// Example: ["airbnb","booking","vrbo"]
+		ClosedOn *[]string `json:"closedOn,omitempty"`
+
+		// NotClosedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+		NotClosedOn *[]struct {
+			Channel *string `json:"channel,omitempty"`
+			Error   *string `json:"error,omitempty"`
+		} `json:"notClosedOn,omitempty"`
+
+		// Note Present when no channel was updated: none is connected, or the stay is in the past.
+		Note *string `json:"note,omitempty"`
+	} `json:"channels,omitempty"`
+	CheckIn          *openapi_types.Date `json:"checkIn,omitempty"`
+	CheckOut         *openapi_types.Date `json:"checkOut,omitempty"`
+	ConfirmationCode *string             `json:"confirmationCode,omitempty"`
+
+	// ConfirmedIn Present when it was reinstated.
+	ConfirmedIn *ConfirmReservation200JSONResponseBodyConfirmedIn `json:"confirmedIn,omitempty"`
+	Id          *string                                           `json:"id,omitempty"`
+	ListingId   *string                                           `json:"listingId,omitempty"`
+
+	// Status The status it is back to (normally `confirmed`).
+	//
+	// Example: confirmed
+	Status    *string `json:"status,omitempty"`
+	UpdatedAt *string `json:"updatedAt,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ConfirmReservationClientResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ConfirmReservationClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ConfirmReservationClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ConfirmReservationClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ConfirmReservationClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ConfirmReservationClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r ConfirmReservationClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConfirmReservationClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConfirmReservationClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConfirmReservationClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -96008,8 +96384,8 @@ func (c *ClientWithResponses) AcceptReservationRequestWithResponse(ctx context.C
 //
 // - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 // - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
-// - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
-// - **A channel booking with `"scope": "repull"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).
+// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 //
 // Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
 //
@@ -96034,8 +96410,8 @@ func (c *ClientWithResponses) CancelReservationWithBodyWithResponse(ctx context.
 //
 // - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 // - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
-// - **A channel booking** (Airbnb, Booking.com, VRBO), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
-// - **A channel booking with `"scope": "repull"`** (Airbnb, Booking.com, Vrbo, tiket.com, connected directly): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability).
+// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 //
 // Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
 //
@@ -96052,6 +96428,62 @@ func (c *ClientWithResponses) CancelReservationWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseCancelReservationClientResponse(rsp)
+}
+
+// ConfirmReservationWithBodyWithResponse Confirm a reservation cancelled in Repull
+//
+// Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{"scope":"repull"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.
+//
+// - The booking goes back to the status it had before the cancellation.
+// - Its nights close again in Repull and on every connected channel (`channels` says where).
+// - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.
+// - `reservation.updated` fires with `previousAttributes.status: "cancelled"` and `confirmedIn: "repull"`.
+//
+// **Refused, nothing changed:**
+// - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.
+// - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).
+//
+// Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.
+//
+// `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/reservations/{id}/confirm (the `ConfirmReservation` operationId).
+func (c *ClientWithResponses) ConfirmReservationWithBodyWithResponse(ctx context.Context, id int, params *ConfirmReservationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmReservationClientResponse, error) {
+	rsp, err := c.ConfirmReservationWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmReservationClientResponse(rsp)
+}
+
+// ConfirmReservationWithResponse Confirm a reservation cancelled in Repull
+//
+// Reinstates a reservation that was cancelled **in Repull**: a channel booking cancelled with `POST /v1/reservations/{id}/cancel` `{"scope":"repull"}` (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), or a direct, website or owner booking cancelled in Repull. For when the guest kept the stay after all, or the cancellation was a mistake.
+//
+// - The booking goes back to the status it had before the cancellation.
+// - Its nights close again in Repull and on every connected channel (`channels` says where).
+// - Channel syncs apply to it normally again: a later cancellation by the channel cancels it as usual.
+// - `reservation.updated` fires with `previousAttributes.status: "cancelled"` and `confirmedIn: "repull"`.
+//
+// **Refused, nothing changed:**
+// - `409 reservation_dates_taken` — another booking now holds some of the nights; `conflicts` lists them. Confirming would double-book, and there is no override.
+// - `409 reservation_not_confirmable` — the booking was not cancelled in Repull: the channel cancelled it (`reason: cancelled_by_channel`), the channel has cancelled it too since (`channel_cancelled_too`), or a PMS cancelled it — restore it in the PMS (`cancelled_in_pms`). Also a booking that is not cancelled and not confirmed, such as a booking request (`not_cancelled`; answer it with accept or decline).
+//
+// Money is not re-charged: a refund made when it was cancelled stays refunded. Confirming a reservation that is already confirmed is not an error: the response carries `alreadyConfirmed: true`.
+//
+// `X-Account-Id` restricts the reservation to one connected account. Returns `403 listing_inactive` when the listing is inactive.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/reservations/{id}/confirm (the `ConfirmReservation` operationId).
+func (c *ClientWithResponses) ConfirmReservationWithResponse(ctx context.Context, id int, params *ConfirmReservationParams, body ConfirmReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmReservationClientResponse, error) {
+	rsp, err := c.ConfirmReservation(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmReservationClientResponse(rsp)
 }
 
 // DeclineReservationRequestWithBodyWithResponse Decline a booking request
@@ -121737,7 +122169,7 @@ func ParseCancelReservationClientResponse(rsp *http.Response) (*CancelReservatio
 
 			// ChannelBooking Only with `scope: "repull"` on a channel booking: what happened on the channels.
 			ChannelBooking *struct {
-				// Channel The booking's own channel, which still holds it: `airbnb`, `booking`, `vrbo` or `tiket`.
+				// Channel The booking's own channel, which still holds it: `airbnb`, `booking`, `vrbo`, `tiket`, ….
 				//
 				// Example: vrbo
 				Channel *string `json:"channel,omitempty"`
@@ -121823,6 +122255,108 @@ func ParseCancelReservationClientResponse(rsp *http.Response) (*CancelReservatio
 			return nil, err
 		}
 		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConfirmReservationClientResponse parses an HTTP response from a ConfirmReservationWithResponse call
+func ParseConfirmReservationClientResponse(rsp *http.Response) (*ConfirmReservationClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConfirmReservationClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// AlreadyConfirmed Present and true when the reservation was not cancelled. Nothing was changed.
+			AlreadyConfirmed *bool `json:"alreadyConfirmed,omitempty"`
+
+			// Channels Where the nights were closed again.
+			Channels *struct {
+				// ClosedOn Channels that accepted the update.
+				//
+				// Example: ["airbnb","booking","vrbo"]
+				ClosedOn *[]string `json:"closedOn,omitempty"`
+
+				// NotClosedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+				NotClosedOn *[]struct {
+					Channel *string `json:"channel,omitempty"`
+					Error   *string `json:"error,omitempty"`
+				} `json:"notClosedOn,omitempty"`
+
+				// Note Present when no channel was updated: none is connected, or the stay is in the past.
+				Note *string `json:"note,omitempty"`
+			} `json:"channels,omitempty"`
+			CheckIn          *openapi_types.Date `json:"checkIn,omitempty"`
+			CheckOut         *openapi_types.Date `json:"checkOut,omitempty"`
+			ConfirmationCode *string             `json:"confirmationCode,omitempty"`
+
+			// ConfirmedIn Present when it was reinstated.
+			ConfirmedIn *ConfirmReservation200JSONResponseBodyConfirmedIn `json:"confirmedIn,omitempty"`
+			Id          *string                                           `json:"id,omitempty"`
+			ListingId   *string                                           `json:"listingId,omitempty"`
+
+			// Status The status it is back to (normally `confirmed`).
+			//
+			// Example: confirmed
+			Status    *string `json:"status,omitempty"`
+			UpdatedAt *string `json:"updatedAt,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	}
 
