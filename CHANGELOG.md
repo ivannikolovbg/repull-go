@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.66 — 2026-12-01
+
+- Cancel a channel booking in Repull only (`scope: "repull"` on reservations cancel); `cancelledIn` on `reservation.cancelled`.
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.65 — 2026-12-01
 
 - Regenerated from the live spec (automated spec refresh).
