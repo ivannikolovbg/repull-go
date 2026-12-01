@@ -4330,6 +4330,24 @@ func (e ReservationCancelledPayloadCancelledBy) Valid() bool {
 	}
 }
 
+// Defines values for ReservationCancelledPayloadCancelledIn.
+const (
+	ReservationCancelledPayloadCancelledInChannel ReservationCancelledPayloadCancelledIn = "channel"
+	ReservationCancelledPayloadCancelledInRepull  ReservationCancelledPayloadCancelledIn = "repull"
+)
+
+// Valid indicates whether the value is a known member of the ReservationCancelledPayloadCancelledIn enum.
+func (e ReservationCancelledPayloadCancelledIn) Valid() bool {
+	switch e {
+	case ReservationCancelledPayloadCancelledInChannel:
+		return true
+	case ReservationCancelledPayloadCancelledInRepull:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReservationCapabilitiesManagedBy.
 const (
 	ReservationCapabilitiesManagedByPms    ReservationCapabilitiesManagedBy = "pms"
@@ -11743,6 +11761,51 @@ func (e AcceptReservationRequest200JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for CancelReservationJSONBodyScope.
+const (
+	CancelReservationJSONBodyScopeRepull CancelReservationJSONBodyScope = "repull"
+)
+
+// Valid indicates whether the value is a known member of the CancelReservationJSONBodyScope enum.
+func (e CancelReservationJSONBodyScope) Valid() bool {
+	switch e {
+	case CancelReservationJSONBodyScopeRepull:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelReservation200JSONResponseBodyCancelledIn.
+const (
+	CancelReservation200JSONResponseBodyCancelledInRepull CancelReservation200JSONResponseBodyCancelledIn = "repull"
+)
+
+// Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyCancelledIn enum.
+func (e CancelReservation200JSONResponseBodyCancelledIn) Valid() bool {
+	switch e {
+	case CancelReservation200JSONResponseBodyCancelledInRepull:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelReservation200JSONResponseBodyChannelBookingStillOnChannel.
+const (
+	CancelReservation200JSONResponseBodyChannelBookingStillOnChannelTrue CancelReservation200JSONResponseBodyChannelBookingStillOnChannel = true
+)
+
+// Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyChannelBookingStillOnChannel enum.
+func (e CancelReservation200JSONResponseBodyChannelBookingStillOnChannel) Valid() bool {
+	switch e {
+	case CancelReservation200JSONResponseBodyChannelBookingStillOnChannelTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CancelReservation200JSONResponseBodyStatus.
 const (
 	CancelReservation200JSONResponseBodyStatusCancelled CancelReservation200JSONResponseBodyStatus = "cancelled"
@@ -15778,7 +15841,7 @@ type ConnectStatus struct {
 		// AccessType What this account may do. Airbnb: the tier the host's token was granted with (`read_only`, `messaging`, `full_access`). Vrbo: `messaging` (bookings and messages, no calendar push) or `full_access` (also pushes prices and availability). `null` when unknown.
 		AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-		// Action Booking.com: `{ required, reason: "needs_mapping", message }` while a room of this hotel is matched to no listing (nothing syncs for that room). Null when nothing is needed.
+		// Action Booking.com: `{ required, reason: "needs_mapping", message }` while a room of this hotel is matched to no listing (nothing syncs for that room). Vrbo: set whenever the sign-in is not active — `reconnecting` (`required: false`: Vrbo signed it out and Repull is signing it back in automatically), `reconnect_required` (the host has to sign in again: Vrbo wants a code or a new password, the automatic sign-in kept failing for 30 minutes, or the account was disconnected) or `sign_in_required` (a sign-in that was never finished). Null when nothing is needed.
 		Action *map[string]interface{} `json:"action,omitempty"`
 
 		// Calendar Vrbo only. Whether another tool (such as a PMS) manages this account's calendar; while `calendar.managedBy` is set, calendar sync is off for all its units.
@@ -15802,7 +15865,7 @@ type ConnectStatus struct {
 		// Example: 79730216
 		ExternalAccountId *string `json:"externalAccountId,omitempty"`
 
-		// FixUrl Booking.com: a link that opens room mapping for this hotel (no new Connect session needed). Send the host to it when `action` is set.
+		// FixUrl Booking.com: a link that opens room mapping for this hotel (no new Connect session needed). Vrbo: a durable link that opens hosted Connect on this account's sign-in form. Send the host to it when `action` is set; present whenever `action` is.
 		FixUrl *string `json:"fixUrl,omitempty"`
 
 		// Import Vrbo only: where the account import stands.
@@ -15887,7 +15950,7 @@ type Connection struct {
 	// AccessType What this connection may do: `read_only`, `messaging` or `full_access` (see `ConnectionAccessType` for the meaning per provider). Airbnb: the tier of the host in `externalAccountId`. `null` when unknown.
 	AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). `null` when no action is pending.
+	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. `null` when no action is pending.
 	Action    *ConnectionAction `json:"action,omitempty"`
 	CreatedAt *time.Time        `json:"createdAt,omitempty"`
 
@@ -20800,6 +20863,11 @@ type ReservationCancelledPayload struct {
 	// Example: guest
 	CancelledBy *ReservationCancelledPayloadCancelledBy `json:"cancelledBy,omitempty"`
 
+	// CancelledIn Where it was cancelled. `repull`: in Repull (API or dashboard). For a channel booking cancelled with `scope: "repull"` the channel still holds the booking until it processes the cancellation. `channel`: the channel (or PMS) cancelled it and the sync brought it in, including, once, the channel catching up with an earlier `repull` cancellation. Absent on events from before this field existed.
+	//
+	// Example: channel
+	CancelledIn *ReservationCancelledPayloadCancelledIn `json:"cancelledIn,omitempty"`
+
 	// Object Lightweight reservation snapshot delivered as `data.object` on every reservation webhook event. Stable across `reservation.created`, `reservation.updated`, and `reservation.cancelled`. Fetch the full reservation via `GET /v1/reservations/{id}` if you need pricing, guest contact info, or audit history — those are deliberately omitted to keep deliveries small.
 	//
 	// **Stay terms are the one exception to that rule.** `cancellationPolicy`, `checkInTime` and `checkOutTime` ride on every delivery, because the decisions they drive — is a refund owed, when can housekeeping turn the unit over — are made at the moment the webhook lands, not on a follow-up fetch. They are operational parameters of the booking, not contact or payment data. Guest email, payment method and payment reference stay off the snapshot; see `GET /v1/reservations/{id}`.
@@ -20817,6 +20885,11 @@ type ReservationCancelledPayload struct {
 //
 // Example: guest
 type ReservationCancelledPayloadCancelledBy string
+
+// ReservationCancelledPayloadCancelledIn Where it was cancelled. `repull`: in Repull (API or dashboard). For a channel booking cancelled with `scope: "repull"` the channel still holds the booking until it processes the cancellation. `channel`: the channel (or PMS) cancelled it and the sync brought it in, including, once, the channel catching up with an earlier `repull` cancellation. Absent on events from before this field existed.
+//
+// Example: channel
+type ReservationCancelledPayloadCancelledIn string
 
 // ReservationCapabilities Which reservation writes the API performs for this listing (or, on `GET /v1/connect/{provider}`, for any listing of that connection). Derived from the PMS connector, the connection, and its write policy — a flag is true only when all three allow it.
 type ReservationCapabilities struct {
@@ -29209,6 +29282,9 @@ type AcceptReservationRequest200JSONResponseBodyStatus string
 type CancelReservationJSONBody struct {
 	// Reason Why it was cancelled; recorded on the reservation (and in the PMS's notes).
 	Reason *string `json:"reason,omitempty"`
+
+	// Scope `repull`: cancel a channel booking (Airbnb, Booking.com, Vrbo, tiket.com) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`).
+	Scope *CancelReservationJSONBodyScope `json:"scope,omitempty"`
 }
 
 // CancelReservationParams defines parameters for CancelReservation.
@@ -29223,6 +29299,15 @@ type CancelReservationParams struct {
 	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
 	XAccountId *string `json:"X-Account-Id,omitempty"`
 }
+
+// CancelReservationJSONBodyScope defines parameters for CancelReservation.
+type CancelReservationJSONBodyScope string
+
+// CancelReservation200JSONResponseBodyCancelledIn defines parameters for CancelReservation.
+type CancelReservation200JSONResponseBodyCancelledIn string
+
+// CancelReservation200JSONResponseBodyChannelBookingStillOnChannel defines parameters for CancelReservation.
+type CancelReservation200JSONResponseBodyChannelBookingStillOnChannel bool
 
 // CancelReservation200JSONResponseBodyStatus defines parameters for CancelReservation.
 type CancelReservation200JSONResponseBodyStatus string
