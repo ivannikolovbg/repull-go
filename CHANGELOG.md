@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.69 — 2026-12-02
+
+- New: `PricingSource` (`QuotePricingSource`: `website` | `listing`) on `Quote` from `GetQuote`. A workspace with no booking website now gets a quote priced from the listing's own rates, fees and taxes (`pricingSource: listing`, `WebsiteId` null) instead of `422 quote_unavailable`.
+- `guests` on `GetQuote` documented: omit it to price without a capacity check.
+- Regenerated from the live spec.
+
 ## 0.2.68 — 2026-12-01
 
 - New: `Country` (ISO 3166-1 alpha-2) and `Address` (`PostalAddress`) on the reservation's `PrimaryGuest` (`ReservationPrimaryGuest`). Both nullable; Booking.com reports them for the booker.

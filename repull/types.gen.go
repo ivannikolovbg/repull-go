@@ -4069,6 +4069,24 @@ func (e PublishSectionErrorSection) Valid() bool {
 	}
 }
 
+// Defines values for QuotePricingSource.
+const (
+	QuotePricingSourceListing QuotePricingSource = "listing"
+	QuotePricingSourceWebsite QuotePricingSource = "website"
+)
+
+// Valid indicates whether the value is a known member of the QuotePricingSource enum.
+func (e QuotePricingSource) Valid() bool {
+	switch e {
+	case QuotePricingSourceListing:
+		return true
+	case QuotePricingSourceWebsite:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepullPingEventEvent.
 const (
 	RepullPingEventEventRepullPing RepullPingEventEvent = "repull.ping"
@@ -20466,17 +20484,27 @@ type Quote struct {
 		CleaningFee                 *float32 `json:"cleaningFee,omitempty"`
 		LengthOfStayDiscount        *float32 `json:"lengthOfStayDiscount,omitempty"`
 		LengthOfStayDiscountPercent *float32 `json:"lengthOfStayDiscountPercent,omitempty"`
-		NightlyTotal                *float32 `json:"nightlyTotal,omitempty"`
-		OtherFees                   *float32 `json:"otherFees,omitempty"`
-		PetFee                      *float32 `json:"petFee,omitempty"`
-		Taxes                       *float32 `json:"taxes,omitempty"`
-		Total                       *float32 `json:"total,omitempty"`
+
+		// NightlyTotal The nights, after the length-of-stay discount.
+		NightlyTotal *float32 `json:"nightlyTotal,omitempty"`
+		OtherFees    *float32 `json:"otherFees,omitempty"`
+		PetFee       *float32 `json:"petFee,omitempty"`
+		Taxes        *float32 `json:"taxes,omitempty"`
+		Total        *float32 `json:"total,omitempty"`
 	} `json:"pricing,omitempty"`
 
+	// PricingSource What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). A listing price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
+	PricingSource *QuotePricingSource `json:"pricingSource,omitempty"`
+
 	// Reason Why it is unavailable. Present only when `available` is false.
-	Reason    *string `json:"reason,omitempty"`
+	Reason *string `json:"reason,omitempty"`
+
+	// WebsiteId The booking website the stay was priced against. Null when `pricingSource` is `listing`.
 	WebsiteId *string `json:"websiteId,omitempty"`
 }
+
+// QuotePricingSource What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). A listing price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
+type QuotePricingSource string
 
 // RecordAccount The connected account a record belongs to — keyed exactly like the webhook `account` block and `connect.session.completed`, so one `provider:externalAccountId` key routes reads and events to the same user. `null` when it cannot be resolved (never guessed). Until 2027-02-12 the `?account=` filter and connection handles also accept the old Extranet / Vrbo login ids (e.g. `booking_extranet:88`); they are never sent.
 type RecordAccount struct {
@@ -29152,10 +29180,12 @@ type GetQuoteParams struct {
 	PropertyId int                `form:"property_id" json:"property_id"`
 	CheckIn    openapi_types.Date `form:"check_in" json:"check_in"`
 	CheckOut   openapi_types.Date `form:"check_out" json:"check_out"`
-	Guests     *int               `form:"guests,omitempty" json:"guests,omitempty"`
-	Pets       *int               `form:"pets,omitempty" json:"pets,omitempty"`
 
-	// WebsiteId Which booking site to price against. Defaults to the workspace's only site.
+	// Guests Party size. When sent, the listing must sleep at least this many; omit it to price the stay without a capacity check.
+	Guests *int `form:"guests,omitempty" json:"guests,omitempty"`
+	Pets   *int `form:"pets,omitempty" json:"pets,omitempty"`
+
+	// WebsiteId Which booking website to price against. Defaults to the workspace's first website; a workspace with no website gets the listing's own price (`pricingSource: listing`).
 	WebsiteId *int `form:"website_id,omitempty" json:"website_id,omitempty"`
 }
 
