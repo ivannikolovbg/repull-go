@@ -57,12 +57,15 @@ func (e AccountCalendarAccessChangedEventEvent) Valid() bool {
 
 // Defines values for AccountCalendarAccessChangedPayloadProvider.
 const (
-	AccountCalendarAccessChangedPayloadProviderVrbo AccountCalendarAccessChangedPayloadProvider = "vrbo"
+	AccountCalendarAccessChangedPayloadProviderExpedia AccountCalendarAccessChangedPayloadProvider = "expedia"
+	AccountCalendarAccessChangedPayloadProviderVrbo    AccountCalendarAccessChangedPayloadProvider = "vrbo"
 )
 
 // Valid indicates whether the value is a known member of the AccountCalendarAccessChangedPayloadProvider enum.
 func (e AccountCalendarAccessChangedPayloadProvider) Valid() bool {
 	switch e {
+	case AccountCalendarAccessChangedPayloadProviderExpedia:
+		return true
 	case AccountCalendarAccessChangedPayloadProviderVrbo:
 		return true
 	default:
@@ -2359,6 +2362,291 @@ func (e ErrorErrorUpgradePlan) Valid() bool {
 	}
 }
 
+// Defines values for ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours.
+const (
+	ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHoursN24 ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours = 24
+	ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHoursN48 ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours = 48
+	ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHoursN72 ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours = 72
+)
+
+// Valid indicates whether the value is a known member of the ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours enum.
+func (e ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours) Valid() bool {
+	switch e {
+	case ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHoursN24:
+		return true
+	case ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHoursN48:
+		return true
+	case ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHoursN72:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn.
+const (
+	ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInAccessCode     ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn = "accessCode"
+	ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInExpressCheckIn ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn = "expressCheckIn"
+	ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInKeyRetrieval   ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn = "keyRetrieval"
+	ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInLockBox        ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn = "lockBox"
+	ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInSmartLockCode  ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn = "smartLockCode"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn enum.
+func (e ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn) Valid() bool {
+	switch e {
+	case ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInAccessCode:
+		return true
+	case ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInExpressCheckIn:
+		return true
+	case ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInKeyRetrieval:
+		return true
+	case ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInLockBox:
+		return true
+	case ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckInSmartLockCode:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaCreatePropertyRequestPropertyLegalEntityType.
+const (
+	BUSINESS   ExpediaCreatePropertyRequestPropertyLegalEntityType = "BUSINESS"
+	INDIVIDUAL ExpediaCreatePropertyRequestPropertyLegalEntityType = "INDIVIDUAL"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaCreatePropertyRequestPropertyLegalEntityType enum.
+func (e ExpediaCreatePropertyRequestPropertyLegalEntityType) Valid() bool {
+	switch e {
+	case BUSINESS:
+		return true
+	case INDIVIDUAL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaCreatePropertyRequestPropertyParkingPer.
+const (
+	ExpediaCreatePropertyRequestPropertyParkingPerDay   ExpediaCreatePropertyRequestPropertyParkingPer = "day"
+	ExpediaCreatePropertyRequestPropertyParkingPerNight ExpediaCreatePropertyRequestPropertyParkingPer = "night"
+	ExpediaCreatePropertyRequestPropertyParkingPerStay  ExpediaCreatePropertyRequestPropertyParkingPer = "stay"
+	ExpediaCreatePropertyRequestPropertyParkingPerWeek  ExpediaCreatePropertyRequestPropertyParkingPer = "week"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaCreatePropertyRequestPropertyParkingPer enum.
+func (e ExpediaCreatePropertyRequestPropertyParkingPer) Valid() bool {
+	switch e {
+	case ExpediaCreatePropertyRequestPropertyParkingPerDay:
+		return true
+	case ExpediaCreatePropertyRequestPropertyParkingPerNight:
+		return true
+	case ExpediaCreatePropertyRequestPropertyParkingPerStay:
+		return true
+	case ExpediaCreatePropertyRequestPropertyParkingPerWeek:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaCreatePropertyRequestPropertyPaymentMethodsCards.
+const (
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsAmericanExpress ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "americanExpress"
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsCarteBlanche    ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "carteBlanche"
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsDebit           ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "debit"
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsDinersClub      ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "dinersClub"
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsDiscover        ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "discover"
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsJcb             ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "jcb"
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsMastercard      ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "mastercard"
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsUnionPay        ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "unionPay"
+	ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsVisa            ExpediaCreatePropertyRequestPropertyPaymentMethodsCards = "visa"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaCreatePropertyRequestPropertyPaymentMethodsCards enum.
+func (e ExpediaCreatePropertyRequestPropertyPaymentMethodsCards) Valid() bool {
+	switch e {
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsAmericanExpress:
+		return true
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsCarteBlanche:
+		return true
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsDebit:
+		return true
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsDinersClub:
+		return true
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsDiscover:
+		return true
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsJcb:
+		return true
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsMastercard:
+		return true
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsUnionPay:
+		return true
+	case ExpediaCreatePropertyRequestPropertyPaymentMethodsCardsVisa:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaCreatePropertyRequestPropertyPropertyType.
+const (
+	Aparthotel ExpediaCreatePropertyRequestPropertyPropertyType = "aparthotel"
+	Apartment  ExpediaCreatePropertyRequestPropertyPropertyType = "apartment"
+	Condo      ExpediaCreatePropertyRequestPropertyPropertyType = "condo"
+	Hotel      ExpediaCreatePropertyRequestPropertyPropertyType = "hotel"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaCreatePropertyRequestPropertyPropertyType enum.
+func (e ExpediaCreatePropertyRequestPropertyPropertyType) Valid() bool {
+	switch e {
+	case Aparthotel:
+		return true
+	case Apartment:
+		return true
+	case Condo:
+		return true
+	case Hotel:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaJobStatus.
+const (
+	ExpediaJobStatusFailed    ExpediaJobStatus = "failed"
+	ExpediaJobStatusRunning   ExpediaJobStatus = "running"
+	ExpediaJobStatusSucceeded ExpediaJobStatus = "succeeded"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaJobStatus enum.
+func (e ExpediaJobStatus) Valid() bool {
+	switch e {
+	case ExpediaJobStatusFailed:
+		return true
+	case ExpediaJobStatusRunning:
+		return true
+	case ExpediaJobStatusSucceeded:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours.
+const (
+	ExpediaPropertyUpdateCancellationPolicyFreeCancellationHoursN24 ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours = 24
+	ExpediaPropertyUpdateCancellationPolicyFreeCancellationHoursN48 ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours = 48
+	ExpediaPropertyUpdateCancellationPolicyFreeCancellationHoursN72 ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours = 72
+)
+
+// Valid indicates whether the value is a known member of the ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours enum.
+func (e ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours) Valid() bool {
+	switch e {
+	case ExpediaPropertyUpdateCancellationPolicyFreeCancellationHoursN24:
+		return true
+	case ExpediaPropertyUpdateCancellationPolicyFreeCancellationHoursN48:
+		return true
+	case ExpediaPropertyUpdateCancellationPolicyFreeCancellationHoursN72:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaPropertyUpdateCheckInOutSelfCheckIn.
+const (
+	ExpediaPropertyUpdateCheckInOutSelfCheckInAccessCode     ExpediaPropertyUpdateCheckInOutSelfCheckIn = "accessCode"
+	ExpediaPropertyUpdateCheckInOutSelfCheckInExpressCheckIn ExpediaPropertyUpdateCheckInOutSelfCheckIn = "expressCheckIn"
+	ExpediaPropertyUpdateCheckInOutSelfCheckInKeyRetrieval   ExpediaPropertyUpdateCheckInOutSelfCheckIn = "keyRetrieval"
+	ExpediaPropertyUpdateCheckInOutSelfCheckInLockBox        ExpediaPropertyUpdateCheckInOutSelfCheckIn = "lockBox"
+	ExpediaPropertyUpdateCheckInOutSelfCheckInSmartLockCode  ExpediaPropertyUpdateCheckInOutSelfCheckIn = "smartLockCode"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaPropertyUpdateCheckInOutSelfCheckIn enum.
+func (e ExpediaPropertyUpdateCheckInOutSelfCheckIn) Valid() bool {
+	switch e {
+	case ExpediaPropertyUpdateCheckInOutSelfCheckInAccessCode:
+		return true
+	case ExpediaPropertyUpdateCheckInOutSelfCheckInExpressCheckIn:
+		return true
+	case ExpediaPropertyUpdateCheckInOutSelfCheckInKeyRetrieval:
+		return true
+	case ExpediaPropertyUpdateCheckInOutSelfCheckInLockBox:
+		return true
+	case ExpediaPropertyUpdateCheckInOutSelfCheckInSmartLockCode:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaPropertyUpdateParkingPer.
+const (
+	ExpediaPropertyUpdateParkingPerDay   ExpediaPropertyUpdateParkingPer = "day"
+	ExpediaPropertyUpdateParkingPerNight ExpediaPropertyUpdateParkingPer = "night"
+	ExpediaPropertyUpdateParkingPerStay  ExpediaPropertyUpdateParkingPer = "stay"
+	ExpediaPropertyUpdateParkingPerWeek  ExpediaPropertyUpdateParkingPer = "week"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaPropertyUpdateParkingPer enum.
+func (e ExpediaPropertyUpdateParkingPer) Valid() bool {
+	switch e {
+	case ExpediaPropertyUpdateParkingPerDay:
+		return true
+	case ExpediaPropertyUpdateParkingPerNight:
+		return true
+	case ExpediaPropertyUpdateParkingPerStay:
+		return true
+	case ExpediaPropertyUpdateParkingPerWeek:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ExpediaPropertyUpdatePaymentMethodsCards.
+const (
+	ExpediaPropertyUpdatePaymentMethodsCardsAmericanExpress ExpediaPropertyUpdatePaymentMethodsCards = "americanExpress"
+	ExpediaPropertyUpdatePaymentMethodsCardsCarteBlanche    ExpediaPropertyUpdatePaymentMethodsCards = "carteBlanche"
+	ExpediaPropertyUpdatePaymentMethodsCardsDebit           ExpediaPropertyUpdatePaymentMethodsCards = "debit"
+	ExpediaPropertyUpdatePaymentMethodsCardsDinersClub      ExpediaPropertyUpdatePaymentMethodsCards = "dinersClub"
+	ExpediaPropertyUpdatePaymentMethodsCardsDiscover        ExpediaPropertyUpdatePaymentMethodsCards = "discover"
+	ExpediaPropertyUpdatePaymentMethodsCardsJcb             ExpediaPropertyUpdatePaymentMethodsCards = "jcb"
+	ExpediaPropertyUpdatePaymentMethodsCardsMastercard      ExpediaPropertyUpdatePaymentMethodsCards = "mastercard"
+	ExpediaPropertyUpdatePaymentMethodsCardsUnionPay        ExpediaPropertyUpdatePaymentMethodsCards = "unionPay"
+	ExpediaPropertyUpdatePaymentMethodsCardsVisa            ExpediaPropertyUpdatePaymentMethodsCards = "visa"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaPropertyUpdatePaymentMethodsCards enum.
+func (e ExpediaPropertyUpdatePaymentMethodsCards) Valid() bool {
+	switch e {
+	case ExpediaPropertyUpdatePaymentMethodsCardsAmericanExpress:
+		return true
+	case ExpediaPropertyUpdatePaymentMethodsCardsCarteBlanche:
+		return true
+	case ExpediaPropertyUpdatePaymentMethodsCardsDebit:
+		return true
+	case ExpediaPropertyUpdatePaymentMethodsCardsDinersClub:
+		return true
+	case ExpediaPropertyUpdatePaymentMethodsCardsDiscover:
+		return true
+	case ExpediaPropertyUpdatePaymentMethodsCardsJcb:
+		return true
+	case ExpediaPropertyUpdatePaymentMethodsCardsMastercard:
+		return true
+	case ExpediaPropertyUpdatePaymentMethodsCardsUnionPay:
+		return true
+	case ExpediaPropertyUpdatePaymentMethodsCardsVisa:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GroupHoldStatus.
 const (
 	GroupHoldStatusConfirmed GroupHoldStatus = "confirmed"
@@ -2841,19 +3129,19 @@ func (e ListingFeeAmountType) Valid() bool {
 
 // Defines values for ListingGenerateContentRequestStyle.
 const (
-	Concise      ListingGenerateContentRequestStyle = "concise"
-	Professional ListingGenerateContentRequestStyle = "professional"
-	Warm         ListingGenerateContentRequestStyle = "warm"
+	ListingGenerateContentRequestStyleConcise      ListingGenerateContentRequestStyle = "concise"
+	ListingGenerateContentRequestStyleProfessional ListingGenerateContentRequestStyle = "professional"
+	ListingGenerateContentRequestStyleWarm         ListingGenerateContentRequestStyle = "warm"
 )
 
 // Valid indicates whether the value is a known member of the ListingGenerateContentRequestStyle enum.
 func (e ListingGenerateContentRequestStyle) Valid() bool {
 	switch e {
-	case Concise:
+	case ListingGenerateContentRequestStyleConcise:
 		return true
-	case Professional:
+	case ListingGenerateContentRequestStyleProfessional:
 		return true
-	case Warm:
+	case ListingGenerateContentRequestStyleWarm:
 		return true
 	default:
 		return false
@@ -3963,16 +4251,16 @@ func (e PromotionInputChannel) Valid() bool {
 
 // Defines values for PromotionRulesLastMinuteUnit.
 const (
-	Day  PromotionRulesLastMinuteUnit = "day"
-	Hour PromotionRulesLastMinuteUnit = "hour"
+	PromotionRulesLastMinuteUnitDay  PromotionRulesLastMinuteUnit = "day"
+	PromotionRulesLastMinuteUnitHour PromotionRulesLastMinuteUnit = "hour"
 )
 
 // Valid indicates whether the value is a known member of the PromotionRulesLastMinuteUnit enum.
 func (e PromotionRulesLastMinuteUnit) Valid() bool {
 	switch e {
-	case Day:
+	case PromotionRulesLastMinuteUnitDay:
 		return true
-	case Hour:
+	case PromotionRulesLastMinuteUnitHour:
 		return true
 	default:
 		return false
@@ -6976,6 +7264,1098 @@ func (e BookingSetupJSONBodyAction) Valid() bool {
 	case BookingSetupJSONBodyActionSetContacts:
 		return true
 	case BookingSetupJSONBodyActionSetPolicies:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateExpediaAlteration202JSONResponseBodyStatus.
+const (
+	CreateExpediaAlteration202JSONResponseBodyStatusRunning CreateExpediaAlteration202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the CreateExpediaAlteration202JSONResponseBodyStatus enum.
+func (e CreateExpediaAlteration202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case CreateExpediaAlteration202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannel.
+const (
+	GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannelEmail GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannel = "email"
+	GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannelSms   GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannel = "sms"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannel enum.
+func (e GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannel) Valid() bool {
+	switch e {
+	case GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannelEmail:
+		return true
+	case GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannelSms:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKind.
+const (
+	GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKindMfa    GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKind = "mfa"
+	GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKindSignIn GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKind = "sign_in"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKind enum.
+func (e GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKind) Valid() bool {
+	switch e {
+	case GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKindMfa:
+		return true
+	case GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKindSignIn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaConnection200JSONResponseBodyDataAccountsStatus.
+const (
+	GetExpediaConnection200JSONResponseBodyDataAccountsStatusConnected         GetExpediaConnection200JSONResponseBodyDataAccountsStatus = "connected"
+	GetExpediaConnection200JSONResponseBodyDataAccountsStatusReconnectRequired GetExpediaConnection200JSONResponseBodyDataAccountsStatus = "reconnect_required"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaConnection200JSONResponseBodyDataAccountsStatus enum.
+func (e GetExpediaConnection200JSONResponseBodyDataAccountsStatus) Valid() bool {
+	switch e {
+	case GetExpediaConnection200JSONResponseBodyDataAccountsStatusConnected:
+		return true
+	case GetExpediaConnection200JSONResponseBodyDataAccountsStatusReconnectRequired:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaConnection200JSONResponseBodyDataStatus.
+const (
+	GetExpediaConnection200JSONResponseBodyDataStatusConnected         GetExpediaConnection200JSONResponseBodyDataStatus = "connected"
+	GetExpediaConnection200JSONResponseBodyDataStatusDisconnected      GetExpediaConnection200JSONResponseBodyDataStatus = "disconnected"
+	GetExpediaConnection200JSONResponseBodyDataStatusNeverConnected    GetExpediaConnection200JSONResponseBodyDataStatus = "never_connected"
+	GetExpediaConnection200JSONResponseBodyDataStatusReconnectRequired GetExpediaConnection200JSONResponseBodyDataStatus = "reconnect_required"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaConnection200JSONResponseBodyDataStatus enum.
+func (e GetExpediaConnection200JSONResponseBodyDataStatus) Valid() bool {
+	switch e {
+	case GetExpediaConnection200JSONResponseBodyDataStatusConnected:
+		return true
+	case GetExpediaConnection200JSONResponseBodyDataStatusDisconnected:
+		return true
+	case GetExpediaConnection200JSONResponseBodyDataStatusNeverConnected:
+		return true
+	case GetExpediaConnection200JSONResponseBodyDataStatusReconnectRequired:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingAmenities202JSONResponseBodyStatus.
+const (
+	GetExpediaListingAmenities202JSONResponseBodyStatusRunning GetExpediaListingAmenities202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingAmenities202JSONResponseBodyStatus enum.
+func (e GetExpediaListingAmenities202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingAmenities202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingAmenitiesJSONBodyScope.
+const (
+	UpdateExpediaListingAmenitiesJSONBodyScopeProperty UpdateExpediaListingAmenitiesJSONBodyScope = "property"
+	UpdateExpediaListingAmenitiesJSONBodyScopeRoom     UpdateExpediaListingAmenitiesJSONBodyScope = "room"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingAmenitiesJSONBodyScope enum.
+func (e UpdateExpediaListingAmenitiesJSONBodyScope) Valid() bool {
+	switch e {
+	case UpdateExpediaListingAmenitiesJSONBodyScopeProperty:
+		return true
+	case UpdateExpediaListingAmenitiesJSONBodyScopeRoom:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingAmenities202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingAmenities202JSONResponseBodyStatusRunning UpdateExpediaListingAmenities202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingAmenities202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingAmenities202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingAmenities202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingBookingSettings202JSONResponseBodyStatus.
+const (
+	GetExpediaListingBookingSettings202JSONResponseBodyStatusRunning GetExpediaListingBookingSettings202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingBookingSettings202JSONResponseBodyStatus enum.
+func (e GetExpediaListingBookingSettings202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingBookingSettings202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay.
+const (
+	NextDay UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay = "NextDay"
+	SameDay UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay = "SameDay"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay enum.
+func (e UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay) Valid() bool {
+	switch e {
+	case NextDay:
+		return true
+	case SameDay:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingBookingSettings202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingBookingSettings202JSONResponseBodyStatusRunning UpdateExpediaListingBookingSettings202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingBookingSettings202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingBookingSettings202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingBookingSettings202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListExpediaListingCancellationPolicies202JSONResponseBodyStatus.
+const (
+	ListExpediaListingCancellationPolicies202JSONResponseBodyStatusRunning ListExpediaListingCancellationPolicies202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ListExpediaListingCancellationPolicies202JSONResponseBodyStatus enum.
+func (e ListExpediaListingCancellationPolicies202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ListExpediaListingCancellationPolicies202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateExpediaListingCancellationPolicy202JSONResponseBodyStatus.
+const (
+	CreateExpediaListingCancellationPolicy202JSONResponseBodyStatusRunning CreateExpediaListingCancellationPolicy202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the CreateExpediaListingCancellationPolicy202JSONResponseBodyStatus enum.
+func (e CreateExpediaListingCancellationPolicy202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case CreateExpediaListingCancellationPolicy202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingCancellationPolicy202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingCancellationPolicy202JSONResponseBodyStatusRunning UpdateExpediaListingCancellationPolicy202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingCancellationPolicy202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingCancellationPolicy202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingCancellationPolicy202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingCheckinGuide202JSONResponseBodyStatus.
+const (
+	GetExpediaListingCheckinGuide202JSONResponseBodyStatusRunning GetExpediaListingCheckinGuide202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingCheckinGuide202JSONResponseBodyStatus enum.
+func (e GetExpediaListingCheckinGuide202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingCheckinGuide202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingCheckinGuide202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingCheckinGuide202JSONResponseBodyStatusRunning UpdateExpediaListingCheckinGuide202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingCheckinGuide202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingCheckinGuide202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingCheckinGuide202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingCheckoutGuide202JSONResponseBodyStatus.
+const (
+	GetExpediaListingCheckoutGuide202JSONResponseBodyStatusRunning GetExpediaListingCheckoutGuide202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingCheckoutGuide202JSONResponseBodyStatus enum.
+func (e GetExpediaListingCheckoutGuide202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingCheckoutGuide202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RemoveExpediaListingClosure202JSONResponseBodyStatus.
+const (
+	RemoveExpediaListingClosure202JSONResponseBodyStatusRunning RemoveExpediaListingClosure202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the RemoveExpediaListingClosure202JSONResponseBodyStatus enum.
+func (e RemoveExpediaListingClosure202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case RemoveExpediaListingClosure202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingClosures202JSONResponseBodyStatus.
+const (
+	GetExpediaListingClosures202JSONResponseBodyStatusRunning GetExpediaListingClosures202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingClosures202JSONResponseBodyStatus enum.
+func (e GetExpediaListingClosures202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingClosures202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateExpediaListingClosure202JSONResponseBodyStatus.
+const (
+	CreateExpediaListingClosure202JSONResponseBodyStatusRunning CreateExpediaListingClosure202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the CreateExpediaListingClosure202JSONResponseBodyStatus enum.
+func (e CreateExpediaListingClosure202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case CreateExpediaListingClosure202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingConnectivity202JSONResponseBodyStatus.
+const (
+	GetExpediaListingConnectivity202JSONResponseBodyStatusRunning GetExpediaListingConnectivity202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingConnectivity202JSONResponseBodyStatus enum.
+func (e GetExpediaListingConnectivity202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingConnectivity202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingContent202JSONResponseBodyStatus.
+const (
+	GetExpediaListingContent202JSONResponseBodyStatusRunning GetExpediaListingContent202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingContent202JSONResponseBodyStatus enum.
+func (e GetExpediaListingContent202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingContent202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingDescriptions202JSONResponseBodyStatus.
+const (
+	GetExpediaListingDescriptions202JSONResponseBodyStatusRunning GetExpediaListingDescriptions202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingDescriptions202JSONResponseBodyStatus enum.
+func (e GetExpediaListingDescriptions202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingDescriptions202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingDescriptions202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingDescriptions202JSONResponseBodyStatusRunning UpdateExpediaListingDescriptions202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingDescriptions202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingDescriptions202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingDescriptions202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingDetails202JSONResponseBodyStatus.
+const (
+	GetExpediaListingDetails202JSONResponseBodyStatusRunning GetExpediaListingDetails202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingDetails202JSONResponseBodyStatus enum.
+func (e GetExpediaListingDetails202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingDetails202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestExpediaListingDetailsChangeJSONBodyKind.
+const (
+	RequestExpediaListingDetailsChangeJSONBodyKindName  RequestExpediaListingDetailsChangeJSONBodyKind = "name"
+	RequestExpediaListingDetailsChangeJSONBodyKindPhone RequestExpediaListingDetailsChangeJSONBodyKind = "phone"
+)
+
+// Valid indicates whether the value is a known member of the RequestExpediaListingDetailsChangeJSONBodyKind enum.
+func (e RequestExpediaListingDetailsChangeJSONBodyKind) Valid() bool {
+	switch e {
+	case RequestExpediaListingDetailsChangeJSONBodyKindName:
+		return true
+	case RequestExpediaListingDetailsChangeJSONBodyKindPhone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestExpediaListingDetailsChange202JSONResponseBodyStatus.
+const (
+	RequestExpediaListingDetailsChange202JSONResponseBodyStatusRunning RequestExpediaListingDetailsChange202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the RequestExpediaListingDetailsChange202JSONResponseBodyStatus enum.
+func (e RequestExpediaListingDetailsChange202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case RequestExpediaListingDetailsChange202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingFees202JSONResponseBodyStatus.
+const (
+	GetExpediaListingFees202JSONResponseBodyStatusRunning GetExpediaListingFees202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingFees202JSONResponseBodyStatus enum.
+func (e GetExpediaListingFees202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingFees202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingFees202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingFees202JSONResponseBodyStatusRunning UpdateExpediaListingFees202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingFees202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingFees202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingFees202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingHouseRules202JSONResponseBodyStatus.
+const (
+	GetExpediaListingHouseRules202JSONResponseBodyStatusRunning GetExpediaListingHouseRules202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingHouseRules202JSONResponseBodyStatus enum.
+func (e GetExpediaListingHouseRules202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingHouseRules202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingHouseRules202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingHouseRules202JSONResponseBodyStatusRunning UpdateExpediaListingHouseRules202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingHouseRules202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingHouseRules202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingHouseRules202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingLocation202JSONResponseBodyStatus.
+const (
+	GetExpediaListingLocation202JSONResponseBodyStatusRunning GetExpediaListingLocation202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingLocation202JSONResponseBodyStatus enum.
+func (e GetExpediaListingLocation202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingLocation202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestExpediaListingLocationChange202JSONResponseBodyStatus.
+const (
+	RequestExpediaListingLocationChange202JSONResponseBodyStatusRunning RequestExpediaListingLocationChange202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the RequestExpediaListingLocationChange202JSONResponseBodyStatus enum.
+func (e RequestExpediaListingLocationChange202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case RequestExpediaListingLocationChange202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingPaymentTerms202JSONResponseBodyStatus.
+const (
+	GetExpediaListingPaymentTerms202JSONResponseBodyStatusRunning GetExpediaListingPaymentTerms202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingPaymentTerms202JSONResponseBodyStatus enum.
+func (e GetExpediaListingPaymentTerms202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingPaymentTerms202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingPaymentTerms202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingPaymentTerms202JSONResponseBodyStatusRunning UpdateExpediaListingPaymentTerms202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingPaymentTerms202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingPaymentTerms202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingPaymentTerms202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingPermits202JSONResponseBodyStatus.
+const (
+	GetExpediaListingPermits202JSONResponseBodyStatusRunning GetExpediaListingPermits202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingPermits202JSONResponseBodyStatus enum.
+func (e GetExpediaListingPermits202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingPermits202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingPermits202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingPermits202JSONResponseBodyStatusRunning UpdateExpediaListingPermits202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingPermits202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingPermits202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingPermits202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteExpediaListingPhotos202JSONResponseBodyStatus.
+const (
+	DeleteExpediaListingPhotos202JSONResponseBodyStatusRunning DeleteExpediaListingPhotos202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the DeleteExpediaListingPhotos202JSONResponseBodyStatus enum.
+func (e DeleteExpediaListingPhotos202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case DeleteExpediaListingPhotos202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListExpediaListingPhotos202JSONResponseBodyStatus.
+const (
+	ListExpediaListingPhotos202JSONResponseBodyStatusRunning ListExpediaListingPhotos202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ListExpediaListingPhotos202JSONResponseBodyStatus enum.
+func (e ListExpediaListingPhotos202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ListExpediaListingPhotos202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingPhoto202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingPhoto202JSONResponseBodyStatusRunning UpdateExpediaListingPhoto202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingPhoto202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingPhoto202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingPhoto202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AddExpediaListingPhotos202JSONResponseBodyStatus.
+const (
+	AddExpediaListingPhotos202JSONResponseBodyStatusRunning AddExpediaListingPhotos202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the AddExpediaListingPhotos202JSONResponseBodyStatus enum.
+func (e AddExpediaListingPhotos202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case AddExpediaListingPhotos202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetExpediaListingCoverPhoto202JSONResponseBodyStatus.
+const (
+	SetExpediaListingCoverPhoto202JSONResponseBodyStatusRunning SetExpediaListingCoverPhoto202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SetExpediaListingCoverPhoto202JSONResponseBodyStatus enum.
+func (e SetExpediaListingCoverPhoto202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case SetExpediaListingCoverPhoto202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReorderExpediaListingPhotos202JSONResponseBodyStatus.
+const (
+	ReorderExpediaListingPhotos202JSONResponseBodyStatusRunning ReorderExpediaListingPhotos202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ReorderExpediaListingPhotos202JSONResponseBodyStatus enum.
+func (e ReorderExpediaListingPhotos202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ReorderExpediaListingPhotos202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingPointsOfInterest202JSONResponseBodyStatus.
+const (
+	GetExpediaListingPointsOfInterest202JSONResponseBodyStatusRunning GetExpediaListingPointsOfInterest202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingPointsOfInterest202JSONResponseBodyStatus enum.
+func (e GetExpediaListingPointsOfInterest202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingPointsOfInterest202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatusRunning UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingQuality202JSONResponseBodyStatus.
+const (
+	GetExpediaListingQuality202JSONResponseBodyStatusRunning GetExpediaListingQuality202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingQuality202JSONResponseBodyStatus enum.
+func (e GetExpediaListingQuality202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingQuality202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingRateInsights202JSONResponseBodyStatus.
+const (
+	GetExpediaListingRateInsights202JSONResponseBodyStatusRunning GetExpediaListingRateInsights202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingRateInsights202JSONResponseBodyStatus enum.
+func (e GetExpediaListingRateInsights202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingRateInsights202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListExpediaListingRatePlans202JSONResponseBodyStatus.
+const (
+	ListExpediaListingRatePlans202JSONResponseBodyStatusRunning ListExpediaListingRatePlans202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ListExpediaListingRatePlans202JSONResponseBodyStatus enum.
+func (e ListExpediaListingRatePlans202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ListExpediaListingRatePlans202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateExpediaListingRatePlan202JSONResponseBodyStatus.
+const (
+	CreateExpediaListingRatePlan202JSONResponseBodyStatusRunning CreateExpediaListingRatePlan202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the CreateExpediaListingRatePlan202JSONResponseBodyStatus enum.
+func (e CreateExpediaListingRatePlan202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case CreateExpediaListingRatePlan202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BulkUpdateExpediaListingRates202JSONResponseBodyStatus.
+const (
+	BulkUpdateExpediaListingRates202JSONResponseBodyStatusRunning BulkUpdateExpediaListingRates202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the BulkUpdateExpediaListingRates202JSONResponseBodyStatus enum.
+func (e BulkUpdateExpediaListingRates202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case BulkUpdateExpediaListingRates202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteExpediaListingRatePlan202JSONResponseBodyStatus.
+const (
+	DeleteExpediaListingRatePlan202JSONResponseBodyStatusRunning DeleteExpediaListingRatePlan202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the DeleteExpediaListingRatePlan202JSONResponseBodyStatus enum.
+func (e DeleteExpediaListingRatePlan202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case DeleteExpediaListingRatePlan202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingRatePlan202JSONResponseBodyStatus.
+const (
+	GetExpediaListingRatePlan202JSONResponseBodyStatusRunning GetExpediaListingRatePlan202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingRatePlan202JSONResponseBodyStatus enum.
+func (e GetExpediaListingRatePlan202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingRatePlan202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingRatePlan202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingRatePlan202JSONResponseBodyStatusRunning UpdateExpediaListingRatePlan202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingRatePlan202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingRatePlan202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingRatePlan202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetExpediaListingRatePlanStatus202JSONResponseBodyStatus.
+const (
+	SetExpediaListingRatePlanStatus202JSONResponseBodyStatusRunning SetExpediaListingRatePlanStatus202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SetExpediaListingRatePlanStatus202JSONResponseBodyStatus enum.
+func (e SetExpediaListingRatePlanStatus202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case SetExpediaListingRatePlanStatus202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteExpediaListingRoom202JSONResponseBodyStatus.
+const (
+	DeleteExpediaListingRoom202JSONResponseBodyStatusRunning DeleteExpediaListingRoom202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the DeleteExpediaListingRoom202JSONResponseBodyStatus enum.
+func (e DeleteExpediaListingRoom202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case DeleteExpediaListingRoom202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaListingRoom202JSONResponseBodyStatus.
+const (
+	GetExpediaListingRoom202JSONResponseBodyStatusRunning GetExpediaListingRoom202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingRoom202JSONResponseBodyStatus enum.
+func (e GetExpediaListingRoom202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaListingRoom202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingRoom202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingRoom202JSONResponseBodyStatusRunning UpdateExpediaListingRoom202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingRoom202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingRoom202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingRoom202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteExpediaListingVideo202JSONResponseBodyStatus.
+const (
+	DeleteExpediaListingVideo202JSONResponseBodyStatusRunning DeleteExpediaListingVideo202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the DeleteExpediaListingVideo202JSONResponseBodyStatus enum.
+func (e DeleteExpediaListingVideo202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case DeleteExpediaListingVideo202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListExpediaListingVideos202JSONResponseBodyStatus.
+const (
+	ListExpediaListingVideos202JSONResponseBodyStatusRunning ListExpediaListingVideos202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ListExpediaListingVideos202JSONResponseBodyStatus enum.
+func (e ListExpediaListingVideos202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ListExpediaListingVideos202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AddExpediaListingVideo202JSONResponseBodyStatus.
+const (
+	AddExpediaListingVideo202JSONResponseBodyStatusRunning AddExpediaListingVideo202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the AddExpediaListingVideo202JSONResponseBodyStatus enum.
+func (e AddExpediaListingVideo202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case AddExpediaListingVideo202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetExpediaPropertyOffline202JSONResponseBodyStatus.
+const (
+	SetExpediaPropertyOffline202JSONResponseBodyStatusRunning SetExpediaPropertyOffline202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SetExpediaPropertyOffline202JSONResponseBodyStatus enum.
+func (e SetExpediaPropertyOffline202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case SetExpediaPropertyOffline202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetExpediaPropertyOnline202JSONResponseBodyStatus.
+const (
+	SetExpediaPropertyOnline202JSONResponseBodyStatusRunning SetExpediaPropertyOnline202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SetExpediaPropertyOnline202JSONResponseBodyStatus enum.
+func (e SetExpediaPropertyOnline202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case SetExpediaPropertyOnline202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaReservation202JSONResponseBodyStatus.
+const (
+	GetExpediaReservation202JSONResponseBodyStatusRunning GetExpediaReservation202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaReservation202JSONResponseBodyStatus enum.
+func (e GetExpediaReservation202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaReservation202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActOnExpediaReservationJSONBodyAction.
+const (
+	ActOnExpediaReservationJSONBodyActionAccept               ActOnExpediaReservationJSONBodyAction = "accept"
+	ActOnExpediaReservationJSONBodyActionCancel               ActOnExpediaReservationJSONBodyAction = "cancel"
+	ActOnExpediaReservationJSONBodyActionCancelPayment        ActOnExpediaReservationJSONBodyAction = "cancel_payment"
+	ActOnExpediaReservationJSONBodyActionCharge               ActOnExpediaReservationJSONBodyAction = "charge"
+	ActOnExpediaReservationJSONBodyActionConfirm              ActOnExpediaReservationJSONBodyAction = "confirm"
+	ActOnExpediaReservationJSONBodyActionDecline              ActOnExpediaReservationJSONBodyAction = "decline"
+	ActOnExpediaReservationJSONBodyActionMarkCancelled        ActOnExpediaReservationJSONBodyAction = "mark_cancelled"
+	ActOnExpediaReservationJSONBodyActionNoShow               ActOnExpediaReservationJSONBodyAction = "no_show"
+	ActOnExpediaReservationJSONBodyActionRefund               ActOnExpediaReservationJSONBodyAction = "refund"
+	ActOnExpediaReservationJSONBodyActionResendPaymentRequest ActOnExpediaReservationJSONBodyAction = "resend_payment_request"
+	ActOnExpediaReservationJSONBodyActionVrCancel             ActOnExpediaReservationJSONBodyAction = "vr_cancel"
+)
+
+// Valid indicates whether the value is a known member of the ActOnExpediaReservationJSONBodyAction enum.
+func (e ActOnExpediaReservationJSONBodyAction) Valid() bool {
+	switch e {
+	case ActOnExpediaReservationJSONBodyActionAccept:
+		return true
+	case ActOnExpediaReservationJSONBodyActionCancel:
+		return true
+	case ActOnExpediaReservationJSONBodyActionCancelPayment:
+		return true
+	case ActOnExpediaReservationJSONBodyActionCharge:
+		return true
+	case ActOnExpediaReservationJSONBodyActionConfirm:
+		return true
+	case ActOnExpediaReservationJSONBodyActionDecline:
+		return true
+	case ActOnExpediaReservationJSONBodyActionMarkCancelled:
+		return true
+	case ActOnExpediaReservationJSONBodyActionNoShow:
+		return true
+	case ActOnExpediaReservationJSONBodyActionRefund:
+		return true
+	case ActOnExpediaReservationJSONBodyActionResendPaymentRequest:
+		return true
+	case ActOnExpediaReservationJSONBodyActionVrCancel:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ActOnExpediaReservation202JSONResponseBodyStatus.
+const (
+	ActOnExpediaReservation202JSONResponseBodyStatusRunning ActOnExpediaReservation202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ActOnExpediaReservation202JSONResponseBodyStatus enum.
+func (e ActOnExpediaReservation202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ActOnExpediaReservation202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaReservationAccessInstructions202JSONResponseBodyStatus.
+const (
+	GetExpediaReservationAccessInstructions202JSONResponseBodyStatusRunning GetExpediaReservationAccessInstructions202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaReservationAccessInstructions202JSONResponseBodyStatus enum.
+func (e GetExpediaReservationAccessInstructions202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaReservationAccessInstructions202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetExpediaReservationAccessInstructions202JSONResponseBodyStatus.
+const (
+	SetExpediaReservationAccessInstructions202JSONResponseBodyStatusRunning SetExpediaReservationAccessInstructions202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SetExpediaReservationAccessInstructions202JSONResponseBodyStatus enum.
+func (e SetExpediaReservationAccessInstructions202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case SetExpediaReservationAccessInstructions202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RequestExpediaReview202JSONResponseBodyStatus.
+const (
+	RequestExpediaReview202JSONResponseBodyStatusRunning RequestExpediaReview202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the RequestExpediaReview202JSONResponseBodyStatus enum.
+func (e RequestExpediaReview202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case RequestExpediaReview202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListExpediaTransactions202JSONResponseBodyStatus.
+const (
+	ListExpediaTransactions202JSONResponseBodyStatusRunning ListExpediaTransactions202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ListExpediaTransactions202JSONResponseBodyStatus enum.
+func (e ListExpediaTransactions202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ListExpediaTransactions202JSONResponseBodyStatusRunning:
 		return true
 	default:
 		return false
@@ -10459,6 +11839,105 @@ func (e CreateConnectSessionJSONBodyScope) Valid() bool {
 	}
 }
 
+// Defines values for StartExpediaLogin201JSONResponseBodyStatus.
+const (
+	StartExpediaLogin201JSONResponseBodyStatusActive      StartExpediaLogin201JSONResponseBodyStatus = "active"
+	StartExpediaLogin201JSONResponseBodyStatusAwaitingOtp StartExpediaLogin201JSONResponseBodyStatus = "awaiting_otp"
+	StartExpediaLogin201JSONResponseBodyStatusConnecting  StartExpediaLogin201JSONResponseBodyStatus = "connecting"
+	StartExpediaLogin201JSONResponseBodyStatusError       StartExpediaLogin201JSONResponseBodyStatus = "error"
+)
+
+// Valid indicates whether the value is a known member of the StartExpediaLogin201JSONResponseBodyStatus enum.
+func (e StartExpediaLogin201JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case StartExpediaLogin201JSONResponseBodyStatusActive:
+		return true
+	case StartExpediaLogin201JSONResponseBodyStatusAwaitingOtp:
+		return true
+	case StartExpediaLogin201JSONResponseBodyStatusConnecting:
+		return true
+	case StartExpediaLogin201JSONResponseBodyStatusError:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaLoginStatus200JSONResponseBodyCodeChannel.
+const (
+	GetExpediaLoginStatus200JSONResponseBodyCodeChannelEmail GetExpediaLoginStatus200JSONResponseBodyCodeChannel = "email"
+	GetExpediaLoginStatus200JSONResponseBodyCodeChannelSms   GetExpediaLoginStatus200JSONResponseBodyCodeChannel = "sms"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaLoginStatus200JSONResponseBodyCodeChannel enum.
+func (e GetExpediaLoginStatus200JSONResponseBodyCodeChannel) Valid() bool {
+	switch e {
+	case GetExpediaLoginStatus200JSONResponseBodyCodeChannelEmail:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyCodeChannelSms:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaLoginStatus200JSONResponseBodyCodeKind.
+const (
+	GetExpediaLoginStatus200JSONResponseBodyCodeKindMfa    GetExpediaLoginStatus200JSONResponseBodyCodeKind = "mfa"
+	GetExpediaLoginStatus200JSONResponseBodyCodeKindSignIn GetExpediaLoginStatus200JSONResponseBodyCodeKind = "sign_in"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaLoginStatus200JSONResponseBodyCodeKind enum.
+func (e GetExpediaLoginStatus200JSONResponseBodyCodeKind) Valid() bool {
+	switch e {
+	case GetExpediaLoginStatus200JSONResponseBodyCodeKindMfa:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyCodeKindSignIn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetExpediaLoginStatus200JSONResponseBodyStatus.
+const (
+	GetExpediaLoginStatus200JSONResponseBodyStatusActive             GetExpediaLoginStatus200JSONResponseBodyStatus = "active"
+	GetExpediaLoginStatus200JSONResponseBodyStatusAwaitingMfa        GetExpediaLoginStatus200JSONResponseBodyStatus = "awaiting_mfa"
+	GetExpediaLoginStatus200JSONResponseBodyStatusAwaitingOtp        GetExpediaLoginStatus200JSONResponseBodyStatus = "awaiting_otp"
+	GetExpediaLoginStatus200JSONResponseBodyStatusAwaitingOtpExpired GetExpediaLoginStatus200JSONResponseBodyStatus = "awaiting_otp_expired"
+	GetExpediaLoginStatus200JSONResponseBodyStatusConnecting         GetExpediaLoginStatus200JSONResponseBodyStatus = "connecting"
+	GetExpediaLoginStatus200JSONResponseBodyStatusError              GetExpediaLoginStatus200JSONResponseBodyStatus = "error"
+	GetExpediaLoginStatus200JSONResponseBodyStatusExpired            GetExpediaLoginStatus200JSONResponseBodyStatus = "expired"
+	GetExpediaLoginStatus200JSONResponseBodyStatusMfaSetupRequired   GetExpediaLoginStatus200JSONResponseBodyStatus = "mfa_setup_required"
+	GetExpediaLoginStatus200JSONResponseBodyStatusPending            GetExpediaLoginStatus200JSONResponseBodyStatus = "pending"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaLoginStatus200JSONResponseBodyStatus enum.
+func (e GetExpediaLoginStatus200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetExpediaLoginStatus200JSONResponseBodyStatusActive:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyStatusAwaitingMfa:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyStatusAwaitingOtp:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyStatusAwaitingOtpExpired:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyStatusConnecting:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyStatusError:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyStatusExpired:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyStatusMfaSetupRequired:
+		return true
+	case GetExpediaLoginStatus200JSONResponseBodyStatusPending:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SubmitMewsCredentialsJSONBodyCredentialsEnvironment.
 const (
 	Demo       SubmitMewsCredentialsJSONBodyCredentialsEnvironment = "demo"
@@ -10824,6 +12303,7 @@ const (
 	ListConversationsParamsPlatformAirbnb  ListConversationsParamsPlatform = "airbnb"
 	ListConversationsParamsPlatformBooking ListConversationsParamsPlatform = "booking"
 	ListConversationsParamsPlatformEmail   ListConversationsParamsPlatform = "email"
+	ListConversationsParamsPlatformExpedia ListConversationsParamsPlatform = "expedia"
 	ListConversationsParamsPlatformVrbo    ListConversationsParamsPlatform = "vrbo"
 	ListConversationsParamsPlatformWebsite ListConversationsParamsPlatform = "website"
 )
@@ -10836,6 +12316,8 @@ func (e ListConversationsParamsPlatform) Valid() bool {
 	case ListConversationsParamsPlatformBooking:
 		return true
 	case ListConversationsParamsPlatformEmail:
+		return true
+	case ListConversationsParamsPlatformExpedia:
 		return true
 	case ListConversationsParamsPlatformVrbo:
 		return true
@@ -11354,6 +12836,7 @@ func (e GetListingIcal200JSONResponseBodyVrboStatus) Valid() bool {
 const (
 	SetListingMarkupJSONBodyChannelAirbnb  SetListingMarkupJSONBodyChannel = "airbnb"
 	SetListingMarkupJSONBodyChannelBooking SetListingMarkupJSONBodyChannel = "booking"
+	SetListingMarkupJSONBodyChannelExpedia SetListingMarkupJSONBodyChannel = "expedia"
 	SetListingMarkupJSONBodyChannelVrbo    SetListingMarkupJSONBodyChannel = "vrbo"
 )
 
@@ -11364,7 +12847,63 @@ func (e SetListingMarkupJSONBodyChannel) Valid() bool {
 		return true
 	case SetListingMarkupJSONBodyChannelBooking:
 		return true
+	case SetListingMarkupJSONBodyChannelExpedia:
+		return true
 	case SetListingMarkupJSONBodyChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublishListingExpediaJSONBodyCancellationPolicyWindow0.
+const (
+	PublishListingExpediaJSONBodyCancellationPolicyWindow0N24 PublishListingExpediaJSONBodyCancellationPolicyWindow0 = 24
+	PublishListingExpediaJSONBodyCancellationPolicyWindow0N48 PublishListingExpediaJSONBodyCancellationPolicyWindow0 = 48
+	PublishListingExpediaJSONBodyCancellationPolicyWindow0N72 PublishListingExpediaJSONBodyCancellationPolicyWindow0 = 72
+)
+
+// Valid indicates whether the value is a known member of the PublishListingExpediaJSONBodyCancellationPolicyWindow0 enum.
+func (e PublishListingExpediaJSONBodyCancellationPolicyWindow0) Valid() bool {
+	switch e {
+	case PublishListingExpediaJSONBodyCancellationPolicyWindow0N24:
+		return true
+	case PublishListingExpediaJSONBodyCancellationPolicyWindow0N48:
+		return true
+	case PublishListingExpediaJSONBodyCancellationPolicyWindow0N72:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublishListingExpediaJSONBodyCancellationPolicyWindow1.
+const (
+	Nonrefundable PublishListingExpediaJSONBodyCancellationPolicyWindow1 = "nonrefundable"
+)
+
+// Valid indicates whether the value is a known member of the PublishListingExpediaJSONBodyCancellationPolicyWindow1 enum.
+func (e PublishListingExpediaJSONBodyCancellationPolicyWindow1) Valid() bool {
+	switch e {
+	case Nonrefundable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublishListingExpediaJSONBodyHostType.
+const (
+	PublishListingExpediaJSONBodyHostTypePrivate      PublishListingExpediaJSONBodyHostType = "private"
+	PublishListingExpediaJSONBodyHostTypeProfessional PublishListingExpediaJSONBodyHostType = "professional"
+)
+
+// Valid indicates whether the value is a known member of the PublishListingExpediaJSONBodyHostType enum.
+func (e PublishListingExpediaJSONBodyHostType) Valid() bool {
+	switch e {
+	case PublishListingExpediaJSONBodyHostTypePrivate:
+		return true
+	case PublishListingExpediaJSONBodyHostTypeProfessional:
 		return true
 	default:
 		return false
@@ -12107,6 +13646,7 @@ func (e DeclineReservationRequest200JSONResponseBodyStatus) Valid() bool {
 const (
 	ListReviewsParamsPlatformAirbnb  ListReviewsParamsPlatform = "airbnb"
 	ListReviewsParamsPlatformBooking ListReviewsParamsPlatform = "booking"
+	ListReviewsParamsPlatformExpedia ListReviewsParamsPlatform = "expedia"
 	ListReviewsParamsPlatformVrbo    ListReviewsParamsPlatform = "vrbo"
 )
 
@@ -12116,6 +13656,8 @@ func (e ListReviewsParamsPlatform) Valid() bool {
 	case ListReviewsParamsPlatformAirbnb:
 		return true
 	case ListReviewsParamsPlatformBooking:
+		return true
+	case ListReviewsParamsPlatformExpedia:
 		return true
 	case ListReviewsParamsPlatformVrbo:
 		return true
@@ -16771,6 +18313,291 @@ type Error struct {
 
 // ErrorErrorUpgradePlan Example: starter
 type ErrorErrorUpgradePlan string
+
+// ExpediaCreatePropertyRequest defines model for ExpediaCreatePropertyRequest.
+type ExpediaCreatePropertyRequest struct {
+	// ConnectionId The Expedia connection to create it under. Optional when the workspace has one.
+	//
+	// Example: expedia:12
+	ConnectionId *string `json:"connectionId,omitempty"`
+	Property     struct {
+		Address struct {
+			City string `json:"city"`
+
+			// Country ISO 3166-1 alpha-2, e.g. `CA`.
+			Country    string  `json:"country"`
+			Line1      string  `json:"line1"`
+			PostalCode *string `json:"postalCode,omitempty"`
+
+			// Province State or province code, e.g. `BC`.
+			Province *string `json:"province,omitempty"`
+		} `json:"address"`
+
+		// CancellationPolicy `{ freeCancellationHours: 24 | 48 | 72 }` (after that, the first night is charged) or `{ nonRefundable: true }`.
+		CancellationPolicy *struct {
+			FreeCancellationHours *ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours `json:"freeCancellationHours,omitempty"`
+			NonRefundable         *bool                                                                        `json:"nonRefundable,omitempty"`
+		} `json:"cancellationPolicy,omitempty"`
+		CheckInOut *struct {
+			// CheckInFrom Example: 16:00
+			CheckInFrom *string `json:"checkInFrom,omitempty"`
+
+			// CheckInUntil Omit or null for no end time.
+			//
+			// Example: 23:00
+			CheckInUntil *string `json:"checkInUntil,omitempty"`
+
+			// CheckOutBy Example: 11:00
+			CheckOutBy *string `json:"checkOutBy,omitempty"`
+			FrontDesk  *bool   `json:"frontDesk,omitempty"`
+
+			// MinimumAge Example: 25
+			MinimumAge  *int                                                       `json:"minimumAge,omitempty"`
+			SelfCheckIn *ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn `json:"selfCheckIn,omitempty"`
+		} `json:"checkInOut,omitempty"`
+
+		// CloseInventory Keep every night closed until sync is turned on, so nothing sells before the units are mapped.
+		CloseInventory *bool `json:"closeInventory,omitempty"`
+
+		// Currency Example: CAD
+		Currency  string    `json:"currency"`
+		Languages *[]string `json:"languages,omitempty"`
+
+		// LegalEntity Who signs Expedia's contract.
+		LegalEntity struct {
+			Name string                                              `json:"name"`
+			Type ExpediaCreatePropertyRequestPropertyLegalEntityType `json:"type"`
+		} `json:"legalEntity"`
+
+		// Name Example: Sable Ridge Resort
+		Name    string `json:"name"`
+		Parking *struct {
+			Available *bool                                           `json:"available,omitempty"`
+			Covered   *bool                                           `json:"covered,omitempty"`
+			Per       *ExpediaCreatePropertyRequestPropertyParkingPer `json:"per,omitempty"`
+
+			// Price Omit for free parking.
+			Price *float32 `json:"price,omitempty"`
+		} `json:"parking,omitempty"`
+
+		// PaymentMethods Cards the property accepts at the property (for stays it collects itself).
+		PaymentMethods *struct {
+			Cards *[]ExpediaCreatePropertyRequestPropertyPaymentMethodsCards `json:"cards,omitempty"`
+			Cash  *bool                                                      `json:"cash,omitempty"`
+		} `json:"paymentMethods,omitempty"`
+		Photos *[]struct {
+			// RoomTypeIndex Attach to this entry of `roomTypes`; omit for property photos.
+			RoomTypeIndex *int   `json:"roomTypeIndex,omitempty"`
+			Url           string `json:"url"`
+		} `json:"photos,omitempty"`
+		PropertyType *ExpediaCreatePropertyRequestPropertyPropertyType `json:"propertyType,omitempty"`
+
+		// Publish Submit for Expedia's review when done.
+		Publish *bool `json:"publish,omitempty"`
+
+		// Regulatory Local registration and licence fields, as Partner Central names them for the property's jurisdiction (e.g. `registration_number.VACATION_RENTAL.REGISTRATION_NUMBER.ROOM_ID#{roomTypeId}`). `{roomTypeId}` is replaced per room type.
+		Regulatory *[]struct {
+			Name  string `json:"name"`
+			Value string `json:"value"`
+		} `json:"regulatory,omitempty"`
+
+		// RoomTypes Units across all room types must total 2 or more.
+		RoomTypes []ExpediaRoomTypeInput `json:"roomTypes"`
+		Tax       struct {
+			LegalName string `json:"legalName"`
+
+			// Registered Registered for tax (VAT/GST) in the property's country.
+			Registered bool    `json:"registered"`
+			TaxId      *string `json:"taxId,omitempty"`
+		} `json:"tax"`
+	} `json:"property"`
+}
+
+// ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours defines model for ExpediaCreatePropertyRequest.Property.CancellationPolicy.FreeCancellationHours.
+type ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours int
+
+// ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn defines model for ExpediaCreatePropertyRequest.Property.CheckInOut.SelfCheckIn.
+type ExpediaCreatePropertyRequestPropertyCheckInOutSelfCheckIn string
+
+// ExpediaCreatePropertyRequestPropertyLegalEntityType defines model for ExpediaCreatePropertyRequest.Property.LegalEntity.Type.
+type ExpediaCreatePropertyRequestPropertyLegalEntityType string
+
+// ExpediaCreatePropertyRequestPropertyParkingPer defines model for ExpediaCreatePropertyRequest.Property.Parking.Per.
+type ExpediaCreatePropertyRequestPropertyParkingPer string
+
+// ExpediaCreatePropertyRequestPropertyPaymentMethodsCards defines model for ExpediaCreatePropertyRequest.Property.PaymentMethods.Cards.
+type ExpediaCreatePropertyRequestPropertyPaymentMethodsCards string
+
+// ExpediaCreatePropertyRequestPropertyPropertyType defines model for ExpediaCreatePropertyRequest.Property.PropertyType.
+type ExpediaCreatePropertyRequestPropertyPropertyType string
+
+// ExpediaJob defines model for ExpediaJob.
+type ExpediaJob struct {
+	// Error On failure: what Partner Central refused or why the job stopped.
+	Error *string `json:"error,omitempty"`
+	JobId string  `json:"jobId"`
+
+	// Op What the job does, e.g. `create_property`, `update_content`, `save_room_type`, `add_photos`, `get_property`.
+	Op *string `json:"op,omitempty"`
+
+	// Result On success. `create_property`: `{ propertyId, roomTypes:[{roomTypeId, roomTypeKey, units}], published }`. `save_room_type`: `{ roomTypeId, roomTypeKey }`.
+	Result *map[string]interface{} `json:"result,omitempty"`
+	Status ExpediaJobStatus        `json:"status"`
+}
+
+// ExpediaJobStatus defines model for ExpediaJob.Status.
+type ExpediaJobStatus string
+
+// ExpediaJobAccepted defines model for ExpediaJobAccepted.
+type ExpediaJobAccepted struct {
+	// JobId Poll `GET /v1/channels/expedia/jobs/{jobId}`.
+	JobId string `json:"jobId"`
+}
+
+// ExpediaPropertyDetail defines model for ExpediaPropertyDetail.
+type ExpediaPropertyDetail struct {
+	Property  *ExpediaPropertySummary `json:"property,omitempty"`
+	RoomTypes *[]struct {
+		// ListingIds Listings mapped as this room type's units.
+		ListingIds        *[]int  `json:"listingIds,omitempty"`
+		MaxOccupancy      *int    `json:"maxOccupancy,omitempty"`
+		Name              *string `json:"name,omitempty"`
+		PackageRatePlanId *string `json:"packageRatePlanId,omitempty"`
+
+		// RatePlanId The standalone rate plan rates are pushed to.
+		RatePlanId *string `json:"ratePlanId,omitempty"`
+
+		// RateSourceListingId The listing whose price the room type sells at; null = the lowest-priced free unit each night.
+		RateSourceListingId *int    `json:"rateSourceListingId,omitempty"`
+		RoomTypeId          *string `json:"roomTypeId,omitempty"`
+
+		// Units How many units this room type sells, when known.
+		Units *int `json:"units,omitempty"`
+	} `json:"roomTypes,omitempty"`
+}
+
+// ExpediaPropertySummary defines model for ExpediaPropertySummary.
+type ExpediaPropertySummary struct {
+	// BusinessModel Partner Central's payment model, e.g. `ExpediaCollect` or `HotelCollect`.
+	BusinessModel *string `json:"businessModel,omitempty"`
+	City          *string `json:"city,omitempty"`
+
+	// ConnectionId Example: expedia:12
+	ConnectionId *string    `json:"connectionId,omitempty"`
+	Country      *string    `json:"country,omitempty"`
+	Currency     *string    `json:"currency,omitempty"`
+	LastSyncedAt *time.Time `json:"lastSyncedAt,omitempty"`
+	Name         *string    `json:"name,omitempty"`
+
+	// PropertyId Example: 139346196
+	PropertyId *string `json:"propertyId,omitempty"`
+
+	// Status `in_review` until Expedia approves a new property, then `live`.
+	Status      *string `json:"status,omitempty"`
+	SyncEnabled *bool   `json:"syncEnabled,omitempty"`
+}
+
+// ExpediaPropertyUpdate defines model for ExpediaPropertyUpdate.
+type ExpediaPropertyUpdate struct {
+	// CancellationPolicy `{ freeCancellationHours: 24 | 48 | 72 }` (after that, the first night is charged) or `{ nonRefundable: true }`.
+	CancellationPolicy *struct {
+		FreeCancellationHours *ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours `json:"freeCancellationHours,omitempty"`
+		NonRefundable         *bool                                                         `json:"nonRefundable,omitempty"`
+	} `json:"cancellationPolicy,omitempty"`
+	CheckInOut *struct {
+		// CheckInFrom Example: 16:00
+		CheckInFrom *string `json:"checkInFrom,omitempty"`
+
+		// CheckInUntil Omit or null for no end time.
+		//
+		// Example: 23:00
+		CheckInUntil *string `json:"checkInUntil,omitempty"`
+
+		// CheckOutBy Example: 11:00
+		CheckOutBy *string `json:"checkOutBy,omitempty"`
+		FrontDesk  *bool   `json:"frontDesk,omitempty"`
+
+		// MinimumAge Example: 25
+		MinimumAge  *int                                        `json:"minimumAge,omitempty"`
+		SelfCheckIn *ExpediaPropertyUpdateCheckInOutSelfCheckIn `json:"selfCheckIn,omitempty"`
+	} `json:"checkInOut,omitempty"`
+	Parking *struct {
+		Available *bool                            `json:"available,omitempty"`
+		Covered   *bool                            `json:"covered,omitempty"`
+		Per       *ExpediaPropertyUpdateParkingPer `json:"per,omitempty"`
+
+		// Price Omit for free parking.
+		Price *float32 `json:"price,omitempty"`
+	} `json:"parking,omitempty"`
+
+	// PaymentMethods Cards the property accepts at the property (for stays it collects itself).
+	PaymentMethods *struct {
+		Cards *[]ExpediaPropertyUpdatePaymentMethodsCards `json:"cards,omitempty"`
+		Cash  *bool                                       `json:"cash,omitempty"`
+	} `json:"paymentMethods,omitempty"`
+
+	// Regulatory Local registration and licence fields, as Partner Central names them for the property's jurisdiction (e.g. `registration_number.VACATION_RENTAL.REGISTRATION_NUMBER.ROOM_ID#{roomTypeId}`). `{roomTypeId}` is replaced per room type.
+	Regulatory *[]struct {
+		Name  string `json:"name"`
+		Value string `json:"value"`
+	} `json:"regulatory,omitempty"`
+}
+
+// ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours defines model for ExpediaPropertyUpdate.CancellationPolicy.FreeCancellationHours.
+type ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours int
+
+// ExpediaPropertyUpdateCheckInOutSelfCheckIn defines model for ExpediaPropertyUpdate.CheckInOut.SelfCheckIn.
+type ExpediaPropertyUpdateCheckInOutSelfCheckIn string
+
+// ExpediaPropertyUpdateParkingPer defines model for ExpediaPropertyUpdate.Parking.Per.
+type ExpediaPropertyUpdateParkingPer string
+
+// ExpediaPropertyUpdatePaymentMethodsCards defines model for ExpediaPropertyUpdate.PaymentMethods.Cards.
+type ExpediaPropertyUpdatePaymentMethodsCards string
+
+// ExpediaRoomTypeInput defines model for ExpediaRoomTypeInput.
+type ExpediaRoomTypeInput struct {
+	// Amenities Room amenities by Partner Central group (`bathroom-pco`, `kitchen-pco`, `climateControl-pco`, `roomView-pco`, …).
+	Amenities *map[string][]struct {
+		ElementId *string `json:"elementId,omitempty"`
+		Value     *string `json:"value,omitempty"`
+	} `json:"amenities,omitempty"`
+
+	// BaseRate Nightly base rate in the property's currency. Once sync is on, the mapped listings' prices replace it night by night.
+	BaseRate     *float32 `json:"baseRate,omitempty"`
+	Bedrooms     *int     `json:"bedrooms,omitempty"`
+	LivingRooms  *int     `json:"livingRooms,omitempty"`
+	MaxOccupancy int      `json:"maxOccupancy"`
+
+	// RoomType apartment, bungalow, cabin, chalet, condo, cottage, duplex, house, loft, penthouse, room, studio, studio_suite, suite, townhome, villa (and the hotel room types: single_room, double_room, twin_room, double_or_twin_room, triple_room, quadruple_room…).
+	RoomType *string `json:"roomType,omitempty"`
+
+	// RoomTypeId Update this room type; omit to create one.
+	RoomTypeId *string `json:"roomTypeId,omitempty"`
+
+	// Spaces Rooms and their beds.
+	Spaces []struct {
+		Beds []struct {
+			// Quantity Example: 1
+			Quantity *int `json:"quantity,omitempty"`
+
+			// Size Example: Queen
+			Size *string `json:"size,omitempty"`
+
+			// Type Example: QueenBed
+			Type *string `json:"type,omitempty"`
+		} `json:"beds"`
+		Number *int `json:"number,omitempty"`
+
+		// Space `Bedroom` or `LivingRoom`.
+		//
+		// Example: Bedroom
+		Space string `json:"space"`
+	} `json:"spaces"`
+
+	// Units How many identical units this room type sells. Each maps to one of your listings.
+	Units int `json:"units"`
+}
 
 // GroupHold Inventory held for a group in one property.
 type GroupHold struct {
@@ -25680,6 +27507,1029 @@ type CreateBookingWebhookJSONBody struct {
 	NotificationType string `json:"notification_type"`
 }
 
+// CreateExpediaAlterationJSONBody defines parameters for CreateExpediaAlteration.
+type CreateExpediaAlterationJSONBody struct {
+	CheckIn          openapi_types.Date  `json:"check_in"`
+	CheckOut         *openapi_types.Date `json:"check_out,omitempty"`
+	ConfirmationCode string              `json:"confirmation_code"`
+	Preview          *bool               `json:"preview,omitempty"`
+	Reason           *string             `json:"reason,omitempty"`
+}
+
+// CreateExpediaAlterationParams defines parameters for CreateExpediaAlteration.
+type CreateExpediaAlterationParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// CreateExpediaAlteration202JSONResponseBodyStatus defines parameters for CreateExpediaAlteration.
+type CreateExpediaAlteration202JSONResponseBodyStatus string
+
+// GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannel defines parameters for GetExpediaConnection.
+type GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredChannel string
+
+// GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKind defines parameters for GetExpediaConnection.
+type GetExpediaConnection200JSONResponseBodyDataAccountsCodeRequiredKind string
+
+// GetExpediaConnection200JSONResponseBodyDataAccountsStatus defines parameters for GetExpediaConnection.
+type GetExpediaConnection200JSONResponseBodyDataAccountsStatus string
+
+// GetExpediaConnection200JSONResponseBodyDataStatus defines parameters for GetExpediaConnection.
+type GetExpediaConnection200JSONResponseBodyDataStatus string
+
+// GetExpediaListingAmenitiesParams defines parameters for GetExpediaListingAmenities.
+type GetExpediaListingAmenitiesParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingAmenities202JSONResponseBodyStatus defines parameters for GetExpediaListingAmenities.
+type GetExpediaListingAmenities202JSONResponseBodyStatus string
+
+// UpdateExpediaListingAmenitiesJSONBody defines parameters for UpdateExpediaListingAmenities.
+type UpdateExpediaListingAmenitiesJSONBody struct {
+	Amenities []struct {
+		AmenityId string `json:"amenityId"`
+
+		// Exist `false` = Partner Central's "no" for this amenity.
+		Exist *bool `json:"exist,omitempty"`
+
+		// NegativeState With `exist: false`: `{exist: false}` clears the answer (unanswered) instead of answering "no".
+		NegativeState *struct {
+			Exist *bool `json:"exist,omitempty"`
+		} `json:"negativeState,omitempty"`
+		Value *UpdateExpediaListingAmenitiesJSONBody_Amenities_Value `json:"value,omitempty"`
+	} `json:"amenities"`
+	ModuleId string                                      `json:"moduleId"`
+	Scope    *UpdateExpediaListingAmenitiesJSONBodyScope `json:"scope,omitempty"`
+}
+
+// UpdateExpediaListingAmenitiesParams defines parameters for UpdateExpediaListingAmenities.
+type UpdateExpediaListingAmenitiesParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0 defines parameters for UpdateExpediaListingAmenities.
+type UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0 = string
+
+// UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1 defines parameters for UpdateExpediaListingAmenities.
+type UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1 = float32
+
+// UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2 defines parameters for UpdateExpediaListingAmenities.
+type UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2 = bool
+
+// UpdateExpediaListingAmenitiesJSONBody_Amenities_Value defines parameters for UpdateExpediaListingAmenities.
+type UpdateExpediaListingAmenitiesJSONBody_Amenities_Value struct {
+	union json.RawMessage
+}
+
+// UpdateExpediaListingAmenitiesJSONBodyScope defines parameters for UpdateExpediaListingAmenities.
+type UpdateExpediaListingAmenitiesJSONBodyScope string
+
+// UpdateExpediaListingAmenities202JSONResponseBodyStatus defines parameters for UpdateExpediaListingAmenities.
+type UpdateExpediaListingAmenities202JSONResponseBodyStatus string
+
+// GetExpediaListingAvailabilityParams defines parameters for GetExpediaListingAvailability.
+type GetExpediaListingAvailabilityParams struct {
+	// StartDate First night (default today).
+	StartDate *openapi_types.Date `form:"start_date,omitempty" json:"start_date,omitempty"`
+
+	// EndDate Last night (default 30 nights from `start_date`; at most 366 nights).
+	EndDate *openapi_types.Date `form:"end_date,omitempty" json:"end_date,omitempty"`
+}
+
+// UpdateExpediaListingAvailabilityJSONBody defines parameters for UpdateExpediaListingAvailability.
+type UpdateExpediaListingAvailabilityJSONBody struct {
+	// Available Open (true) or close (false) the nights: a closed unit is not counted in the room type's units.
+	Available         *bool                `json:"available,omitempty"`
+	ClosedToArrival   *bool                `json:"closedToArrival,omitempty"`
+	ClosedToDeparture *bool                `json:"closedToDeparture,omitempty"`
+	Dates             []openapi_types.Date `json:"dates"`
+	MaxNights         *int                 `json:"maxNights,omitempty"`
+	MinNights         *int                 `json:"minNights,omitempty"`
+
+	// Price Nightly base price.
+	Price *float32 `json:"price,omitempty"`
+}
+
+// GetExpediaListingBookingSettingsParams defines parameters for GetExpediaListingBookingSettings.
+type GetExpediaListingBookingSettingsParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingBookingSettings202JSONResponseBodyStatus defines parameters for GetExpediaListingBookingSettings.
+type GetExpediaListingBookingSettings202JSONResponseBodyStatus string
+
+// UpdateExpediaListingBookingSettingsJSONBody defines parameters for UpdateExpediaListingBookingSettings.
+type UpdateExpediaListingBookingSettingsJSONBody struct {
+	CheckInOut *struct {
+		// CheckInFrom Example: 16:00
+		CheckInFrom  *string `json:"checkInFrom,omitempty"`
+		CheckInUntil *string `json:"checkInUntil,omitempty"`
+
+		// CheckOutBy Example: 10:00
+		CheckOutBy  *string `json:"checkOutBy,omitempty"`
+		FrontDesk   *bool   `json:"frontDesk,omitempty"`
+		MinimumAge  *int    `json:"minimumAge,omitempty"`
+		SelfCheckIn *string `json:"selfCheckIn,omitempty"`
+	} `json:"checkInOut,omitempty"`
+	CutoffTimes *struct {
+		BookingCutoffDay *UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay `json:"bookingCutoffDay,omitempty"`
+
+		// BookingCutoffTime Example: 23:00
+		BookingCutoffTime *string `json:"bookingCutoffTime,omitempty"`
+
+		// CancellationTime Example: 18:00
+		CancellationTime *string `json:"cancellationTime,omitempty"`
+	} `json:"cutoffTimes,omitempty"`
+}
+
+// UpdateExpediaListingBookingSettingsParams defines parameters for UpdateExpediaListingBookingSettings.
+type UpdateExpediaListingBookingSettingsParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay defines parameters for UpdateExpediaListingBookingSettings.
+type UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay string
+
+// UpdateExpediaListingBookingSettings202JSONResponseBodyStatus defines parameters for UpdateExpediaListingBookingSettings.
+type UpdateExpediaListingBookingSettings202JSONResponseBodyStatus string
+
+// ListExpediaListingCancellationPoliciesParams defines parameters for ListExpediaListingCancellationPolicies.
+type ListExpediaListingCancellationPoliciesParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// ListExpediaListingCancellationPolicies202JSONResponseBodyStatus defines parameters for ListExpediaListingCancellationPolicies.
+type ListExpediaListingCancellationPolicies202JSONResponseBodyStatus string
+
+// CreateExpediaListingCancellationPolicyJSONBody defines parameters for CreateExpediaListingCancellationPolicy.
+type CreateExpediaListingCancellationPolicyJSONBody struct {
+	Name        string                                                `json:"name"`
+	Penalty     *string                                               `json:"penalty,omitempty"`
+	RatePlanIds *[]string                                             `json:"ratePlanIds,omitempty"`
+	Window      CreateExpediaListingCancellationPolicyJSONBody_Window `json:"window"`
+}
+
+// CreateExpediaListingCancellationPolicyParams defines parameters for CreateExpediaListingCancellationPolicy.
+type CreateExpediaListingCancellationPolicyParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// CreateExpediaListingCancellationPolicyJSONBodyWindow0 defines parameters for CreateExpediaListingCancellationPolicy.
+type CreateExpediaListingCancellationPolicyJSONBodyWindow0 = int
+
+// CreateExpediaListingCancellationPolicyJSONBodyWindow1 defines parameters for CreateExpediaListingCancellationPolicy.
+type CreateExpediaListingCancellationPolicyJSONBodyWindow1 = string
+
+// CreateExpediaListingCancellationPolicyJSONBody_Window defines parameters for CreateExpediaListingCancellationPolicy.
+type CreateExpediaListingCancellationPolicyJSONBody_Window struct {
+	union json.RawMessage
+}
+
+// CreateExpediaListingCancellationPolicy202JSONResponseBodyStatus defines parameters for CreateExpediaListingCancellationPolicy.
+type CreateExpediaListingCancellationPolicy202JSONResponseBodyStatus string
+
+// UpdateExpediaListingCancellationPolicyJSONBody defines parameters for UpdateExpediaListingCancellationPolicy.
+type UpdateExpediaListingCancellationPolicyJSONBody struct {
+	Name     *string                                               `json:"name,omitempty"`
+	Penalty  *string                                               `json:"penalty,omitempty"`
+	PolicyId *string                                               `json:"policyId,omitempty"`
+	Window   UpdateExpediaListingCancellationPolicyJSONBody_Window `json:"window"`
+}
+
+// UpdateExpediaListingCancellationPolicyParams defines parameters for UpdateExpediaListingCancellationPolicy.
+type UpdateExpediaListingCancellationPolicyParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingCancellationPolicyJSONBodyWindow0 defines parameters for UpdateExpediaListingCancellationPolicy.
+type UpdateExpediaListingCancellationPolicyJSONBodyWindow0 = int
+
+// UpdateExpediaListingCancellationPolicyJSONBodyWindow1 defines parameters for UpdateExpediaListingCancellationPolicy.
+type UpdateExpediaListingCancellationPolicyJSONBodyWindow1 = string
+
+// UpdateExpediaListingCancellationPolicyJSONBody_Window defines parameters for UpdateExpediaListingCancellationPolicy.
+type UpdateExpediaListingCancellationPolicyJSONBody_Window struct {
+	union json.RawMessage
+}
+
+// UpdateExpediaListingCancellationPolicy202JSONResponseBodyStatus defines parameters for UpdateExpediaListingCancellationPolicy.
+type UpdateExpediaListingCancellationPolicy202JSONResponseBodyStatus string
+
+// GetExpediaListingCheckinGuideParams defines parameters for GetExpediaListingCheckinGuide.
+type GetExpediaListingCheckinGuideParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingCheckinGuide202JSONResponseBodyStatus defines parameters for GetExpediaListingCheckinGuide.
+type GetExpediaListingCheckinGuide202JSONResponseBodyStatus string
+
+// UpdateExpediaListingCheckinGuideJSONBody defines parameters for UpdateExpediaListingCheckinGuide.
+type UpdateExpediaListingCheckinGuideJSONBody struct {
+	CheckInOut *struct {
+		// CheckInFrom Example: 16:00
+		CheckInFrom  *string `json:"checkInFrom,omitempty"`
+		CheckInUntil *string `json:"checkInUntil,omitempty"`
+
+		// CheckOutBy Example: 10:00
+		CheckOutBy  *string `json:"checkOutBy,omitempty"`
+		FrontDesk   *bool   `json:"frontDesk,omitempty"`
+		MinimumAge  *int    `json:"minimumAge,omitempty"`
+		SelfCheckIn *string `json:"selfCheckIn,omitempty"`
+	} `json:"checkInOut,omitempty"`
+	CheckOut *struct {
+		Instructions *[]string        `json:"instructions,omitempty"`
+		Tasks        *map[string]bool `json:"tasks,omitempty"`
+	} `json:"checkOut,omitempty"`
+}
+
+// UpdateExpediaListingCheckinGuideParams defines parameters for UpdateExpediaListingCheckinGuide.
+type UpdateExpediaListingCheckinGuideParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingCheckinGuide202JSONResponseBodyStatus defines parameters for UpdateExpediaListingCheckinGuide.
+type UpdateExpediaListingCheckinGuide202JSONResponseBodyStatus string
+
+// GetExpediaListingCheckoutGuideParams defines parameters for GetExpediaListingCheckoutGuide.
+type GetExpediaListingCheckoutGuideParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingCheckoutGuide202JSONResponseBodyStatus defines parameters for GetExpediaListingCheckoutGuide.
+type GetExpediaListingCheckoutGuide202JSONResponseBodyStatus string
+
+// RemoveExpediaListingClosureParams defines parameters for RemoveExpediaListingClosure.
+type RemoveExpediaListingClosureParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// RemoveExpediaListingClosure202JSONResponseBodyStatus defines parameters for RemoveExpediaListingClosure.
+type RemoveExpediaListingClosure202JSONResponseBodyStatus string
+
+// GetExpediaListingClosuresParams defines parameters for GetExpediaListingClosures.
+type GetExpediaListingClosuresParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingClosures202JSONResponseBodyStatus defines parameters for GetExpediaListingClosures.
+type GetExpediaListingClosures202JSONResponseBodyStatus string
+
+// CreateExpediaListingClosureJSONBody defines parameters for CreateExpediaListingClosure.
+type CreateExpediaListingClosureJSONBody struct {
+	Confirm bool               `json:"confirm"`
+	End     openapi_types.Date `json:"end"`
+	Start   openapi_types.Date `json:"start"`
+}
+
+// CreateExpediaListingClosureParams defines parameters for CreateExpediaListingClosure.
+type CreateExpediaListingClosureParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// CreateExpediaListingClosure202JSONResponseBodyStatus defines parameters for CreateExpediaListingClosure.
+type CreateExpediaListingClosure202JSONResponseBodyStatus string
+
+// GetExpediaListingConnectivityParams defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivityParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingConnectivity202JSONResponseBodyStatus defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity202JSONResponseBodyStatus string
+
+// GetExpediaListingContentParams defines parameters for GetExpediaListingContent.
+type GetExpediaListingContentParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingContent202JSONResponseBodyStatus defines parameters for GetExpediaListingContent.
+type GetExpediaListingContent202JSONResponseBodyStatus string
+
+// GetExpediaListingDescriptions202JSONResponseBodyStatus defines parameters for GetExpediaListingDescriptions.
+type GetExpediaListingDescriptions202JSONResponseBodyStatus string
+
+// UpdateExpediaListingDescriptions202JSONResponseBodyStatus defines parameters for UpdateExpediaListingDescriptions.
+type UpdateExpediaListingDescriptions202JSONResponseBodyStatus string
+
+// GetExpediaListingDetails202JSONResponseBodyStatus defines parameters for GetExpediaListingDetails.
+type GetExpediaListingDetails202JSONResponseBodyStatus string
+
+// RequestExpediaListingDetailsChangeJSONBody defines parameters for RequestExpediaListingDetailsChange.
+type RequestExpediaListingDetailsChangeJSONBody struct {
+	Description string                                         `json:"description"`
+	Kind        RequestExpediaListingDetailsChangeJSONBodyKind `json:"kind"`
+}
+
+// RequestExpediaListingDetailsChangeParams defines parameters for RequestExpediaListingDetailsChange.
+type RequestExpediaListingDetailsChangeParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// RequestExpediaListingDetailsChangeJSONBodyKind defines parameters for RequestExpediaListingDetailsChange.
+type RequestExpediaListingDetailsChangeJSONBodyKind string
+
+// RequestExpediaListingDetailsChange202JSONResponseBodyStatus defines parameters for RequestExpediaListingDetailsChange.
+type RequestExpediaListingDetailsChange202JSONResponseBodyStatus string
+
+// GetExpediaListingFeesParams defines parameters for GetExpediaListingFees.
+type GetExpediaListingFeesParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingFees202JSONResponseBodyStatus defines parameters for GetExpediaListingFees.
+type GetExpediaListingFees202JSONResponseBodyStatus string
+
+// UpdateExpediaListingFeesJSONBody defines parameters for UpdateExpediaListingFees.
+type UpdateExpediaListingFeesJSONBody struct {
+	Amenities *[]struct {
+		AmenityId string `json:"amenityId"`
+
+		// Exist `false` = Partner Central's "no" for this amenity.
+		Exist *bool `json:"exist,omitempty"`
+
+		// NegativeState With `exist: false`: `{exist: false}` clears the answer (unanswered) instead of answering "no".
+		NegativeState *struct {
+			Exist *bool `json:"exist,omitempty"`
+		} `json:"negativeState,omitempty"`
+		Value *UpdateExpediaListingFeesJSONBody_Amenities_Value `json:"value,omitempty"`
+	} `json:"amenities,omitempty"`
+	GuestFee *map[string]interface{} `json:"guestFee,omitempty"`
+	ModuleId *string                 `json:"moduleId,omitempty"`
+}
+
+// UpdateExpediaListingFeesParams defines parameters for UpdateExpediaListingFees.
+type UpdateExpediaListingFeesParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingFeesJSONBodyAmenitiesValue0 defines parameters for UpdateExpediaListingFees.
+type UpdateExpediaListingFeesJSONBodyAmenitiesValue0 = string
+
+// UpdateExpediaListingFeesJSONBodyAmenitiesValue1 defines parameters for UpdateExpediaListingFees.
+type UpdateExpediaListingFeesJSONBodyAmenitiesValue1 = float32
+
+// UpdateExpediaListingFeesJSONBodyAmenitiesValue2 defines parameters for UpdateExpediaListingFees.
+type UpdateExpediaListingFeesJSONBodyAmenitiesValue2 = bool
+
+// UpdateExpediaListingFeesJSONBody_Amenities_Value defines parameters for UpdateExpediaListingFees.
+type UpdateExpediaListingFeesJSONBody_Amenities_Value struct {
+	union json.RawMessage
+}
+
+// UpdateExpediaListingFees202JSONResponseBodyStatus defines parameters for UpdateExpediaListingFees.
+type UpdateExpediaListingFees202JSONResponseBodyStatus string
+
+// GetExpediaListingHouseRulesParams defines parameters for GetExpediaListingHouseRules.
+type GetExpediaListingHouseRulesParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingHouseRules202JSONResponseBodyStatus defines parameters for GetExpediaListingHouseRules.
+type GetExpediaListingHouseRules202JSONResponseBodyStatus string
+
+// UpdateExpediaListingHouseRulesJSONBody defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBody struct {
+	AgeAndGroups *[]struct {
+		AmenityId string `json:"amenityId"`
+
+		// Exist `false` = Partner Central's "no" for this amenity.
+		Exist *bool `json:"exist,omitempty"`
+
+		// NegativeState With `exist: false`: `{exist: false}` clears the answer (unanswered) instead of answering "no".
+		NegativeState *struct {
+			Exist *bool `json:"exist,omitempty"`
+		} `json:"negativeState,omitempty"`
+		Value *UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value `json:"value,omitempty"`
+	} `json:"ageAndGroups,omitempty"`
+	OtherPolicies *[]struct {
+		AmenityId string `json:"amenityId"`
+
+		// Exist `false` = Partner Central's "no" for this amenity.
+		Exist *bool `json:"exist,omitempty"`
+
+		// NegativeState With `exist: false`: `{exist: false}` clears the answer (unanswered) instead of answering "no".
+		NegativeState *struct {
+			Exist *bool `json:"exist,omitempty"`
+		} `json:"negativeState,omitempty"`
+		Value *UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value `json:"value,omitempty"`
+	} `json:"otherPolicies,omitempty"`
+}
+
+// UpdateExpediaListingHouseRulesParams defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0 defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0 = string
+
+// UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1 defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1 = float32
+
+// UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2 defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2 = bool
+
+// UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value struct {
+	union json.RawMessage
+}
+
+// UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0 defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0 = string
+
+// UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1 defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1 = float32
+
+// UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2 defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2 = bool
+
+// UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value struct {
+	union json.RawMessage
+}
+
+// UpdateExpediaListingHouseRules202JSONResponseBodyStatus defines parameters for UpdateExpediaListingHouseRules.
+type UpdateExpediaListingHouseRules202JSONResponseBodyStatus string
+
+// GetExpediaListingLocation202JSONResponseBodyStatus defines parameters for GetExpediaListingLocation.
+type GetExpediaListingLocation202JSONResponseBodyStatus string
+
+// RequestExpediaListingLocationChangeJSONBody defines parameters for RequestExpediaListingLocationChange.
+type RequestExpediaListingLocationChangeJSONBody struct {
+	Description string `json:"description"`
+}
+
+// RequestExpediaListingLocationChangeParams defines parameters for RequestExpediaListingLocationChange.
+type RequestExpediaListingLocationChangeParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// RequestExpediaListingLocationChange202JSONResponseBodyStatus defines parameters for RequestExpediaListingLocationChange.
+type RequestExpediaListingLocationChange202JSONResponseBodyStatus string
+
+// GetExpediaListingPaymentTermsParams defines parameters for GetExpediaListingPaymentTerms.
+type GetExpediaListingPaymentTermsParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingPaymentTerms202JSONResponseBodyStatus defines parameters for GetExpediaListingPaymentTerms.
+type GetExpediaListingPaymentTerms202JSONResponseBodyStatus string
+
+// UpdateExpediaListingPaymentTermsJSONBody defines parameters for UpdateExpediaListingPaymentTerms.
+type UpdateExpediaListingPaymentTermsJSONBody struct {
+	Cards []string `json:"cards"`
+	Cash  *bool    `json:"cash,omitempty"`
+}
+
+// UpdateExpediaListingPaymentTermsParams defines parameters for UpdateExpediaListingPaymentTerms.
+type UpdateExpediaListingPaymentTermsParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingPaymentTerms202JSONResponseBodyStatus defines parameters for UpdateExpediaListingPaymentTerms.
+type UpdateExpediaListingPaymentTerms202JSONResponseBodyStatus string
+
+// GetExpediaListingPermitsParams defines parameters for GetExpediaListingPermits.
+type GetExpediaListingPermitsParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingPermits202JSONResponseBodyStatus defines parameters for GetExpediaListingPermits.
+type GetExpediaListingPermits202JSONResponseBodyStatus string
+
+// UpdateExpediaListingPermitsJSONBody defines parameters for UpdateExpediaListingPermits.
+type UpdateExpediaListingPermitsJSONBody struct {
+	Settings map[string]interface{} `json:"settings"`
+}
+
+// UpdateExpediaListingPermitsParams defines parameters for UpdateExpediaListingPermits.
+type UpdateExpediaListingPermitsParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingPermits202JSONResponseBodyStatus defines parameters for UpdateExpediaListingPermits.
+type UpdateExpediaListingPermits202JSONResponseBodyStatus string
+
+// DeleteExpediaListingPhotosJSONBody defines parameters for DeleteExpediaListingPhotos.
+type DeleteExpediaListingPhotosJSONBody struct {
+	PhotoId  *string   `json:"photo_id,omitempty"`
+	PhotoIds *[]string `json:"photo_ids,omitempty"`
+}
+
+// DeleteExpediaListingPhotosParams defines parameters for DeleteExpediaListingPhotos.
+type DeleteExpediaListingPhotosParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// DeleteExpediaListingPhotos202JSONResponseBodyStatus defines parameters for DeleteExpediaListingPhotos.
+type DeleteExpediaListingPhotos202JSONResponseBodyStatus string
+
+// ListExpediaListingPhotosParams defines parameters for ListExpediaListingPhotos.
+type ListExpediaListingPhotosParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// ListExpediaListingPhotos202JSONResponseBodyStatus defines parameters for ListExpediaListingPhotos.
+type ListExpediaListingPhotos202JSONResponseBodyStatus string
+
+// UpdateExpediaListingPhotoJSONBody defines parameters for UpdateExpediaListingPhoto.
+type UpdateExpediaListingPhotoJSONBody struct {
+	Caption     *string   `json:"caption,omitempty"`
+	Label       *string   `json:"label,omitempty"`
+	PhotoId     string    `json:"photo_id"`
+	RoomTypeIds *[]string `json:"room_type_ids,omitempty"`
+}
+
+// UpdateExpediaListingPhotoParams defines parameters for UpdateExpediaListingPhoto.
+type UpdateExpediaListingPhotoParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingPhoto202JSONResponseBodyStatus defines parameters for UpdateExpediaListingPhoto.
+type UpdateExpediaListingPhoto202JSONResponseBodyStatus string
+
+// AddExpediaListingPhotosJSONBody defines parameters for AddExpediaListingPhotos.
+type AddExpediaListingPhotosJSONBody struct {
+	Photos []struct {
+		Url string `json:"url"`
+	} `json:"photos"`
+	RoomType *bool `json:"room_type,omitempty"`
+}
+
+// AddExpediaListingPhotosParams defines parameters for AddExpediaListingPhotos.
+type AddExpediaListingPhotosParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// AddExpediaListingPhotos202JSONResponseBodyStatus defines parameters for AddExpediaListingPhotos.
+type AddExpediaListingPhotos202JSONResponseBodyStatus string
+
+// SetExpediaListingCoverPhotoJSONBody defines parameters for SetExpediaListingCoverPhoto.
+type SetExpediaListingCoverPhotoJSONBody struct {
+	PhotoId string `json:"photo_id"`
+}
+
+// SetExpediaListingCoverPhotoParams defines parameters for SetExpediaListingCoverPhoto.
+type SetExpediaListingCoverPhotoParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// SetExpediaListingCoverPhoto202JSONResponseBodyStatus defines parameters for SetExpediaListingCoverPhoto.
+type SetExpediaListingCoverPhoto202JSONResponseBodyStatus string
+
+// ReorderExpediaListingPhotosJSONBody defines parameters for ReorderExpediaListingPhotos.
+type ReorderExpediaListingPhotosJSONBody struct {
+	PhotoIds []string `json:"photo_ids"`
+}
+
+// ReorderExpediaListingPhotosParams defines parameters for ReorderExpediaListingPhotos.
+type ReorderExpediaListingPhotosParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// ReorderExpediaListingPhotos202JSONResponseBodyStatus defines parameters for ReorderExpediaListingPhotos.
+type ReorderExpediaListingPhotos202JSONResponseBodyStatus string
+
+// GetExpediaListingPointsOfInterestParams defines parameters for GetExpediaListingPointsOfInterest.
+type GetExpediaListingPointsOfInterestParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingPointsOfInterest202JSONResponseBodyStatus defines parameters for GetExpediaListingPointsOfInterest.
+type GetExpediaListingPointsOfInterest202JSONResponseBodyStatus string
+
+// UpdateExpediaListingPointsOfInterestJSONBody defines parameters for UpdateExpediaListingPointsOfInterest.
+type UpdateExpediaListingPointsOfInterestJSONBody struct {
+	PoiIds []string `json:"poiIds"`
+}
+
+// UpdateExpediaListingPointsOfInterestParams defines parameters for UpdateExpediaListingPointsOfInterest.
+type UpdateExpediaListingPointsOfInterestParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatus defines parameters for UpdateExpediaListingPointsOfInterest.
+type UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatus string
+
+// GetExpediaListingPricingParams defines parameters for GetExpediaListingPricing.
+type GetExpediaListingPricingParams struct {
+	// StartDate First night (default today).
+	StartDate *openapi_types.Date `form:"start_date,omitempty" json:"start_date,omitempty"`
+
+	// EndDate Last night (default 30 nights from `start_date`; at most 366 nights).
+	EndDate *openapi_types.Date `form:"end_date,omitempty" json:"end_date,omitempty"`
+}
+
+// UpdateExpediaListingPricingJSONBody defines parameters for UpdateExpediaListingPricing.
+type UpdateExpediaListingPricingJSONBody struct {
+	Dates     []openapi_types.Date `json:"dates"`
+	MaxNights *int                 `json:"maxNights,omitempty"`
+	MinNights *int                 `json:"minNights,omitempty"`
+
+	// Price Nightly base price.
+	Price *float32 `json:"price,omitempty"`
+}
+
+// GetExpediaListingQualityParams defines parameters for GetExpediaListingQuality.
+type GetExpediaListingQualityParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingQuality202JSONResponseBodyStatus defines parameters for GetExpediaListingQuality.
+type GetExpediaListingQuality202JSONResponseBodyStatus string
+
+// GetExpediaListingRateInsightsParams defines parameters for GetExpediaListingRateInsights.
+type GetExpediaListingRateInsightsParams struct {
+	Adults       *int    `form:"adults,omitempty" json:"adults,omitempty"`
+	LengthOfStay *int    `form:"lengthOfStay,omitempty" json:"lengthOfStay,omitempty"`
+	CountryCode  *string `form:"countryCode,omitempty" json:"countryCode,omitempty"`
+
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingRateInsights202JSONResponseBodyStatus defines parameters for GetExpediaListingRateInsights.
+type GetExpediaListingRateInsights202JSONResponseBodyStatus string
+
+// ListExpediaListingRatePlansParams defines parameters for ListExpediaListingRatePlans.
+type ListExpediaListingRatePlansParams struct {
+	WithForms *bool `form:"withForms,omitempty" json:"withForms,omitempty"`
+
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// ListExpediaListingRatePlans202JSONResponseBodyStatus defines parameters for ListExpediaListingRatePlans.
+type ListExpediaListingRatePlans202JSONResponseBodyStatus string
+
+// CreateExpediaListingRatePlanJSONBody defines parameters for CreateExpediaListingRatePlan.
+type CreateExpediaListingRatePlanJSONBody struct {
+	AdvanceBooking *struct {
+		Max *int `json:"max,omitempty"`
+		Min *int `json:"min,omitempty"`
+	} `json:"advanceBooking,omitempty"`
+	BaseRate        float32   `json:"baseRate"`
+	Breakfast       *bool     `json:"breakfast,omitempty"`
+	CancelPolicyId  *string   `json:"cancelPolicyId,omitempty"`
+	MaxStay         *int      `json:"maxStay,omitempty"`
+	MembersOnly     *bool     `json:"membersOnly,omitempty"`
+	MinStay         *int      `json:"minStay,omitempty"`
+	MobileOnly      *bool     `json:"mobileOnly,omitempty"`
+	Name            string    `json:"name"`
+	Occupants       *int      `json:"occupants,omitempty"`
+	PackageDiscount *float32  `json:"packageDiscount,omitempty"`
+	ValueAdds       *[]string `json:"valueAdds,omitempty"`
+}
+
+// CreateExpediaListingRatePlanParams defines parameters for CreateExpediaListingRatePlan.
+type CreateExpediaListingRatePlanParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// CreateExpediaListingRatePlan202JSONResponseBodyStatus defines parameters for CreateExpediaListingRatePlan.
+type CreateExpediaListingRatePlan202JSONResponseBodyStatus string
+
+// BulkUpdateExpediaListingRatesJSONBody defines parameters for BulkUpdateExpediaListingRates.
+type BulkUpdateExpediaListingRatesJSONBody struct {
+	Updates []struct {
+		Closed            *bool              `json:"closed,omitempty"`
+		ClosedToArrival   *bool              `json:"closedToArrival,omitempty"`
+		ClosedToDeparture *bool              `json:"closedToDeparture,omitempty"`
+		Days              *[]string          `json:"days,omitempty"`
+		End               openapi_types.Date `json:"end"`
+		MaxStay           *int               `json:"maxStay,omitempty"`
+		MinStay           *int               `json:"minStay,omitempty"`
+		Rate              *float32           `json:"rate,omitempty"`
+		RatePlanIds       *[]string          `json:"ratePlanIds,omitempty"`
+		Start             openapi_types.Date `json:"start"`
+	} `json:"updates"`
+}
+
+// BulkUpdateExpediaListingRatesParams defines parameters for BulkUpdateExpediaListingRates.
+type BulkUpdateExpediaListingRatesParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// BulkUpdateExpediaListingRates202JSONResponseBodyStatus defines parameters for BulkUpdateExpediaListingRates.
+type BulkUpdateExpediaListingRates202JSONResponseBodyStatus string
+
+// DeleteExpediaListingRatePlanParams defines parameters for DeleteExpediaListingRatePlan.
+type DeleteExpediaListingRatePlanParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// DeleteExpediaListingRatePlan202JSONResponseBodyStatus defines parameters for DeleteExpediaListingRatePlan.
+type DeleteExpediaListingRatePlan202JSONResponseBodyStatus string
+
+// GetExpediaListingRatePlanParams defines parameters for GetExpediaListingRatePlan.
+type GetExpediaListingRatePlanParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingRatePlan202JSONResponseBodyStatus defines parameters for GetExpediaListingRatePlan.
+type GetExpediaListingRatePlan202JSONResponseBodyStatus string
+
+// UpdateExpediaListingRatePlanJSONBody defines parameters for UpdateExpediaListingRatePlan.
+type UpdateExpediaListingRatePlanJSONBody struct {
+	AdvanceBooking *struct {
+		Max *int `json:"max,omitempty"`
+		Min *int `json:"min,omitempty"`
+	} `json:"advanceBooking,omitempty"`
+	BaseRate        *float32  `json:"baseRate,omitempty"`
+	Breakfast       *bool     `json:"breakfast,omitempty"`
+	CancelPolicyId  *string   `json:"cancelPolicyId,omitempty"`
+	MaxStay         *int      `json:"maxStay,omitempty"`
+	MembersOnly     *bool     `json:"membersOnly,omitempty"`
+	MinStay         *int      `json:"minStay,omitempty"`
+	MobileOnly      *bool     `json:"mobileOnly,omitempty"`
+	Name            *string   `json:"name,omitempty"`
+	Occupants       *int      `json:"occupants,omitempty"`
+	PackageDiscount *float32  `json:"packageDiscount,omitempty"`
+	ValueAdds       *[]string `json:"valueAdds,omitempty"`
+}
+
+// UpdateExpediaListingRatePlanParams defines parameters for UpdateExpediaListingRatePlan.
+type UpdateExpediaListingRatePlanParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingRatePlan202JSONResponseBodyStatus defines parameters for UpdateExpediaListingRatePlan.
+type UpdateExpediaListingRatePlan202JSONResponseBodyStatus string
+
+// SetExpediaListingRatePlanStatusJSONBody defines parameters for SetExpediaListingRatePlanStatus.
+type SetExpediaListingRatePlanStatusJSONBody struct {
+	Active bool `json:"active"`
+}
+
+// SetExpediaListingRatePlanStatusParams defines parameters for SetExpediaListingRatePlanStatus.
+type SetExpediaListingRatePlanStatusParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// SetExpediaListingRatePlanStatus202JSONResponseBodyStatus defines parameters for SetExpediaListingRatePlanStatus.
+type SetExpediaListingRatePlanStatus202JSONResponseBodyStatus string
+
+// DeleteExpediaListingRoomJSONBody defines parameters for DeleteExpediaListingRoom.
+type DeleteExpediaListingRoomJSONBody struct {
+	Confirm bool `json:"confirm"`
+}
+
+// DeleteExpediaListingRoomParams defines parameters for DeleteExpediaListingRoom.
+type DeleteExpediaListingRoomParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// DeleteExpediaListingRoom202JSONResponseBodyStatus defines parameters for DeleteExpediaListingRoom.
+type DeleteExpediaListingRoom202JSONResponseBodyStatus string
+
+// GetExpediaListingRoomParams defines parameters for GetExpediaListingRoom.
+type GetExpediaListingRoomParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaListingRoom202JSONResponseBodyStatus defines parameters for GetExpediaListingRoom.
+type GetExpediaListingRoom202JSONResponseBodyStatus string
+
+// UpdateExpediaListingRoomJSONBody defines parameters for UpdateExpediaListingRoom.
+type UpdateExpediaListingRoomJSONBody struct {
+	AdultOccupancy *int                      `json:"adultOccupancy,omitempty"`
+	ChildOccupancy *int                      `json:"childOccupancy,omitempty"`
+	MaxOccupancy   *int                      `json:"maxOccupancy,omitempty"`
+	Name           *[]string                 `json:"name,omitempty"`
+	SmokingPolicy  *string                   `json:"smokingPolicy,omitempty"`
+	Spaces         *[]map[string]interface{} `json:"spaces,omitempty"`
+}
+
+// UpdateExpediaListingRoomParams defines parameters for UpdateExpediaListingRoom.
+type UpdateExpediaListingRoomParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingRoom202JSONResponseBodyStatus defines parameters for UpdateExpediaListingRoom.
+type UpdateExpediaListingRoom202JSONResponseBodyStatus string
+
+// DeleteExpediaListingVideoJSONBody defines parameters for DeleteExpediaListingVideo.
+type DeleteExpediaListingVideoJSONBody struct {
+	VideoId string `json:"video_id"`
+}
+
+// DeleteExpediaListingVideoParams defines parameters for DeleteExpediaListingVideo.
+type DeleteExpediaListingVideoParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// DeleteExpediaListingVideo202JSONResponseBodyStatus defines parameters for DeleteExpediaListingVideo.
+type DeleteExpediaListingVideo202JSONResponseBodyStatus string
+
+// ListExpediaListingVideosParams defines parameters for ListExpediaListingVideos.
+type ListExpediaListingVideosParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// ListExpediaListingVideos202JSONResponseBodyStatus defines parameters for ListExpediaListingVideos.
+type ListExpediaListingVideos202JSONResponseBodyStatus string
+
+// AddExpediaListingVideoJSONBody defines parameters for AddExpediaListingVideo.
+type AddExpediaListingVideoJSONBody struct {
+	FileName *string `json:"file_name,omitempty"`
+	Url      string  `json:"url"`
+}
+
+// AddExpediaListingVideoParams defines parameters for AddExpediaListingVideo.
+type AddExpediaListingVideoParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// AddExpediaListingVideo202JSONResponseBodyStatus defines parameters for AddExpediaListingVideo.
+type AddExpediaListingVideo202JSONResponseBodyStatus string
+
+// SetExpediaPropertyOfflineJSONBody defines parameters for SetExpediaPropertyOffline.
+type SetExpediaPropertyOfflineJSONBody struct {
+	End         *openapi_types.Date `json:"end,omitempty"`
+	RoomTypeIds *[]string           `json:"roomTypeIds,omitempty"`
+	Start       *openapi_types.Date `json:"start,omitempty"`
+}
+
+// SetExpediaPropertyOfflineParams defines parameters for SetExpediaPropertyOffline.
+type SetExpediaPropertyOfflineParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// SetExpediaPropertyOffline202JSONResponseBodyStatus defines parameters for SetExpediaPropertyOffline.
+type SetExpediaPropertyOffline202JSONResponseBodyStatus string
+
+// SetExpediaPropertyOnlineJSONBody defines parameters for SetExpediaPropertyOnline.
+type SetExpediaPropertyOnlineJSONBody struct {
+	End         *openapi_types.Date `json:"end,omitempty"`
+	RoomTypeIds *[]string           `json:"roomTypeIds,omitempty"`
+	Start       *openapi_types.Date `json:"start,omitempty"`
+}
+
+// SetExpediaPropertyOnlineParams defines parameters for SetExpediaPropertyOnline.
+type SetExpediaPropertyOnlineParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// SetExpediaPropertyOnline202JSONResponseBodyStatus defines parameters for SetExpediaPropertyOnline.
+type SetExpediaPropertyOnline202JSONResponseBodyStatus string
+
+// AddExpediaPhotosJSONBody defines parameters for AddExpediaPhotos.
+type AddExpediaPhotosJSONBody struct {
+	Photos []struct {
+		// RoomTypeId Attach to this room type; omit for property photos.
+		RoomTypeId *string `json:"roomTypeId,omitempty"`
+		Url        string  `json:"url"`
+	} `json:"photos"`
+}
+
+// SaveExpediaRoomTypeJSONBody defines parameters for SaveExpediaRoomType.
+type SaveExpediaRoomTypeJSONBody struct {
+	RoomType ExpediaRoomTypeInput `json:"roomType"`
+}
+
+// SetExpediaSyncJSONBody defines parameters for SetExpediaSync.
+type SetExpediaSyncJSONBody struct {
+	Enabled bool `json:"enabled"`
+}
+
+// GetExpediaReservationParams defines parameters for GetExpediaReservation.
+type GetExpediaReservationParams struct {
+	Options *string `form:"options,omitempty" json:"options,omitempty"`
+
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaReservation202JSONResponseBodyStatus defines parameters for GetExpediaReservation.
+type GetExpediaReservation202JSONResponseBodyStatus string
+
+// ActOnExpediaReservationJSONBody defines parameters for ActOnExpediaReservation.
+type ActOnExpediaReservationJSONBody struct {
+	Action           ActOnExpediaReservationJSONBodyAction `json:"action"`
+	Amount           *float32                              `json:"amount,omitempty"`
+	ConfirmationCode *string                               `json:"confirmation_code,omitempty"`
+	Name             *string                               `json:"name,omitempty"`
+	PaymentId        *string                               `json:"payment_id,omitempty"`
+	Preview          *bool                                 `json:"preview,omitempty"`
+	Reason           *string                               `json:"reason,omitempty"`
+	ReasonCode       *string                               `json:"reason_code,omitempty"`
+	RefundLevel      *string                               `json:"refund_level,omitempty"`
+}
+
+// ActOnExpediaReservationParams defines parameters for ActOnExpediaReservation.
+type ActOnExpediaReservationParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// ActOnExpediaReservationJSONBodyAction defines parameters for ActOnExpediaReservation.
+type ActOnExpediaReservationJSONBodyAction string
+
+// ActOnExpediaReservation202JSONResponseBodyStatus defines parameters for ActOnExpediaReservation.
+type ActOnExpediaReservation202JSONResponseBodyStatus string
+
+// GetExpediaReservationAccessInstructionsParams defines parameters for GetExpediaReservationAccessInstructions.
+type GetExpediaReservationAccessInstructionsParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetExpediaReservationAccessInstructions202JSONResponseBodyStatus defines parameters for GetExpediaReservationAccessInstructions.
+type GetExpediaReservationAccessInstructions202JSONResponseBodyStatus string
+
+// SetExpediaReservationAccessInstructionsJSONBody defines parameters for SetExpediaReservationAccessInstructions.
+type SetExpediaReservationAccessInstructionsJSONBody struct {
+	AccessType   *string `json:"access_type,omitempty"`
+	Code         *string `json:"code,omitempty"`
+	Instructions string  `json:"instructions"`
+	Locale       *string `json:"locale,omitempty"`
+}
+
+// SetExpediaReservationAccessInstructionsParams defines parameters for SetExpediaReservationAccessInstructions.
+type SetExpediaReservationAccessInstructionsParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// SetExpediaReservationAccessInstructions202JSONResponseBodyStatus defines parameters for SetExpediaReservationAccessInstructions.
+type SetExpediaReservationAccessInstructions202JSONResponseBodyStatus string
+
+// RequestExpediaReviewJSONBody defines parameters for RequestExpediaReview.
+type RequestExpediaReviewJSONBody struct {
+	Message string `json:"message"`
+}
+
+// RequestExpediaReviewParams defines parameters for RequestExpediaReview.
+type RequestExpediaReviewParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// RequestExpediaReview202JSONResponseBodyStatus defines parameters for RequestExpediaReview.
+type RequestExpediaReview202JSONResponseBodyStatus string
+
+// ListExpediaTransactionsParams defines parameters for ListExpediaTransactions.
+type ListExpediaTransactionsParams struct {
+	PropertyId *string             `form:"propertyId,omitempty" json:"propertyId,omitempty"`
+	StartDate  *openapi_types.Date `form:"start_date,omitempty" json:"start_date,omitempty"`
+	EndDate    *openapi_types.Date `form:"end_date,omitempty" json:"end_date,omitempty"`
+
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// ListExpediaTransactions202JSONResponseBodyStatus defines parameters for ListExpediaTransactions.
+type ListExpediaTransactions202JSONResponseBodyStatus string
+
 // GetTiketAvailabilityParams defines parameters for GetTiketAvailability.
 type GetTiketAvailabilityParams struct {
 	// PropertyId tiket.com Hotel ID (shown next to the property name in the tiket.com extranet; `propertyId` on `GET /v1/channels/tiket/properties`).
@@ -28426,6 +31276,42 @@ type SubmitCloudbedsCredentialsJSONBody struct {
 	WritePolicy *map[string]interface{} `json:"writePolicy,omitempty"`
 }
 
+// SubmitExpediaLoginCodeJSONBody defines parameters for SubmitExpediaLoginCode.
+type SubmitExpediaLoginCodeJSONBody struct {
+	AccountId int    `json:"accountId"`
+	Code      string `json:"code"`
+	SessionId string `json:"sessionId"`
+}
+
+// StartExpediaLoginJSONBody defines parameters for StartExpediaLogin.
+type StartExpediaLoginJSONBody struct {
+	Email openapi_types.Email `json:"email"`
+
+	// Label Name for this login in the account list. Defaults to the email.
+	Label     *string `json:"label,omitempty"`
+	Password  string  `json:"password"`
+	SessionId string  `json:"sessionId"`
+}
+
+// StartExpediaLogin201JSONResponseBodyStatus defines parameters for StartExpediaLogin.
+type StartExpediaLogin201JSONResponseBodyStatus string
+
+// GetExpediaLoginStatusParams defines parameters for GetExpediaLoginStatus.
+type GetExpediaLoginStatusParams struct {
+	// SessionId The Connect session ID (capability token).
+	SessionId string `form:"sessionId" json:"sessionId"`
+	AccountId int    `form:"accountId" json:"accountId"`
+}
+
+// GetExpediaLoginStatus200JSONResponseBodyCodeChannel defines parameters for GetExpediaLoginStatus.
+type GetExpediaLoginStatus200JSONResponseBodyCodeChannel string
+
+// GetExpediaLoginStatus200JSONResponseBodyCodeKind defines parameters for GetExpediaLoginStatus.
+type GetExpediaLoginStatus200JSONResponseBodyCodeKind string
+
+// GetExpediaLoginStatus200JSONResponseBodyStatus defines parameters for GetExpediaLoginStatus.
+type GetExpediaLoginStatus200JSONResponseBodyStatus string
+
 // SubmitGuestyCredentialsJSONBody defines parameters for SubmitGuestyCredentials.
 type SubmitGuestyCredentialsJSONBody struct {
 	// Credentials Client ID + secret from Guesty → Integrations → Open API.
@@ -29340,6 +32226,9 @@ type SetListingMarkupJSONBody struct {
 
 	// MarkupPercent 15 = +15%; -2 = 2% below the listing's price. Above -100 and below 100. `null` removes the markup.
 	MarkupPercent *float32 `json:"markupPercent"`
+
+	// PropertyId The Expedia property whose markup to set (or the property on another channel whose markup belongs to a property, other than Booking.com) — required when the listing is on more than one (refused otherwise with `409` listing the candidates).
+	PropertyId *string `json:"propertyId,omitempty"`
 }
 
 // SetListingMarkupJSONBodyChannel defines parameters for SetListingMarkup.
@@ -29417,6 +32306,69 @@ type PublishListingToBookingParams struct {
 	// HotelId Booking.com property to publish into, for a listing mapped to more than one. The query-string spelling of the body's `hotelId`, accepted so this route reads the same as every other Booking listing-addressed route. The body wins when both are sent.
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
 }
+
+// GetListingPublishExpediaParams defines parameters for GetListingPublishExpedia.
+type GetListingPublishExpediaParams struct {
+	// PublishId `result.publishId` from the POST.
+	PublishId string `form:"publishId" json:"publishId"`
+
+	// RefreshJobId A finished property refresh job, for the read-back.
+	RefreshJobId *string `form:"refreshJobId,omitempty" json:"refreshJobId,omitempty"`
+}
+
+// PublishListingExpediaJSONBody defines parameters for PublishListingExpedia.
+type PublishListingExpediaJSONBody struct {
+	CancellationPolicy *struct {
+		Window PublishListingExpediaJSONBody_CancellationPolicy_Window `json:"window"`
+	} `json:"cancellationPolicy,omitempty"`
+
+	// ConnectionId The Expedia connection (`expedia:<id>`, from `GET /v1/connect`). Needed only when the workspace has several.
+	ConnectionId *string `json:"connectionId,omitempty"`
+
+	// DryRun Return the payloads and `missing` only; nothing is sent.
+	DryRun *bool `json:"dryRun,omitempty"`
+
+	// HostType Registration form's host type (also acknowledges the registration statement).
+	HostType *PublishListingExpediaJSONBodyHostType `json:"hostType,omitempty"`
+
+	// LegalEntity Creating a property: the legal entity Partner Central asks for.
+	LegalEntity *map[string]interface{} `json:"legalEntity,omitempty"`
+
+	// PaymentMethods Cards the property accepts, e.g. `{ "cards": ["Visa"] }`.
+	PaymentMethods *map[string]interface{} `json:"paymentMethods,omitempty"`
+
+	// PropertyId Existing Expedia property to fill. Omit to create a property.
+	PropertyId *string `json:"propertyId,omitempty"`
+
+	// Publish Creating a property: submit it for Expedia's review when done.
+	Publish *bool `json:"publish,omitempty"`
+
+	// RoomTypeId Existing room type to update (with `propertyId`). Omit to create one.
+	RoomTypeId *string `json:"roomTypeId,omitempty"`
+
+	// Tax Creating a property: its tax registration.
+	Tax *map[string]interface{} `json:"tax,omitempty"`
+
+	// UnitNumber Registration form's apartment or unit number (default: the listing's).
+	UnitNumber *string `json:"unitNumber,omitempty"`
+
+	// Units Units the room type sells (the listing is one of them).
+	Units *int `json:"units,omitempty"`
+}
+
+// PublishListingExpediaJSONBodyCancellationPolicyWindow0 defines parameters for PublishListingExpedia.
+type PublishListingExpediaJSONBodyCancellationPolicyWindow0 int
+
+// PublishListingExpediaJSONBodyCancellationPolicyWindow1 defines parameters for PublishListingExpedia.
+type PublishListingExpediaJSONBodyCancellationPolicyWindow1 string
+
+// PublishListingExpediaJSONBody_CancellationPolicy_Window defines parameters for PublishListingExpedia.
+type PublishListingExpediaJSONBody_CancellationPolicy_Window struct {
+	union json.RawMessage
+}
+
+// PublishListingExpediaJSONBodyHostType defines parameters for PublishListingExpedia.
+type PublishListingExpediaJSONBodyHostType string
 
 // PublishListingTiketJSONBody defines parameters for PublishListingTiket.
 type PublishListingTiketJSONBody struct {
@@ -30305,6 +33257,123 @@ type BookingSetupJSONRequestBody BookingSetupJSONBody
 // Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type CreateBookingWebhookJSONRequestBody CreateBookingWebhookJSONBody
 
+// CreateExpediaAlterationJSONRequestBody defines body for CreateExpediaAlteration for application/json ContentType.
+type CreateExpediaAlterationJSONRequestBody CreateExpediaAlterationJSONBody
+
+// UpdateExpediaListingAmenitiesJSONRequestBody defines body for UpdateExpediaListingAmenities for application/json ContentType.
+type UpdateExpediaListingAmenitiesJSONRequestBody UpdateExpediaListingAmenitiesJSONBody
+
+// UpdateExpediaListingAvailabilityJSONRequestBody defines body for UpdateExpediaListingAvailability for application/json ContentType.
+type UpdateExpediaListingAvailabilityJSONRequestBody UpdateExpediaListingAvailabilityJSONBody
+
+// UpdateExpediaListingBookingSettingsJSONRequestBody defines body for UpdateExpediaListingBookingSettings for application/json ContentType.
+type UpdateExpediaListingBookingSettingsJSONRequestBody UpdateExpediaListingBookingSettingsJSONBody
+
+// CreateExpediaListingCancellationPolicyJSONRequestBody defines body for CreateExpediaListingCancellationPolicy for application/json ContentType.
+type CreateExpediaListingCancellationPolicyJSONRequestBody CreateExpediaListingCancellationPolicyJSONBody
+
+// UpdateExpediaListingCancellationPolicyJSONRequestBody defines body for UpdateExpediaListingCancellationPolicy for application/json ContentType.
+type UpdateExpediaListingCancellationPolicyJSONRequestBody UpdateExpediaListingCancellationPolicyJSONBody
+
+// UpdateExpediaListingCheckinGuideJSONRequestBody defines body for UpdateExpediaListingCheckinGuide for application/json ContentType.
+type UpdateExpediaListingCheckinGuideJSONRequestBody UpdateExpediaListingCheckinGuideJSONBody
+
+// CreateExpediaListingClosureJSONRequestBody defines body for CreateExpediaListingClosure for application/json ContentType.
+type CreateExpediaListingClosureJSONRequestBody CreateExpediaListingClosureJSONBody
+
+// RequestExpediaListingDetailsChangeJSONRequestBody defines body for RequestExpediaListingDetailsChange for application/json ContentType.
+type RequestExpediaListingDetailsChangeJSONRequestBody RequestExpediaListingDetailsChangeJSONBody
+
+// UpdateExpediaListingFeesJSONRequestBody defines body for UpdateExpediaListingFees for application/json ContentType.
+type UpdateExpediaListingFeesJSONRequestBody UpdateExpediaListingFeesJSONBody
+
+// UpdateExpediaListingHouseRulesJSONRequestBody defines body for UpdateExpediaListingHouseRules for application/json ContentType.
+type UpdateExpediaListingHouseRulesJSONRequestBody UpdateExpediaListingHouseRulesJSONBody
+
+// RequestExpediaListingLocationChangeJSONRequestBody defines body for RequestExpediaListingLocationChange for application/json ContentType.
+type RequestExpediaListingLocationChangeJSONRequestBody RequestExpediaListingLocationChangeJSONBody
+
+// UpdateExpediaListingPaymentTermsJSONRequestBody defines body for UpdateExpediaListingPaymentTerms for application/json ContentType.
+type UpdateExpediaListingPaymentTermsJSONRequestBody UpdateExpediaListingPaymentTermsJSONBody
+
+// UpdateExpediaListingPermitsJSONRequestBody defines body for UpdateExpediaListingPermits for application/json ContentType.
+type UpdateExpediaListingPermitsJSONRequestBody UpdateExpediaListingPermitsJSONBody
+
+// DeleteExpediaListingPhotosJSONRequestBody defines body for DeleteExpediaListingPhotos for application/json ContentType.
+type DeleteExpediaListingPhotosJSONRequestBody DeleteExpediaListingPhotosJSONBody
+
+// UpdateExpediaListingPhotoJSONRequestBody defines body for UpdateExpediaListingPhoto for application/json ContentType.
+type UpdateExpediaListingPhotoJSONRequestBody UpdateExpediaListingPhotoJSONBody
+
+// AddExpediaListingPhotosJSONRequestBody defines body for AddExpediaListingPhotos for application/json ContentType.
+type AddExpediaListingPhotosJSONRequestBody AddExpediaListingPhotosJSONBody
+
+// SetExpediaListingCoverPhotoJSONRequestBody defines body for SetExpediaListingCoverPhoto for application/json ContentType.
+type SetExpediaListingCoverPhotoJSONRequestBody SetExpediaListingCoverPhotoJSONBody
+
+// ReorderExpediaListingPhotosJSONRequestBody defines body for ReorderExpediaListingPhotos for application/json ContentType.
+type ReorderExpediaListingPhotosJSONRequestBody ReorderExpediaListingPhotosJSONBody
+
+// UpdateExpediaListingPointsOfInterestJSONRequestBody defines body for UpdateExpediaListingPointsOfInterest for application/json ContentType.
+type UpdateExpediaListingPointsOfInterestJSONRequestBody UpdateExpediaListingPointsOfInterestJSONBody
+
+// UpdateExpediaListingPricingJSONRequestBody defines body for UpdateExpediaListingPricing for application/json ContentType.
+type UpdateExpediaListingPricingJSONRequestBody UpdateExpediaListingPricingJSONBody
+
+// CreateExpediaListingRatePlanJSONRequestBody defines body for CreateExpediaListingRatePlan for application/json ContentType.
+type CreateExpediaListingRatePlanJSONRequestBody CreateExpediaListingRatePlanJSONBody
+
+// BulkUpdateExpediaListingRatesJSONRequestBody defines body for BulkUpdateExpediaListingRates for application/json ContentType.
+type BulkUpdateExpediaListingRatesJSONRequestBody BulkUpdateExpediaListingRatesJSONBody
+
+// UpdateExpediaListingRatePlanJSONRequestBody defines body for UpdateExpediaListingRatePlan for application/json ContentType.
+type UpdateExpediaListingRatePlanJSONRequestBody UpdateExpediaListingRatePlanJSONBody
+
+// SetExpediaListingRatePlanStatusJSONRequestBody defines body for SetExpediaListingRatePlanStatus for application/json ContentType.
+type SetExpediaListingRatePlanStatusJSONRequestBody SetExpediaListingRatePlanStatusJSONBody
+
+// DeleteExpediaListingRoomJSONRequestBody defines body for DeleteExpediaListingRoom for application/json ContentType.
+type DeleteExpediaListingRoomJSONRequestBody DeleteExpediaListingRoomJSONBody
+
+// UpdateExpediaListingRoomJSONRequestBody defines body for UpdateExpediaListingRoom for application/json ContentType.
+type UpdateExpediaListingRoomJSONRequestBody UpdateExpediaListingRoomJSONBody
+
+// DeleteExpediaListingVideoJSONRequestBody defines body for DeleteExpediaListingVideo for application/json ContentType.
+type DeleteExpediaListingVideoJSONRequestBody DeleteExpediaListingVideoJSONBody
+
+// AddExpediaListingVideoJSONRequestBody defines body for AddExpediaListingVideo for application/json ContentType.
+type AddExpediaListingVideoJSONRequestBody AddExpediaListingVideoJSONBody
+
+// CreateExpediaPropertyJSONRequestBody defines body for CreateExpediaProperty for application/json ContentType.
+type CreateExpediaPropertyJSONRequestBody = ExpediaCreatePropertyRequest
+
+// UpdateExpediaPropertyJSONRequestBody defines body for UpdateExpediaProperty for application/json ContentType.
+type UpdateExpediaPropertyJSONRequestBody = ExpediaPropertyUpdate
+
+// SetExpediaPropertyOfflineJSONRequestBody defines body for SetExpediaPropertyOffline for application/json ContentType.
+type SetExpediaPropertyOfflineJSONRequestBody SetExpediaPropertyOfflineJSONBody
+
+// SetExpediaPropertyOnlineJSONRequestBody defines body for SetExpediaPropertyOnline for application/json ContentType.
+type SetExpediaPropertyOnlineJSONRequestBody SetExpediaPropertyOnlineJSONBody
+
+// AddExpediaPhotosJSONRequestBody defines body for AddExpediaPhotos for application/json ContentType.
+type AddExpediaPhotosJSONRequestBody AddExpediaPhotosJSONBody
+
+// SaveExpediaRoomTypeJSONRequestBody defines body for SaveExpediaRoomType for application/json ContentType.
+type SaveExpediaRoomTypeJSONRequestBody SaveExpediaRoomTypeJSONBody
+
+// SetExpediaSyncJSONRequestBody defines body for SetExpediaSync for application/json ContentType.
+type SetExpediaSyncJSONRequestBody SetExpediaSyncJSONBody
+
+// ActOnExpediaReservationJSONRequestBody defines body for ActOnExpediaReservation for application/json ContentType.
+type ActOnExpediaReservationJSONRequestBody ActOnExpediaReservationJSONBody
+
+// SetExpediaReservationAccessInstructionsJSONRequestBody defines body for SetExpediaReservationAccessInstructions for application/json ContentType.
+type SetExpediaReservationAccessInstructionsJSONRequestBody SetExpediaReservationAccessInstructionsJSONBody
+
+// RequestExpediaReviewJSONRequestBody defines body for RequestExpediaReview for application/json ContentType.
+type RequestExpediaReviewJSONRequestBody RequestExpediaReviewJSONBody
+
 // UpdateTiketAvailabilityJSONRequestBody defines body for UpdateTiketAvailability for application/json ContentType.
 type UpdateTiketAvailabilityJSONRequestBody = TiketAvailabilityUpdateRequest
 
@@ -30455,6 +33524,12 @@ type SubmitCiirusCredentialsJSONRequestBody SubmitCiirusCredentialsJSONBody
 // SubmitCloudbedsCredentialsJSONRequestBody defines body for SubmitCloudbedsCredentials for application/json ContentType.
 type SubmitCloudbedsCredentialsJSONRequestBody SubmitCloudbedsCredentialsJSONBody
 
+// SubmitExpediaLoginCodeJSONRequestBody defines body for SubmitExpediaLoginCode for application/json ContentType.
+type SubmitExpediaLoginCodeJSONRequestBody SubmitExpediaLoginCodeJSONBody
+
+// StartExpediaLoginJSONRequestBody defines body for StartExpediaLogin for application/json ContentType.
+type StartExpediaLoginJSONRequestBody StartExpediaLoginJSONBody
+
 // SubmitGuestyCredentialsJSONRequestBody defines body for SubmitGuestyCredentials for application/json ContentType.
 type SubmitGuestyCredentialsJSONRequestBody SubmitGuestyCredentialsJSONBody
 
@@ -30592,6 +33667,9 @@ type PublishListingToAirbnbJSONRequestBody = ListingPublishAirbnbRequest
 
 // PublishListingToBookingJSONRequestBody defines body for PublishListingToBooking for application/json ContentType.
 type PublishListingToBookingJSONRequestBody = ListingPublishBookingRequest
+
+// PublishListingExpediaJSONRequestBody defines body for PublishListingExpedia for application/json ContentType.
+type PublishListingExpediaJSONRequestBody PublishListingExpediaJSONBody
 
 // PublishListingTiketJSONRequestBody defines body for PublishListingTiket for application/json ContentType.
 type PublishListingTiketJSONRequestBody PublishListingTiketJSONBody
@@ -38134,6 +41212,482 @@ func (t *ListBookingReservations200JSONResponseBody) UnmarshalJSON(b []byte) err
 	return err
 }
 
+// AsUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0 returns the union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value as a UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0
+func (t UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) AsUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0() (UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0, error) {
+	var body UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0 overwrites any union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value as the provided UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0
+func (t *UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) FromUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0(v UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0 performs a merge with any union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value, using the provided UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0
+func (t *UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) MergeUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0(v UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1 returns the union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value as a UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1
+func (t UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) AsUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1() (UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1, error) {
+	var body UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1 overwrites any union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value as the provided UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1
+func (t *UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) FromUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1(v UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1 performs a merge with any union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value, using the provided UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1
+func (t *UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) MergeUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1(v UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2 returns the union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value as a UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2
+func (t UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) AsUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2() (UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2, error) {
+	var body UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2 overwrites any union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value as the provided UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2
+func (t *UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) FromUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2(v UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2 performs a merge with any union data inside the UpdateExpediaListingAmenitiesJSONBody_Amenities_Value, using the provided UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2
+func (t *UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) MergeUpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2(v UpdateExpediaListingAmenitiesJSONBodyAmenitiesValue2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateExpediaListingAmenitiesJSONBody_Amenities_Value) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateExpediaListingCancellationPolicyJSONBodyWindow0 returns the union data inside the CreateExpediaListingCancellationPolicyJSONBody_Window as a CreateExpediaListingCancellationPolicyJSONBodyWindow0
+func (t CreateExpediaListingCancellationPolicyJSONBody_Window) AsCreateExpediaListingCancellationPolicyJSONBodyWindow0() (CreateExpediaListingCancellationPolicyJSONBodyWindow0, error) {
+	var body CreateExpediaListingCancellationPolicyJSONBodyWindow0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateExpediaListingCancellationPolicyJSONBodyWindow0 overwrites any union data inside the CreateExpediaListingCancellationPolicyJSONBody_Window as the provided CreateExpediaListingCancellationPolicyJSONBodyWindow0
+func (t *CreateExpediaListingCancellationPolicyJSONBody_Window) FromCreateExpediaListingCancellationPolicyJSONBodyWindow0(v CreateExpediaListingCancellationPolicyJSONBodyWindow0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateExpediaListingCancellationPolicyJSONBodyWindow0 performs a merge with any union data inside the CreateExpediaListingCancellationPolicyJSONBody_Window, using the provided CreateExpediaListingCancellationPolicyJSONBodyWindow0
+func (t *CreateExpediaListingCancellationPolicyJSONBody_Window) MergeCreateExpediaListingCancellationPolicyJSONBodyWindow0(v CreateExpediaListingCancellationPolicyJSONBodyWindow0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateExpediaListingCancellationPolicyJSONBodyWindow1 returns the union data inside the CreateExpediaListingCancellationPolicyJSONBody_Window as a CreateExpediaListingCancellationPolicyJSONBodyWindow1
+func (t CreateExpediaListingCancellationPolicyJSONBody_Window) AsCreateExpediaListingCancellationPolicyJSONBodyWindow1() (CreateExpediaListingCancellationPolicyJSONBodyWindow1, error) {
+	var body CreateExpediaListingCancellationPolicyJSONBodyWindow1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateExpediaListingCancellationPolicyJSONBodyWindow1 overwrites any union data inside the CreateExpediaListingCancellationPolicyJSONBody_Window as the provided CreateExpediaListingCancellationPolicyJSONBodyWindow1
+func (t *CreateExpediaListingCancellationPolicyJSONBody_Window) FromCreateExpediaListingCancellationPolicyJSONBodyWindow1(v CreateExpediaListingCancellationPolicyJSONBodyWindow1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateExpediaListingCancellationPolicyJSONBodyWindow1 performs a merge with any union data inside the CreateExpediaListingCancellationPolicyJSONBody_Window, using the provided CreateExpediaListingCancellationPolicyJSONBodyWindow1
+func (t *CreateExpediaListingCancellationPolicyJSONBody_Window) MergeCreateExpediaListingCancellationPolicyJSONBodyWindow1(v CreateExpediaListingCancellationPolicyJSONBodyWindow1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateExpediaListingCancellationPolicyJSONBody_Window) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateExpediaListingCancellationPolicyJSONBody_Window) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateExpediaListingCancellationPolicyJSONBodyWindow0 returns the union data inside the UpdateExpediaListingCancellationPolicyJSONBody_Window as a UpdateExpediaListingCancellationPolicyJSONBodyWindow0
+func (t UpdateExpediaListingCancellationPolicyJSONBody_Window) AsUpdateExpediaListingCancellationPolicyJSONBodyWindow0() (UpdateExpediaListingCancellationPolicyJSONBodyWindow0, error) {
+	var body UpdateExpediaListingCancellationPolicyJSONBodyWindow0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingCancellationPolicyJSONBodyWindow0 overwrites any union data inside the UpdateExpediaListingCancellationPolicyJSONBody_Window as the provided UpdateExpediaListingCancellationPolicyJSONBodyWindow0
+func (t *UpdateExpediaListingCancellationPolicyJSONBody_Window) FromUpdateExpediaListingCancellationPolicyJSONBodyWindow0(v UpdateExpediaListingCancellationPolicyJSONBodyWindow0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingCancellationPolicyJSONBodyWindow0 performs a merge with any union data inside the UpdateExpediaListingCancellationPolicyJSONBody_Window, using the provided UpdateExpediaListingCancellationPolicyJSONBodyWindow0
+func (t *UpdateExpediaListingCancellationPolicyJSONBody_Window) MergeUpdateExpediaListingCancellationPolicyJSONBodyWindow0(v UpdateExpediaListingCancellationPolicyJSONBodyWindow0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingCancellationPolicyJSONBodyWindow1 returns the union data inside the UpdateExpediaListingCancellationPolicyJSONBody_Window as a UpdateExpediaListingCancellationPolicyJSONBodyWindow1
+func (t UpdateExpediaListingCancellationPolicyJSONBody_Window) AsUpdateExpediaListingCancellationPolicyJSONBodyWindow1() (UpdateExpediaListingCancellationPolicyJSONBodyWindow1, error) {
+	var body UpdateExpediaListingCancellationPolicyJSONBodyWindow1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingCancellationPolicyJSONBodyWindow1 overwrites any union data inside the UpdateExpediaListingCancellationPolicyJSONBody_Window as the provided UpdateExpediaListingCancellationPolicyJSONBodyWindow1
+func (t *UpdateExpediaListingCancellationPolicyJSONBody_Window) FromUpdateExpediaListingCancellationPolicyJSONBodyWindow1(v UpdateExpediaListingCancellationPolicyJSONBodyWindow1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingCancellationPolicyJSONBodyWindow1 performs a merge with any union data inside the UpdateExpediaListingCancellationPolicyJSONBody_Window, using the provided UpdateExpediaListingCancellationPolicyJSONBodyWindow1
+func (t *UpdateExpediaListingCancellationPolicyJSONBody_Window) MergeUpdateExpediaListingCancellationPolicyJSONBodyWindow1(v UpdateExpediaListingCancellationPolicyJSONBodyWindow1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateExpediaListingCancellationPolicyJSONBody_Window) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateExpediaListingCancellationPolicyJSONBody_Window) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateExpediaListingFeesJSONBodyAmenitiesValue0 returns the union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value as a UpdateExpediaListingFeesJSONBodyAmenitiesValue0
+func (t UpdateExpediaListingFeesJSONBody_Amenities_Value) AsUpdateExpediaListingFeesJSONBodyAmenitiesValue0() (UpdateExpediaListingFeesJSONBodyAmenitiesValue0, error) {
+	var body UpdateExpediaListingFeesJSONBodyAmenitiesValue0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingFeesJSONBodyAmenitiesValue0 overwrites any union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value as the provided UpdateExpediaListingFeesJSONBodyAmenitiesValue0
+func (t *UpdateExpediaListingFeesJSONBody_Amenities_Value) FromUpdateExpediaListingFeesJSONBodyAmenitiesValue0(v UpdateExpediaListingFeesJSONBodyAmenitiesValue0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingFeesJSONBodyAmenitiesValue0 performs a merge with any union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value, using the provided UpdateExpediaListingFeesJSONBodyAmenitiesValue0
+func (t *UpdateExpediaListingFeesJSONBody_Amenities_Value) MergeUpdateExpediaListingFeesJSONBodyAmenitiesValue0(v UpdateExpediaListingFeesJSONBodyAmenitiesValue0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingFeesJSONBodyAmenitiesValue1 returns the union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value as a UpdateExpediaListingFeesJSONBodyAmenitiesValue1
+func (t UpdateExpediaListingFeesJSONBody_Amenities_Value) AsUpdateExpediaListingFeesJSONBodyAmenitiesValue1() (UpdateExpediaListingFeesJSONBodyAmenitiesValue1, error) {
+	var body UpdateExpediaListingFeesJSONBodyAmenitiesValue1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingFeesJSONBodyAmenitiesValue1 overwrites any union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value as the provided UpdateExpediaListingFeesJSONBodyAmenitiesValue1
+func (t *UpdateExpediaListingFeesJSONBody_Amenities_Value) FromUpdateExpediaListingFeesJSONBodyAmenitiesValue1(v UpdateExpediaListingFeesJSONBodyAmenitiesValue1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingFeesJSONBodyAmenitiesValue1 performs a merge with any union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value, using the provided UpdateExpediaListingFeesJSONBodyAmenitiesValue1
+func (t *UpdateExpediaListingFeesJSONBody_Amenities_Value) MergeUpdateExpediaListingFeesJSONBodyAmenitiesValue1(v UpdateExpediaListingFeesJSONBodyAmenitiesValue1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingFeesJSONBodyAmenitiesValue2 returns the union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value as a UpdateExpediaListingFeesJSONBodyAmenitiesValue2
+func (t UpdateExpediaListingFeesJSONBody_Amenities_Value) AsUpdateExpediaListingFeesJSONBodyAmenitiesValue2() (UpdateExpediaListingFeesJSONBodyAmenitiesValue2, error) {
+	var body UpdateExpediaListingFeesJSONBodyAmenitiesValue2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingFeesJSONBodyAmenitiesValue2 overwrites any union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value as the provided UpdateExpediaListingFeesJSONBodyAmenitiesValue2
+func (t *UpdateExpediaListingFeesJSONBody_Amenities_Value) FromUpdateExpediaListingFeesJSONBodyAmenitiesValue2(v UpdateExpediaListingFeesJSONBodyAmenitiesValue2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingFeesJSONBodyAmenitiesValue2 performs a merge with any union data inside the UpdateExpediaListingFeesJSONBody_Amenities_Value, using the provided UpdateExpediaListingFeesJSONBodyAmenitiesValue2
+func (t *UpdateExpediaListingFeesJSONBody_Amenities_Value) MergeUpdateExpediaListingFeesJSONBodyAmenitiesValue2(v UpdateExpediaListingFeesJSONBodyAmenitiesValue2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateExpediaListingFeesJSONBody_Amenities_Value) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateExpediaListingFeesJSONBody_Amenities_Value) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0 returns the union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value as a UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0
+func (t UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) AsUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0() (UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0, error) {
+	var body UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0 overwrites any union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value as the provided UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0
+func (t *UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) FromUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0(v UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0 performs a merge with any union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value, using the provided UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0
+func (t *UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) MergeUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0(v UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1 returns the union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value as a UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1
+func (t UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) AsUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1() (UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1, error) {
+	var body UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1 overwrites any union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value as the provided UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1
+func (t *UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) FromUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1(v UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1 performs a merge with any union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value, using the provided UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1
+func (t *UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) MergeUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1(v UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2 returns the union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value as a UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2
+func (t UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) AsUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2() (UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2, error) {
+	var body UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2 overwrites any union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value as the provided UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2
+func (t *UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) FromUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2(v UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2 performs a merge with any union data inside the UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value, using the provided UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2
+func (t *UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) MergeUpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2(v UpdateExpediaListingHouseRulesJSONBodyAgeAndGroupsValue2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateExpediaListingHouseRulesJSONBody_AgeAndGroups_Value) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0 returns the union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value as a UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0
+func (t UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) AsUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0() (UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0, error) {
+	var body UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0 overwrites any union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value as the provided UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0
+func (t *UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) FromUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0(v UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0 performs a merge with any union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value, using the provided UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0
+func (t *UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) MergeUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0(v UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1 returns the union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value as a UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1
+func (t UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) AsUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1() (UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1, error) {
+	var body UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1 overwrites any union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value as the provided UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1
+func (t *UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) FromUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1(v UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1 performs a merge with any union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value, using the provided UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1
+func (t *UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) MergeUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1(v UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2 returns the union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value as a UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2
+func (t UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) AsUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2() (UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2, error) {
+	var body UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2 overwrites any union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value as the provided UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2
+func (t *UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) FromUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2(v UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2 performs a merge with any union data inside the UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value, using the provided UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2
+func (t *UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) MergeUpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2(v UpdateExpediaListingHouseRulesJSONBodyOtherPoliciesValue2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateExpediaListingHouseRulesJSONBody_OtherPolicies_Value) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsGetVrboListingAmenities200JSONResponseBodyDataGroupsFieldsValue0 returns the union data inside the GetVrboListingAmenities200JSONResponseBody_Data_Groups_Fields_Value as a GetVrboListingAmenities200JSONResponseBodyDataGroupsFieldsValue0
 func (t GetVrboListingAmenities200JSONResponseBody_Data_Groups_Fields_Value) AsGetVrboListingAmenities200JSONResponseBodyDataGroupsFieldsValue0() (GetVrboListingAmenities200JSONResponseBodyDataGroupsFieldsValue0, error) {
 	var body GetVrboListingAmenities200JSONResponseBodyDataGroupsFieldsValue0
@@ -41028,6 +44582,68 @@ func (t CreateVrboOffer201JSONResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CreateVrboOffer201JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPublishListingExpediaJSONBodyCancellationPolicyWindow0 returns the union data inside the PublishListingExpediaJSONBody_CancellationPolicy_Window as a PublishListingExpediaJSONBodyCancellationPolicyWindow0
+func (t PublishListingExpediaJSONBody_CancellationPolicy_Window) AsPublishListingExpediaJSONBodyCancellationPolicyWindow0() (PublishListingExpediaJSONBodyCancellationPolicyWindow0, error) {
+	var body PublishListingExpediaJSONBodyCancellationPolicyWindow0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPublishListingExpediaJSONBodyCancellationPolicyWindow0 overwrites any union data inside the PublishListingExpediaJSONBody_CancellationPolicy_Window as the provided PublishListingExpediaJSONBodyCancellationPolicyWindow0
+func (t *PublishListingExpediaJSONBody_CancellationPolicy_Window) FromPublishListingExpediaJSONBodyCancellationPolicyWindow0(v PublishListingExpediaJSONBodyCancellationPolicyWindow0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePublishListingExpediaJSONBodyCancellationPolicyWindow0 performs a merge with any union data inside the PublishListingExpediaJSONBody_CancellationPolicy_Window, using the provided PublishListingExpediaJSONBodyCancellationPolicyWindow0
+func (t *PublishListingExpediaJSONBody_CancellationPolicy_Window) MergePublishListingExpediaJSONBodyCancellationPolicyWindow0(v PublishListingExpediaJSONBodyCancellationPolicyWindow0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPublishListingExpediaJSONBodyCancellationPolicyWindow1 returns the union data inside the PublishListingExpediaJSONBody_CancellationPolicy_Window as a PublishListingExpediaJSONBodyCancellationPolicyWindow1
+func (t PublishListingExpediaJSONBody_CancellationPolicy_Window) AsPublishListingExpediaJSONBodyCancellationPolicyWindow1() (PublishListingExpediaJSONBodyCancellationPolicyWindow1, error) {
+	var body PublishListingExpediaJSONBodyCancellationPolicyWindow1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPublishListingExpediaJSONBodyCancellationPolicyWindow1 overwrites any union data inside the PublishListingExpediaJSONBody_CancellationPolicy_Window as the provided PublishListingExpediaJSONBodyCancellationPolicyWindow1
+func (t *PublishListingExpediaJSONBody_CancellationPolicy_Window) FromPublishListingExpediaJSONBodyCancellationPolicyWindow1(v PublishListingExpediaJSONBodyCancellationPolicyWindow1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePublishListingExpediaJSONBodyCancellationPolicyWindow1 performs a merge with any union data inside the PublishListingExpediaJSONBody_CancellationPolicy_Window, using the provided PublishListingExpediaJSONBodyCancellationPolicyWindow1
+func (t *PublishListingExpediaJSONBody_CancellationPolicy_Window) MergePublishListingExpediaJSONBodyCancellationPolicyWindow1(v PublishListingExpediaJSONBodyCancellationPolicyWindow1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PublishListingExpediaJSONBody_CancellationPolicy_Window) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PublishListingExpediaJSONBody_CancellationPolicy_Window) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

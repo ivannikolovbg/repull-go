@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.71 — 2026-12-02
+
+- New: **Expedia (beta)** — the Expedia operations (`...Expedia...WithResponse`): the Partner Central connection and Connect sign-in, properties and room types, listing sections (photos, amenities, policies, fees, rate plans), rates and availability, reservations, guest messages, reviews and payments, and publishing a listing to Expedia.
+- New: listing markups take `expedia` (with `propertyId`).
+- Regenerated from the live spec.
+
 ## 0.2.70 — 2026-12-02
 
 - New: several units in one booking — `Units` (`*[]ReservationUnitLine`: `ListingId`, optional `UnitId`, `Quantity`, per-line guests) and `GroupHoldId` on `ReservationCreateRequest` (`CreateReservation`); `Reservations` on `ReservationCreateResponse` lists every reservation created.
