@@ -2359,6 +2359,48 @@ func (e ErrorErrorUpgradePlan) Valid() bool {
 	}
 }
 
+// Defines values for GroupHoldStatus.
+const (
+	GroupHoldStatusConfirmed GroupHoldStatus = "confirmed"
+	GroupHoldStatusInquiry   GroupHoldStatus = "inquiry"
+	GroupHoldStatusTentative GroupHoldStatus = "tentative"
+)
+
+// Valid indicates whether the value is a known member of the GroupHoldStatus enum.
+func (e GroupHoldStatus) Valid() bool {
+	switch e {
+	case GroupHoldStatusConfirmed:
+		return true
+	case GroupHoldStatusInquiry:
+		return true
+	case GroupHoldStatusTentative:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GroupHoldCreateRequestStatus.
+const (
+	GroupHoldCreateRequestStatusConfirmed GroupHoldCreateRequestStatus = "confirmed"
+	GroupHoldCreateRequestStatusInquiry   GroupHoldCreateRequestStatus = "inquiry"
+	GroupHoldCreateRequestStatusTentative GroupHoldCreateRequestStatus = "tentative"
+)
+
+// Valid indicates whether the value is a known member of the GroupHoldCreateRequestStatus enum.
+func (e GroupHoldCreateRequestStatus) Valid() bool {
+	switch e {
+	case GroupHoldCreateRequestStatusConfirmed:
+		return true
+	case GroupHoldCreateRequestStatusInquiry:
+		return true
+	case GroupHoldCreateRequestStatusTentative:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GuestCreateResponseContactsType.
 const (
 	GuestCreateResponseContactsTypeEmail GuestCreateResponseContactsType = "email"
@@ -5176,6 +5218,48 @@ const (
 func (e TransactionBookingPaymentsApiSource) Valid() bool {
 	switch e {
 	case PaymentsApi:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UnitBlockType.
+const (
+	UnitBlockTypeBlocked      UnitBlockType = "blocked"
+	UnitBlockTypeHold         UnitBlockType = "hold"
+	UnitBlockTypeOutOfService UnitBlockType = "out_of_service"
+)
+
+// Valid indicates whether the value is a known member of the UnitBlockType enum.
+func (e UnitBlockType) Valid() bool {
+	switch e {
+	case UnitBlockTypeBlocked:
+		return true
+	case UnitBlockTypeHold:
+		return true
+	case UnitBlockTypeOutOfService:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UnitBlockCreateRequestType.
+const (
+	UnitBlockCreateRequestTypeBlocked      UnitBlockCreateRequestType = "blocked"
+	UnitBlockCreateRequestTypeHold         UnitBlockCreateRequestType = "hold"
+	UnitBlockCreateRequestTypeOutOfService UnitBlockCreateRequestType = "out_of_service"
+)
+
+// Valid indicates whether the value is a known member of the UnitBlockCreateRequestType enum.
+func (e UnitBlockCreateRequestType) Valid() bool {
+	switch e {
+	case UnitBlockCreateRequestTypeBlocked:
+		return true
+	case UnitBlockCreateRequestTypeHold:
+		return true
+	case UnitBlockCreateRequestTypeOutOfService:
 		return true
 	default:
 		return false
@@ -10936,6 +11020,27 @@ func (e GetConversationSpecialOffer200JSONResponseBodyChannel) Valid() bool {
 	}
 }
 
+// Defines values for ListGroupHoldsParamsStatus.
+const (
+	ListGroupHoldsParamsStatusConfirmed ListGroupHoldsParamsStatus = "confirmed"
+	ListGroupHoldsParamsStatusInquiry   ListGroupHoldsParamsStatus = "inquiry"
+	ListGroupHoldsParamsStatusTentative ListGroupHoldsParamsStatus = "tentative"
+)
+
+// Valid indicates whether the value is a known member of the ListGroupHoldsParamsStatus enum.
+func (e ListGroupHoldsParamsStatus) Valid() bool {
+	switch e {
+	case ListGroupHoldsParamsStatusConfirmed:
+		return true
+	case ListGroupHoldsParamsStatusInquiry:
+		return true
+	case ListGroupHoldsParamsStatusTentative:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetChannelHealthParamsChannel.
 const (
 	GetChannelHealthParamsChannelAirbnb  GetChannelHealthParamsChannel = "airbnb"
@@ -12154,6 +12259,27 @@ func (e GetTransactionStatementParamsFormat) Valid() bool {
 	case Csv:
 		return true
 	case Pdf:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListUnitBlocksParamsType.
+const (
+	ListUnitBlocksParamsTypeBlocked      ListUnitBlocksParamsType = "blocked"
+	ListUnitBlocksParamsTypeHold         ListUnitBlocksParamsType = "hold"
+	ListUnitBlocksParamsTypeOutOfService ListUnitBlocksParamsType = "out_of_service"
+)
+
+// Valid indicates whether the value is a known member of the ListUnitBlocksParamsType enum.
+func (e ListUnitBlocksParamsType) Valid() bool {
+	switch e {
+	case ListUnitBlocksParamsTypeBlocked:
+		return true
+	case ListUnitBlocksParamsTypeHold:
+		return true
+	case ListUnitBlocksParamsTypeOutOfService:
 		return true
 	default:
 		return false
@@ -15946,6 +16072,9 @@ type ConnectStatus struct {
 
 	// Capabilities PMS providers only. `reservations`: which reservation writes the API performs on this connection's listings — the connector's support combined with `writePolicy`. `pms`: everything else the API does through this PMS (review replies, request answers, listing content, guests, message channel/attachments, calendar). When `connected` is false, what the connector supports once connected.
 	Capabilities *struct {
+		// Inventory Unit blocks and group holds for this listing (or any listing of a connection): the connector, the connection and its write policy (`reservations.api`) must all allow it. A `false` flag answers `422 pms_write_unsupported` (or `409 pms_writes_off` / `no_connection`, as `notes` says).
+		Inventory *InventoryCapabilities `json:"inventory,omitempty"`
+
 		// Pms What the API does through a connected PMS beyond reservation writes, read from the same connector table the router uses — a `false` flag is a `422 pms_write_unsupported` naming the PMS.
 		Pms *PmsCapabilities `json:"pms,omitempty"`
 
@@ -16614,6 +16743,87 @@ type Error struct {
 // ErrorErrorUpgradePlan Example: starter
 type ErrorErrorUpgradePlan string
 
+// GroupHold Inventory held for a group in one property.
+type GroupHold struct {
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+	// EndDate The day after the last held night.
+	EndDate *openapi_types.Date `json:"endDate,omitempty"`
+
+	// GroupCode The PMS group the hold belongs to.
+	GroupCode *string `json:"groupCode,omitempty"`
+
+	// Id The code bookings reference (`groupHoldId` on `POST /v1/reservations`).
+	//
+	// Example: AB12CD
+	Id *string `json:"id,omitempty"`
+
+	// Name Example: Feather offsite
+	Name *string `json:"name,omitempty"`
+
+	// Provider Example: cloudbeds
+	Provider *string `json:"provider,omitempty"`
+
+	// ReleaseDate When unbooked units return to sale, if the PMS has one set.
+	ReleaseDate *openapi_types.Date `json:"releaseDate,omitempty"`
+
+	// StartDate First held night.
+	StartDate *openapi_types.Date `json:"startDate,omitempty"`
+	Status    *GroupHoldStatus    `json:"status,omitempty"`
+
+	// Units Per listing (room type) and night.
+	Units *[]struct {
+		// Booked Example: 1
+		Booked *int                `json:"booked,omitempty"`
+		Date   *openapi_types.Date `json:"date,omitempty"`
+
+		// Held Example: 5
+		Held *int `json:"held,omitempty"`
+
+		// ListingId Example: 30908
+		ListingId *string `json:"listingId,omitempty"`
+	} `json:"units,omitempty"`
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+}
+
+// GroupHoldStatus defines model for GroupHold.Status.
+type GroupHoldStatus string
+
+// GroupHoldCreateRequest defines model for GroupHoldCreateRequest.
+type GroupHoldCreateRequest struct {
+	// EndDate The day after the last held night.
+	//
+	// Example: 2027-03-12
+	EndDate openapi_types.Date `json:"endDate"`
+
+	// GroupCode An existing group in the PMS to attach the hold to. Cloudbeds requires a group; omitted, one is created where the account allows it.
+	GroupCode *string `json:"groupCode,omitempty"`
+
+	// Name Example: Feather offsite
+	Name string `json:"name"`
+
+	// StartDate First held night.
+	//
+	// Example: 2027-03-10
+	StartDate openapi_types.Date            `json:"startDate"`
+	Status    *GroupHoldCreateRequestStatus `json:"status,omitempty"`
+	Units     []struct {
+		EndDate *openapi_types.Date `json:"endDate,omitempty"`
+
+		// ListingId Example: 30908
+		ListingId int `json:"listingId"`
+
+		// Quantity Example: 5
+		Quantity int `json:"quantity"`
+
+		// StartDate Narrow this line (within the hold's dates).
+		StartDate *openapi_types.Date `json:"startDate,omitempty"`
+	} `json:"units"`
+}
+
+// GroupHoldCreateRequestStatus defines model for GroupHoldCreateRequest.Status.
+type GroupHoldCreateRequestStatus string
+
 // Guest Guest list-row shape returned by `GET /v1/guests`. Pre-resolved primary phone/email + display name + cumulative stay aggregates so list UIs can render without a per-row round-trip.
 type Guest struct {
 	// Country Guest country (from profile metadata or address).
@@ -17028,6 +17238,29 @@ type InquiryWebhookObject struct {
 // Example: open
 type InquiryWebhookObjectStatus string
 
+// InventoryCapabilities Unit blocks and group holds for this listing (or any listing of a connection): the connector, the connection and its write policy (`reservations.api`) must all allow it. A `false` flag answers `422 pms_write_unsupported` (or `409 pms_writes_off` / `no_connection`, as `notes` says).
+type InventoryCapabilities struct {
+	// GroupHolds `POST /v1/group-holds`, `DELETE /v1/group-holds/{id}`.
+	GroupHolds *bool   `json:"groupHolds,omitempty"`
+	Notes      *string `json:"notes,omitempty"`
+
+	// Provider Example: cloudbeds
+	Provider *string `json:"provider,omitempty"`
+
+	// UnitBlockHolds `type: "hold"` — units kept for a named guest for `holdHours`.
+	UnitBlockHolds *bool `json:"unitBlockHolds,omitempty"`
+
+	// UnitBlocks `POST /v1/unit-blocks` with `type` `blocked` or `out_of_service`, and `DELETE /v1/unit-blocks/{id}`.
+	UnitBlocks *bool `json:"unitBlocks,omitempty"`
+}
+
+// InventoryDeleted defines model for InventoryDeleted.
+type InventoryDeleted struct {
+	// Deleted Example: true
+	Deleted *bool   `json:"deleted,omitempty"`
+	Id      *string `json:"id,omitempty"`
+}
+
 // Listing A vacation rental listing in your Repull workspace.
 //
 // An **inactive** listing appears only in `GET /v1/listings`, and only when `?status=` asks for it. Such a row carries identity fields only — `id`, `name`, `status`, `inactiveReason`, `address.city`, `channels` — so the street, `content`, `details`, `createdAt` and `updatedAt` are absent until the listing is activated. `inactiveReason` is `plan_limit` (held back by the plan; activating needs a free slot or an upgrade), `unlisted_on_airbnb`, or `deactivated` (switched off by you). `GET /v1/listings/{id}` and every other listing endpoint answer `403 listing_inactive` for it. The one field you can add back is `thumbnailUrl`, by passing `?include=thumbnail` — enough to render an activate/deactivate picker with pictures from a single request.
@@ -17074,8 +17307,11 @@ type Listing struct {
 	// Amenities Amenity rows for the listing. **Only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the listing has no amenity rows.
 	Amenities *[]ListingAmenity `json:"amenities,omitempty"`
 
-	// Capabilities `GET /v1/listings/{id}` only. What the API can do with this listing. `pms` is present when a connected PMS manages it.
+	// Capabilities `GET /v1/listings/{id}` only. What the API can do with this listing: `reservations` (bookings, incl. several units in one booking), `inventory` (unit blocks and group holds). `pms` is present when a connected PMS manages it.
 	Capabilities *struct {
+		// Inventory Unit blocks and group holds for this listing (or any listing of a connection): the connector, the connection and its write policy (`reservations.api`) must all allow it. A `false` flag answers `422 pms_write_unsupported` (or `409 pms_writes_off` / `no_connection`, as `notes` says).
+		Inventory *InventoryCapabilities `json:"inventory,omitempty"`
+
 		// Pms What the API does through a connected PMS beyond reservation writes, read from the same connector table the router uses — a `false` flag is a `422 pms_write_unsupported` naming the PMS.
 		Pms *PmsCapabilities `json:"pms,omitempty"`
 
@@ -20964,11 +21200,17 @@ type ReservationCapabilities struct {
 	// CustomPrice `totalPrice` on create is honoured; otherwise the PMS (or the rate engine) prices the stay.
 	CustomPrice *bool `json:"customPrice,omitempty"`
 
+	// GroupHoldBooking `groupHoldId` on `POST /v1/reservations`: book against a group hold (`/v1/group-holds`).
+	GroupHoldBooking *bool `json:"groupHoldBooking,omitempty"`
+
 	// ManagedBy `pms` — booked in the connected PMS; `repull` — a direct booking made in Repull.
 	ManagedBy *ReservationCapabilitiesManagedBy `json:"managedBy,omitempty"`
 
 	// Modify `PATCH /v1/reservations/{id}`.
 	Modify *bool `json:"modify,omitempty"`
+
+	// MultiUnit `units` on `POST /v1/reservations`: several units (rooms) in one booking. Otherwise `422 pms_write_unsupported`.
+	MultiUnit *bool `json:"multiUnit,omitempty"`
 
 	// Notes What the flags do not say: limits, required access, and why something is off.
 	Notes *string `json:"notes,omitempty"`
@@ -20989,7 +21231,7 @@ type ReservationCapabilitiesManagedBy string
 // ReservationCapabilitiesVerifiedAgainst `sandbox` — run end to end on the vendor sandbox (Mews, Cloudbeds); `vendor_docs` — verified against the vendor's API documentation only. Null for direct bookings.
 type ReservationCapabilitiesVerifiedAgainst string
 
-// ReservationCreateRequest Which fields a listing takes depends on whether it is managed in a PMS — see the operation description and `GET /v1/listings/{id}` → `capabilities.reservations`. A field the listing cannot take is refused by name (`422 unsupported_field`), never dropped.
+// ReservationCreateRequest Which fields a listing takes depends on whether it is managed in a PMS — see the operation description and `GET /v1/listings/{id}` → `capabilities.reservations`. A field the listing cannot take is refused by name (`422 unsupported_field`), never dropped. Send `listingId` for one unit, or `units` for several units in one booking.
 type ReservationCreateRequest struct {
 	// Adults Example: 2
 	Adults *int `json:"adults,omitempty"`
@@ -21020,6 +21262,11 @@ type ReservationCreateRequest struct {
 	// Example: USD
 	Currency *string `json:"currency,omitempty"`
 
+	// GroupHoldId Book against a group hold (`GET /v1/group-holds` → `id`), where `capabilities.reservations.groupHoldBooking` is true.
+	//
+	// Example: AB12CD
+	GroupHoldId *string `json:"groupHoldId,omitempty"`
+
 	// Guest The guest on a new reservation. Matched against existing guests on email (then phone) plus name, so repeat guests are not duplicated.
 	Guest ReservationGuestInput `json:"guest"`
 
@@ -21033,10 +21280,10 @@ type ReservationCreateRequest struct {
 	// Example: 91234
 	GuestId *int `json:"guestId,omitempty"`
 
-	// ListingId Internal Repull property id — see `GET /v1/properties`.
+	// ListingId Internal Repull property id — see `GET /v1/properties`. Required unless `units` is sent (then optional, and one of its lines).
 	//
 	// Example: 4118
-	ListingId int `json:"listingId"`
+	ListingId *int `json:"listingId,omitempty"`
 
 	// Notes PMS listings only: booking notes stored in the PMS.
 	//
@@ -21063,6 +21310,9 @@ type ReservationCreateRequest struct {
 	//
 	// Example: 3f1c9a20
 	UnitId *string `json:"unitId,omitempty"`
+
+	// Units Several units (rooms) in ONE booking, all in one property — where `capabilities.reservations.multiUnit` is true. Each line is a listing (room type), how many units of it, and the guests in EACH of those units; a line with `unitId` books that one unit. Every unit becomes its own reservation (`reservations` in the response). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`).
+	Units *[]ReservationUnitLine `json:"units,omitempty"`
 }
 
 // ReservationCreateRequestPlatform OTA platforms are deliberately absent — those reservations are owned by the channel and arrive through sync. `owner` is refused on a PMS listing (block owner stays in the PMS).
@@ -21096,6 +21346,26 @@ type ReservationCreateResponse struct {
 
 	// Pms Present when the write was made in a PMS: what the PMS applied. `partial: true` means the booking exists in the PMS but the steps in `failedSections` (e.g. notes, a tentative state) did not apply — do not create it again.
 	Pms *ReservationPmsOutcome `json:"pms,omitempty"`
+
+	// Reservations Multi-unit bookings (`units`): every unit of the booking, each its own reservation — the first is the one described above. `pms.reservationId` is the one booking in the PMS.
+	Reservations *[]struct {
+		// ConfirmationCode Example: CB3279855914878-2
+		ConfirmationCode *string `json:"confirmationCode,omitempty"`
+
+		// Id Example: 215709
+		Id *string `json:"id,omitempty"`
+
+		// ListingId Example: 30909
+		ListingId *string `json:"listingId,omitempty"`
+
+		// Status Example: confirmed
+		Status     *string  `json:"status,omitempty"`
+		TotalPrice *float32 `json:"totalPrice,omitempty"`
+		Unit       *struct {
+			Id   *string `json:"id,omitempty"`
+			Name *string `json:"name,omitempty"`
+		} `json:"unit,omitempty"`
+	} `json:"reservations,omitempty"`
 
 	// Status Same vocabulary as `GET /v1/reservations/{id}`.
 	//
@@ -22073,6 +22343,34 @@ type ReservationThreadAssignedPayload struct {
 		ThreadId string `json:"threadId"`
 	} `json:"object"`
 	OccurredAt *time.Time `json:"occurredAt,omitempty"`
+}
+
+// ReservationUnitLine defines model for ReservationUnitLine.
+type ReservationUnitLine struct {
+	// Adults Adults in EACH unit of the line.
+	//
+	// Example: 2
+	Adults *int `json:"adults,omitempty"`
+
+	// Children Children in EACH unit of the line.
+	//
+	// Example: 0
+	Children *int `json:"children,omitempty"`
+
+	// ListingId The listing (room type).
+	//
+	// Example: 30908
+	ListingId int `json:"listingId"`
+
+	// Quantity How many units of it. Must be 1 with `unitId`.
+	//
+	// Example: 2
+	Quantity *int `json:"quantity,omitempty"`
+
+	// UnitId Book this unit (`GET /v1/listings/{id}/units` → `id`); otherwise the PMS assigns units.
+	//
+	// Example: 679315-4
+	UnitId *string `json:"unitId,omitempty"`
 }
 
 // ReservationUpdateRequest At least one field is required. Guest identity, pricing, `status`, `platform` and notes are rejected by name — see the operation description for why each is excluded.
@@ -23513,6 +23811,86 @@ type TransactionBookingPaymentsApiChargesCategory string
 
 // TransactionBookingPaymentsApiSource defines model for Transaction.BookingPaymentsApi.Source.
 type TransactionBookingPaymentsApiSource string
+
+// UnitBlock Units out of sale for a date range, in one property.
+type UnitBlock struct {
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+	// EndDate The day after the last blocked night (exclusive).
+	EndDate *openapi_types.Date `json:"endDate,omitempty"`
+
+	// ExpiresAt When a `hold` lapses (known for holds made through the API).
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+
+	// Guest A `hold`'s guest.
+	Guest *struct {
+		Email     *string `json:"email,omitempty"`
+		FirstName *string `json:"firstName,omitempty"`
+		LastName  *string `json:"lastName,omitempty"`
+		Phone     *string `json:"phone,omitempty"`
+	} `json:"guest,omitempty"`
+	HoldHours *int `json:"holdHours,omitempty"`
+
+	// Id The PMS's block id.
+	//
+	// Example: 17961907985432547
+	Id *string `json:"id,omitempty"`
+
+	// Provider Example: cloudbeds
+	Provider *string `json:"provider,omitempty"`
+	Reason   *string `json:"reason,omitempty"`
+
+	// StartDate First blocked night.
+	StartDate *openapi_types.Date `json:"startDate,omitempty"`
+
+	// Type `blocked` — out of sale (owner stay, event); `out_of_service` — maintenance; `hold` — kept for `guest` until `expiresAt`. Null when the PMS did not say.
+	Type  *UnitBlockType `json:"type,omitempty"`
+	Units *[]struct {
+		// ListingId Example: 30908
+		ListingId *string `json:"listingId,omitempty"`
+
+		// UnitId Example: 679314-2
+		UnitId *string `json:"unitId,omitempty"`
+	} `json:"units,omitempty"`
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+}
+
+// UnitBlockType `blocked` — out of sale (owner stay, event); `out_of_service` — maintenance; `hold` — kept for `guest` until `expiresAt`. Null when the PMS did not say.
+type UnitBlockType string
+
+// UnitBlockCreateRequest defines model for UnitBlockCreateRequest.
+type UnitBlockCreateRequest struct {
+	// EndDate Exclusive, like a checkout date.
+	//
+	// Example: 2027-03-12
+	EndDate openapi_types.Date `json:"endDate"`
+
+	// Guest `hold` only (required). Cloudbeds requires `email` and `phone`.
+	Guest *struct {
+		Email     *string `json:"email,omitempty"`
+		FirstName *string `json:"firstName,omitempty"`
+		LastName  string  `json:"lastName"`
+		Phone     *string `json:"phone,omitempty"`
+	} `json:"guest,omitempty"`
+
+	// HoldHours `hold` only (required): how long the units are kept.
+	HoldHours *int    `json:"holdHours,omitempty"`
+	Reason    *string `json:"reason,omitempty"`
+
+	// StartDate Example: 2027-03-10
+	StartDate openapi_types.Date         `json:"startDate"`
+	Type      UnitBlockCreateRequestType `json:"type"`
+	Units     []struct {
+		// ListingId Example: 30908
+		ListingId int `json:"listingId"`
+
+		// UnitId Example: 679314-2
+		UnitId string `json:"unitId"`
+	} `json:"units"`
+}
+
+// UnitBlockCreateRequestType defines model for UnitBlockCreateRequest.Type.
+type UnitBlockCreateRequestType string
 
 // UsageQuotaWarningEvent defines model for UsageQuotaWarningEvent.
 type UsageQuotaWarningEvent struct {
@@ -28626,6 +29004,31 @@ type WithdrawConversationSpecialOffer200JSONResponseBodyStatus string
 // GetConversationSpecialOffer200JSONResponseBodyChannel defines parameters for GetConversationSpecialOffer.
 type GetConversationSpecialOffer200JSONResponseBodyChannel string
 
+// ListGroupHoldsParams defines parameters for ListGroupHolds.
+type ListGroupHoldsParams struct {
+	// ListingId Only holds on this listing (room type).
+	ListingId *int `form:"listingId,omitempty" json:"listingId,omitempty"`
+
+	// HotelId Only holds on this hotel's room types (`GET /v1/hotels`).
+	HotelId *string `form:"hotelId,omitempty" json:"hotelId,omitempty"`
+
+	// StartDate Holds that end after this date.
+	StartDate *openapi_types.Date `form:"startDate,omitempty" json:"startDate,omitempty"`
+
+	// EndDate Holds that start before this date.
+	EndDate *openapi_types.Date         `form:"endDate,omitempty" json:"endDate,omitempty"`
+	Status  *ListGroupHoldsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Limit Max items per page (cap is 100; over-cap returns 422).
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque base64 cursor returned in the previous response's `pagination.nextCursor`. Omit to fetch the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListGroupHoldsParamsStatus defines parameters for ListGroupHolds.
+type ListGroupHoldsParamsStatus string
+
 // ListGuestsParams defines parameters for ListGuests.
 type ListGuestsParams struct {
 	// Cursor Opaque cursor returned in the previous response's `pagination.nextCursor`. Omit to fetch the first page.
@@ -29569,6 +29972,31 @@ type GetTransactionStatementParams struct {
 // GetTransactionStatementParamsFormat defines parameters for GetTransactionStatement.
 type GetTransactionStatementParamsFormat string
 
+// ListUnitBlocksParams defines parameters for ListUnitBlocks.
+type ListUnitBlocksParams struct {
+	// ListingId Only blocks on this listing (room type).
+	ListingId *int `form:"listingId,omitempty" json:"listingId,omitempty"`
+
+	// HotelId Only blocks on this hotel's room types (`GET /v1/hotels`).
+	HotelId *string `form:"hotelId,omitempty" json:"hotelId,omitempty"`
+
+	// StartDate Blocks that end after this date.
+	StartDate *openapi_types.Date `form:"startDate,omitempty" json:"startDate,omitempty"`
+
+	// EndDate Blocks that start before this date.
+	EndDate *openapi_types.Date       `form:"endDate,omitempty" json:"endDate,omitempty"`
+	Type    *ListUnitBlocksParamsType `form:"type,omitempty" json:"type,omitempty"`
+
+	// Limit Max items per page (cap is 100; over-cap returns 422).
+	Limit *Limit `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque base64 cursor returned in the previous response's `pagination.nextCursor`. Omit to fetch the first page.
+	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListUnitBlocksParamsType defines parameters for ListUnitBlocks.
+type ListUnitBlocksParamsType string
+
 // GetUsageLogsParams defines parameters for GetUsageLogs.
 type GetUsageLogsParams struct {
 	// Range Time window ending now.
@@ -30042,6 +30470,9 @@ type CreateConversationSpecialOfferJSONRequestBody CreateConversationSpecialOffe
 // PreviewConversationSpecialOfferJSONRequestBody defines body for PreviewConversationSpecialOffer for application/json ContentType.
 type PreviewConversationSpecialOfferJSONRequestBody PreviewConversationSpecialOfferJSONBody
 
+// CreateGroupHoldJSONRequestBody defines body for CreateGroupHold for application/json ContentType.
+type CreateGroupHoldJSONRequestBody = GroupHoldCreateRequest
+
 // CreateGuestJSONRequestBody defines body for CreateGuest for application/json ContentType.
 type CreateGuestJSONRequestBody = GuestCreateRequest
 
@@ -30152,6 +30583,9 @@ type CreateCustomSchemaJSONRequestBody = CustomSchemaCreate
 
 // UpdateCustomSchemaJSONRequestBody defines body for UpdateCustomSchema for application/json ContentType.
 type UpdateCustomSchemaJSONRequestBody = CustomSchemaUpdate
+
+// CreateUnitBlockJSONRequestBody defines body for CreateUnitBlock for application/json ContentType.
+type CreateUnitBlockJSONRequestBody = UnitBlockCreateRequest
 
 // CreateWebhookJSONRequestBody defines body for CreateWebhook for application/json ContentType.
 type CreateWebhookJSONRequestBody CreateWebhookJSONBody

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.70 — 2026-12-02
+
+- New: several units in one booking — `Units` (`*[]ReservationUnitLine`: `ListingId`, optional `UnitId`, `Quantity`, per-line guests) and `GroupHoldId` on `ReservationCreateRequest` (`CreateReservation`); `Reservations` on `ReservationCreateResponse` lists every reservation created.
+- Changed: `ReservationCreateRequest.ListingId` is now `*int` (optional — send it for one unit, or `Units` for several). Set it with a pointer: `ListingId: &listingID`.
+- New: unit blocks — `ListUnitBlocks`, `CreateUnitBlock`, `GetUnitBlock`, `DeleteUnitBlock` (`/v1/unit-blocks`, `/v1/unit-blocks/{id}`); types `UnitBlock`, `UnitBlockCreateRequest`.
+- New: group holds — `ListGroupHolds`, `CreateGroupHold`, `GetGroupHold`, `DeleteGroupHold` (`/v1/group-holds`, `/v1/group-holds/{id}`); types `GroupHold`, `GroupHoldCreateRequest`, `InventoryDeleted`.
+- New: `Inventory` (`InventoryCapabilities`) on listing, reservation and connect-status capabilities.
+- Regenerated from the live spec.
+
 ## 0.2.69 — 2026-12-02
 
 - New: `PricingSource` (`QuotePricingSource`: `website` | `listing`) on `Quote` from `GetQuote`. A workspace with no booking website now gets a quote priced from the listing's own rates, fees and taxes (`pricingSource: listing`, `WebsiteId` null) instead of `422 quote_unavailable`.
