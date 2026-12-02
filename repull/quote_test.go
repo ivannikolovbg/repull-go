@@ -66,8 +66,9 @@ func TestCreateReservation_SendsPmsFields(t *testing.T) {
 	send := false
 	status := ReservationCreateRequestStatus("tentative")
 	first := "Ada"
+	listingID := 4118
 	res, err := c.CreateReservationWithResponse(context.Background(), nil, CreateReservationJSONRequestBody{
-		ListingId:             4118,
+		ListingId:             &listingID,
 		CheckIn:               openapi_types.Date{Time: time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)},
 		CheckOut:              openapi_types.Date{Time: time.Date(2026, 10, 5, 0, 0, 0, 0, time.UTC)},
 		Guest:                 ReservationGuestInput{FirstName: first},

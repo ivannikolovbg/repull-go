@@ -5280,6 +5280,67 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/conversations/{id}/special-offers/{offerId} (the `GetConversationSpecialOffer` operationId).
 	GetConversationSpecialOffer(ctx context.Context, id int, offerId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListGroupHolds List group holds
+	//
+	// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+	//
+	// Corresponds with GET /v1/group-holds (the `ListGroupHolds` operationId).
+	ListGroupHolds(ctx context.Context, params *ListGroupHoldsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateGroupHoldWithBody Create a group hold
+	//
+	// Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.
+	//
+	// ### Providers
+	//
+	// | Provider | Group holds |
+	// |---|---|
+	// | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. |
+	// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |
+	//
+	// `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.
+	//
+	// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/group-holds (the `CreateGroupHold` operationId).
+	CreateGroupHoldWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateGroupHold Create a group hold
+	//
+	// Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.
+	//
+	// ### Providers
+	//
+	// | Provider | Group holds |
+	// |---|---|
+	// | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. |
+	// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |
+	//
+	// `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.
+	//
+	// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/group-holds (the `CreateGroupHold` operationId).
+	CreateGroupHold(ctx context.Context, body CreateGroupHoldJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteGroupHold Release a group hold
+	//
+	// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+	//
+	// Corresponds with DELETE /v1/group-holds/{id} (the `DeleteGroupHold` operationId).
+	DeleteGroupHold(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetGroupHold Get a group hold
+	//
+	// One hold with units held and booked per listing and night.
+	//
+	// Corresponds with GET /v1/group-holds/{id} (the `GetGroupHold` operationId).
+	GetGroupHold(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListGuests List guests
 	//
 	// Cursor-paginated list of guests in the workspace. Walks `guests.id ASC` keyset for constant per-page cost regardless of how many guests the customer has. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request.
@@ -6617,17 +6678,22 @@ type ClientInterface interface {
 	// | `status` | `confirmed` (default) or `tentative` | ✓ |
 	// | `totalPrice` | ✓ where `capabilities.reservations.customPrice`; otherwise the PMS prices the stay | `422 unsupported_field` (priced from the listing's rates) |
 	// | `notes`, `unitId`, `sendConfirmationEmail` | ✓ | `422 unsupported_field` |
+	// | `units`, `groupHoldId` | ✓ where `capabilities.reservations.multiUnit` / `groupHoldBooking` (Cloudbeds), else `422 pms_write_unsupported` | `422 pms_write_unsupported` |
 	// | `checkInTime`, `checkOutTime`, `currency`, `guestId` | `422 unsupported_field` (the PMS's own settings apply) | ✓ |
 	// | `platform` | `direct` or `website` (`owner` → `422 pms_write_unsupported`; block owner stays in the PMS) | `direct`, `website` or `owner` |
 	//
 	// A field a listing cannot take is refused by name, never silently dropped. `platform` never accepts `airbnb` / `booking` / `vrbo`: those reservations are owned by the channel and arrive through sync.
+	//
+	// ### Several units in one booking
+	//
+	// Send `units` instead of (or with) `listingId`: one line per room type with how many units, the adults/children in EACH unit, and optionally a named unit (`unitId`, quantity 1). All lines must be in one property. The PMS makes ONE booking; Repull records each unit as its own reservation and returns them all in `reservations` (the first is also the top-level reservation). `groupHoldId` books against a group hold (`/v1/group-holds`). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`). See the Multi-unit bookings, blocks & holds guide.
 	//
 	// ### Per-PMS limits
 	//
 	// | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 	// |---|---|---|---|---|---|---|
 	// | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 	// | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 	// | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 	// | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -6678,17 +6744,22 @@ type ClientInterface interface {
 	// | `status` | `confirmed` (default) or `tentative` | ✓ |
 	// | `totalPrice` | ✓ where `capabilities.reservations.customPrice`; otherwise the PMS prices the stay | `422 unsupported_field` (priced from the listing's rates) |
 	// | `notes`, `unitId`, `sendConfirmationEmail` | ✓ | `422 unsupported_field` |
+	// | `units`, `groupHoldId` | ✓ where `capabilities.reservations.multiUnit` / `groupHoldBooking` (Cloudbeds), else `422 pms_write_unsupported` | `422 pms_write_unsupported` |
 	// | `checkInTime`, `checkOutTime`, `currency`, `guestId` | `422 unsupported_field` (the PMS's own settings apply) | ✓ |
 	// | `platform` | `direct` or `website` (`owner` → `422 pms_write_unsupported`; block owner stays in the PMS) | `direct`, `website` or `owner` |
 	//
 	// A field a listing cannot take is refused by name, never silently dropped. `platform` never accepts `airbnb` / `booking` / `vrbo`: those reservations are owned by the channel and arrive through sync.
+	//
+	// ### Several units in one booking
+	//
+	// Send `units` instead of (or with) `listingId`: one line per room type with how many units, the adults/children in EACH unit, and optionally a named unit (`unitId`, quantity 1). All lines must be in one property. The PMS makes ONE booking; Repull records each unit as its own reservation and returns them all in `reservations` (the first is also the top-level reservation). `groupHoldId` books against a group hold (`/v1/group-holds`). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`). See the Multi-unit bookings, blocks & holds guide.
 	//
 	// ### Per-PMS limits
 	//
 	// | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 	// |---|---|---|---|---|---|---|
 	// | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 	// | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 	// | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 	// | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -6736,7 +6807,7 @@ type ClientInterface interface {
 	// | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 	// |---|---|---|---|---|---|---|
 	// | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 	// | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 	// | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 	// | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -6776,7 +6847,7 @@ type ClientInterface interface {
 	// | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 	// |---|---|---|---|---|---|---|
 	// | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 	// | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 	// | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 	// | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -7227,6 +7298,79 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 	GetTransactionStatement(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListUnitBlocks List unit blocks
+	//
+	// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+	//
+	// Corresponds with GET /v1/unit-blocks (the `ListUnitBlocks` operationId).
+	ListUnitBlocks(ctx context.Context, params *ListUnitBlocksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateUnitBlockWithBody Block units
+	//
+	// Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.
+	//
+	// - `blocked` — out of sale (owner stay, event).
+	// - `out_of_service` — out of order (maintenance).
+	// - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.
+	//
+	// `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.
+	//
+	// ### Providers
+	//
+	// | Provider | `blocked` / `out_of_service` | `hold` |
+	// |---|---|---|
+	// | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) |
+	// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |
+	//
+	// `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.
+	//
+	// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/unit-blocks (the `CreateUnitBlock` operationId).
+	CreateUnitBlockWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateUnitBlock Block units
+	//
+	// Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.
+	//
+	// - `blocked` — out of sale (owner stay, event).
+	// - `out_of_service` — out of order (maintenance).
+	// - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.
+	//
+	// `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.
+	//
+	// ### Providers
+	//
+	// | Provider | `blocked` / `out_of_service` | `hold` |
+	// |---|---|---|
+	// | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) |
+	// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |
+	//
+	// `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.
+	//
+	// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/unit-blocks (the `CreateUnitBlock` operationId).
+	CreateUnitBlock(ctx context.Context, body CreateUnitBlockJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteUnitBlock Remove a unit block
+	//
+	// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+	//
+	// Corresponds with DELETE /v1/unit-blocks/{id} (the `DeleteUnitBlock` operationId).
+	DeleteUnitBlock(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetUnitBlock Get a unit block
+	//
+	// One block with every unit it covers.
+	//
+	// Corresponds with GET /v1/unit-blocks/{id} (the `GetUnitBlock` operationId).
+	GetUnitBlock(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetUsageLogs List API request logs
 	//
@@ -16263,6 +16407,117 @@ func (c *Client) GetConversationSpecialOffer(ctx context.Context, id int, offerI
 	return c.Client.Do(req)
 }
 
+// ListGroupHolds List group holds
+//
+// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+//
+// Corresponds with GET /v1/group-holds (the `ListGroupHolds` operationId).
+func (c *Client) ListGroupHolds(ctx context.Context, params *ListGroupHoldsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListGroupHoldsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateGroupHoldWithBody Create a group hold
+//
+// Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.
+//
+// ### Providers
+//
+// | Provider | Group holds |
+// |---|---|
+// | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. |
+// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |
+//
+// `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.
+//
+// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/group-holds (the `CreateGroupHold` operationId).
+func (c *Client) CreateGroupHoldWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateGroupHoldRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateGroupHold Create a group hold
+//
+// Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.
+//
+// ### Providers
+//
+// | Provider | Group holds |
+// |---|---|
+// | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. |
+// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |
+//
+// `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.
+//
+// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/group-holds (the `CreateGroupHold` operationId).
+func (c *Client) CreateGroupHold(ctx context.Context, body CreateGroupHoldJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateGroupHoldRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteGroupHold Release a group hold
+//
+// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+//
+// Corresponds with DELETE /v1/group-holds/{id} (the `DeleteGroupHold` operationId).
+func (c *Client) DeleteGroupHold(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteGroupHoldRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetGroupHold Get a group hold
+//
+// One hold with units held and booked per listing and night.
+//
+// Corresponds with GET /v1/group-holds/{id} (the `GetGroupHold` operationId).
+func (c *Client) GetGroupHold(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetGroupHoldRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListGuests List guests
 //
 // Cursor-paginated list of guests in the workspace. Walks `guests.id ASC` keyset for constant per-page cost regardless of how many guests the customer has. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request.
@@ -18620,17 +18875,22 @@ func (c *Client) ListReservations(ctx context.Context, params *ListReservationsP
 // | `status` | `confirmed` (default) or `tentative` | ✓ |
 // | `totalPrice` | ✓ where `capabilities.reservations.customPrice`; otherwise the PMS prices the stay | `422 unsupported_field` (priced from the listing's rates) |
 // | `notes`, `unitId`, `sendConfirmationEmail` | ✓ | `422 unsupported_field` |
+// | `units`, `groupHoldId` | ✓ where `capabilities.reservations.multiUnit` / `groupHoldBooking` (Cloudbeds), else `422 pms_write_unsupported` | `422 pms_write_unsupported` |
 // | `checkInTime`, `checkOutTime`, `currency`, `guestId` | `422 unsupported_field` (the PMS's own settings apply) | ✓ |
 // | `platform` | `direct` or `website` (`owner` → `422 pms_write_unsupported`; block owner stays in the PMS) | `direct`, `website` or `owner` |
 //
 // A field a listing cannot take is refused by name, never silently dropped. `platform` never accepts `airbnb` / `booking` / `vrbo`: those reservations are owned by the channel and arrive through sync.
+//
+// ### Several units in one booking
+//
+// Send `units` instead of (or with) `listingId`: one line per room type with how many units, the adults/children in EACH unit, and optionally a named unit (`unitId`, quantity 1). All lines must be in one property. The PMS makes ONE booking; Repull records each unit as its own reservation and returns them all in `reservations` (the first is also the top-level reservation). `groupHoldId` books against a group hold (`/v1/group-holds`). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`). See the Multi-unit bookings, blocks & holds guide.
 //
 // ### Per-PMS limits
 //
 // | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 // |---|---|---|---|---|---|---|
 // | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 // | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 // | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 // | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -18691,17 +18951,22 @@ func (c *Client) CreateReservationWithBody(ctx context.Context, params *CreateRe
 // | `status` | `confirmed` (default) or `tentative` | ✓ |
 // | `totalPrice` | ✓ where `capabilities.reservations.customPrice`; otherwise the PMS prices the stay | `422 unsupported_field` (priced from the listing's rates) |
 // | `notes`, `unitId`, `sendConfirmationEmail` | ✓ | `422 unsupported_field` |
+// | `units`, `groupHoldId` | ✓ where `capabilities.reservations.multiUnit` / `groupHoldBooking` (Cloudbeds), else `422 pms_write_unsupported` | `422 pms_write_unsupported` |
 // | `checkInTime`, `checkOutTime`, `currency`, `guestId` | `422 unsupported_field` (the PMS's own settings apply) | ✓ |
 // | `platform` | `direct` or `website` (`owner` → `422 pms_write_unsupported`; block owner stays in the PMS) | `direct`, `website` or `owner` |
 //
 // A field a listing cannot take is refused by name, never silently dropped. `platform` never accepts `airbnb` / `booking` / `vrbo`: those reservations are owned by the channel and arrive through sync.
+//
+// ### Several units in one booking
+//
+// Send `units` instead of (or with) `listingId`: one line per room type with how many units, the adults/children in EACH unit, and optionally a named unit (`unitId`, quantity 1). All lines must be in one property. The PMS makes ONE booking; Repull records each unit as its own reservation and returns them all in `reservations` (the first is also the top-level reservation). `groupHoldId` books against a group hold (`/v1/group-holds`). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`). See the Multi-unit bookings, blocks & holds guide.
 //
 // ### Per-PMS limits
 //
 // | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 // |---|---|---|---|---|---|---|
 // | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 // | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 // | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 // | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -18759,7 +19024,7 @@ func (c *Client) CreateReservation(ctx context.Context, params *CreateReservatio
 // | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 // |---|---|---|---|---|---|---|
 // | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 // | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 // | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 // | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -18809,7 +19074,7 @@ func (c *Client) QuoteReservationWithBody(ctx context.Context, params *QuoteRese
 // | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 // |---|---|---|---|---|---|---|
 // | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 // | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 // | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 // | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -19545,6 +19810,129 @@ func (c *Client) ListTransactions(ctx context.Context, params *ListTransactionsP
 // Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 func (c *Client) GetTransactionStatement(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetTransactionStatementRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListUnitBlocks List unit blocks
+//
+// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+//
+// Corresponds with GET /v1/unit-blocks (the `ListUnitBlocks` operationId).
+func (c *Client) ListUnitBlocks(ctx context.Context, params *ListUnitBlocksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListUnitBlocksRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateUnitBlockWithBody Block units
+//
+// Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.
+//
+// - `blocked` — out of sale (owner stay, event).
+// - `out_of_service` — out of order (maintenance).
+// - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.
+//
+// `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.
+//
+// ### Providers
+//
+// | Provider | `blocked` / `out_of_service` | `hold` |
+// |---|---|---|
+// | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) |
+// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |
+//
+// `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.
+//
+// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/unit-blocks (the `CreateUnitBlock` operationId).
+func (c *Client) CreateUnitBlockWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateUnitBlockRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateUnitBlock Block units
+//
+// Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.
+//
+// - `blocked` — out of sale (owner stay, event).
+// - `out_of_service` — out of order (maintenance).
+// - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.
+//
+// `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.
+//
+// ### Providers
+//
+// | Provider | `blocked` / `out_of_service` | `hold` |
+// |---|---|---|
+// | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) |
+// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |
+//
+// `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.
+//
+// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/unit-blocks (the `CreateUnitBlock` operationId).
+func (c *Client) CreateUnitBlock(ctx context.Context, body CreateUnitBlockJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateUnitBlockRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteUnitBlock Remove a unit block
+//
+// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+//
+// Corresponds with DELETE /v1/unit-blocks/{id} (the `DeleteUnitBlock` operationId).
+func (c *Client) DeleteUnitBlock(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteUnitBlockRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetUnitBlock Get a unit block
+//
+// One block with every unit it covers.
+//
+// Corresponds with GET /v1/unit-blocks/{id} (the `GetUnitBlock` operationId).
+func (c *Client) GetUnitBlock(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetUnitBlockRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -34327,6 +34715,240 @@ func NewGetConversationSpecialOfferRequest(server string, id int, offerId string
 	return req, nil
 }
 
+// NewListGroupHoldsRequest constructs an http.Request for the ListGroupHolds method
+func NewListGroupHoldsRequest(server string, params *ListGroupHoldsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/group-holds")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ListingId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "listingId", *params.ListingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotelId", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StartDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "startDate", *params.StartDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EndDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "endDate", *params.EndDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateGroupHoldRequest calls the generic CreateGroupHold builder with application/json body
+func NewCreateGroupHoldRequest(server string, body CreateGroupHoldJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateGroupHoldRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateGroupHoldRequestWithBody constructs an http.Request for the CreateGroupHold method, with any body, and a specified content type
+func NewCreateGroupHoldRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/group-holds")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteGroupHoldRequest constructs an http.Request for the DeleteGroupHold method
+func NewDeleteGroupHoldRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/group-holds/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetGroupHoldRequest constructs an http.Request for the GetGroupHold method
+func NewGetGroupHoldRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/group-holds/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListGuestsRequest constructs an http.Request for the ListGuests method
 func NewListGuestsRequest(server string, params *ListGuestsParams) (*http.Request, error) {
 	var err error
@@ -40148,6 +40770,240 @@ func NewGetTransactionStatementRequest(server string, id string, params *GetTran
 			req.Header.Set("X-Schema", headerParam0)
 		}
 
+	}
+
+	return req, nil
+}
+
+// NewListUnitBlocksRequest constructs an http.Request for the ListUnitBlocks method
+func NewListUnitBlocksRequest(server string, params *ListUnitBlocksParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/unit-blocks")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ListingId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "listingId", *params.ListingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotelId", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StartDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "startDate", *params.StartDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EndDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "endDate", *params.EndDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateUnitBlockRequest calls the generic CreateUnitBlock builder with application/json body
+func NewCreateUnitBlockRequest(server string, body CreateUnitBlockJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateUnitBlockRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateUnitBlockRequestWithBody constructs an http.Request for the CreateUnitBlock method, with any body, and a specified content type
+func NewCreateUnitBlockRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/unit-blocks")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteUnitBlockRequest constructs an http.Request for the DeleteUnitBlock method
+func NewDeleteUnitBlockRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/unit-blocks/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetUnitBlockRequest constructs an http.Request for the GetUnitBlock method
+func NewGetUnitBlockRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/unit-blocks/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
 	}
 
 	return req, nil
@@ -46552,6 +47408,73 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/conversations/{id}/special-offers/{offerId} (the `GetConversationSpecialOffer` operationId).
 	GetConversationSpecialOfferWithResponse(ctx context.Context, id int, offerId string, reqEditors ...RequestEditorFn) (*GetConversationSpecialOfferClientResponse, error)
 
+	// ListGroupHoldsWithResponse List group holds
+	//
+	// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/group-holds (the `ListGroupHolds` operationId).
+	ListGroupHoldsWithResponse(ctx context.Context, params *ListGroupHoldsParams, reqEditors ...RequestEditorFn) (*ListGroupHoldsClientResponse, error)
+
+	// CreateGroupHoldWithBodyWithResponse Create a group hold
+	//
+	// Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.
+	//
+	// ### Providers
+	//
+	// | Provider | Group holds |
+	// |---|---|
+	// | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. |
+	// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |
+	//
+	// `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.
+	//
+	// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/group-holds (the `CreateGroupHold` operationId).
+	CreateGroupHoldWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateGroupHoldClientResponse, error)
+
+	// CreateGroupHoldWithResponse Create a group hold
+	//
+	// Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.
+	//
+	// ### Providers
+	//
+	// | Provider | Group holds |
+	// |---|---|
+	// | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. |
+	// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |
+	//
+	// `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.
+	//
+	// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/group-holds (the `CreateGroupHold` operationId).
+	CreateGroupHoldWithResponse(ctx context.Context, body CreateGroupHoldJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateGroupHoldClientResponse, error)
+
+	// DeleteGroupHoldWithResponse Release a group hold
+	//
+	// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/group-holds/{id} (the `DeleteGroupHold` operationId).
+	DeleteGroupHoldWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteGroupHoldClientResponse, error)
+
+	// GetGroupHoldWithResponse Get a group hold
+	//
+	// One hold with units held and booked per listing and night.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/group-holds/{id} (the `GetGroupHold` operationId).
+	GetGroupHoldWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupHoldClientResponse, error)
+
 	// ListGuestsWithResponse List guests
 	//
 	// Cursor-paginated list of guests in the workspace. Walks `guests.id ASC` keyset for constant per-page cost regardless of how many guests the customer has. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request.
@@ -47985,17 +48908,22 @@ type ClientWithResponsesInterface interface {
 	// | `status` | `confirmed` (default) or `tentative` | ✓ |
 	// | `totalPrice` | ✓ where `capabilities.reservations.customPrice`; otherwise the PMS prices the stay | `422 unsupported_field` (priced from the listing's rates) |
 	// | `notes`, `unitId`, `sendConfirmationEmail` | ✓ | `422 unsupported_field` |
+	// | `units`, `groupHoldId` | ✓ where `capabilities.reservations.multiUnit` / `groupHoldBooking` (Cloudbeds), else `422 pms_write_unsupported` | `422 pms_write_unsupported` |
 	// | `checkInTime`, `checkOutTime`, `currency`, `guestId` | `422 unsupported_field` (the PMS's own settings apply) | ✓ |
 	// | `platform` | `direct` or `website` (`owner` → `422 pms_write_unsupported`; block owner stays in the PMS) | `direct`, `website` or `owner` |
 	//
 	// A field a listing cannot take is refused by name, never silently dropped. `platform` never accepts `airbnb` / `booking` / `vrbo`: those reservations are owned by the channel and arrive through sync.
+	//
+	// ### Several units in one booking
+	//
+	// Send `units` instead of (or with) `listingId`: one line per room type with how many units, the adults/children in EACH unit, and optionally a named unit (`unitId`, quantity 1). All lines must be in one property. The PMS makes ONE booking; Repull records each unit as its own reservation and returns them all in `reservations` (the first is also the top-level reservation). `groupHoldId` books against a group hold (`/v1/group-holds`). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`). See the Multi-unit bookings, blocks & holds guide.
 	//
 	// ### Per-PMS limits
 	//
 	// | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 	// |---|---|---|---|---|---|---|
 	// | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 	// | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 	// | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 	// | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -48046,17 +48974,22 @@ type ClientWithResponsesInterface interface {
 	// | `status` | `confirmed` (default) or `tentative` | ✓ |
 	// | `totalPrice` | ✓ where `capabilities.reservations.customPrice`; otherwise the PMS prices the stay | `422 unsupported_field` (priced from the listing's rates) |
 	// | `notes`, `unitId`, `sendConfirmationEmail` | ✓ | `422 unsupported_field` |
+	// | `units`, `groupHoldId` | ✓ where `capabilities.reservations.multiUnit` / `groupHoldBooking` (Cloudbeds), else `422 pms_write_unsupported` | `422 pms_write_unsupported` |
 	// | `checkInTime`, `checkOutTime`, `currency`, `guestId` | `422 unsupported_field` (the PMS's own settings apply) | ✓ |
 	// | `platform` | `direct` or `website` (`owner` → `422 pms_write_unsupported`; block owner stays in the PMS) | `direct`, `website` or `owner` |
 	//
 	// A field a listing cannot take is refused by name, never silently dropped. `platform` never accepts `airbnb` / `booking` / `vrbo`: those reservations are owned by the channel and arrive through sync.
+	//
+	// ### Several units in one booking
+	//
+	// Send `units` instead of (or with) `listingId`: one line per room type with how many units, the adults/children in EACH unit, and optionally a named unit (`unitId`, quantity 1). All lines must be in one property. The PMS makes ONE booking; Repull records each unit as its own reservation and returns them all in `reservations` (the first is also the top-level reservation). `groupHoldId` books against a group hold (`/v1/group-holds`). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`). See the Multi-unit bookings, blocks & holds guide.
 	//
 	// ### Per-PMS limits
 	//
 	// | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 	// |---|---|---|---|---|---|---|
 	// | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 	// | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 	// | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 	// | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -48104,7 +49037,7 @@ type ClientWithResponsesInterface interface {
 	// | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 	// |---|---|---|---|---|---|---|
 	// | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 	// | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 	// | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 	// | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -48144,7 +49077,7 @@ type ClientWithResponsesInterface interface {
 	// | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 	// |---|---|---|---|---|---|---|
 	// | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+	// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 	// | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 	// | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 	// | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -48619,6 +49552,85 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 	GetTransactionStatementWithResponse(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*GetTransactionStatementClientResponse, error)
+
+	// ListUnitBlocksWithResponse List unit blocks
+	//
+	// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/unit-blocks (the `ListUnitBlocks` operationId).
+	ListUnitBlocksWithResponse(ctx context.Context, params *ListUnitBlocksParams, reqEditors ...RequestEditorFn) (*ListUnitBlocksClientResponse, error)
+
+	// CreateUnitBlockWithBodyWithResponse Block units
+	//
+	// Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.
+	//
+	// - `blocked` — out of sale (owner stay, event).
+	// - `out_of_service` — out of order (maintenance).
+	// - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.
+	//
+	// `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.
+	//
+	// ### Providers
+	//
+	// | Provider | `blocked` / `out_of_service` | `hold` |
+	// |---|---|---|
+	// | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) |
+	// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |
+	//
+	// `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.
+	//
+	// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/unit-blocks (the `CreateUnitBlock` operationId).
+	CreateUnitBlockWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateUnitBlockClientResponse, error)
+
+	// CreateUnitBlockWithResponse Block units
+	//
+	// Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.
+	//
+	// - `blocked` — out of sale (owner stay, event).
+	// - `out_of_service` — out of order (maintenance).
+	// - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.
+	//
+	// `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.
+	//
+	// ### Providers
+	//
+	// | Provider | `blocked` / `out_of_service` | `hold` |
+	// |---|---|---|
+	// | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) |
+	// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |
+	//
+	// `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.
+	//
+	// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/unit-blocks (the `CreateUnitBlock` operationId).
+	CreateUnitBlockWithResponse(ctx context.Context, body CreateUnitBlockJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateUnitBlockClientResponse, error)
+
+	// DeleteUnitBlockWithResponse Remove a unit block
+	//
+	// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/unit-blocks/{id} (the `DeleteUnitBlock` operationId).
+	DeleteUnitBlockWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteUnitBlockClientResponse, error)
+
+	// GetUnitBlockWithResponse Get a unit block
+	//
+	// One block with every unit it covers.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/unit-blocks/{id} (the `GetUnitBlock` operationId).
+	GetUnitBlockWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetUnitBlockClientResponse, error)
 
 	// GetUsageLogsWithResponse List API request logs
 	//
@@ -76779,6 +77791,278 @@ func (r GetConversationSpecialOfferClientResponse) ContentType() string {
 	return ""
 }
 
+type ListGroupHoldsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *[]GroupHold `json:"data,omitempty"`
+
+		// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+		Pagination *CursorPagination `json:"pagination,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListGroupHoldsClientResponse) GetJSON200() *struct {
+	Data *[]GroupHold `json:"data,omitempty"`
+
+	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+	Pagination *CursorPagination `json:"pagination,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListGroupHoldsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListGroupHoldsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListGroupHoldsClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r ListGroupHoldsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListGroupHoldsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListGroupHoldsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListGroupHoldsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateGroupHoldClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *GroupHold
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateGroupHoldClientResponse) GetJSON201() *GroupHold {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateGroupHoldClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateGroupHoldClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateGroupHoldClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateGroupHoldClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateGroupHoldClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateGroupHoldClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateGroupHoldClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateGroupHoldClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateGroupHoldClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteGroupHoldClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InventoryDeleted
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteGroupHoldClientResponse) GetJSON200() *InventoryDeleted {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteGroupHoldClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteGroupHoldClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeleteGroupHoldClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteGroupHoldClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteGroupHoldClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteGroupHoldClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteGroupHoldClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteGroupHoldClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetGroupHoldClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *GroupHold
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetGroupHoldClientResponse) GetJSON200() *GroupHold {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetGroupHoldClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetGroupHoldClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetGroupHoldClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetGroupHoldClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetGroupHoldClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetGroupHoldClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListGuestsClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -85283,6 +86567,278 @@ func (r GetTransactionStatementClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetTransactionStatementClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListUnitBlocksClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *[]UnitBlock `json:"data,omitempty"`
+
+		// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+		Pagination *CursorPagination `json:"pagination,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListUnitBlocksClientResponse) GetJSON200() *struct {
+	Data *[]UnitBlock `json:"data,omitempty"`
+
+	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+	Pagination *CursorPagination `json:"pagination,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListUnitBlocksClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListUnitBlocksClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListUnitBlocksClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r ListUnitBlocksClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListUnitBlocksClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListUnitBlocksClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListUnitBlocksClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateUnitBlockClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *UnitBlock
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateUnitBlockClientResponse) GetJSON201() *UnitBlock {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateUnitBlockClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateUnitBlockClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateUnitBlockClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateUnitBlockClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateUnitBlockClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateUnitBlockClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateUnitBlockClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateUnitBlockClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateUnitBlockClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteUnitBlockClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InventoryDeleted
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteUnitBlockClientResponse) GetJSON200() *InventoryDeleted {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteUnitBlockClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteUnitBlockClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeleteUnitBlockClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteUnitBlockClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteUnitBlockClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteUnitBlockClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteUnitBlockClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteUnitBlockClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetUnitBlockClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UnitBlock
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetUnitBlockClientResponse) GetJSON200() *UnitBlock {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetUnitBlockClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetUnitBlockClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetUnitBlockClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetUnitBlockClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetUnitBlockClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetUnitBlockClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -94143,6 +95699,103 @@ func (c *ClientWithResponses) GetConversationSpecialOfferWithResponse(ctx contex
 	return ParseGetConversationSpecialOfferClientResponse(rsp)
 }
 
+// ListGroupHoldsWithResponse List group holds
+//
+// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/group-holds (the `ListGroupHolds` operationId).
+func (c *ClientWithResponses) ListGroupHoldsWithResponse(ctx context.Context, params *ListGroupHoldsParams, reqEditors ...RequestEditorFn) (*ListGroupHoldsClientResponse, error) {
+	rsp, err := c.ListGroupHolds(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListGroupHoldsClientResponse(rsp)
+}
+
+// CreateGroupHoldWithBodyWithResponse Create a group hold
+//
+// Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.
+//
+// ### Providers
+//
+// | Provider | Group holds |
+// |---|---|
+// | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. |
+// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |
+//
+// `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.
+//
+// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/group-holds (the `CreateGroupHold` operationId).
+func (c *ClientWithResponses) CreateGroupHoldWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateGroupHoldClientResponse, error) {
+	rsp, err := c.CreateGroupHoldWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateGroupHoldClientResponse(rsp)
+}
+
+// CreateGroupHoldWithResponse Create a group hold
+//
+// Holds `quantity` units of each listing (room type) for every night from `startDate` to the night before `endDate` (a line may narrow its own dates), in the property's PMS first, then here. `status`: `confirmed` (contracted), `tentative` (default) or `inquiry` (a lead). Book the group's rooms with `POST /v1/reservations` → `groupHoldId`; release what is left with `DELETE /v1/group-holds/{id}`.
+//
+// ### Providers
+//
+// | Provider | Group holds |
+// |---|---|
+// | Cloudbeds | ✓ (allotment blocks). Each hold belongs to a Cloudbeds group: send its `groupCode`, or one is created where the account allows it — otherwise `422 pms_rejected` says to create the group in Cloudbeds. |
+// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` |
+//
+// `GET /v1/listings/{id}` → `capabilities.inventory.groupHolds` says what each listing supports.
+//
+// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/group-holds (the `CreateGroupHold` operationId).
+func (c *ClientWithResponses) CreateGroupHoldWithResponse(ctx context.Context, body CreateGroupHoldJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateGroupHoldClientResponse, error) {
+	rsp, err := c.CreateGroupHold(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateGroupHoldClientResponse(rsp)
+}
+
+// DeleteGroupHoldWithResponse Release a group hold
+//
+// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/group-holds/{id} (the `DeleteGroupHold` operationId).
+func (c *ClientWithResponses) DeleteGroupHoldWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteGroupHoldClientResponse, error) {
+	rsp, err := c.DeleteGroupHold(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteGroupHoldClientResponse(rsp)
+}
+
+// GetGroupHoldWithResponse Get a group hold
+//
+// One hold with units held and booked per listing and night.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/group-holds/{id} (the `GetGroupHold` operationId).
+func (c *ClientWithResponses) GetGroupHoldWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupHoldClientResponse, error) {
+	rsp, err := c.GetGroupHold(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetGroupHoldClientResponse(rsp)
+}
+
 // ListGuestsWithResponse List guests
 //
 // Cursor-paginated list of guests in the workspace. Walks `guests.id ASC` keyset for constant per-page cost regardless of how many guests the customer has. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request.
@@ -96188,17 +97841,22 @@ func (c *ClientWithResponses) ListReservationsWithResponse(ctx context.Context, 
 // | `status` | `confirmed` (default) or `tentative` | ✓ |
 // | `totalPrice` | ✓ where `capabilities.reservations.customPrice`; otherwise the PMS prices the stay | `422 unsupported_field` (priced from the listing's rates) |
 // | `notes`, `unitId`, `sendConfirmationEmail` | ✓ | `422 unsupported_field` |
+// | `units`, `groupHoldId` | ✓ where `capabilities.reservations.multiUnit` / `groupHoldBooking` (Cloudbeds), else `422 pms_write_unsupported` | `422 pms_write_unsupported` |
 // | `checkInTime`, `checkOutTime`, `currency`, `guestId` | `422 unsupported_field` (the PMS's own settings apply) | ✓ |
 // | `platform` | `direct` or `website` (`owner` → `422 pms_write_unsupported`; block owner stays in the PMS) | `direct`, `website` or `owner` |
 //
 // A field a listing cannot take is refused by name, never silently dropped. `platform` never accepts `airbnb` / `booking` / `vrbo`: those reservations are owned by the channel and arrive through sync.
+//
+// ### Several units in one booking
+//
+// Send `units` instead of (or with) `listingId`: one line per room type with how many units, the adults/children in EACH unit, and optionally a named unit (`unitId`, quantity 1). All lines must be in one property. The PMS makes ONE booking; Repull records each unit as its own reservation and returns them all in `reservations` (the first is also the top-level reservation). `groupHoldId` books against a group hold (`/v1/group-holds`). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`). See the Multi-unit bookings, blocks & holds guide.
 //
 // ### Per-PMS limits
 //
 // | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 // |---|---|---|---|---|---|---|
 // | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 // | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 // | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 // | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -96255,17 +97913,22 @@ func (c *ClientWithResponses) CreateReservationWithBodyWithResponse(ctx context.
 // | `status` | `confirmed` (default) or `tentative` | ✓ |
 // | `totalPrice` | ✓ where `capabilities.reservations.customPrice`; otherwise the PMS prices the stay | `422 unsupported_field` (priced from the listing's rates) |
 // | `notes`, `unitId`, `sendConfirmationEmail` | ✓ | `422 unsupported_field` |
+// | `units`, `groupHoldId` | ✓ where `capabilities.reservations.multiUnit` / `groupHoldBooking` (Cloudbeds), else `422 pms_write_unsupported` | `422 pms_write_unsupported` |
 // | `checkInTime`, `checkOutTime`, `currency`, `guestId` | `422 unsupported_field` (the PMS's own settings apply) | ✓ |
 // | `platform` | `direct` or `website` (`owner` → `422 pms_write_unsupported`; block owner stays in the PMS) | `direct`, `website` or `owner` |
 //
 // A field a listing cannot take is refused by name, never silently dropped. `platform` never accepts `airbnb` / `booking` / `vrbo`: those reservations are owned by the channel and arrive through sync.
+//
+// ### Several units in one booking
+//
+// Send `units` instead of (or with) `listingId`: one line per room type with how many units, the adults/children in EACH unit, and optionally a named unit (`unitId`, quantity 1). All lines must be in one property. The PMS makes ONE booking; Repull records each unit as its own reservation and returns them all in `reservations` (the first is also the top-level reservation). `groupHoldId` books against a group hold (`/v1/group-holds`). Changing or cancelling one unit of such a booking is done in the PMS (`409 pms_group_booking`). See the Multi-unit bookings, blocks & holds guide.
 //
 // ### Per-PMS limits
 //
 // | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 // |---|---|---|---|---|---|---|
 // | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 // | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 // | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 // | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -96319,7 +97982,7 @@ func (c *ClientWithResponses) CreateReservationWithResponse(ctx context.Context,
 // | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 // |---|---|---|---|---|---|---|
 // | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 // | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 // | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 // | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -96365,7 +98028,7 @@ func (c *ClientWithResponses) QuoteReservationWithBodyWithResponse(ctx context.C
 // | PMS | create | change | cancel | quote | `totalPrice` | Limits |
 // |---|---|---|---|---|---|---|
 // | Mews | ✓ | ✓ | ✓ | – | ✓ | — |
-// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price; group bookings supported. |
+// | Cloudbeds | ✓ | ✓ | ✓ | – | – | Books at the rate plan's price. Several rooms in one booking via `units` (adults/children per room) and bookings against a group hold (`groupHoldId`); one room of a multi-room booking is changed or cancelled in Cloudbeds (`409 pms_group_booking`). |
 // | Hostaway | ✓ | ✓ | ✓ | ✓ | ✓ | Direct-channel bookings only; a specific unit is refused; a date change keeps the booked total. |
 // | Guesty | ✓ | ✓ | ✓ | ✓ | ✓ | Cancels direct and Vrbo bookings; other channel bookings are cancelled on the channel. |
 // | Beds24 | ✓ | ✓ | ✓ | ✓ | ✓ | Needs the `write:bookings` scope; a multi-room property needs `unitId`. |
@@ -97017,6 +98680,115 @@ func (c *ClientWithResponses) GetTransactionStatementWithResponse(ctx context.Co
 		return nil, err
 	}
 	return ParseGetTransactionStatementClientResponse(rsp)
+}
+
+// ListUnitBlocksWithResponse List unit blocks
+//
+// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/unit-blocks (the `ListUnitBlocks` operationId).
+func (c *ClientWithResponses) ListUnitBlocksWithResponse(ctx context.Context, params *ListUnitBlocksParams, reqEditors ...RequestEditorFn) (*ListUnitBlocksClientResponse, error) {
+	rsp, err := c.ListUnitBlocks(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListUnitBlocksClientResponse(rsp)
+}
+
+// CreateUnitBlockWithBodyWithResponse Block units
+//
+// Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.
+//
+// - `blocked` — out of sale (owner stay, event).
+// - `out_of_service` — out of order (maintenance).
+// - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.
+//
+// `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.
+//
+// ### Providers
+//
+// | Provider | `blocked` / `out_of_service` | `hold` |
+// |---|---|---|
+// | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) |
+// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |
+//
+// `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.
+//
+// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/unit-blocks (the `CreateUnitBlock` operationId).
+func (c *ClientWithResponses) CreateUnitBlockWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateUnitBlockClientResponse, error) {
+	rsp, err := c.CreateUnitBlockWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateUnitBlockClientResponse(rsp)
+}
+
+// CreateUnitBlockWithResponse Block units
+//
+// Takes units out of sale in the property's PMS, then records the block here. One block may cover units of several room types of one property.
+//
+// - `blocked` — out of sale (owner stay, event).
+// - `out_of_service` — out of order (maintenance).
+// - `hold` — kept for a guest (`guest`) for `holdHours`; when it lapses the PMS releases the units.
+//
+// `endDate` is exclusive, like a checkout date. Units come from `GET /v1/listings/{id}/units`.
+//
+// ### Providers
+//
+// | Provider | `blocked` / `out_of_service` | `hold` |
+// |---|---|---|
+// | Cloudbeds | ✓ (room blocks) | ✓ (courtesy hold; needs `guest.email` and `guest.phone`, up to 8,760 hours) |
+// | Mews, Booking.com, tiket.com, vacation-rental PMSs | `422 pms_write_unsupported` | `422 pms_write_unsupported` |
+//
+// `GET /v1/listings/{id}` → `capabilities.inventory` says what each listing supports.
+//
+// The connection's write policy applies: with `reservations.api` off, `409 pms_writes_off`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/unit-blocks (the `CreateUnitBlock` operationId).
+func (c *ClientWithResponses) CreateUnitBlockWithResponse(ctx context.Context, body CreateUnitBlockJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateUnitBlockClientResponse, error) {
+	rsp, err := c.CreateUnitBlock(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateUnitBlockClientResponse(rsp)
+}
+
+// DeleteUnitBlockWithResponse Remove a unit block
+//
+// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/unit-blocks/{id} (the `DeleteUnitBlock` operationId).
+func (c *ClientWithResponses) DeleteUnitBlockWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteUnitBlockClientResponse, error) {
+	rsp, err := c.DeleteUnitBlock(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteUnitBlockClientResponse(rsp)
+}
+
+// GetUnitBlockWithResponse Get a unit block
+//
+// One block with every unit it covers.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/unit-blocks/{id} (the `GetUnitBlock` operationId).
+func (c *ClientWithResponses) GetUnitBlockWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetUnitBlockClientResponse, error) {
+	rsp, err := c.GetUnitBlock(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetUnitBlockClientResponse(rsp)
 }
 
 // GetUsageLogsWithResponse List API request logs
@@ -117204,6 +118976,213 @@ func ParseGetConversationSpecialOfferClientResponse(rsp *http.Response) (*GetCon
 	return response, nil
 }
 
+// ParseListGroupHoldsClientResponse parses an HTTP response from a ListGroupHoldsWithResponse call
+func ParseListGroupHoldsClientResponse(rsp *http.Response) (*ListGroupHoldsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListGroupHoldsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *[]GroupHold `json:"data,omitempty"`
+
+			// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+			Pagination *CursorPagination `json:"pagination,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateGroupHoldClientResponse parses an HTTP response from a CreateGroupHoldWithResponse call
+func ParseCreateGroupHoldClientResponse(rsp *http.Response) (*CreateGroupHoldClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateGroupHoldClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest GroupHold
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteGroupHoldClientResponse parses an HTTP response from a DeleteGroupHoldWithResponse call
+func ParseDeleteGroupHoldClientResponse(rsp *http.Response) (*DeleteGroupHoldClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteGroupHoldClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InventoryDeleted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetGroupHoldClientResponse parses an HTTP response from a GetGroupHoldWithResponse call
+func ParseGetGroupHoldClientResponse(rsp *http.Response) (*GetGroupHoldClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetGroupHoldClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest GroupHold
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListGuestsClientResponse parses an HTTP response from a ListGuestsWithResponse call
 func ParseListGuestsClientResponse(rsp *http.Response) (*ListGuestsClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -123439,6 +125418,213 @@ func ParseGetTransactionStatementClientResponse(rsp *http.Response) (*GetTransac
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListUnitBlocksClientResponse parses an HTTP response from a ListUnitBlocksWithResponse call
+func ParseListUnitBlocksClientResponse(rsp *http.Response) (*ListUnitBlocksClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListUnitBlocksClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *[]UnitBlock `json:"data,omitempty"`
+
+			// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+			Pagination *CursorPagination `json:"pagination,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateUnitBlockClientResponse parses an HTTP response from a CreateUnitBlockWithResponse call
+func ParseCreateUnitBlockClientResponse(rsp *http.Response) (*CreateUnitBlockClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateUnitBlockClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest UnitBlock
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteUnitBlockClientResponse parses an HTTP response from a DeleteUnitBlockWithResponse call
+func ParseDeleteUnitBlockClientResponse(rsp *http.Response) (*DeleteUnitBlockClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteUnitBlockClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InventoryDeleted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetUnitBlockClientResponse parses an HTTP response from a GetUnitBlockWithResponse call
+func ParseGetUnitBlockClientResponse(rsp *http.Response) (*GetUnitBlockClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetUnitBlockClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UnitBlock
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
