@@ -2539,6 +2539,21 @@ func (e InquiryWebhookObjectStatus) Valid() bool {
 	}
 }
 
+// Defines values for KeptClosedNightReason.
+const (
+	ReservationHoldsNight KeptClosedNightReason = "reservation_holds_night"
+)
+
+// Valid indicates whether the value is a known member of the KeptClosedNightReason enum.
+func (e KeptClosedNightReason) Valid() bool {
+	switch e {
+	case ReservationHoldsNight:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListingHotelSource.
 const (
 	ListingHotelSourceBooking ListingHotelSource = "booking"
@@ -13281,6 +13296,17 @@ type AirbnbCalendarOperationAvailability string
 // AirbnbCalendarOperationBusySubtype Why a blocked date is blocked. Airbnb requires it whenever `availability` is `unavailable`; when you leave it out, Repull sends **`BLOCKED_BY_HOST`**. Use `OUTSIDE_RESERVATION` for a date held by a booking made on another channel.
 type AirbnbCalendarOperationBusySubtype string
 
+// AirbnbCalendarWriteResult Answer to a `type: "calendar"` write. Other `type`s answer with what Airbnb returned for that sub-resource.
+type AirbnbCalendarWriteResult struct {
+	// KeptClosed Nights an `availability: "available"` operation asked to open that a reservation (from any channel) holds. Airbnb took the open, but Repull's calendar keeps these nights closed, so the next calendar push from Repull closes them on Airbnb again. The rest of the operation (price, stay rules) was applied. Empty when nothing was kept closed.
+	KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+	Success    *bool              `json:"success,omitempty"`
+
+	// Warning Present only when a night was kept closed.
+	Warning              *string                `json:"warning,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
 // AirbnbConnection An Airbnb-side connection record for a listing. The same property may appear under multiple connections if it has been linked from multiple Airbnb host accounts.
 type AirbnbConnection struct {
 	// AccessibilityAmenities Present only when `?include=amenities` is passed. Accessibility-tagged subset of the local amenity cache (step-free access, wide doorways, grab rails, disabled parking, wheelchair, accessible-height fixtures, hoists, etc). Returns an empty array when amenities synced but none qualify as accessibility; returns `null` when the cache is empty for this connection (use `dataFreshness` to disambiguate "never synced" from "fresh and genuinely empty").
@@ -14422,8 +14448,11 @@ type AvailabilityWriteRequest struct {
 // AvailabilityWriteResult defines model for AvailabilityWriteResult.
 type AvailabilityWriteResult struct {
 	// Dates How many dates were written.
-	Dates      *int      `json:"dates,omitempty"`
-	ListingIds *[]string `json:"listingIds,omitempty"`
+	Dates *int `json:"dates,omitempty"`
+
+	// KeptClosed Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
+	KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+	ListingIds *[]string          `json:"listingIds,omitempty"`
 
 	// Synced Per-channel push outcome. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about.
 	Synced *struct {
@@ -14454,7 +14483,7 @@ type AvailabilityWriteResult struct {
 		Succeeded *int `json:"succeeded,omitempty"`
 	} `json:"synced,omitempty"`
 
-	// Warning Present only when one or more channel pushes failed.
+	// Warning Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
 	Warning *string `json:"warning,omitempty"`
 }
 
@@ -17260,6 +17289,34 @@ type InventoryDeleted struct {
 	Deleted *bool   `json:"deleted,omitempty"`
 	Id      *string `json:"id,omitempty"`
 }
+
+// KeptClosedNight A night an availability write asked to open that Repull's calendar keeps closed, because a reservation holds it — opening it could let a second guest book the same night. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+type KeptClosedNight struct {
+	Date openapi_types.Date `json:"date"`
+
+	// ListingId The listing (property) the night belongs to.
+	ListingId string `json:"listingId"`
+
+	// Reason `reservation_holds_night`: a reservation sits on this night (its check-out day is not held).
+	Reason KeptClosedNightReason `json:"reason"`
+
+	// Reservation The reservation holding the night.
+	Reservation *struct {
+		// ConfirmationCode Example: HMABC12345
+		ConfirmationCode *string `json:"confirmationCode,omitempty"`
+
+		// Id Repull reservation id — `GET /v1/reservations/{id}`.
+		Id *string `json:"id,omitempty"`
+
+		// Source The channel the reservation came from.
+		//
+		// Example: booking
+		Source *string `json:"source,omitempty"`
+	} `json:"reservation"`
+}
+
+// KeptClosedNightReason `reservation_holds_night`: a reservation sits on this night (its check-out day is not held).
+type KeptClosedNightReason string
 
 // Listing A vacation rental listing in your Repull workspace.
 //
@@ -28688,7 +28745,7 @@ type ZeevouConnectCallbackParams struct {
 
 // DeleteConnectionParams defines parameters for DeleteConnection.
 type DeleteConnectionParams struct {
-	// AccountId The account to disconnect: the Airbnb host id (`accounts[].externalAccountId` on `GET /v1/connect/airbnb`) or the Booking.com hotel id. Required when the workspace has more than one connected account for the provider. Not the same as the `X-Account-Id` header.
+	// AccountId The account to disconnect: the Airbnb host id (`accounts[].externalAccountId` on `GET /v1/connect/airbnb`), the Booking.com hotel id, or for `booking-extranet-login` and `vrbo-login` the platform's account id (`accounts[].externalAccountId` on `GET /v1/connect/{provider}`). Required when the workspace has more than one connected account for the provider. Not the same as the `X-Account-Id` header.
 	AccountId *string `form:"accountId,omitempty" json:"accountId,omitempty"`
 
 	// Id PriceLabs only: the connection to revoke (`accounts[].id` on `GET /v1/connect/pricelabs`). Required when the workspace has more than one.
@@ -30970,6 +31027,104 @@ func (a AirbnbAlteration) MarshalJSON() ([]byte, error) {
 		object["updatedAt"], err = json.Marshal(a.UpdatedAt)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'updatedAt': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for AirbnbCalendarWriteResult. Returns the specified
+// element and whether it was found
+func (a AirbnbCalendarWriteResult) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AirbnbCalendarWriteResult
+func (a *AirbnbCalendarWriteResult) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AirbnbCalendarWriteResult to handle AdditionalProperties
+func (a *AirbnbCalendarWriteResult) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["keptClosed"]; found {
+		err = json.Unmarshal(raw, &a.KeptClosed)
+		if err != nil {
+			return fmt.Errorf("error reading 'keptClosed': %w", err)
+		}
+		delete(object, "keptClosed")
+	}
+
+	if raw, found := object["success"]; found {
+		err = json.Unmarshal(raw, &a.Success)
+		if err != nil {
+			return fmt.Errorf("error reading 'success': %w", err)
+		}
+		delete(object, "success")
+	}
+
+	if raw, found := object["warning"]; found {
+		err = json.Unmarshal(raw, &a.Warning)
+		if err != nil {
+			return fmt.Errorf("error reading 'warning': %w", err)
+		}
+		delete(object, "warning")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AirbnbCalendarWriteResult to handle AdditionalProperties
+func (a AirbnbCalendarWriteResult) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.KeptClosed != nil {
+		object["keptClosed"], err = json.Marshal(a.KeptClosed)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'keptClosed': %w", err)
+		}
+	}
+
+	if a.Success != nil {
+		object["success"], err = json.Marshal(a.Success)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'success': %w", err)
+		}
+	}
+
+	if a.Warning != nil {
+		object["warning"], err = json.Marshal(a.Warning)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'warning': %w", err)
 		}
 	}
 

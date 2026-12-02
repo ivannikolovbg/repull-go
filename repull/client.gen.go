@@ -102,6 +102,8 @@ type ClientInterface interface {
 	//
 	// Returns `403 listing_inactive` naming every inactive listing when any listing in the request is inactive; nothing is written.
 	//
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /v1/availability/batch (the `BatchUpdateAvailability` operationId).
@@ -116,6 +118,8 @@ type ClientInterface interface {
 	// Per-property *different* values are separate calls — presenting them as one request would be a false claim about atomicity.
 	//
 	// Returns `403 listing_inactive` naming every inactive listing when any listing in the request is inactive; nothing is written.
+	//
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -145,6 +149,8 @@ type ClientInterface interface {
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -157,6 +163,8 @@ type ClientInterface interface {
 	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+	//
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -525,6 +533,8 @@ type ClientInterface interface {
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 	//
+	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
@@ -541,6 +551,8 @@ type ClientInterface interface {
 	// **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `"unavailable"`. If an operation leaves it out, Repull sends `busy_subtype: "BLOCKED_BY_HOST"`; send `"OUTSIDE_RESERVATION"` for dates held by a booking made on another channel.
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+	//
+	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1084,6 +1096,8 @@ type ClientInterface interface {
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 	//
+	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/pricing (the `UpdateAirbnbListingPricing` operationId).
@@ -1100,6 +1114,8 @@ type ClientInterface interface {
 	// **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `"unavailable"`. If an operation leaves it out, Repull sends `busy_subtype: "BLOCKED_BY_HOST"`; send `"OUTSIDE_RESERVATION"` for dates held by a booking made on another channel.
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+	//
+	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4800,13 +4816,15 @@ type ClientInterface interface {
 
 	// DeleteConnection Disconnect provider
 	//
-	// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
+	// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
 	//
-	// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
+	// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 	//
 	// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active. Reconnect the account, then activate the listings with `POST /v1/listings/status`.
 	//
 	// The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
+	//
+	// **Booking.com Extranet login.** The login stops syncing, its hotels are kept but made inactive, and its listings are deactivated as above. Its connection record stays, with status `disconnected`; the response carries its `connectionId`. Sends `account.disconnected` with reason `manual_disconnect`. Nothing changes on Booking.com: the user the host invited stays in their Extranet until the host removes it there (Account → Users). To connect again, start a new Connect session.
 	//
 	// **PMS.** A workspace has one connection per PMS, so no `accountId` is needed. Disconnecting stops syncing, clears the stored credentials and deactivates the connection's listings; nothing is deleted, and reservations and messages stay. The response also carries `connectionId`. The PMS's own webhook subscription is left in place, because the same PMS account can be connected to another workspace (such as a Repull Migrate workspace). Reconnect with a new Connect session.
 	//
@@ -7572,6 +7590,8 @@ type ClientInterface interface {
 //
 // Returns `403 listing_inactive` naming every inactive listing when any listing in the request is inactive; nothing is written.
 //
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PATCH /v1/availability/batch (the `BatchUpdateAvailability` operationId).
@@ -7596,6 +7616,8 @@ func (c *Client) BatchUpdateAvailabilityWithBody(ctx context.Context, contentTyp
 // Per-property *different* values are separate calls — presenting them as one request would be a false claim about atomicity.
 //
 // Returns `403 listing_inactive` naming every inactive listing when any listing in the request is inactive; nothing is written.
+//
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -7645,6 +7667,8 @@ func (c *Client) GetAvailability(ctx context.Context, propertyId int, params *Ge
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -7667,6 +7691,8 @@ func (c *Client) UpdateAvailabilityWithBody(ctx context.Context, propertyId int,
 // The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+//
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8285,6 +8311,8 @@ func (c *Client) GetAirbnbListingAvailability(ctx context.Context, id string, re
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 //
+// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
@@ -8311,6 +8339,8 @@ func (c *Client) UpdateAirbnbListingAvailabilityWithBody(ctx context.Context, id
 // **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `"unavailable"`. If an operation leaves it out, Repull sends `busy_subtype: "BLOCKED_BY_HOST"`; send `"OUTSIDE_RESERVATION"` for dates held by a booking made on another channel.
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+//
+// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9234,6 +9264,8 @@ func (c *Client) GetAirbnbListingPricing(ctx context.Context, id string, reqEdit
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 //
+// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/pricing (the `UpdateAirbnbListingPricing` operationId).
@@ -9260,6 +9292,8 @@ func (c *Client) UpdateAirbnbListingPricingWithBody(ctx context.Context, id stri
 // **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `"unavailable"`. If an operation leaves it out, Repull sends `busy_subtype: "BLOCKED_BY_HOST"`; send `"OUTSIDE_RESERVATION"` for dates held by a booking made on another channel.
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+//
+// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -15627,13 +15661,15 @@ func (c *Client) ZeevouConnectCallback(ctx context.Context, params *ZeevouConnec
 
 // DeleteConnection Disconnect provider
 //
-// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
+// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
 //
-// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
+// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 //
 // **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active. Reconnect the account, then activate the listings with `POST /v1/listings/status`.
 //
 // The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
+//
+// **Booking.com Extranet login.** The login stops syncing, its hotels are kept but made inactive, and its listings are deactivated as above. Its connection record stays, with status `disconnected`; the response carries its `connectionId`. Sends `account.disconnected` with reason `manual_disconnect`. Nothing changes on Booking.com: the user the host invited stays in their Extranet until the host removes it there (Account → Users). To connect again, start a new Connect session.
 //
 // **PMS.** A workspace has one connection per PMS, so no `accountId` is needed. Disconnecting stops syncing, clears the stored credentials and deactivates the connection's listings; nothing is deleted, and reservations and messages stay. The response also carries `connectionId`. The PMS's own webhook subscription is left in place, because the same PMS account can be connected to another workspace (such as a Repull Migrate workspace). Reconnect with a new Connect session.
 //
@@ -41978,6 +42014,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns `403 listing_inactive` naming every inactive listing when any listing in the request is inactive; nothing is written.
 	//
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /v1/availability/batch (the `BatchUpdateAvailability` operationId).
@@ -41992,6 +42030,8 @@ type ClientWithResponsesInterface interface {
 	// Per-property *different* values are separate calls — presenting them as one request would be a false claim about atomicity.
 	//
 	// Returns `403 listing_inactive` naming every inactive listing when any listing in the request is inactive; nothing is written.
+	//
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -42023,6 +42063,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -42035,6 +42077,8 @@ type ClientWithResponsesInterface interface {
 	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+	//
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -42419,6 +42463,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 	//
+	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
@@ -42435,6 +42481,8 @@ type ClientWithResponsesInterface interface {
 	// **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `"unavailable"`. If an operation leaves it out, Repull sends `busy_subtype: "BLOCKED_BY_HOST"`; send `"OUTSIDE_RESERVATION"` for dates held by a booking made on another channel.
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+	//
+	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -43004,6 +43052,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 	//
+	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/pricing (the `UpdateAirbnbListingPricing` operationId).
@@ -43020,6 +43070,8 @@ type ClientWithResponsesInterface interface {
 	// **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `"unavailable"`. If an operation leaves it out, Repull sends `busy_subtype: "BLOCKED_BY_HOST"`; send `"OUTSIDE_RESERVATION"` for dates held by a booking made on another channel.
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+	//
+	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -46904,13 +46956,15 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteConnectionWithResponse Disconnect provider
 	//
-	// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
+	// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
 	//
-	// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
+	// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 	//
 	// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active. Reconnect the account, then activate the listings with `POST /v1/listings/status`.
 	//
 	// The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
+	//
+	// **Booking.com Extranet login.** The login stops syncing, its hotels are kept but made inactive, and its listings are deactivated as above. Its connection record stays, with status `disconnected`; the response carries its `connectionId`. Sends `account.disconnected` with reason `manual_disconnect`. Nothing changes on Booking.com: the user the host invited stays in their Extranet until the host removes it there (Account → Users). To connect again, start a new Connect session.
 	//
 	// **PMS.** A workspace has one connection per PMS, so no `accountId` is needed. Disconnecting stops syncing, clears the stored credentials and deactivates the connection's listings; nothing is deleted, and reservations and messages stay. The response also carries `connectionId`. The PMS's own webhook subscription is left in place, because the same PMS account can be connected to another workspace (such as a Repull Migrate workspace). Reconnect with a new Connect session.
 	//
@@ -51260,6 +51314,8 @@ func (r GetAirbnbListingAvailabilityClientResponse) ContentType() string {
 type UpdateAirbnbListingAvailabilityClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AirbnbCalendarWriteResult
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *AirbnbWriteForbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
@@ -51270,6 +51326,11 @@ type UpdateAirbnbListingAvailabilityClientResponse struct {
 	JSON429 *AirbnbRateLimited
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAirbnbListingAvailabilityClientResponse) GetJSON200() *AirbnbCalendarWriteResult {
+	return r.JSON200
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -53876,6 +53937,8 @@ func (r GetAirbnbListingPricingClientResponse) ContentType() string {
 type UpdateAirbnbListingPricingClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AirbnbCalendarWriteResult
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *AirbnbWriteForbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
@@ -53886,6 +53949,11 @@ type UpdateAirbnbListingPricingClientResponse struct {
 	JSON429 *AirbnbRateLimited
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAirbnbListingPricingClientResponse) GetJSON200() *AirbnbCalendarWriteResult {
+	return r.JSON200
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
@@ -88071,6 +88139,8 @@ func (r ReactivateWorkspaceClientResponse) ContentType() string {
 //
 // Returns `403 listing_inactive` naming every inactive listing when any listing in the request is inactive; nothing is written.
 //
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PATCH /v1/availability/batch (the `BatchUpdateAvailability` operationId).
@@ -88091,6 +88161,8 @@ func (c *ClientWithResponses) BatchUpdateAvailabilityWithBodyWithResponse(ctx co
 // Per-property *different* values are separate calls — presenting them as one request would be a false claim about atomicity.
 //
 // Returns `403 listing_inactive` naming every inactive listing when any listing in the request is inactive; nothing is written.
+//
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -88134,6 +88206,8 @@ func (c *ClientWithResponses) GetAvailabilityWithResponse(ctx context.Context, p
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -88152,6 +88226,8 @@ func (c *ClientWithResponses) UpdateAvailabilityWithBodyWithResponse(ctx context
 // The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+//
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -88686,6 +88762,8 @@ func (c *ClientWithResponses) GetAirbnbListingAvailabilityWithResponse(ctx conte
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 //
+// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
@@ -88708,6 +88786,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingAvailabilityWithBodyWithRespons
 // **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `"unavailable"`. If an operation leaves it out, Repull sends `busy_subtype: "BLOCKED_BY_HOST"`; send `"OUTSIDE_RESERVATION"` for dates held by a booking made on another channel.
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+//
+// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -89505,6 +89585,8 @@ func (c *ClientWithResponses) GetAirbnbListingPricingWithResponse(ctx context.Co
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 //
+// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/pricing (the `UpdateAirbnbListingPricing` operationId).
@@ -89527,6 +89609,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingPricingWithBodyWithResponse(ctx
 // **Blocking dates:** Airbnb requires a `busy_subtype` whenever `availability` is `"unavailable"`. If an operation leaves it out, Repull sends `busy_subtype: "BLOCKED_BY_HOST"`; send `"OUTSIDE_RESERVATION"` for dates held by a booking made on another channel.
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); the host must switch API sync on for it in Airbnb, reconnecting the account will not help. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
+//
+// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -95015,13 +95099,15 @@ func (c *ClientWithResponses) ZeevouConnectCallbackWithResponse(ctx context.Cont
 
 // DeleteConnectionWithResponse Disconnect provider
 //
-// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
+// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
 //
-// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
+// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 //
 // **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active. Reconnect the account, then activate the listings with `POST /v1/listings/status`.
 //
 // The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
+//
+// **Booking.com Extranet login.** The login stops syncing, its hotels are kept but made inactive, and its listings are deactivated as above. Its connection record stays, with status `disconnected`; the response carries its `connectionId`. Sends `account.disconnected` with reason `manual_disconnect`. Nothing changes on Booking.com: the user the host invited stays in their Extranet until the host removes it there (Account → Users). To connect again, start a new Connect session.
 //
 // **PMS.** A workspace has one connection per PMS, so no `accountId` is needed. Disconnecting stops syncing, clears the stored credentials and deactivates the connection's listings; nothing is deleted, and reservations and messages stay. The response also carries `connectionId`. The PMS's own webhook subscription is left in place, because the same PMS account can be connected to another workspace (such as a Repull Migrate workspace). Reconnect with a new Connect session.
 //
@@ -100236,8 +100322,12 @@ func ParseUpdateAirbnbListingAvailabilityClientResponse(rsp *http.Response) (*Up
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AirbnbCalendarWriteResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest AirbnbWriteForbidden
@@ -102147,8 +102237,12 @@ func ParseUpdateAirbnbListingPricingClientResponse(rsp *http.Response) (*UpdateA
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AirbnbCalendarWriteResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest AirbnbWriteForbidden
