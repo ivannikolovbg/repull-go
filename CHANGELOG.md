@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.72 — 2026-12-03
+
+- Fixed: Expedia listing ids are strings, matching the API (`ListingId`, `UnitListingIds`, `RateSourceListingId` on the Expedia listing responses; `ListingIds`, `RateSourceListingId` on Expedia property room types).
+- Regenerated from the live spec.
+
 ## 0.2.71 — 2026-12-02
 
 - New: **Expedia (beta)** — the Expedia operations (`...Expedia...WithResponse`): the Partner Central connection and Connect sign-in, properties and room types, listing sections (photos, amenities, policies, fees, rate plans), rates and availability, reservations, guest messages, reviews and payments, and publishing a listing to Expedia.
