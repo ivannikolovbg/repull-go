@@ -18459,16 +18459,16 @@ type ExpediaPropertyDetail struct {
 	Property  *ExpediaPropertySummary `json:"property,omitempty"`
 	RoomTypes *[]struct {
 		// ListingIds Listings mapped as this room type's units.
-		ListingIds        *[]int  `json:"listingIds,omitempty"`
-		MaxOccupancy      *int    `json:"maxOccupancy,omitempty"`
-		Name              *string `json:"name,omitempty"`
-		PackageRatePlanId *string `json:"packageRatePlanId,omitempty"`
+		ListingIds        *[]string `json:"listingIds,omitempty"`
+		MaxOccupancy      *int      `json:"maxOccupancy,omitempty"`
+		Name              *string   `json:"name,omitempty"`
+		PackageRatePlanId *string   `json:"packageRatePlanId,omitempty"`
 
 		// RatePlanId The standalone rate plan rates are pushed to.
 		RatePlanId *string `json:"ratePlanId,omitempty"`
 
 		// RateSourceListingId The listing whose price the room type sells at; null = the lowest-priced free unit each night.
-		RateSourceListingId *int    `json:"rateSourceListingId,omitempty"`
+		RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 		RoomTypeId          *string `json:"roomTypeId,omitempty"`
 
 		// Units How many units this room type sells, when known.

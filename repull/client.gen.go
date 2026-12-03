@@ -67750,7 +67750,7 @@ type CreateExpediaAlterationClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -67763,7 +67763,7 @@ type CreateExpediaAlterationClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -67791,7 +67791,7 @@ func (r CreateExpediaAlterationClientResponse) GetJSON201() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -67807,7 +67807,7 @@ func (r CreateExpediaAlterationClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68046,7 +68046,7 @@ type GetExpediaListingAmenitiesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68059,7 +68059,7 @@ type GetExpediaListingAmenitiesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68087,7 +68087,7 @@ func (r GetExpediaListingAmenitiesClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68103,7 +68103,7 @@ func (r GetExpediaListingAmenitiesClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68179,7 +68179,7 @@ type UpdateExpediaListingAmenitiesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68192,7 +68192,7 @@ type UpdateExpediaListingAmenitiesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68220,7 +68220,7 @@ func (r UpdateExpediaListingAmenitiesClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68236,7 +68236,7 @@ func (r UpdateExpediaListingAmenitiesClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68331,19 +68331,19 @@ type GetExpediaListingAvailabilityClientResponse struct {
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
 			Currency     *string `json:"currency,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 
 			// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
-			RateSourceListingId *int    `json:"rateSourceListingId,omitempty"`
+			RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 			RoomTypeId          *string `json:"roomTypeId,omitempty"`
 			RoomTypeName        *string `json:"roomTypeName,omitempty"`
 
 			// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
-			SyncEnabled    *bool  `json:"syncEnabled,omitempty"`
-			UnitListingIds *[]int `json:"unitListingIds,omitempty"`
+			SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+			UnitListingIds *[]string `json:"unitListingIds,omitempty"`
 		} `json:"expedia,omitempty"`
-		ListingId *int `json:"listingId,omitempty"`
+		ListingId *string `json:"listingId,omitempty"`
 		Range     *struct {
 			End   *string `json:"end,omitempty"`
 			Start *string `json:"start,omitempty"`
@@ -68386,19 +68386,19 @@ func (r GetExpediaListingAvailabilityClientResponse) GetJSON200() *struct {
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
 		Currency     *string `json:"currency,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 
 		// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
-		RateSourceListingId *int    `json:"rateSourceListingId,omitempty"`
+		RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 		RoomTypeId          *string `json:"roomTypeId,omitempty"`
 		RoomTypeName        *string `json:"roomTypeName,omitempty"`
 
 		// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
-		SyncEnabled    *bool  `json:"syncEnabled,omitempty"`
-		UnitListingIds *[]int `json:"unitListingIds,omitempty"`
+		SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+		UnitListingIds *[]string `json:"unitListingIds,omitempty"`
 	} `json:"expedia,omitempty"`
-	ListingId *int `json:"listingId,omitempty"`
+	ListingId *string `json:"listingId,omitempty"`
 	Range     *struct {
 		End   *string `json:"end,omitempty"`
 		Start *string `json:"start,omitempty"`
@@ -68536,7 +68536,7 @@ type GetExpediaListingBookingSettingsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68549,7 +68549,7 @@ type GetExpediaListingBookingSettingsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68577,7 +68577,7 @@ func (r GetExpediaListingBookingSettingsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68593,7 +68593,7 @@ func (r GetExpediaListingBookingSettingsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68669,7 +68669,7 @@ type UpdateExpediaListingBookingSettingsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68682,7 +68682,7 @@ type UpdateExpediaListingBookingSettingsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68710,7 +68710,7 @@ func (r UpdateExpediaListingBookingSettingsClientResponse) GetJSON200() *struct 
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68726,7 +68726,7 @@ func (r UpdateExpediaListingBookingSettingsClientResponse) GetJSON202() *struct 
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68802,7 +68802,7 @@ type ListExpediaListingCancellationPoliciesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68815,7 +68815,7 @@ type ListExpediaListingCancellationPoliciesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68843,7 +68843,7 @@ func (r ListExpediaListingCancellationPoliciesClientResponse) GetJSON200() *stru
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68859,7 +68859,7 @@ func (r ListExpediaListingCancellationPoliciesClientResponse) GetJSON202() *stru
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68935,7 +68935,7 @@ type CreateExpediaListingCancellationPolicyClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68948,7 +68948,7 @@ type CreateExpediaListingCancellationPolicyClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -68976,7 +68976,7 @@ func (r CreateExpediaListingCancellationPolicyClientResponse) GetJSON201() *stru
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -68992,7 +68992,7 @@ func (r CreateExpediaListingCancellationPolicyClientResponse) GetJSON202() *stru
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69068,7 +69068,7 @@ type UpdateExpediaListingCancellationPolicyClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69081,7 +69081,7 @@ type UpdateExpediaListingCancellationPolicyClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69109,7 +69109,7 @@ func (r UpdateExpediaListingCancellationPolicyClientResponse) GetJSON200() *stru
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69125,7 +69125,7 @@ func (r UpdateExpediaListingCancellationPolicyClientResponse) GetJSON202() *stru
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69201,7 +69201,7 @@ type GetExpediaListingCheckinGuideClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69214,7 +69214,7 @@ type GetExpediaListingCheckinGuideClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69242,7 +69242,7 @@ func (r GetExpediaListingCheckinGuideClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69258,7 +69258,7 @@ func (r GetExpediaListingCheckinGuideClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69334,7 +69334,7 @@ type UpdateExpediaListingCheckinGuideClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69347,7 +69347,7 @@ type UpdateExpediaListingCheckinGuideClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69375,7 +69375,7 @@ func (r UpdateExpediaListingCheckinGuideClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69391,7 +69391,7 @@ func (r UpdateExpediaListingCheckinGuideClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69467,7 +69467,7 @@ type GetExpediaListingCheckoutGuideClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69480,7 +69480,7 @@ type GetExpediaListingCheckoutGuideClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69508,7 +69508,7 @@ func (r GetExpediaListingCheckoutGuideClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69524,7 +69524,7 @@ func (r GetExpediaListingCheckoutGuideClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69600,7 +69600,7 @@ type RemoveExpediaListingClosureClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69613,7 +69613,7 @@ type RemoveExpediaListingClosureClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69641,7 +69641,7 @@ func (r RemoveExpediaListingClosureClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69657,7 +69657,7 @@ func (r RemoveExpediaListingClosureClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69733,7 +69733,7 @@ type GetExpediaListingClosuresClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69746,7 +69746,7 @@ type GetExpediaListingClosuresClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69774,7 +69774,7 @@ func (r GetExpediaListingClosuresClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69790,7 +69790,7 @@ func (r GetExpediaListingClosuresClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69866,7 +69866,7 @@ type CreateExpediaListingClosureClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69879,7 +69879,7 @@ type CreateExpediaListingClosureClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -69907,7 +69907,7 @@ func (r CreateExpediaListingClosureClientResponse) GetJSON201() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69923,7 +69923,7 @@ func (r CreateExpediaListingClosureClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -69999,7 +69999,7 @@ type GetExpediaListingConnectivityClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70012,7 +70012,7 @@ type GetExpediaListingConnectivityClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70040,7 +70040,7 @@ func (r GetExpediaListingConnectivityClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70056,7 +70056,7 @@ func (r GetExpediaListingConnectivityClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70132,7 +70132,7 @@ type GetExpediaListingContentClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70145,7 +70145,7 @@ type GetExpediaListingContentClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70173,7 +70173,7 @@ func (r GetExpediaListingContentClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70189,7 +70189,7 @@ func (r GetExpediaListingContentClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70265,7 +70265,7 @@ type GetExpediaListingDescriptionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70278,7 +70278,7 @@ type GetExpediaListingDescriptionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70306,7 +70306,7 @@ func (r GetExpediaListingDescriptionsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70322,7 +70322,7 @@ func (r GetExpediaListingDescriptionsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70398,7 +70398,7 @@ type UpdateExpediaListingDescriptionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70411,7 +70411,7 @@ type UpdateExpediaListingDescriptionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70439,7 +70439,7 @@ func (r UpdateExpediaListingDescriptionsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70455,7 +70455,7 @@ func (r UpdateExpediaListingDescriptionsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70531,7 +70531,7 @@ type GetExpediaListingDetailsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70544,7 +70544,7 @@ type GetExpediaListingDetailsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70572,7 +70572,7 @@ func (r GetExpediaListingDetailsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70588,7 +70588,7 @@ func (r GetExpediaListingDetailsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70662,7 +70662,7 @@ type RequestExpediaListingDetailsChangeClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70688,7 +70688,7 @@ func (r RequestExpediaListingDetailsChangeClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70764,7 +70764,7 @@ type GetExpediaListingFeesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70777,7 +70777,7 @@ type GetExpediaListingFeesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70805,7 +70805,7 @@ func (r GetExpediaListingFeesClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70821,7 +70821,7 @@ func (r GetExpediaListingFeesClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70897,7 +70897,7 @@ type UpdateExpediaListingFeesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70910,7 +70910,7 @@ type UpdateExpediaListingFeesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -70938,7 +70938,7 @@ func (r UpdateExpediaListingFeesClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -70954,7 +70954,7 @@ func (r UpdateExpediaListingFeesClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71030,7 +71030,7 @@ type GetExpediaListingHouseRulesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71043,7 +71043,7 @@ type GetExpediaListingHouseRulesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71071,7 +71071,7 @@ func (r GetExpediaListingHouseRulesClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71087,7 +71087,7 @@ func (r GetExpediaListingHouseRulesClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71163,7 +71163,7 @@ type UpdateExpediaListingHouseRulesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71176,7 +71176,7 @@ type UpdateExpediaListingHouseRulesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71204,7 +71204,7 @@ func (r UpdateExpediaListingHouseRulesClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71220,7 +71220,7 @@ func (r UpdateExpediaListingHouseRulesClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71296,7 +71296,7 @@ type GetExpediaListingLocationClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71309,7 +71309,7 @@ type GetExpediaListingLocationClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71337,7 +71337,7 @@ func (r GetExpediaListingLocationClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71353,7 +71353,7 @@ func (r GetExpediaListingLocationClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71427,7 +71427,7 @@ type RequestExpediaListingLocationChangeClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71453,7 +71453,7 @@ func (r RequestExpediaListingLocationChangeClientResponse) GetJSON202() *struct 
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71529,7 +71529,7 @@ type GetExpediaListingPaymentTermsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71542,7 +71542,7 @@ type GetExpediaListingPaymentTermsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71570,7 +71570,7 @@ func (r GetExpediaListingPaymentTermsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71586,7 +71586,7 @@ func (r GetExpediaListingPaymentTermsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71662,7 +71662,7 @@ type UpdateExpediaListingPaymentTermsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71675,7 +71675,7 @@ type UpdateExpediaListingPaymentTermsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71703,7 +71703,7 @@ func (r UpdateExpediaListingPaymentTermsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71719,7 +71719,7 @@ func (r UpdateExpediaListingPaymentTermsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71795,7 +71795,7 @@ type GetExpediaListingPermitsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71808,7 +71808,7 @@ type GetExpediaListingPermitsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71836,7 +71836,7 @@ func (r GetExpediaListingPermitsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71852,7 +71852,7 @@ func (r GetExpediaListingPermitsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71928,7 +71928,7 @@ type UpdateExpediaListingPermitsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71941,7 +71941,7 @@ type UpdateExpediaListingPermitsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -71969,7 +71969,7 @@ func (r UpdateExpediaListingPermitsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -71985,7 +71985,7 @@ func (r UpdateExpediaListingPermitsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72061,7 +72061,7 @@ type DeleteExpediaListingPhotosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72074,7 +72074,7 @@ type DeleteExpediaListingPhotosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72102,7 +72102,7 @@ func (r DeleteExpediaListingPhotosClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72118,7 +72118,7 @@ func (r DeleteExpediaListingPhotosClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72217,7 +72217,7 @@ type ListExpediaListingPhotosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72230,7 +72230,7 @@ type ListExpediaListingPhotosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72281,7 +72281,7 @@ func (r ListExpediaListingPhotosClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72297,7 +72297,7 @@ func (r ListExpediaListingPhotosClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72373,7 +72373,7 @@ type UpdateExpediaListingPhotoClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72386,7 +72386,7 @@ type UpdateExpediaListingPhotoClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72414,7 +72414,7 @@ func (r UpdateExpediaListingPhotoClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72430,7 +72430,7 @@ func (r UpdateExpediaListingPhotoClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72506,7 +72506,7 @@ type AddExpediaListingPhotosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72519,7 +72519,7 @@ type AddExpediaListingPhotosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72547,7 +72547,7 @@ func (r AddExpediaListingPhotosClientResponse) GetJSON201() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72563,7 +72563,7 @@ func (r AddExpediaListingPhotosClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72639,7 +72639,7 @@ type SetExpediaListingCoverPhotoClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72652,7 +72652,7 @@ type SetExpediaListingCoverPhotoClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72680,7 +72680,7 @@ func (r SetExpediaListingCoverPhotoClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72696,7 +72696,7 @@ func (r SetExpediaListingCoverPhotoClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72772,7 +72772,7 @@ type ReorderExpediaListingPhotosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72785,7 +72785,7 @@ type ReorderExpediaListingPhotosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72813,7 +72813,7 @@ func (r ReorderExpediaListingPhotosClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72829,7 +72829,7 @@ func (r ReorderExpediaListingPhotosClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72905,7 +72905,7 @@ type GetExpediaListingPointsOfInterestClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72918,7 +72918,7 @@ type GetExpediaListingPointsOfInterestClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -72946,7 +72946,7 @@ func (r GetExpediaListingPointsOfInterestClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -72962,7 +72962,7 @@ func (r GetExpediaListingPointsOfInterestClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73038,7 +73038,7 @@ type UpdateExpediaListingPointsOfInterestClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73051,7 +73051,7 @@ type UpdateExpediaListingPointsOfInterestClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73079,7 +73079,7 @@ func (r UpdateExpediaListingPointsOfInterestClientResponse) GetJSON200() *struct
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73095,7 +73095,7 @@ func (r UpdateExpediaListingPointsOfInterestClientResponse) GetJSON202() *struct
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73183,19 +73183,19 @@ type GetExpediaListingPricingClientResponse struct {
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
 			Currency     *string `json:"currency,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 
 			// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
-			RateSourceListingId *int    `json:"rateSourceListingId,omitempty"`
+			RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 			RoomTypeId          *string `json:"roomTypeId,omitempty"`
 			RoomTypeName        *string `json:"roomTypeName,omitempty"`
 
 			// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
-			SyncEnabled    *bool  `json:"syncEnabled,omitempty"`
-			UnitListingIds *[]int `json:"unitListingIds,omitempty"`
+			SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+			UnitListingIds *[]string `json:"unitListingIds,omitempty"`
 		} `json:"expedia,omitempty"`
-		ListingId *int `json:"listingId,omitempty"`
+		ListingId *string `json:"listingId,omitempty"`
 		Range     *struct {
 			End   *string `json:"end,omitempty"`
 			Start *string `json:"start,omitempty"`
@@ -73231,19 +73231,19 @@ func (r GetExpediaListingPricingClientResponse) GetJSON200() *struct {
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
 		Currency     *string `json:"currency,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 
 		// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
-		RateSourceListingId *int    `json:"rateSourceListingId,omitempty"`
+		RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 		RoomTypeId          *string `json:"roomTypeId,omitempty"`
 		RoomTypeName        *string `json:"roomTypeName,omitempty"`
 
 		// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
-		SyncEnabled    *bool  `json:"syncEnabled,omitempty"`
-		UnitListingIds *[]int `json:"unitListingIds,omitempty"`
+		SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+		UnitListingIds *[]string `json:"unitListingIds,omitempty"`
 	} `json:"expedia,omitempty"`
-	ListingId *int `json:"listingId,omitempty"`
+	ListingId *string `json:"listingId,omitempty"`
 	Range     *struct {
 		End   *string `json:"end,omitempty"`
 		Start *string `json:"start,omitempty"`
@@ -73381,7 +73381,7 @@ type GetExpediaListingQualityClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73394,7 +73394,7 @@ type GetExpediaListingQualityClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73422,7 +73422,7 @@ func (r GetExpediaListingQualityClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73438,7 +73438,7 @@ func (r GetExpediaListingQualityClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73514,7 +73514,7 @@ type GetExpediaListingRateInsightsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73527,7 +73527,7 @@ type GetExpediaListingRateInsightsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73555,7 +73555,7 @@ func (r GetExpediaListingRateInsightsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73571,7 +73571,7 @@ func (r GetExpediaListingRateInsightsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73647,7 +73647,7 @@ type ListExpediaListingRatePlansClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73660,7 +73660,7 @@ type ListExpediaListingRatePlansClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73688,7 +73688,7 @@ func (r ListExpediaListingRatePlansClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73704,7 +73704,7 @@ func (r ListExpediaListingRatePlansClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73780,7 +73780,7 @@ type CreateExpediaListingRatePlanClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73793,7 +73793,7 @@ type CreateExpediaListingRatePlanClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73821,7 +73821,7 @@ func (r CreateExpediaListingRatePlanClientResponse) GetJSON201() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73837,7 +73837,7 @@ func (r CreateExpediaListingRatePlanClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73913,7 +73913,7 @@ type BulkUpdateExpediaListingRatesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73926,7 +73926,7 @@ type BulkUpdateExpediaListingRatesClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -73954,7 +73954,7 @@ func (r BulkUpdateExpediaListingRatesClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -73970,7 +73970,7 @@ func (r BulkUpdateExpediaListingRatesClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74046,7 +74046,7 @@ type DeleteExpediaListingRatePlanClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74059,7 +74059,7 @@ type DeleteExpediaListingRatePlanClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74087,7 +74087,7 @@ func (r DeleteExpediaListingRatePlanClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74103,7 +74103,7 @@ func (r DeleteExpediaListingRatePlanClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74179,7 +74179,7 @@ type GetExpediaListingRatePlanClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74192,7 +74192,7 @@ type GetExpediaListingRatePlanClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74220,7 +74220,7 @@ func (r GetExpediaListingRatePlanClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74236,7 +74236,7 @@ func (r GetExpediaListingRatePlanClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74312,7 +74312,7 @@ type UpdateExpediaListingRatePlanClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74325,7 +74325,7 @@ type UpdateExpediaListingRatePlanClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74353,7 +74353,7 @@ func (r UpdateExpediaListingRatePlanClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74369,7 +74369,7 @@ func (r UpdateExpediaListingRatePlanClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74445,7 +74445,7 @@ type SetExpediaListingRatePlanStatusClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74458,7 +74458,7 @@ type SetExpediaListingRatePlanStatusClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74486,7 +74486,7 @@ func (r SetExpediaListingRatePlanStatusClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74502,7 +74502,7 @@ func (r SetExpediaListingRatePlanStatusClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74578,7 +74578,7 @@ type DeleteExpediaListingRoomClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74591,7 +74591,7 @@ type DeleteExpediaListingRoomClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74619,7 +74619,7 @@ func (r DeleteExpediaListingRoomClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74635,7 +74635,7 @@ func (r DeleteExpediaListingRoomClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74711,7 +74711,7 @@ type GetExpediaListingRoomClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74724,7 +74724,7 @@ type GetExpediaListingRoomClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74752,7 +74752,7 @@ func (r GetExpediaListingRoomClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74768,7 +74768,7 @@ func (r GetExpediaListingRoomClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74844,7 +74844,7 @@ type UpdateExpediaListingRoomClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74857,7 +74857,7 @@ type UpdateExpediaListingRoomClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74885,7 +74885,7 @@ func (r UpdateExpediaListingRoomClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74901,7 +74901,7 @@ func (r UpdateExpediaListingRoomClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -74977,7 +74977,7 @@ type DeleteExpediaListingVideoClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -74990,7 +74990,7 @@ type DeleteExpediaListingVideoClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75018,7 +75018,7 @@ func (r DeleteExpediaListingVideoClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75034,7 +75034,7 @@ func (r DeleteExpediaListingVideoClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75110,7 +75110,7 @@ type ListExpediaListingVideosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75123,7 +75123,7 @@ type ListExpediaListingVideosClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75151,7 +75151,7 @@ func (r ListExpediaListingVideosClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75167,7 +75167,7 @@ func (r ListExpediaListingVideosClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75243,7 +75243,7 @@ type AddExpediaListingVideoClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75256,7 +75256,7 @@ type AddExpediaListingVideoClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75284,7 +75284,7 @@ func (r AddExpediaListingVideoClientResponse) GetJSON201() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75300,7 +75300,7 @@ func (r AddExpediaListingVideoClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75561,7 +75561,7 @@ type SetExpediaPropertyOfflineClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75574,7 +75574,7 @@ type SetExpediaPropertyOfflineClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75602,7 +75602,7 @@ func (r SetExpediaPropertyOfflineClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75618,7 +75618,7 @@ func (r SetExpediaPropertyOfflineClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75694,7 +75694,7 @@ type SetExpediaPropertyOnlineClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75707,7 +75707,7 @@ type SetExpediaPropertyOnlineClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -75735,7 +75735,7 @@ func (r SetExpediaPropertyOnlineClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75751,7 +75751,7 @@ func (r SetExpediaPropertyOnlineClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -75997,7 +75997,7 @@ type GetExpediaReservationClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76010,7 +76010,7 @@ type GetExpediaReservationClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76038,7 +76038,7 @@ func (r GetExpediaReservationClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76054,7 +76054,7 @@ func (r GetExpediaReservationClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76130,7 +76130,7 @@ type ActOnExpediaReservationClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76143,7 +76143,7 @@ type ActOnExpediaReservationClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76171,7 +76171,7 @@ func (r ActOnExpediaReservationClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76187,7 +76187,7 @@ func (r ActOnExpediaReservationClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76263,7 +76263,7 @@ type GetExpediaReservationAccessInstructionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76276,7 +76276,7 @@ type GetExpediaReservationAccessInstructionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76304,7 +76304,7 @@ func (r GetExpediaReservationAccessInstructionsClientResponse) GetJSON200() *str
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76320,7 +76320,7 @@ func (r GetExpediaReservationAccessInstructionsClientResponse) GetJSON202() *str
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76396,7 +76396,7 @@ type SetExpediaReservationAccessInstructionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76409,7 +76409,7 @@ type SetExpediaReservationAccessInstructionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76437,7 +76437,7 @@ func (r SetExpediaReservationAccessInstructionsClientResponse) GetJSON200() *str
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76453,7 +76453,7 @@ func (r SetExpediaReservationAccessInstructionsClientResponse) GetJSON202() *str
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76529,7 +76529,7 @@ type RequestExpediaReviewClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76542,7 +76542,7 @@ type RequestExpediaReviewClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76570,7 +76570,7 @@ func (r RequestExpediaReviewClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76586,7 +76586,7 @@ func (r RequestExpediaReviewClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76662,7 +76662,7 @@ type ListExpediaTransactionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76675,7 +76675,7 @@ type ListExpediaTransactionsClientResponse struct {
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
 			ConnectionId *string `json:"connectionId,omitempty"`
-			ListingId    *int    `json:"listingId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
 			PropertyId   *string `json:"propertyId,omitempty"`
 			RoomTypeId   *string `json:"roomTypeId,omitempty"`
 		} `json:"expedia,omitempty"`
@@ -76703,7 +76703,7 @@ func (r ListExpediaTransactionsClientResponse) GetJSON200() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -76719,7 +76719,7 @@ func (r ListExpediaTransactionsClientResponse) GetJSON202() *struct {
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
 		ConnectionId *string `json:"connectionId,omitempty"`
-		ListingId    *int    `json:"listingId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
 		PropertyId   *string `json:"propertyId,omitempty"`
 		RoomTypeId   *string `json:"roomTypeId,omitempty"`
 	} `json:"expedia,omitempty"`
@@ -126317,7 +126317,7 @@ func ParseCreateExpediaAlterationClientResponse(rsp *http.Response) (*CreateExpe
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126335,7 +126335,7 @@ func ParseCreateExpediaAlterationClientResponse(rsp *http.Response) (*CreateExpe
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126513,7 +126513,7 @@ func ParseGetExpediaListingAmenitiesClientResponse(rsp *http.Response) (*GetExpe
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126531,7 +126531,7 @@ func ParseGetExpediaListingAmenitiesClientResponse(rsp *http.Response) (*GetExpe
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126606,7 +126606,7 @@ func ParseUpdateExpediaListingAmenitiesClientResponse(rsp *http.Response) (*Upda
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126624,7 +126624,7 @@ func ParseUpdateExpediaListingAmenitiesClientResponse(rsp *http.Response) (*Upda
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126718,19 +126718,19 @@ func ParseGetExpediaListingAvailabilityClientResponse(rsp *http.Response) (*GetE
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
 				Currency     *string `json:"currency,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 
 				// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
-				RateSourceListingId *int    `json:"rateSourceListingId,omitempty"`
+				RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 				RoomTypeId          *string `json:"roomTypeId,omitempty"`
 				RoomTypeName        *string `json:"roomTypeName,omitempty"`
 
 				// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
-				SyncEnabled    *bool  `json:"syncEnabled,omitempty"`
-				UnitListingIds *[]int `json:"unitListingIds,omitempty"`
+				SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+				UnitListingIds *[]string `json:"unitListingIds,omitempty"`
 			} `json:"expedia,omitempty"`
-			ListingId *int `json:"listingId,omitempty"`
+			ListingId *string `json:"listingId,omitempty"`
 			Range     *struct {
 				End   *string `json:"end,omitempty"`
 				Start *string `json:"start,omitempty"`
@@ -126850,7 +126850,7 @@ func ParseGetExpediaListingBookingSettingsClientResponse(rsp *http.Response) (*G
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126868,7 +126868,7 @@ func ParseGetExpediaListingBookingSettingsClientResponse(rsp *http.Response) (*G
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126943,7 +126943,7 @@ func ParseUpdateExpediaListingBookingSettingsClientResponse(rsp *http.Response) 
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -126961,7 +126961,7 @@ func ParseUpdateExpediaListingBookingSettingsClientResponse(rsp *http.Response) 
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127036,7 +127036,7 @@ func ParseListExpediaListingCancellationPoliciesClientResponse(rsp *http.Respons
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127054,7 +127054,7 @@ func ParseListExpediaListingCancellationPoliciesClientResponse(rsp *http.Respons
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127129,7 +127129,7 @@ func ParseCreateExpediaListingCancellationPolicyClientResponse(rsp *http.Respons
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127147,7 +127147,7 @@ func ParseCreateExpediaListingCancellationPolicyClientResponse(rsp *http.Respons
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127222,7 +127222,7 @@ func ParseUpdateExpediaListingCancellationPolicyClientResponse(rsp *http.Respons
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127240,7 +127240,7 @@ func ParseUpdateExpediaListingCancellationPolicyClientResponse(rsp *http.Respons
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127315,7 +127315,7 @@ func ParseGetExpediaListingCheckinGuideClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127333,7 +127333,7 @@ func ParseGetExpediaListingCheckinGuideClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127408,7 +127408,7 @@ func ParseUpdateExpediaListingCheckinGuideClientResponse(rsp *http.Response) (*U
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127426,7 +127426,7 @@ func ParseUpdateExpediaListingCheckinGuideClientResponse(rsp *http.Response) (*U
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127501,7 +127501,7 @@ func ParseGetExpediaListingCheckoutGuideClientResponse(rsp *http.Response) (*Get
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127519,7 +127519,7 @@ func ParseGetExpediaListingCheckoutGuideClientResponse(rsp *http.Response) (*Get
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127594,7 +127594,7 @@ func ParseRemoveExpediaListingClosureClientResponse(rsp *http.Response) (*Remove
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127612,7 +127612,7 @@ func ParseRemoveExpediaListingClosureClientResponse(rsp *http.Response) (*Remove
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127687,7 +127687,7 @@ func ParseGetExpediaListingClosuresClientResponse(rsp *http.Response) (*GetExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127705,7 +127705,7 @@ func ParseGetExpediaListingClosuresClientResponse(rsp *http.Response) (*GetExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127780,7 +127780,7 @@ func ParseCreateExpediaListingClosureClientResponse(rsp *http.Response) (*Create
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127798,7 +127798,7 @@ func ParseCreateExpediaListingClosureClientResponse(rsp *http.Response) (*Create
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127873,7 +127873,7 @@ func ParseGetExpediaListingConnectivityClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127891,7 +127891,7 @@ func ParseGetExpediaListingConnectivityClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127966,7 +127966,7 @@ func ParseGetExpediaListingContentClientResponse(rsp *http.Response) (*GetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -127984,7 +127984,7 @@ func ParseGetExpediaListingContentClientResponse(rsp *http.Response) (*GetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128059,7 +128059,7 @@ func ParseGetExpediaListingDescriptionsClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128077,7 +128077,7 @@ func ParseGetExpediaListingDescriptionsClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128152,7 +128152,7 @@ func ParseUpdateExpediaListingDescriptionsClientResponse(rsp *http.Response) (*U
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128170,7 +128170,7 @@ func ParseUpdateExpediaListingDescriptionsClientResponse(rsp *http.Response) (*U
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128245,7 +128245,7 @@ func ParseGetExpediaListingDetailsClientResponse(rsp *http.Response) (*GetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128263,7 +128263,7 @@ func ParseGetExpediaListingDetailsClientResponse(rsp *http.Response) (*GetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128336,7 +128336,7 @@ func ParseRequestExpediaListingDetailsChangeClientResponse(rsp *http.Response) (
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128411,7 +128411,7 @@ func ParseGetExpediaListingFeesClientResponse(rsp *http.Response) (*GetExpediaLi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128429,7 +128429,7 @@ func ParseGetExpediaListingFeesClientResponse(rsp *http.Response) (*GetExpediaLi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128504,7 +128504,7 @@ func ParseUpdateExpediaListingFeesClientResponse(rsp *http.Response) (*UpdateExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128522,7 +128522,7 @@ func ParseUpdateExpediaListingFeesClientResponse(rsp *http.Response) (*UpdateExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128597,7 +128597,7 @@ func ParseGetExpediaListingHouseRulesClientResponse(rsp *http.Response) (*GetExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128615,7 +128615,7 @@ func ParseGetExpediaListingHouseRulesClientResponse(rsp *http.Response) (*GetExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128690,7 +128690,7 @@ func ParseUpdateExpediaListingHouseRulesClientResponse(rsp *http.Response) (*Upd
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128708,7 +128708,7 @@ func ParseUpdateExpediaListingHouseRulesClientResponse(rsp *http.Response) (*Upd
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128783,7 +128783,7 @@ func ParseGetExpediaListingLocationClientResponse(rsp *http.Response) (*GetExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128801,7 +128801,7 @@ func ParseGetExpediaListingLocationClientResponse(rsp *http.Response) (*GetExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128874,7 +128874,7 @@ func ParseRequestExpediaListingLocationChangeClientResponse(rsp *http.Response) 
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128949,7 +128949,7 @@ func ParseGetExpediaListingPaymentTermsClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -128967,7 +128967,7 @@ func ParseGetExpediaListingPaymentTermsClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129042,7 +129042,7 @@ func ParseUpdateExpediaListingPaymentTermsClientResponse(rsp *http.Response) (*U
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129060,7 +129060,7 @@ func ParseUpdateExpediaListingPaymentTermsClientResponse(rsp *http.Response) (*U
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129135,7 +129135,7 @@ func ParseGetExpediaListingPermitsClientResponse(rsp *http.Response) (*GetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129153,7 +129153,7 @@ func ParseGetExpediaListingPermitsClientResponse(rsp *http.Response) (*GetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129228,7 +129228,7 @@ func ParseUpdateExpediaListingPermitsClientResponse(rsp *http.Response) (*Update
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129246,7 +129246,7 @@ func ParseUpdateExpediaListingPermitsClientResponse(rsp *http.Response) (*Update
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129321,7 +129321,7 @@ func ParseDeleteExpediaListingPhotosClientResponse(rsp *http.Response) (*DeleteE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129339,7 +129339,7 @@ func ParseDeleteExpediaListingPhotosClientResponse(rsp *http.Response) (*DeleteE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129437,7 +129437,7 @@ func ParseListExpediaListingPhotosClientResponse(rsp *http.Response) (*ListExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129455,7 +129455,7 @@ func ParseListExpediaListingPhotosClientResponse(rsp *http.Response) (*ListExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129530,7 +129530,7 @@ func ParseUpdateExpediaListingPhotoClientResponse(rsp *http.Response) (*UpdateEx
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129548,7 +129548,7 @@ func ParseUpdateExpediaListingPhotoClientResponse(rsp *http.Response) (*UpdateEx
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129623,7 +129623,7 @@ func ParseAddExpediaListingPhotosClientResponse(rsp *http.Response) (*AddExpedia
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129641,7 +129641,7 @@ func ParseAddExpediaListingPhotosClientResponse(rsp *http.Response) (*AddExpedia
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129716,7 +129716,7 @@ func ParseSetExpediaListingCoverPhotoClientResponse(rsp *http.Response) (*SetExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129734,7 +129734,7 @@ func ParseSetExpediaListingCoverPhotoClientResponse(rsp *http.Response) (*SetExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129809,7 +129809,7 @@ func ParseReorderExpediaListingPhotosClientResponse(rsp *http.Response) (*Reorde
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129827,7 +129827,7 @@ func ParseReorderExpediaListingPhotosClientResponse(rsp *http.Response) (*Reorde
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129902,7 +129902,7 @@ func ParseGetExpediaListingPointsOfInterestClientResponse(rsp *http.Response) (*
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129920,7 +129920,7 @@ func ParseGetExpediaListingPointsOfInterestClientResponse(rsp *http.Response) (*
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -129995,7 +129995,7 @@ func ParseUpdateExpediaListingPointsOfInterestClientResponse(rsp *http.Response)
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130013,7 +130013,7 @@ func ParseUpdateExpediaListingPointsOfInterestClientResponse(rsp *http.Response)
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130100,19 +130100,19 @@ func ParseGetExpediaListingPricingClientResponse(rsp *http.Response) (*GetExpedi
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
 				Currency     *string `json:"currency,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 
 				// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
-				RateSourceListingId *int    `json:"rateSourceListingId,omitempty"`
+				RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 				RoomTypeId          *string `json:"roomTypeId,omitempty"`
 				RoomTypeName        *string `json:"roomTypeName,omitempty"`
 
 				// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
-				SyncEnabled    *bool  `json:"syncEnabled,omitempty"`
-				UnitListingIds *[]int `json:"unitListingIds,omitempty"`
+				SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+				UnitListingIds *[]string `json:"unitListingIds,omitempty"`
 			} `json:"expedia,omitempty"`
-			ListingId *int `json:"listingId,omitempty"`
+			ListingId *string `json:"listingId,omitempty"`
 			Range     *struct {
 				End   *string `json:"end,omitempty"`
 				Start *string `json:"start,omitempty"`
@@ -130232,7 +130232,7 @@ func ParseGetExpediaListingQualityClientResponse(rsp *http.Response) (*GetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130250,7 +130250,7 @@ func ParseGetExpediaListingQualityClientResponse(rsp *http.Response) (*GetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130325,7 +130325,7 @@ func ParseGetExpediaListingRateInsightsClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130343,7 +130343,7 @@ func ParseGetExpediaListingRateInsightsClientResponse(rsp *http.Response) (*GetE
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130418,7 +130418,7 @@ func ParseListExpediaListingRatePlansClientResponse(rsp *http.Response) (*ListEx
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130436,7 +130436,7 @@ func ParseListExpediaListingRatePlansClientResponse(rsp *http.Response) (*ListEx
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130511,7 +130511,7 @@ func ParseCreateExpediaListingRatePlanClientResponse(rsp *http.Response) (*Creat
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130529,7 +130529,7 @@ func ParseCreateExpediaListingRatePlanClientResponse(rsp *http.Response) (*Creat
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130604,7 +130604,7 @@ func ParseBulkUpdateExpediaListingRatesClientResponse(rsp *http.Response) (*Bulk
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130622,7 +130622,7 @@ func ParseBulkUpdateExpediaListingRatesClientResponse(rsp *http.Response) (*Bulk
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130697,7 +130697,7 @@ func ParseDeleteExpediaListingRatePlanClientResponse(rsp *http.Response) (*Delet
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130715,7 +130715,7 @@ func ParseDeleteExpediaListingRatePlanClientResponse(rsp *http.Response) (*Delet
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130790,7 +130790,7 @@ func ParseGetExpediaListingRatePlanClientResponse(rsp *http.Response) (*GetExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130808,7 +130808,7 @@ func ParseGetExpediaListingRatePlanClientResponse(rsp *http.Response) (*GetExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130883,7 +130883,7 @@ func ParseUpdateExpediaListingRatePlanClientResponse(rsp *http.Response) (*Updat
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130901,7 +130901,7 @@ func ParseUpdateExpediaListingRatePlanClientResponse(rsp *http.Response) (*Updat
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130976,7 +130976,7 @@ func ParseSetExpediaListingRatePlanStatusClientResponse(rsp *http.Response) (*Se
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -130994,7 +130994,7 @@ func ParseSetExpediaListingRatePlanStatusClientResponse(rsp *http.Response) (*Se
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131069,7 +131069,7 @@ func ParseDeleteExpediaListingRoomClientResponse(rsp *http.Response) (*DeleteExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131087,7 +131087,7 @@ func ParseDeleteExpediaListingRoomClientResponse(rsp *http.Response) (*DeleteExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131162,7 +131162,7 @@ func ParseGetExpediaListingRoomClientResponse(rsp *http.Response) (*GetExpediaLi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131180,7 +131180,7 @@ func ParseGetExpediaListingRoomClientResponse(rsp *http.Response) (*GetExpediaLi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131255,7 +131255,7 @@ func ParseUpdateExpediaListingRoomClientResponse(rsp *http.Response) (*UpdateExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131273,7 +131273,7 @@ func ParseUpdateExpediaListingRoomClientResponse(rsp *http.Response) (*UpdateExp
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131348,7 +131348,7 @@ func ParseDeleteExpediaListingVideoClientResponse(rsp *http.Response) (*DeleteEx
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131366,7 +131366,7 @@ func ParseDeleteExpediaListingVideoClientResponse(rsp *http.Response) (*DeleteEx
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131441,7 +131441,7 @@ func ParseListExpediaListingVideosClientResponse(rsp *http.Response) (*ListExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131459,7 +131459,7 @@ func ParseListExpediaListingVideosClientResponse(rsp *http.Response) (*ListExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131534,7 +131534,7 @@ func ParseAddExpediaListingVideoClientResponse(rsp *http.Response) (*AddExpediaL
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131552,7 +131552,7 @@ func ParseAddExpediaListingVideoClientResponse(rsp *http.Response) (*AddExpediaL
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131752,7 +131752,7 @@ func ParseSetExpediaPropertyOfflineClientResponse(rsp *http.Response) (*SetExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131770,7 +131770,7 @@ func ParseSetExpediaPropertyOfflineClientResponse(rsp *http.Response) (*SetExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131845,7 +131845,7 @@ func ParseSetExpediaPropertyOnlineClientResponse(rsp *http.Response) (*SetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -131863,7 +131863,7 @@ func ParseSetExpediaPropertyOnlineClientResponse(rsp *http.Response) (*SetExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132045,7 +132045,7 @@ func ParseGetExpediaReservationClientResponse(rsp *http.Response) (*GetExpediaRe
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132063,7 +132063,7 @@ func ParseGetExpediaReservationClientResponse(rsp *http.Response) (*GetExpediaRe
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132138,7 +132138,7 @@ func ParseActOnExpediaReservationClientResponse(rsp *http.Response) (*ActOnExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132156,7 +132156,7 @@ func ParseActOnExpediaReservationClientResponse(rsp *http.Response) (*ActOnExped
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132231,7 +132231,7 @@ func ParseGetExpediaReservationAccessInstructionsClientResponse(rsp *http.Respon
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132249,7 +132249,7 @@ func ParseGetExpediaReservationAccessInstructionsClientResponse(rsp *http.Respon
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132324,7 +132324,7 @@ func ParseSetExpediaReservationAccessInstructionsClientResponse(rsp *http.Respon
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132342,7 +132342,7 @@ func ParseSetExpediaReservationAccessInstructionsClientResponse(rsp *http.Respon
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132417,7 +132417,7 @@ func ParseRequestExpediaReviewClientResponse(rsp *http.Response) (*RequestExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132435,7 +132435,7 @@ func ParseRequestExpediaReviewClientResponse(rsp *http.Response) (*RequestExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132510,7 +132510,7 @@ func ParseListExpediaTransactionsClientResponse(rsp *http.Response) (*ListExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
@@ -132528,7 +132528,7 @@ func ParseListExpediaTransactionsClientResponse(rsp *http.Response) (*ListExpedi
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
 				ConnectionId *string `json:"connectionId,omitempty"`
-				ListingId    *int    `json:"listingId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
 				PropertyId   *string `json:"propertyId,omitempty"`
 				RoomTypeId   *string `json:"roomTypeId,omitempty"`
 			} `json:"expedia,omitempty"`
