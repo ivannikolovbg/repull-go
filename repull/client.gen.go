@@ -8469,9 +8469,27 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/usage/logs (the `GetUsageLogs` operationId).
 	GetUsageLogs(ctx context.Context, params *GetUsageLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SetUsageSpendCapWithBody Set the monthly spend cap
+	//
+	// Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/usage/spend-cap (the `SetUsageSpendCap` operationId).
+	SetUsageSpendCapWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetUsageSpendCap Set the monthly spend cap
+	//
+	// Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/usage/spend-cap (the `SetUsageSpendCap` operationId).
+	SetUsageSpendCap(ctx context.Context, body SetUsageSpendCapJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetUsageSummary Get usage summary
 	//
-	// Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension.
+	// Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension. `spendCap` reports the monthly cap on spend beyond the quota (set it with `PUT /v1/usage/spend-cap`).
 	//
 	// Corresponds with GET /v1/usage/summary (the `GetUsageSummary` operationId).
 	GetUsageSummary(ctx context.Context, params *GetUsageSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -23360,9 +23378,47 @@ func (c *Client) GetUsageLogs(ctx context.Context, params *GetUsageLogsParams, r
 	return c.Client.Do(req)
 }
 
+// SetUsageSpendCapWithBody Set the monthly spend cap
+//
+// Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/usage/spend-cap (the `SetUsageSpendCap` operationId).
+func (c *Client) SetUsageSpendCapWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetUsageSpendCapRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetUsageSpendCap Set the monthly spend cap
+//
+// Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/usage/spend-cap (the `SetUsageSpendCap` operationId).
+func (c *Client) SetUsageSpendCap(ctx context.Context, body SetUsageSpendCapJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetUsageSpendCapRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetUsageSummary Get usage summary
 //
-// Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension.
+// Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension. `spendCap` reports the monthly cap on spend beyond the quota (set it with `PUT /v1/usage/spend-cap`).
 //
 // Corresponds with GET /v1/usage/summary (the `GetUsageSummary` operationId).
 func (c *Client) GetUsageSummary(ctx context.Context, params *GetUsageSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -49564,6 +49620,46 @@ func NewGetUsageLogsRequest(server string, params *GetUsageLogsParams) (*http.Re
 	return req, nil
 }
 
+// NewSetUsageSpendCapRequest calls the generic SetUsageSpendCap builder with application/json body
+func NewSetUsageSpendCapRequest(server string, body SetUsageSpendCapJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetUsageSpendCapRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSetUsageSpendCapRequestWithBody constructs an http.Request for the SetUsageSpendCap method, with any body, and a specified content type
+func NewSetUsageSpendCapRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/usage/spend-cap")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetUsageSummaryRequest constructs an http.Request for the GetUsageSummary method
 func NewGetUsageSummaryRequest(server string, params *GetUsageSummaryParams) (*http.Request, error) {
 	var err error
@@ -59224,9 +59320,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/usage/logs (the `GetUsageLogs` operationId).
 	GetUsageLogsWithResponse(ctx context.Context, params *GetUsageLogsParams, reqEditors ...RequestEditorFn) (*GetUsageLogsClientResponse, error)
 
+	// SetUsageSpendCapWithBodyWithResponse Set the monthly spend cap
+	//
+	// Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/usage/spend-cap (the `SetUsageSpendCap` operationId).
+	SetUsageSpendCapWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetUsageSpendCapClientResponse, error)
+
+	// SetUsageSpendCapWithResponse Set the monthly spend cap
+	//
+	// Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/usage/spend-cap (the `SetUsageSpendCap` operationId).
+	SetUsageSpendCapWithResponse(ctx context.Context, body SetUsageSpendCapJSONRequestBody, reqEditors ...RequestEditorFn) (*SetUsageSpendCapClientResponse, error)
+
 	// GetUsageSummaryWithResponse Get usage summary
 	//
-	// Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension.
+	// Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension. `spendCap` reports the monthly cap on spend beyond the quota (set it with `PUT /v1/usage/spend-cap`).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -106055,6 +106169,68 @@ func (r GetUsageLogsClientResponse) ContentType() string {
 	return ""
 }
 
+type SetUsageSpendCapClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *SpendCap
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetUsageSpendCapClientResponse) GetJSON200() *SpendCap {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SetUsageSpendCapClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SetUsageSpendCapClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r SetUsageSpendCapClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r SetUsageSpendCapClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetUsageSpendCapClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetUsageSpendCapClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetUsageSpendCapClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetUsageSummaryClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -106098,7 +106274,10 @@ type GetUsageSummaryClientResponse struct {
 			DailyAi *int `json:"dailyAi,omitempty"`
 			Monthly *int `json:"monthly,omitempty"`
 		} `json:"remaining,omitempty"`
-		ResetsAt           *time.Time `json:"resetsAt,omitempty"`
+		ResetsAt *time.Time `json:"resetsAt,omitempty"`
+
+		// SpendCap Your monthly cap on API spend beyond the plan's included requests (billed from credits at $1 per 1,000). Once `spentUsd` reaches `monthlyCapUsd`, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets at `resetsAt`. Usage, billing, Connect and webhook deliveries are never blocked. Set it with `PUT /v1/usage/spend-cap` or in Dashboard → Billing. The account owner is emailed at 80% and 100% of the cap. The cap covers the account and all its sub-workspaces.
+		SpendCap           *SpendCap `json:"spendCap,omitempty"`
 		StatusDistribution *struct {
 			N2xx *int `json:"2xx,omitempty"`
 			N3xx *int `json:"3xx,omitempty"`
@@ -106168,7 +106347,10 @@ func (r GetUsageSummaryClientResponse) GetJSON200() *struct {
 		DailyAi *int `json:"dailyAi,omitempty"`
 		Monthly *int `json:"monthly,omitempty"`
 	} `json:"remaining,omitempty"`
-	ResetsAt           *time.Time `json:"resetsAt,omitempty"`
+	ResetsAt *time.Time `json:"resetsAt,omitempty"`
+
+	// SpendCap Your monthly cap on API spend beyond the plan's included requests (billed from credits at $1 per 1,000). Once `spentUsd` reaches `monthlyCapUsd`, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets at `resetsAt`. Usage, billing, Connect and webhook deliveries are never blocked. Set it with `PUT /v1/usage/spend-cap` or in Dashboard → Billing. The account owner is emailed at 80% and 100% of the cap. The cap covers the account and all its sub-workspaces.
+	SpendCap           *SpendCap `json:"spendCap,omitempty"`
 	StatusDistribution *struct {
 		N2xx *int `json:"2xx,omitempty"`
 		N3xx *int `json:"3xx,omitempty"`
@@ -119802,9 +119984,39 @@ func (c *ClientWithResponses) GetUsageLogsWithResponse(ctx context.Context, para
 	return ParseGetUsageLogsClientResponse(rsp)
 }
 
+// SetUsageSpendCapWithBodyWithResponse Set the monthly spend cap
+//
+// Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/usage/spend-cap (the `SetUsageSpendCap` operationId).
+func (c *ClientWithResponses) SetUsageSpendCapWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetUsageSpendCapClientResponse, error) {
+	rsp, err := c.SetUsageSpendCapWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetUsageSpendCapClientResponse(rsp)
+}
+
+// SetUsageSpendCapWithResponse Set the monthly spend cap
+//
+// Set, change or remove (`null`) the hard monthly cap on what the account spends on requests beyond its plan's included quota (billed from credits at $1 per 1,000 requests). Once this month's overage spend reaches the cap, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets (UTC). Usage, billing, Connect and webhook deliveries are never blocked, so this call always works, even with the cap reached. A new cap applies within a minute. The cap covers the account and all its sub-workspaces; the account owner is emailed at 80% and 100% of it. `0` allows no spend beyond the quota. Also settable in Dashboard → Billing.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/usage/spend-cap (the `SetUsageSpendCap` operationId).
+func (c *ClientWithResponses) SetUsageSpendCapWithResponse(ctx context.Context, body SetUsageSpendCapJSONRequestBody, reqEditors ...RequestEditorFn) (*SetUsageSpendCapClientResponse, error) {
+	rsp, err := c.SetUsageSpendCap(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetUsageSpendCapClientResponse(rsp)
+}
+
 // GetUsageSummaryWithResponse Get usage summary
 //
-// Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension.
+// Aggregated usage over the requested `range` — tier + plan limits, quota used/remaining, next reset, a per-operation breakdown (request/error counts, error rate, avg latency), a daily timeline, status-class distribution, and range totals. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). `null` limits mean unlimited on that dimension. `spendCap` reports the monthly cap on spend beyond the quota (set it with `PUT /v1/usage/spend-cap`).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -153294,6 +153506,53 @@ func ParseGetUsageLogsClientResponse(rsp *http.Response) (*GetUsageLogsClientRes
 	return response, nil
 }
 
+// ParseSetUsageSpendCapClientResponse parses an HTTP response from a SetUsageSpendCapWithResponse call
+func ParseSetUsageSpendCapClientResponse(rsp *http.Response) (*SetUsageSpendCapClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetUsageSpendCapClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SpendCap
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetUsageSummaryClientResponse parses an HTTP response from a GetUsageSummaryWithResponse call
 func ParseGetUsageSummaryClientResponse(rsp *http.Response) (*GetUsageSummaryClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -153348,7 +153607,10 @@ func ParseGetUsageSummaryClientResponse(rsp *http.Response) (*GetUsageSummaryCli
 				DailyAi *int `json:"dailyAi,omitempty"`
 				Monthly *int `json:"monthly,omitempty"`
 			} `json:"remaining,omitempty"`
-			ResetsAt           *time.Time `json:"resetsAt,omitempty"`
+			ResetsAt *time.Time `json:"resetsAt,omitempty"`
+
+			// SpendCap Your monthly cap on API spend beyond the plan's included requests (billed from credits at $1 per 1,000). Once `spentUsd` reaches `monthlyCapUsd`, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets at `resetsAt`. Usage, billing, Connect and webhook deliveries are never blocked. Set it with `PUT /v1/usage/spend-cap` or in Dashboard → Billing. The account owner is emailed at 80% and 100% of the cap. The cap covers the account and all its sub-workspaces.
+			SpendCap           *SpendCap `json:"spendCap,omitempty"`
 			StatusDistribution *struct {
 				N2xx *int `json:"2xx,omitempty"`
 				N3xx *int `json:"3xx,omitempty"`

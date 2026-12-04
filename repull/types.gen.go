@@ -18302,6 +18302,16 @@ type Error struct {
 		// Example: monthly
 		Scope *string `json:"scope,omitempty"`
 
+		// SpendCapUsd Your monthly spend cap in USD. Present on `spend_cap_reached`.
+		//
+		// Example: 50
+		SpendCapUsd *float32 `json:"spend_cap_usd,omitempty"`
+
+		// SpentUsd Spent this month on requests beyond your plan's quota, in USD. Present on `spend_cap_reached`.
+		//
+		// Example: 50
+		SpentUsd *float32 `json:"spent_usd,omitempty"`
+
 		// Support LAST-RESORT contact handle. Only set on errors that genuinely cannot be self-fixed (billing dispute, account-state corruption, OAuth partner intervention). Never fall back to support before trying `fix` and `docs_url`.
 		Support *struct {
 			Email *openapi_types.Email `json:"email,omitempty"`
@@ -24910,6 +24920,34 @@ type SentAttachment struct {
 
 // SentAttachmentType defines model for SentAttachment.Type.
 type SentAttachmentType string
+
+// SpendCap Your monthly cap on API spend beyond the plan's included requests (billed from credits at $1 per 1,000). Once `spentUsd` reaches `monthlyCapUsd`, requests past the quota get `402 spend_cap_reached` until the cap is raised or removed, or the month resets at `resetsAt`. Usage, billing, Connect and webhook deliveries are never blocked. Set it with `PUT /v1/usage/spend-cap` or in Dashboard → Billing. The account owner is emailed at 80% and 100% of the cap. The cap covers the account and all its sub-workspaces.
+type SpendCap struct {
+	// MonthlyCapUsd The cap in USD; null = no cap.
+	//
+	// Example: 50
+	MonthlyCapUsd *float32 `json:"monthlyCapUsd"`
+
+	// Reached Requests past the quota are being refused with `402 spend_cap_reached`.
+	//
+	// Example: false
+	Reached bool `json:"reached"`
+
+	// RemainingUsd Cap minus spend, never below 0; null without a cap.
+	//
+	// Example: 37.6
+	RemainingUsd *float32 `json:"remainingUsd"`
+
+	// ResetsAt When the month, and the spend, reset.
+	//
+	// Example: 2027-01-01T00:00:00.000Z
+	ResetsAt time.Time `json:"resetsAt"`
+
+	// SpentUsd Spent this month (UTC) on requests beyond the plan's quota, in USD.
+	//
+	// Example: 12.4
+	SpentUsd float32 `json:"spentUsd"`
+}
 
 // TiketAriDay What tiket.com holds for one night of one room type and rate plan. Rooms to sell (`available`, `booked`) belong to the room type and repeat on each of its rate plans; prices and restrictions belong to the rate plan. A field tiket.com returned nothing for is `null`.
 type TiketAriDay struct {
@@ -33120,6 +33158,14 @@ type GetUsageLogsParamsRange string
 // GetUsageLogsParamsStatus defines parameters for GetUsageLogs.
 type GetUsageLogsParamsStatus string
 
+// SetUsageSpendCapJSONBody defines parameters for SetUsageSpendCap.
+type SetUsageSpendCapJSONBody struct {
+	// MonthlyCapUsd The cap in USD (rounded to cents). `null` removes the cap.
+	//
+	// Example: 50
+	MonthlyCapUsd *float32 `json:"monthlyCapUsd"`
+}
+
 // GetUsageSummaryParams defines parameters for GetUsageSummary.
 type GetUsageSummaryParams struct {
 	// Range Aggregation window ending now.
@@ -33802,6 +33848,9 @@ type UpdateCustomSchemaJSONRequestBody = CustomSchemaUpdate
 
 // CreateUnitBlockJSONRequestBody defines body for CreateUnitBlock for application/json ContentType.
 type CreateUnitBlockJSONRequestBody = UnitBlockCreateRequest
+
+// SetUsageSpendCapJSONRequestBody defines body for SetUsageSpendCap for application/json ContentType.
+type SetUsageSpendCapJSONRequestBody SetUsageSpendCapJSONBody
 
 // CreateWebhookJSONRequestBody defines body for CreateWebhook for application/json ContentType.
 type CreateWebhookJSONRequestBody CreateWebhookJSONBody
