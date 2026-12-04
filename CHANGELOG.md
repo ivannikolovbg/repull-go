@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.73 — 2026-12-04
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.72 — 2026-12-03
 
 - Fixed: Expedia listing ids are strings, matching the API (`ListingId`, `UnitListingIds`, `RateSourceListingId` on the Expedia listing responses; `ListingIds`, `RateSourceListingId` on Expedia property room types).
