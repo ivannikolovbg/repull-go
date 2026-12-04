@@ -12159,10 +12159,11 @@ func (e VrboLoginJSONBodyAccessType) Valid() bool {
 
 // Defines values for VrboLoginJSONBodyAction.
 const (
-	VrboLoginJSONBodyActionLogin  VrboLoginJSONBodyAction = "login"
-	VrboLoginJSONBodyActionOtp    VrboLoginJSONBodyAction = "otp"
-	VrboLoginJSONBodyActionPhone  VrboLoginJSONBodyAction = "phone"
-	VrboLoginJSONBodyActionResend VrboLoginJSONBodyAction = "resend"
+	VrboLoginJSONBodyActionLogin       VrboLoginJSONBodyAction = "login"
+	VrboLoginJSONBodyActionOtp         VrboLoginJSONBodyAction = "otp"
+	VrboLoginJSONBodyActionPhone       VrboLoginJSONBodyAction = "phone"
+	VrboLoginJSONBodyActionPhoneChoice VrboLoginJSONBodyAction = "phone_choice"
+	VrboLoginJSONBodyActionResend      VrboLoginJSONBodyAction = "resend"
 )
 
 // Valid indicates whether the value is a known member of the VrboLoginJSONBodyAction enum.
@@ -12174,6 +12175,8 @@ func (e VrboLoginJSONBodyAction) Valid() bool {
 		return true
 	case VrboLoginJSONBodyActionPhone:
 		return true
+	case VrboLoginJSONBodyActionPhoneChoice:
+		return true
 	case VrboLoginJSONBodyActionResend:
 		return true
 	default:
@@ -12183,11 +12186,12 @@ func (e VrboLoginJSONBodyAction) Valid() bool {
 
 // Defines values for VrboLogin200JSONResponseBodyStatus.
 const (
-	VrboLogin200JSONResponseBodyStatusConnected     VrboLogin200JSONResponseBodyStatus = "connected"
-	VrboLogin200JSONResponseBodyStatusFailed        VrboLogin200JSONResponseBodyStatus = "failed"
-	VrboLogin200JSONResponseBodyStatusOtpRequired   VrboLogin200JSONResponseBodyStatus = "otp_required"
-	VrboLogin200JSONResponseBodyStatusPending       VrboLogin200JSONResponseBodyStatus = "pending"
-	VrboLogin200JSONResponseBodyStatusPhoneRequired VrboLogin200JSONResponseBodyStatus = "phone_required"
+	VrboLogin200JSONResponseBodyStatusConnected           VrboLogin200JSONResponseBodyStatus = "connected"
+	VrboLogin200JSONResponseBodyStatusFailed              VrboLogin200JSONResponseBodyStatus = "failed"
+	VrboLogin200JSONResponseBodyStatusOtpRequired         VrboLogin200JSONResponseBodyStatus = "otp_required"
+	VrboLogin200JSONResponseBodyStatusPending             VrboLogin200JSONResponseBodyStatus = "pending"
+	VrboLogin200JSONResponseBodyStatusPhoneChoiceRequired VrboLogin200JSONResponseBodyStatus = "phone_choice_required"
+	VrboLogin200JSONResponseBodyStatusPhoneRequired       VrboLogin200JSONResponseBodyStatus = "phone_required"
 )
 
 // Valid indicates whether the value is a known member of the VrboLogin200JSONResponseBodyStatus enum.
@@ -12200,6 +12204,8 @@ func (e VrboLogin200JSONResponseBodyStatus) Valid() bool {
 	case VrboLogin200JSONResponseBodyStatusOtpRequired:
 		return true
 	case VrboLogin200JSONResponseBodyStatusPending:
+		return true
+	case VrboLogin200JSONResponseBodyStatusPhoneChoiceRequired:
 		return true
 	case VrboLogin200JSONResponseBodyStatusPhoneRequired:
 		return true
@@ -31649,7 +31655,10 @@ type VrboLoginJSONBody struct {
 	Action     VrboLoginJSONBodyAction      `json:"action"`
 	Code       *string                      `json:"code,omitempty"`
 	Email      *string                      `json:"email,omitempty"`
-	Password   *string                      `json:"password,omitempty"`
+
+	// Option `action: phone_choice` — the `index` of the phone number the host picked from `phoneOptions`.
+	Option   *int    `json:"option,omitempty"`
+	Password *string `json:"password,omitempty"`
 
 	// Phone `action: phone` — the contact phone with its country code, e.g. `+373 69 123 456`.
 	Phone     *string `json:"phone,omitempty"`

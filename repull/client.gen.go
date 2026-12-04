@@ -5770,7 +5770,7 @@ type ClientInterface interface {
 
 	// VrboLoginWithBody Sign in with a Vrbo host account
 	//
-	// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it).
+	// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it). `phone_choice_required` means the Vrbo account has more than one phone: `phoneOptions` lists the masked numbers and `action: phone_choice` (with `accountId` and `option`, the chosen `index`) sends the code to that number, answering `otp_required`.
 	//
 	// Signing in imports nothing. `accessType` (`full_access` or `messaging`, when the session did not lock it) is the host's choice of whether mapped listings push the calendar. The import starts when the mapping is confirmed.
 	//
@@ -5783,7 +5783,7 @@ type ClientInterface interface {
 
 	// VrboLogin Sign in with a Vrbo host account
 	//
-	// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it).
+	// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it). `phone_choice_required` means the Vrbo account has more than one phone: `phoneOptions` lists the masked numbers and `action: phone_choice` (with `accountId` and `option`, the chosen `index`) sends the code to that number, answering `otp_required`.
 	//
 	// Signing in imports nothing. `accessType` (`full_access` or `messaging`, when the session did not lock it) is the host's choice of whether mapped listings push the calendar. The import starts when the mapping is confirmed.
 	//
@@ -18827,7 +18827,7 @@ func (c *Client) GetVrboConnectImport(ctx context.Context, params *GetVrboConnec
 
 // VrboLoginWithBody Sign in with a Vrbo host account
 //
-// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it).
+// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it). `phone_choice_required` means the Vrbo account has more than one phone: `phoneOptions` lists the masked numbers and `action: phone_choice` (with `accountId` and `option`, the chosen `index`) sends the code to that number, answering `otp_required`.
 //
 // Signing in imports nothing. `accessType` (`full_access` or `messaging`, when the session did not lock it) is the host's choice of whether mapped listings push the calendar. The import starts when the mapping is confirmed.
 //
@@ -18850,7 +18850,7 @@ func (c *Client) VrboLoginWithBody(ctx context.Context, contentType string, body
 
 // VrboLogin Sign in with a Vrbo host account
 //
-// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it).
+// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it). `phone_choice_required` means the Vrbo account has more than one phone: `phoneOptions` lists the masked numbers and `action: phone_choice` (with `accountId` and `option`, the chosen `index`) sends the code to that number, answering `otp_required`.
 //
 // Signing in imports nothing. `accessType` (`full_access` or `messaging`, when the session did not lock it) is the host's choice of whether mapped listings push the calendar. The import starts when the mapping is confirmed.
 //
@@ -56363,7 +56363,7 @@ type ClientWithResponsesInterface interface {
 
 	// VrboLoginWithBodyWithResponse Sign in with a Vrbo host account
 	//
-	// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it).
+	// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it). `phone_choice_required` means the Vrbo account has more than one phone: `phoneOptions` lists the masked numbers and `action: phone_choice` (with `accountId` and `option`, the chosen `index`) sends the code to that number, answering `otp_required`.
 	//
 	// Signing in imports nothing. `accessType` (`full_access` or `messaging`, when the session did not lock it) is the host's choice of whether mapped listings push the calendar. The import starts when the mapping is confirmed.
 	//
@@ -56376,7 +56376,7 @@ type ClientWithResponsesInterface interface {
 
 	// VrboLoginWithResponse Sign in with a Vrbo host account
 	//
-	// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it).
+	// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it). `phone_choice_required` means the Vrbo account has more than one phone: `phoneOptions` lists the masked numbers and `action: phone_choice` (with `accountId` and `option`, the chosen `index`) sends the code to that number, answering `otp_required`.
 	//
 	// Signing in imports nothing. `accessType` (`full_access` or `messaging`, when the session did not lock it) is the host's choice of whether mapped listings push the calendar. The import starts when the mapping is confirmed.
 	//
@@ -94082,25 +94082,37 @@ type VrboLoginClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		AccountId         *int                                `json:"accountId,omitempty"`
-		AwaitingMapping   *bool                               `json:"awaitingMapping,omitempty"`
-		Destination       *string                             `json:"destination,omitempty"`
-		Error             *string                             `json:"error,omitempty"`
-		NotificationEmail *string                             `json:"notificationEmail,omitempty"`
-		Reason            *string                             `json:"reason,omitempty"`
-		Status            *VrboLogin200JSONResponseBodyStatus `json:"status,omitempty"`
+		AccountId         *int    `json:"accountId,omitempty"`
+		AwaitingMapping   *bool   `json:"awaitingMapping,omitempty"`
+		Destination       *string `json:"destination,omitempty"`
+		Error             *string `json:"error,omitempty"`
+		NotificationEmail *string `json:"notificationEmail,omitempty"`
+
+		// PhoneOptions `phone_choice_required` — the masked phone numbers Vrbo offers for the code.
+		PhoneOptions *[]struct {
+			Index *int    `json:"index,omitempty"`
+			Text  *string `json:"text,omitempty"`
+		} `json:"phoneOptions,omitempty"`
+		Reason *string                             `json:"reason,omitempty"`
+		Status *VrboLogin200JSONResponseBodyStatus `json:"status,omitempty"`
 	}
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r VrboLoginClientResponse) GetJSON200() *struct {
-	AccountId         *int                                `json:"accountId,omitempty"`
-	AwaitingMapping   *bool                               `json:"awaitingMapping,omitempty"`
-	Destination       *string                             `json:"destination,omitempty"`
-	Error             *string                             `json:"error,omitempty"`
-	NotificationEmail *string                             `json:"notificationEmail,omitempty"`
-	Reason            *string                             `json:"reason,omitempty"`
-	Status            *VrboLogin200JSONResponseBodyStatus `json:"status,omitempty"`
+	AccountId         *int    `json:"accountId,omitempty"`
+	AwaitingMapping   *bool   `json:"awaitingMapping,omitempty"`
+	Destination       *string `json:"destination,omitempty"`
+	Error             *string `json:"error,omitempty"`
+	NotificationEmail *string `json:"notificationEmail,omitempty"`
+
+	// PhoneOptions `phone_choice_required` — the masked phone numbers Vrbo offers for the code.
+	PhoneOptions *[]struct {
+		Index *int    `json:"index,omitempty"`
+		Text  *string `json:"text,omitempty"`
+	} `json:"phoneOptions,omitempty"`
+	Reason *string                             `json:"reason,omitempty"`
+	Status *VrboLogin200JSONResponseBodyStatus `json:"status,omitempty"`
 } {
 	return r.JSON200
 }
@@ -115827,7 +115839,7 @@ func (c *ClientWithResponses) GetVrboConnectImportWithResponse(ctx context.Conte
 
 // VrboLoginWithBodyWithResponse Sign in with a Vrbo host account
 //
-// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it).
+// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it). `phone_choice_required` means the Vrbo account has more than one phone: `phoneOptions` lists the masked numbers and `action: phone_choice` (with `accountId` and `option`, the chosen `index`) sends the code to that number, answering `otp_required`.
 //
 // Signing in imports nothing. `accessType` (`full_access` or `messaging`, when the session did not lock it) is the host's choice of whether mapped listings push the calendar. The import starts when the mapping is confirmed.
 //
@@ -115846,7 +115858,7 @@ func (c *ClientWithResponses) VrboLoginWithBodyWithResponse(ctx context.Context,
 
 // VrboLoginWithResponse Sign in with a Vrbo host account
 //
-// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it).
+// `action: login` checks the email and password and answers in seconds: `connected`, `otp_required` (Vrbo sent a code to `destination`) or `failed` with a `reason` (`bad_credentials`, `blocked`, …). `action: otp` submits the code; a refused code comes back as `otp_required` with `reason: bad_code`. `action: resend` (with `accountId`) signs in again with the details already given, so Vrbo sends a new code. `phone_required` means Vrbo accepted the login and its "complete your profile" step wants a contact phone: `action: phone` (with `accountId` and `phone`, international format with the country code, any country) fills it in, then answers like the others (`otp_required` when Vrbo texts a code to that number; `phone_required` with `reason: bad_phone` when Vrbo refuses it). `phone_choice_required` means the Vrbo account has more than one phone: `phoneOptions` lists the masked numbers and `action: phone_choice` (with `accountId` and `option`, the chosen `index`) sends the code to that number, answering `otp_required`.
 //
 // Signing in imports nothing. `accessType` (`full_access` or `messaging`, when the session did not lock it) is the host's choice of whether mapped listings push the calendar. The import starts when the mapping is confirmed.
 //
@@ -144682,13 +144694,19 @@ func ParseVrboLoginClientResponse(rsp *http.Response) (*VrboLoginClientResponse,
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			AccountId         *int                                `json:"accountId,omitempty"`
-			AwaitingMapping   *bool                               `json:"awaitingMapping,omitempty"`
-			Destination       *string                             `json:"destination,omitempty"`
-			Error             *string                             `json:"error,omitempty"`
-			NotificationEmail *string                             `json:"notificationEmail,omitempty"`
-			Reason            *string                             `json:"reason,omitempty"`
-			Status            *VrboLogin200JSONResponseBodyStatus `json:"status,omitempty"`
+			AccountId         *int    `json:"accountId,omitempty"`
+			AwaitingMapping   *bool   `json:"awaitingMapping,omitempty"`
+			Destination       *string `json:"destination,omitempty"`
+			Error             *string `json:"error,omitempty"`
+			NotificationEmail *string `json:"notificationEmail,omitempty"`
+
+			// PhoneOptions `phone_choice_required` — the masked phone numbers Vrbo offers for the code.
+			PhoneOptions *[]struct {
+				Index *int    `json:"index,omitempty"`
+				Text  *string `json:"text,omitempty"`
+			} `json:"phoneOptions,omitempty"`
+			Reason *string                             `json:"reason,omitempty"`
+			Status *VrboLogin200JSONResponseBodyStatus `json:"status,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
