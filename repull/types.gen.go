@@ -22770,7 +22770,7 @@ type Reservation struct {
 	// AccessCodes Door codes for the stay from the PMS's lock manager (today: Guesty Locks Manager), refreshed about every 30 minutes for stays checking in within 14 days that have not checked out. `null` when the reservation's codes are not read from a PMS. `[]` when they are and there is none yet, and for a cancelled stay.
 	AccessCodes *[]ReservationAccessCode `json:"accessCodes,omitempty"`
 
-	// Account The connected account this reservation belongs to. List endpoint.
+	// Account The connected account this reservation belongs to. On the list and on `GET /v1/reservations/{id}`, resolved the same way for every platform. Null when it cannot be resolved.
 	Account *RecordAccount `json:"account,omitempty"`
 
 	// BookedAt When the booking was made on the source channel (when reported by the channel).
