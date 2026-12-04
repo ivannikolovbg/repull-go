@@ -5102,6 +5102,7 @@ func (e ReservationUpdatedPayloadConfirmedIn) Valid() bool {
 const (
 	ReviewPlatformAirbnb  ReviewPlatform = "airbnb"
 	ReviewPlatformBooking ReviewPlatform = "booking"
+	ReviewPlatformExpedia ReviewPlatform = "expedia"
 	ReviewPlatformVrbo    ReviewPlatform = "vrbo"
 )
 
@@ -5111,6 +5112,8 @@ func (e ReviewPlatform) Valid() bool {
 	case ReviewPlatformAirbnb:
 		return true
 	case ReviewPlatformBooking:
+		return true
+	case ReviewPlatformExpedia:
 		return true
 	case ReviewPlatformVrbo:
 		return true
@@ -12244,6 +12247,45 @@ func (e StartConnectionImportJSONBodyScope) Valid() bool {
 	}
 }
 
+// Defines values for StartConnectionImport200JSONResponseBodyDataScope.
+const (
+	StartConnectionImport200JSONResponseBodyDataScopeFull     StartConnectionImport200JSONResponseBodyDataScope = "full"
+	StartConnectionImport200JSONResponseBodyDataScopeListings StartConnectionImport200JSONResponseBodyDataScope = "listings"
+)
+
+// Valid indicates whether the value is a known member of the StartConnectionImport200JSONResponseBodyDataScope enum.
+func (e StartConnectionImport200JSONResponseBodyDataScope) Valid() bool {
+	switch e {
+	case StartConnectionImport200JSONResponseBodyDataScopeFull:
+		return true
+	case StartConnectionImport200JSONResponseBodyDataScopeListings:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StartConnectionImport200JSONResponseBodyDataStatus.
+const (
+	StartConnectionImport200JSONResponseBodyDataStatusQueued   StartConnectionImport200JSONResponseBodyDataStatus = "queued"
+	StartConnectionImport200JSONResponseBodyDataStatusRunning  StartConnectionImport200JSONResponseBodyDataStatus = "running"
+	StartConnectionImport200JSONResponseBodyDataStatusUpToDate StartConnectionImport200JSONResponseBodyDataStatus = "up_to_date"
+)
+
+// Valid indicates whether the value is a known member of the StartConnectionImport200JSONResponseBodyDataStatus enum.
+func (e StartConnectionImport200JSONResponseBodyDataStatus) Valid() bool {
+	switch e {
+	case StartConnectionImport200JSONResponseBodyDataStatusQueued:
+		return true
+	case StartConnectionImport200JSONResponseBodyDataStatusRunning:
+		return true
+	case StartConnectionImport200JSONResponseBodyDataStatusUpToDate:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for StartConnectionImport202JSONResponseBodyDataScope.
 const (
 	StartConnectionImport202JSONResponseBodyDataScopeFull     StartConnectionImport202JSONResponseBodyDataScope = "full"
@@ -12264,13 +12306,19 @@ func (e StartConnectionImport202JSONResponseBodyDataScope) Valid() bool {
 
 // Defines values for StartConnectionImport202JSONResponseBodyDataStatus.
 const (
-	StartConnectionImport202JSONResponseBodyDataStatusQueued StartConnectionImport202JSONResponseBodyDataStatus = "queued"
+	StartConnectionImport202JSONResponseBodyDataStatusQueued   StartConnectionImport202JSONResponseBodyDataStatus = "queued"
+	StartConnectionImport202JSONResponseBodyDataStatusRunning  StartConnectionImport202JSONResponseBodyDataStatus = "running"
+	StartConnectionImport202JSONResponseBodyDataStatusUpToDate StartConnectionImport202JSONResponseBodyDataStatus = "up_to_date"
 )
 
 // Valid indicates whether the value is a known member of the StartConnectionImport202JSONResponseBodyDataStatus enum.
 func (e StartConnectionImport202JSONResponseBodyDataStatus) Valid() bool {
 	switch e {
 	case StartConnectionImport202JSONResponseBodyDataStatusQueued:
+		return true
+	case StartConnectionImport202JSONResponseBodyDataStatusRunning:
+		return true
+	case StartConnectionImport202JSONResponseBodyDataStatusUpToDate:
 		return true
 	default:
 		return false
@@ -13702,6 +13750,21 @@ func (e ListReviewsParamsReviewerRole) Valid() bool {
 	case ListReviewsParamsReviewerRoleGuest:
 		return true
 	case ListReviewsParamsReviewerRoleHost:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SubmitGuestReview202JSONResponseBodyStatus.
+const (
+	SubmitGuestReview202JSONResponseBodyStatusRunning SubmitGuestReview202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SubmitGuestReview202JSONResponseBodyStatus enum.
+func (e SubmitGuestReview202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case SubmitGuestReview202JSONResponseBodyStatusRunning:
 		return true
 	default:
 		return false
@@ -17702,7 +17765,7 @@ type Connection struct {
 	// AccessType What this connection may do: `read_only`, `messaging` or `full_access` (see `ConnectionAccessType` for the meaning per provider). Airbnb: the tier of the host in `externalAccountId`. `null` when unknown.
 	AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. `null` when no action is pending.
+	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
 	Action    *ConnectionAction `json:"action,omitempty"`
 	CreatedAt *time.Time        `json:"createdAt,omitempty"`
 
@@ -17714,7 +17777,7 @@ type Connection struct {
 	// Example: 20123456
 	ExternalAccountId *string `json:"externalAccountId,omitempty"`
 
-	// FixUrl Durable link that reopens the hosted Connect flow bound to this account on the fix screen — send the host here to resolve `action`. For `needs_mapping` it opens the unit mapping directly (no new sign-in). Present whenever `action` is set; `null` otherwise.
+	// FixUrl Durable link that reopens the hosted Connect flow bound to this account on the fix screen — send the host here to resolve `action`. For `needs_mapping` it opens the unit mapping directly (no new sign-in). For `import_incomplete` it opens a Resume import screen: one button resumes the import, with no sign-in. Present whenever `action` is set; `null` otherwise.
 	FixUrl *string `json:"fixUrl,omitempty"`
 
 	// Health Apps only: how the app is doing on this connection. `null` once disconnected.
@@ -17776,7 +17839,7 @@ type ConnectionAction struct {
 	// Message Host-facing one-liner describing what to do.
 	Message *string `json:"message,omitempty"`
 
-	// Reason Machine-readable reason, stable for programmatic handling.
+	// Reason Machine-readable reason, stable for programmatic handling: `needs_permissions`, `needs_mapping`, `reauth_required`, `reconnecting`, `reconnect_required`, `sign_in_required`, `import_incomplete`.
 	//
 	// Example: needs_permissions
 	Reason *string `json:"reason,omitempty"`
@@ -31702,6 +31765,12 @@ type StartConnectionImportJSONBody struct {
 // StartConnectionImportJSONBodyScope defines parameters for StartConnectionImport.
 type StartConnectionImportJSONBodyScope string
 
+// StartConnectionImport200JSONResponseBodyDataScope defines parameters for StartConnectionImport.
+type StartConnectionImport200JSONResponseBodyDataScope string
+
+// StartConnectionImport200JSONResponseBodyDataStatus defines parameters for StartConnectionImport.
+type StartConnectionImport200JSONResponseBodyDataStatus string
+
 // StartConnectionImport202JSONResponseBodyDataScope defines parameters for StartConnectionImport.
 type StartConnectionImport202JSONResponseBodyDataScope string
 
@@ -32920,6 +32989,9 @@ type GetReviewParams struct {
 	// XSchema Apply a custom or built-in schema to transform the response. Built-in: `native` (default), `calry`, `calry-v1`. Custom: any schema name created via `POST /v1/schema/custom`. Unknown / inactive schema names fall back to `native`.
 	XSchema *XSchemaHeader `json:"X-Schema,omitempty"`
 }
+
+// SubmitGuestReview202JSONResponseBodyStatus defines parameters for SubmitGuestReview.
+type SubmitGuestReview202JSONResponseBodyStatus string
 
 // ReplyToReviewJSONBody defines parameters for ReplyToReview.
 type ReplyToReviewJSONBody struct {

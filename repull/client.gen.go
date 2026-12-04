@@ -4962,9 +4962,9 @@ type ClientInterface interface {
 	//
 	// **One entry per Booking.com Extranet login.** Each Booking.com account that invites the Repull user connects as its own login, with its own `externalAccountId` — the Booking.com account id (handle `booking_extranet:{externalAccountId}`). A new login adds an entry next to the existing ones and never replaces them. Each login is its own connection with its own `id` (the `X-Account-Id`, and `account.id` in webhooks), and each login's listings, reservations, conversations and reviews stay under its own account (filter them with `?account=booking_extranet:{externalAccountId}`).
 	//
-	// **Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works — most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: "needs_permissions"`). A Smoobu connection still on a legacy single API key carries `action.reason: "reauth_required"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: "needs_mapping"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. These connections carry two extra fields:
+	// **Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works — most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: "needs_permissions"`). A Smoobu connection still on a legacy single API key carries `action.reason: "reauth_required"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: "needs_mapping"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. A Booking.com Extranet or Vrbo login that is signed in but whose latest import stopped (completed `partial`, `failed`, or no progress for an hour) carries `action.reason: "import_incomplete"`: resume it with `POST /v1/connections/{id}/imports`, or send the host to `fixUrl`, which opens a Resume import screen. Neither needs a new sign-in or invite. These connections carry two extra fields:
 	//
-	// - `action` — `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`); `message` is a host-facing one-liner describing what to do.
+	// - `action` — `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`, `import_incomplete`); `message` is a host-facing one-liner describing what to do.
 	// - `fixUrl` — a durable link that reopens the hosted Connect flow **bound to that account, on the fix screen** (e.g. "grant full access" + a Re-check button). It is safe to store and show in your own dashboard.
 	//
 	// **Self-serve repair:** when `action.required` is true, surface a "Fix" button that opens `fixUrl` in a new tab (or embed it). The host resolves the issue (e.g. grants the user full access in Booking.com) and clicks Re-check; the import finishes on its own and the connection flips back to `active` — no re-invite, no support ticket. Poll this endpoint (or read it after the host returns) to confirm `action` has cleared.
@@ -5833,7 +5833,7 @@ type ClientInterface interface {
 
 	// DeleteConnection Disconnect provider
 	//
-	// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
+	// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …). `vrbo` works the same as `vrbo-login` when the workspace's Vrbo connection is a Vrbo login (sign-in); the official Vrbo connection answers `501`.
 	//
 	// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 	//
@@ -5856,7 +5856,7 @@ type ClientInterface interface {
 	//
 	// Returns the current connection status for a provider, including host metadata (display name + avatar) for Airbnb so clients can render an account-level confirmation UI.
 	//
-	// **Access level.** `accessType` says what the connection may do: `read_only`, `messaging` or `full_access` (`null` when unknown). Airbnb reports it per host on `accounts[]` (the tier each host's token was granted with) and at the top level for the host in `externalAccountId`; Vrbo (`vrbo-login`) per account; Booking.com is always `full_access`, the Booking.com Extranet always `messaging`; a PMS is `read_only` when every `writePolicy` switch is off, else `full_access`. See the `ConnectionAccessType` schema for the meaning per provider.
+	// **Access level.** `accessType` says what the connection may do: `read_only`, `messaging` or `full_access` (`null` when unknown). Airbnb reports it per host on `accounts[]` (the tier each host's token was granted with) and at the top level for the host in `externalAccountId`; Vrbo per account on `GET /v1/connect/vrbo-login`, and at the top level of `GET /v1/connect/vrbo` the tier of the connection's sign-in (a Vrbo login) or of its official connection; Booking.com is always `full_access`, the Booking.com Extranet always `messaging`; a PMS is `read_only` when every `writePolicy` switch is off, else `full_access`. See the `ConnectionAccessType` schema for the meaning per provider.
 	//
 	// **PriceLabs (an app).** `accounts[]` lists every PriceLabs connection of the workspace (each one key), with `scope`, `listingCount`, `keyMasked` and `health`: `status` (`active`, `idle`, `failing`, `never_connected`), last request, last successful price push, pushes per day for 7 days, error rates and the latest errors. Revoked ones stay listed as `disconnected` with `health: null`. `externalAccountId` is `null` (PriceLabs has no account id to give us); `id` is the connection.
 	//
@@ -5943,9 +5943,9 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/connections/{id}/imports (the `ListConnectionImports` operationId).
 	ListConnectionImports(ctx context.Context, id string, params *ListConnectionImportsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// StartConnectionImportWithBody Start an import of a connection
+	// StartConnectionImportWithBody Start or resume an import of a connection
 	//
-	// Start an import of a connected Airbnb account now. Two scopes:
+	// Start an import of a connected account now. Airbnb takes two scopes:
 	//
 	// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 	//
@@ -5957,16 +5957,25 @@ type ClientInterface interface {
 	//
 	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
 	//
-	// Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	//
+	// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
+	//
+	// - `202`, `status: "queued"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.
+	// - `200`, `status: "running"`: an import is running and progressing. Nothing new was started; `importId` is that run.
+	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
+	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
+	//
+	// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/connections/{id}/imports (the `StartConnectionImport` operationId).
 	StartConnectionImportWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// StartConnectionImport Start an import of a connection
+	// StartConnectionImport Start or resume an import of a connection
 	//
-	// Start an import of a connected Airbnb account now. Two scopes:
+	// Start an import of a connected account now. Airbnb takes two scopes:
 	//
 	// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 	//
@@ -5978,7 +5987,16 @@ type ClientInterface interface {
 	//
 	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
 	//
-	// Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	//
+	// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
+	//
+	// - `202`, `status: "queued"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.
+	// - `200`, `status: "running"`: an import is running and progressing. Nothing new was started; `importId` is that run.
+	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
+	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
+	//
+	// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8168,7 +8186,7 @@ type ClientInterface interface {
 	//
 	// **Reviews from a connected PMS** (Guesty, Hostaway, Hospitable) are in the same stream, with `pms` naming the PMS and `platform` the channel the guest wrote on (so `platform=airbnb` includes Airbnb reviews relayed by a PMS). They arrive with the PMS's first import and then within 30 minutes of the PMS receiving them. When the same stay's review comes both from a channel you connected directly and from a PMS, it is returned once: the channel's copy wins.
 	//
-	// Filters: `platform` (`airbnb`|`booking`|`vrbo`), `listing_id` (internal Repull listing id), `rating_min` / `rating_max` (inclusive bounds, 0..5), `status` (`responded`|`unanswered`|`all`), `reviewer_role` (`guest` (default) | `host` | `all`).
+	// Filters: `platform` (`airbnb`|`booking`|`vrbo`|`expedia`), `listing_id` (internal Repull listing id), `rating_min` / `rating_max` (inclusive bounds, 0..5), `status` (`responded`|`unanswered`|`all`), `reviewer_role` (`guest` (default) | `host` | `all`).
 	//
 	// **Inactive listings:** reviews of inactive listings are left out of the page and of `pagination.total`. Filtering by an inactive `listing_id` returns `403 listing_inactive`. Inactive listings keep syncing; activate the listing to use it here.
 	//
@@ -8186,7 +8204,7 @@ type ClientInterface interface {
 
 	// SubmitGuestReviewWithBody Review a guest
 	//
-	// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb and Vrbo let hosts review guests; a review from another channel returns `422 unsupported_channel`.
+	// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb, Vrbo and Expedia let hosts review guests; a review from another channel returns `422 unsupported_channel`.
 	//
 	// **Airbnb — publishes it, final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`); after that, `409 review_window_closed`. Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published.
 	//
@@ -8204,6 +8222,8 @@ type ClientInterface interface {
 	// ```json
 	// { "rating": 5, "categoryRatings": [{ "category": "cleanliness", "rating": 4 }], "isRevieweeRecommended": true }
 	// ```
+	//
+	// **Expedia — Partner Central's "Rate guest":** the same form as Vrbo's, and the same body: `rating` (overall, 1–5) is required; `categoryRatings` (cleanliness, communication, respect_house_rules) and `isRevieweeRecommended` (would you host them again) are optional; `publicReview` and `privateFeedback` must be left out or empty — text is refused by name. It is sent through the connected Partner Central login as a job: `200` with `data` (`platform: "expedia"`, `submitted`, `rating` as sent) and the `jobId`, or `202` with the `jobId` to poll at `GET /v1/channels/expedia/jobs/{jobId}` while Partner Central is still working. Expedia refusing the rating is `422 expedia_rejected`. To ask the guest of a stay to review it instead, use `POST /v1/channels/expedia/reviews/{id}/request-review`.
 	//
 	// A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to the channel. A guest's review of you (`reviewerRole: "guest"`) cannot be written here — `409 not_host_review` (Vrbo: `422`); answer it with `POST /v1/reviews/{id}/reply`. Guide: https://repull.dev/docs/reviews#review-a-guest
 	//
@@ -8214,7 +8234,7 @@ type ClientInterface interface {
 
 	// SubmitGuestReview Review a guest
 	//
-	// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb and Vrbo let hosts review guests; a review from another channel returns `422 unsupported_channel`.
+	// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb, Vrbo and Expedia let hosts review guests; a review from another channel returns `422 unsupported_channel`.
 	//
 	// **Airbnb — publishes it, final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`); after that, `409 review_window_closed`. Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published.
 	//
@@ -8232,6 +8252,8 @@ type ClientInterface interface {
 	// ```json
 	// { "rating": 5, "categoryRatings": [{ "category": "cleanliness", "rating": 4 }], "isRevieweeRecommended": true }
 	// ```
+	//
+	// **Expedia — Partner Central's "Rate guest":** the same form as Vrbo's, and the same body: `rating` (overall, 1–5) is required; `categoryRatings` (cleanliness, communication, respect_house_rules) and `isRevieweeRecommended` (would you host them again) are optional; `publicReview` and `privateFeedback` must be left out or empty — text is refused by name. It is sent through the connected Partner Central login as a job: `200` with `data` (`platform: "expedia"`, `submitted`, `rating` as sent) and the `jobId`, or `202` with the `jobId` to poll at `GET /v1/channels/expedia/jobs/{jobId}` while Partner Central is still working. Expedia refusing the rating is `422 expedia_rejected`. To ask the guest of a stay to review it instead, use `POST /v1/channels/expedia/reviews/{id}/request-review`.
 	//
 	// A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to the channel. A guest's review of you (`reviewerRole: "guest"`) cannot be written here — `409 not_host_review` (Vrbo: `422`); answer it with `POST /v1/reviews/{id}/reply`. Guide: https://repull.dev/docs/reviews#review-a-guest
 	//
@@ -8244,11 +8266,11 @@ type ClientInterface interface {
 	//
 	// Resolves the review, reads its channel and dispatches the reply. Channel-neutral: you do not need to know where the review came from.
 	//
-	// Replies work on Airbnb, Booking.com and VRBO. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
+	// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 	//
 	// **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 	//
-	// To review a guest (Airbnb and Vrbo), use `POST /v1/reviews/{id}/guest-review`.
+	// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 	//
 	// **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
 	//
@@ -8261,11 +8283,11 @@ type ClientInterface interface {
 	//
 	// Resolves the review, reads its channel and dispatches the reply. Channel-neutral: you do not need to know where the review came from.
 	//
-	// Replies work on Airbnb, Booking.com and VRBO. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
+	// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 	//
 	// **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 	//
-	// To review a guest (Airbnb and Vrbo), use `POST /v1/reviews/{id}/guest-review`.
+	// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 	//
 	// **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
 	//
@@ -17347,9 +17369,9 @@ func (c *Client) SyncVrboTransactions(ctx context.Context, params *SyncVrboTrans
 //
 // **One entry per Booking.com Extranet login.** Each Booking.com account that invites the Repull user connects as its own login, with its own `externalAccountId` — the Booking.com account id (handle `booking_extranet:{externalAccountId}`). A new login adds an entry next to the existing ones and never replaces them. Each login is its own connection with its own `id` (the `X-Account-Id`, and `account.id` in webhooks), and each login's listings, reservations, conversations and reviews stay under its own account (filter them with `?account=booking_extranet:{externalAccountId}`).
 //
-// **Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works — most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: "needs_permissions"`). A Smoobu connection still on a legacy single API key carries `action.reason: "reauth_required"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: "needs_mapping"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. These connections carry two extra fields:
+// **Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works — most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: "needs_permissions"`). A Smoobu connection still on a legacy single API key carries `action.reason: "reauth_required"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: "needs_mapping"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. A Booking.com Extranet or Vrbo login that is signed in but whose latest import stopped (completed `partial`, `failed`, or no progress for an hour) carries `action.reason: "import_incomplete"`: resume it with `POST /v1/connections/{id}/imports`, or send the host to `fixUrl`, which opens a Resume import screen. Neither needs a new sign-in or invite. These connections carry two extra fields:
 //
-// - `action` — `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`); `message` is a host-facing one-liner describing what to do.
+// - `action` — `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`, `import_incomplete`); `message` is a host-facing one-liner describing what to do.
 // - `fixUrl` — a durable link that reopens the hosted Connect flow **bound to that account, on the fix screen** (e.g. "grant full access" + a Re-check button). It is safe to store and show in your own dashboard.
 //
 // **Self-serve repair:** when `action.required` is true, surface a "Fix" button that opens `fixUrl` in a new tab (or embed it). The host resolves the issue (e.g. grants the user full access in Booking.com) and clicks Re-check; the import finishes on its own and the connection flips back to `active` — no re-invite, no support ticket. Poll this endpoint (or read it after the host returns) to confirm `action` has cleared.
@@ -18918,7 +18940,7 @@ func (c *Client) ZeevouConnectCallback(ctx context.Context, params *ZeevouConnec
 
 // DeleteConnection Disconnect provider
 //
-// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
+// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …). `vrbo` works the same as `vrbo-login` when the workspace's Vrbo connection is a Vrbo login (sign-in); the official Vrbo connection answers `501`.
 //
 // **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 //
@@ -18951,7 +18973,7 @@ func (c *Client) DeleteConnection(ctx context.Context, provider Provider, params
 //
 // Returns the current connection status for a provider, including host metadata (display name + avatar) for Airbnb so clients can render an account-level confirmation UI.
 //
-// **Access level.** `accessType` says what the connection may do: `read_only`, `messaging` or `full_access` (`null` when unknown). Airbnb reports it per host on `accounts[]` (the tier each host's token was granted with) and at the top level for the host in `externalAccountId`; Vrbo (`vrbo-login`) per account; Booking.com is always `full_access`, the Booking.com Extranet always `messaging`; a PMS is `read_only` when every `writePolicy` switch is off, else `full_access`. See the `ConnectionAccessType` schema for the meaning per provider.
+// **Access level.** `accessType` says what the connection may do: `read_only`, `messaging` or `full_access` (`null` when unknown). Airbnb reports it per host on `accounts[]` (the tier each host's token was granted with) and at the top level for the host in `externalAccountId`; Vrbo per account on `GET /v1/connect/vrbo-login`, and at the top level of `GET /v1/connect/vrbo` the tier of the connection's sign-in (a Vrbo login) or of its official connection; Booking.com is always `full_access`, the Booking.com Extranet always `messaging`; a PMS is `read_only` when every `writePolicy` switch is off, else `full_access`. See the `ConnectionAccessType` schema for the meaning per provider.
 //
 // **PriceLabs (an app).** `accounts[]` lists every PriceLabs connection of the workspace (each one key), with `scope`, `listingCount`, `keyMasked` and `health`: `status` (`active`, `idle`, `failing`, `never_connected`), last request, last successful price push, pushes per day for 7 days, error rates and the latest errors. Revoked ones stay listed as `disconnected` with `health: null`. `externalAccountId` is `null` (PriceLabs has no account id to give us); `id` is the connection.
 //
@@ -19108,9 +19130,9 @@ func (c *Client) ListConnectionImports(ctx context.Context, id string, params *L
 	return c.Client.Do(req)
 }
 
-// StartConnectionImportWithBody Start an import of a connection
+// StartConnectionImportWithBody Start or resume an import of a connection
 //
-// Start an import of a connected Airbnb account now. Two scopes:
+// Start an import of a connected account now. Airbnb takes two scopes:
 //
 // **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 //
@@ -19122,7 +19144,16 @@ func (c *Client) ListConnectionImports(ctx context.Context, id string, params *L
 //
 // Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
 //
-// Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+//
+// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
+//
+// - `202`, `status: "queued"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.
+// - `200`, `status: "running"`: an import is running and progressing. Nothing new was started; `importId` is that run.
+// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
+// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
+//
+// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes any type of body and a specified content type.
 //
@@ -19139,9 +19170,9 @@ func (c *Client) StartConnectionImportWithBody(ctx context.Context, id string, c
 	return c.Client.Do(req)
 }
 
-// StartConnectionImport Start an import of a connection
+// StartConnectionImport Start or resume an import of a connection
 //
-// Start an import of a connected Airbnb account now. Two scopes:
+// Start an import of a connected account now. Airbnb takes two scopes:
 //
 // **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 //
@@ -19153,7 +19184,16 @@ func (c *Client) StartConnectionImportWithBody(ctx context.Context, id string, c
 //
 // Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
 //
-// Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+//
+// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
+//
+// - `202`, `status: "queued"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.
+// - `200`, `status: "running"`: an import is running and progressing. Nothing new was started; `importId` is that run.
+// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
+// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
+//
+// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -22803,7 +22843,7 @@ func (c *Client) DeclineReservationRequest(ctx context.Context, id int, params *
 //
 // **Reviews from a connected PMS** (Guesty, Hostaway, Hospitable) are in the same stream, with `pms` naming the PMS and `platform` the channel the guest wrote on (so `platform=airbnb` includes Airbnb reviews relayed by a PMS). They arrive with the PMS's first import and then within 30 minutes of the PMS receiving them. When the same stay's review comes both from a channel you connected directly and from a PMS, it is returned once: the channel's copy wins.
 //
-// Filters: `platform` (`airbnb`|`booking`|`vrbo`), `listing_id` (internal Repull listing id), `rating_min` / `rating_max` (inclusive bounds, 0..5), `status` (`responded`|`unanswered`|`all`), `reviewer_role` (`guest` (default) | `host` | `all`).
+// Filters: `platform` (`airbnb`|`booking`|`vrbo`|`expedia`), `listing_id` (internal Repull listing id), `rating_min` / `rating_max` (inclusive bounds, 0..5), `status` (`responded`|`unanswered`|`all`), `reviewer_role` (`guest` (default) | `host` | `all`).
 //
 // **Inactive listings:** reviews of inactive listings are left out of the page and of `pagination.total`. Filtering by an inactive `listing_id` returns `403 listing_inactive`. Inactive listings keep syncing; activate the listing to use it here.
 //
@@ -22841,7 +22881,7 @@ func (c *Client) GetReview(ctx context.Context, id int, params *GetReviewParams,
 
 // SubmitGuestReviewWithBody Review a guest
 //
-// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb and Vrbo let hosts review guests; a review from another channel returns `422 unsupported_channel`.
+// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb, Vrbo and Expedia let hosts review guests; a review from another channel returns `422 unsupported_channel`.
 //
 // **Airbnb — publishes it, final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`); after that, `409 review_window_closed`. Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published.
 //
@@ -22861,6 +22901,8 @@ func (c *Client) GetReview(ctx context.Context, id int, params *GetReviewParams,
 // ```json
 // { "rating": 5, "categoryRatings": [{ "category": "cleanliness", "rating": 4 }], "isRevieweeRecommended": true }
 // ```
+//
+// **Expedia — Partner Central's "Rate guest":** the same form as Vrbo's, and the same body: `rating` (overall, 1–5) is required; `categoryRatings` (cleanliness, communication, respect_house_rules) and `isRevieweeRecommended` (would you host them again) are optional; `publicReview` and `privateFeedback` must be left out or empty — text is refused by name. It is sent through the connected Partner Central login as a job: `200` with `data` (`platform: "expedia"`, `submitted`, `rating` as sent) and the `jobId`, or `202` with the `jobId` to poll at `GET /v1/channels/expedia/jobs/{jobId}` while Partner Central is still working. Expedia refusing the rating is `422 expedia_rejected`. To ask the guest of a stay to review it instead, use `POST /v1/channels/expedia/reviews/{id}/request-review`.
 //
 // A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to the channel. A guest's review of you (`reviewerRole: "guest"`) cannot be written here — `409 not_host_review` (Vrbo: `422`); answer it with `POST /v1/reviews/{id}/reply`. Guide: https://repull.dev/docs/reviews#review-a-guest
 //
@@ -22881,7 +22923,7 @@ func (c *Client) SubmitGuestReviewWithBody(ctx context.Context, id int, contentT
 
 // SubmitGuestReview Review a guest
 //
-// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb and Vrbo let hosts review guests; a review from another channel returns `422 unsupported_channel`.
+// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb, Vrbo and Expedia let hosts review guests; a review from another channel returns `422 unsupported_channel`.
 //
 // **Airbnb — publishes it, final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`); after that, `409 review_window_closed`. Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published.
 //
@@ -22901,6 +22943,8 @@ func (c *Client) SubmitGuestReviewWithBody(ctx context.Context, id int, contentT
 // ```json
 // { "rating": 5, "categoryRatings": [{ "category": "cleanliness", "rating": 4 }], "isRevieweeRecommended": true }
 // ```
+//
+// **Expedia — Partner Central's "Rate guest":** the same form as Vrbo's, and the same body: `rating` (overall, 1–5) is required; `categoryRatings` (cleanliness, communication, respect_house_rules) and `isRevieweeRecommended` (would you host them again) are optional; `publicReview` and `privateFeedback` must be left out or empty — text is refused by name. It is sent through the connected Partner Central login as a job: `200` with `data` (`platform: "expedia"`, `submitted`, `rating` as sent) and the `jobId`, or `202` with the `jobId` to poll at `GET /v1/channels/expedia/jobs/{jobId}` while Partner Central is still working. Expedia refusing the rating is `422 expedia_rejected`. To ask the guest of a stay to review it instead, use `POST /v1/channels/expedia/reviews/{id}/request-review`.
 //
 // A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to the channel. A guest's review of you (`reviewerRole: "guest"`) cannot be written here — `409 not_host_review` (Vrbo: `422`); answer it with `POST /v1/reviews/{id}/reply`. Guide: https://repull.dev/docs/reviews#review-a-guest
 //
@@ -22923,11 +22967,11 @@ func (c *Client) SubmitGuestReview(ctx context.Context, id int, body SubmitGuest
 //
 // Resolves the review, reads its channel and dispatches the reply. Channel-neutral: you do not need to know where the review came from.
 //
-// Replies work on Airbnb, Booking.com and VRBO. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
+// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 //
 // **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 //
-// To review a guest (Airbnb and Vrbo), use `POST /v1/reviews/{id}/guest-review`.
+// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 //
 // **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
 //
@@ -22950,11 +22994,11 @@ func (c *Client) ReplyToReviewWithBody(ctx context.Context, id int, contentType 
 //
 // Resolves the review, reads its channel and dispatches the reply. Channel-neutral: you do not need to know where the review came from.
 //
-// Replies work on Airbnb, Booking.com and VRBO. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
+// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 //
 // **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 //
-// To review a guest (Airbnb and Vrbo), use `POST /v1/reviews/{id}/guest-review`.
+// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 //
 // **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
 //
@@ -55485,9 +55529,9 @@ type ClientWithResponsesInterface interface {
 	//
 	// **One entry per Booking.com Extranet login.** Each Booking.com account that invites the Repull user connects as its own login, with its own `externalAccountId` — the Booking.com account id (handle `booking_extranet:{externalAccountId}`). A new login adds an entry next to the existing ones and never replaces them. Each login is its own connection with its own `id` (the `X-Account-Id`, and `account.id` in webhooks), and each login's listings, reservations, conversations and reviews stay under its own account (filter them with `?account=booking_extranet:{externalAccountId}`).
 	//
-	// **Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works — most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: "needs_permissions"`). A Smoobu connection still on a legacy single API key carries `action.reason: "reauth_required"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: "needs_mapping"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. These connections carry two extra fields:
+	// **Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works — most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: "needs_permissions"`). A Smoobu connection still on a legacy single API key carries `action.reason: "reauth_required"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: "needs_mapping"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. A Booking.com Extranet or Vrbo login that is signed in but whose latest import stopped (completed `partial`, `failed`, or no progress for an hour) carries `action.reason: "import_incomplete"`: resume it with `POST /v1/connections/{id}/imports`, or send the host to `fixUrl`, which opens a Resume import screen. Neither needs a new sign-in or invite. These connections carry two extra fields:
 	//
-	// - `action` — `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`); `message` is a host-facing one-liner describing what to do.
+	// - `action` — `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`, `import_incomplete`); `message` is a host-facing one-liner describing what to do.
 	// - `fixUrl` — a durable link that reopens the hosted Connect flow **bound to that account, on the fix screen** (e.g. "grant full access" + a Re-check button). It is safe to store and show in your own dashboard.
 	//
 	// **Self-serve repair:** when `action.required` is true, surface a "Fix" button that opens `fixUrl` in a new tab (or embed it). The host resolves the issue (e.g. grants the user full access in Booking.com) and clicks Re-check; the import finishes on its own and the connection flips back to `active` — no re-invite, no support ticket. Poll this endpoint (or read it after the host returns) to confirm `action` has cleared.
@@ -56384,7 +56428,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteConnectionWithResponse Disconnect provider
 	//
-	// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
+	// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …). `vrbo` works the same as `vrbo-login` when the workspace's Vrbo connection is a Vrbo login (sign-in); the official Vrbo connection answers `501`.
 	//
 	// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 	//
@@ -56409,7 +56453,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns the current connection status for a provider, including host metadata (display name + avatar) for Airbnb so clients can render an account-level confirmation UI.
 	//
-	// **Access level.** `accessType` says what the connection may do: `read_only`, `messaging` or `full_access` (`null` when unknown). Airbnb reports it per host on `accounts[]` (the tier each host's token was granted with) and at the top level for the host in `externalAccountId`; Vrbo (`vrbo-login`) per account; Booking.com is always `full_access`, the Booking.com Extranet always `messaging`; a PMS is `read_only` when every `writePolicy` switch is off, else `full_access`. See the `ConnectionAccessType` schema for the meaning per provider.
+	// **Access level.** `accessType` says what the connection may do: `read_only`, `messaging` or `full_access` (`null` when unknown). Airbnb reports it per host on `accounts[]` (the tier each host's token was granted with) and at the top level for the host in `externalAccountId`; Vrbo per account on `GET /v1/connect/vrbo-login`, and at the top level of `GET /v1/connect/vrbo` the tier of the connection's sign-in (a Vrbo login) or of its official connection; Booking.com is always `full_access`, the Booking.com Extranet always `messaging`; a PMS is `read_only` when every `writePolicy` switch is off, else `full_access`. See the `ConnectionAccessType` schema for the meaning per provider.
 	//
 	// **PriceLabs (an app).** `accounts[]` lists every PriceLabs connection of the workspace (each one key), with `scope`, `listingCount`, `keyMasked` and `health`: `status` (`active`, `idle`, `failing`, `never_connected`), last request, last successful price push, pushes per day for 7 days, error rates and the latest errors. Revoked ones stay listed as `disconnected` with `health: null`. `externalAccountId` is `null` (PriceLabs has no account id to give us); `id` is the connection.
 	//
@@ -56502,9 +56546,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/connections/{id}/imports (the `ListConnectionImports` operationId).
 	ListConnectionImportsWithResponse(ctx context.Context, id string, params *ListConnectionImportsParams, reqEditors ...RequestEditorFn) (*ListConnectionImportsClientResponse, error)
 
-	// StartConnectionImportWithBodyWithResponse Start an import of a connection
+	// StartConnectionImportWithBodyWithResponse Start or resume an import of a connection
 	//
-	// Start an import of a connected Airbnb account now. Two scopes:
+	// Start an import of a connected account now. Airbnb takes two scopes:
 	//
 	// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 	//
@@ -56516,16 +56560,25 @@ type ClientWithResponsesInterface interface {
 	//
 	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
 	//
-	// Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	//
+	// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
+	//
+	// - `202`, `status: "queued"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.
+	// - `200`, `status: "running"`: an import is running and progressing. Nothing new was started; `importId` is that run.
+	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
+	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
+	//
+	// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/connections/{id}/imports (the `StartConnectionImport` operationId).
 	StartConnectionImportWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartConnectionImportClientResponse, error)
 
-	// StartConnectionImportWithResponse Start an import of a connection
+	// StartConnectionImportWithResponse Start or resume an import of a connection
 	//
-	// Start an import of a connected Airbnb account now. Two scopes:
+	// Start an import of a connected account now. Airbnb takes two scopes:
 	//
 	// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 	//
@@ -56537,7 +56590,16 @@ type ClientWithResponsesInterface interface {
 	//
 	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
 	//
-	// Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	//
+	// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
+	//
+	// - `202`, `status: "queued"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.
+	// - `200`, `status: "running"`: an import is running and progressing. Nothing new was started; `importId` is that run.
+	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
+	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
+	//
+	// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -58853,7 +58915,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Reviews from a connected PMS** (Guesty, Hostaway, Hospitable) are in the same stream, with `pms` naming the PMS and `platform` the channel the guest wrote on (so `platform=airbnb` includes Airbnb reviews relayed by a PMS). They arrive with the PMS's first import and then within 30 minutes of the PMS receiving them. When the same stay's review comes both from a channel you connected directly and from a PMS, it is returned once: the channel's copy wins.
 	//
-	// Filters: `platform` (`airbnb`|`booking`|`vrbo`), `listing_id` (internal Repull listing id), `rating_min` / `rating_max` (inclusive bounds, 0..5), `status` (`responded`|`unanswered`|`all`), `reviewer_role` (`guest` (default) | `host` | `all`).
+	// Filters: `platform` (`airbnb`|`booking`|`vrbo`|`expedia`), `listing_id` (internal Repull listing id), `rating_min` / `rating_max` (inclusive bounds, 0..5), `status` (`responded`|`unanswered`|`all`), `reviewer_role` (`guest` (default) | `host` | `all`).
 	//
 	// **Inactive listings:** reviews of inactive listings are left out of the page and of `pagination.total`. Filtering by an inactive `listing_id` returns `403 listing_inactive`. Inactive listings keep syncing; activate the listing to use it here.
 	//
@@ -58875,7 +58937,7 @@ type ClientWithResponsesInterface interface {
 
 	// SubmitGuestReviewWithBodyWithResponse Review a guest
 	//
-	// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb and Vrbo let hosts review guests; a review from another channel returns `422 unsupported_channel`.
+	// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb, Vrbo and Expedia let hosts review guests; a review from another channel returns `422 unsupported_channel`.
 	//
 	// **Airbnb — publishes it, final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`); after that, `409 review_window_closed`. Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published.
 	//
@@ -58893,6 +58955,8 @@ type ClientWithResponsesInterface interface {
 	// ```json
 	// { "rating": 5, "categoryRatings": [{ "category": "cleanliness", "rating": 4 }], "isRevieweeRecommended": true }
 	// ```
+	//
+	// **Expedia — Partner Central's "Rate guest":** the same form as Vrbo's, and the same body: `rating` (overall, 1–5) is required; `categoryRatings` (cleanliness, communication, respect_house_rules) and `isRevieweeRecommended` (would you host them again) are optional; `publicReview` and `privateFeedback` must be left out or empty — text is refused by name. It is sent through the connected Partner Central login as a job: `200` with `data` (`platform: "expedia"`, `submitted`, `rating` as sent) and the `jobId`, or `202` with the `jobId` to poll at `GET /v1/channels/expedia/jobs/{jobId}` while Partner Central is still working. Expedia refusing the rating is `422 expedia_rejected`. To ask the guest of a stay to review it instead, use `POST /v1/channels/expedia/reviews/{id}/request-review`.
 	//
 	// A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to the channel. A guest's review of you (`reviewerRole: "guest"`) cannot be written here — `409 not_host_review` (Vrbo: `422`); answer it with `POST /v1/reviews/{id}/reply`. Guide: https://repull.dev/docs/reviews#review-a-guest
 	//
@@ -58903,7 +58967,7 @@ type ClientWithResponsesInterface interface {
 
 	// SubmitGuestReviewWithResponse Review a guest
 	//
-	// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb and Vrbo let hosts review guests; a review from another channel returns `422 unsupported_channel`.
+	// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb, Vrbo and Expedia let hosts review guests; a review from another channel returns `422 unsupported_channel`.
 	//
 	// **Airbnb — publishes it, final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`); after that, `409 review_window_closed`. Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published.
 	//
@@ -58921,6 +58985,8 @@ type ClientWithResponsesInterface interface {
 	// ```json
 	// { "rating": 5, "categoryRatings": [{ "category": "cleanliness", "rating": 4 }], "isRevieweeRecommended": true }
 	// ```
+	//
+	// **Expedia — Partner Central's "Rate guest":** the same form as Vrbo's, and the same body: `rating` (overall, 1–5) is required; `categoryRatings` (cleanliness, communication, respect_house_rules) and `isRevieweeRecommended` (would you host them again) are optional; `publicReview` and `privateFeedback` must be left out or empty — text is refused by name. It is sent through the connected Partner Central login as a job: `200` with `data` (`platform: "expedia"`, `submitted`, `rating` as sent) and the `jobId`, or `202` with the `jobId` to poll at `GET /v1/channels/expedia/jobs/{jobId}` while Partner Central is still working. Expedia refusing the rating is `422 expedia_rejected`. To ask the guest of a stay to review it instead, use `POST /v1/channels/expedia/reviews/{id}/request-review`.
 	//
 	// A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to the channel. A guest's review of you (`reviewerRole: "guest"`) cannot be written here — `409 not_host_review` (Vrbo: `422`); answer it with `POST /v1/reviews/{id}/reply`. Guide: https://repull.dev/docs/reviews#review-a-guest
 	//
@@ -58933,11 +58999,11 @@ type ClientWithResponsesInterface interface {
 	//
 	// Resolves the review, reads its channel and dispatches the reply. Channel-neutral: you do not need to know where the review came from.
 	//
-	// Replies work on Airbnb, Booking.com and VRBO. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
+	// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 	//
 	// **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 	//
-	// To review a guest (Airbnb and Vrbo), use `POST /v1/reviews/{id}/guest-review`.
+	// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 	//
 	// **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
 	//
@@ -58950,11 +59016,11 @@ type ClientWithResponsesInterface interface {
 	//
 	// Resolves the review, reads its channel and dispatches the reply. Channel-neutral: you do not need to know where the review came from.
 	//
-	// Replies work on Airbnb, Booking.com and VRBO. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
+	// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 	//
 	// **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 	//
-	// To review a guest (Airbnb and Vrbo), use `POST /v1/reviews/{id}/guest-review`.
+	// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 	//
 	// **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
 	//
@@ -92943,7 +93009,7 @@ type CreatePriceLabsKeyClientResponse struct {
 		// AccessType What this connection may do: `read_only`, `messaging` or `full_access` (see `ConnectionAccessType` for the meaning per provider). Airbnb: the tier of the host in `externalAccountId`. `null` when unknown.
 		AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-		// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. `null` when no action is pending.
+		// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
 		Action    *ConnectionAction `json:"action,omitempty"`
 		CreatedAt *time.Time        `json:"createdAt,omitempty"`
 
@@ -92955,7 +93021,7 @@ type CreatePriceLabsKeyClientResponse struct {
 		// Example: 20123456
 		ExternalAccountId *string `json:"externalAccountId,omitempty"`
 
-		// FixUrl Durable link that reopens the hosted Connect flow bound to this account on the fix screen — send the host here to resolve `action`. For `needs_mapping` it opens the unit mapping directly (no new sign-in). Present whenever `action` is set; `null` otherwise.
+		// FixUrl Durable link that reopens the hosted Connect flow bound to this account on the fix screen — send the host here to resolve `action`. For `needs_mapping` it opens the unit mapping directly (no new sign-in). For `import_incomplete` it opens a Resume import screen: one button resumes the import, with no sign-in. Present whenever `action` is set; `null` otherwise.
 		FixUrl *string `json:"fixUrl,omitempty"`
 
 		// Health Apps only: how the app is doing on this connection. `null` once disconnected.
@@ -93026,7 +93092,7 @@ func (r CreatePriceLabsKeyClientResponse) GetJSON201() *struct {
 	// AccessType What this connection may do: `read_only`, `messaging` or `full_access` (see `ConnectionAccessType` for the meaning per provider). Airbnb: the tier of the host in `externalAccountId`. `null` when unknown.
 	AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. `null` when no action is pending.
+	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
 	Action    *ConnectionAction `json:"action,omitempty"`
 	CreatedAt *time.Time        `json:"createdAt,omitempty"`
 
@@ -93038,7 +93104,7 @@ func (r CreatePriceLabsKeyClientResponse) GetJSON201() *struct {
 	// Example: 20123456
 	ExternalAccountId *string `json:"externalAccountId,omitempty"`
 
-	// FixUrl Durable link that reopens the hosted Connect flow bound to this account on the fix screen — send the host here to resolve `action`. For `needs_mapping` it opens the unit mapping directly (no new sign-in). Present whenever `action` is set; `null` otherwise.
+	// FixUrl Durable link that reopens the hosted Connect flow bound to this account on the fix screen — send the host here to resolve `action`. For `needs_mapping` it opens the unit mapping directly (no new sign-in). For `import_incomplete` it opens a Resume import screen: one button resumes the import, with no sign-in. Present whenever `action` is set; `null` otherwise.
 	FixUrl *string `json:"fixUrl,omitempty"`
 
 	// Health Apps only: how the app is doing on this connection. `null` once disconnected.
@@ -94574,6 +94640,26 @@ func (r ListConnectionImportsClientResponse) ContentType() string {
 type StartConnectionImportClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			// Connection The connection handle, e.g. `airbnb:1234567`.
+			Connection string `json:"connection"`
+
+			// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
+			ImportId *string `json:"importId"`
+
+			// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
+			QueuedAt *time.Time `json:"queuedAt"`
+
+			// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+			ReplacedImportId *string                                           `json:"replacedImportId"`
+			Scope            StartConnectionImport200JSONResponseBodyDataScope `json:"scope"`
+
+			// Status `queued`: the import was started or resumed (`202`). Booking.com Extranet, Vrbo and Expedia only (`200`): `running` when an import is already running and progressing, `up_to_date` when the latest import finished in full.
+			Status StartConnectionImport200JSONResponseBodyDataStatus `json:"status"`
+		} `json:"data,omitempty"`
+	}
 	// JSON202 the response for an HTTP 202 `application/json` response
 	JSON202 *struct {
 		Data *struct {
@@ -94581,13 +94667,17 @@ type StartConnectionImportClientResponse struct {
 			Connection string `json:"connection"`
 
 			// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
-			ImportId *string   `json:"importId"`
-			QueuedAt time.Time `json:"queuedAt"`
+			ImportId *string `json:"importId"`
 
-			// ReplacedImportId `full` only: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one.
-			ReplacedImportId *string                                            `json:"replacedImportId"`
-			Scope            StartConnectionImport202JSONResponseBodyDataScope  `json:"scope"`
-			Status           StartConnectionImport202JSONResponseBodyDataStatus `json:"status"`
+			// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
+			QueuedAt *time.Time `json:"queuedAt"`
+
+			// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+			ReplacedImportId *string                                           `json:"replacedImportId"`
+			Scope            StartConnectionImport202JSONResponseBodyDataScope `json:"scope"`
+
+			// Status `queued`: the import was started or resumed (`202`). Booking.com Extranet, Vrbo and Expedia only (`200`): `running` when an import is already running and progressing, `up_to_date` when the latest import finished in full.
+			Status StartConnectionImport202JSONResponseBodyDataStatus `json:"status"`
 		} `json:"data,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -94598,6 +94688,31 @@ type StartConnectionImportClientResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *Conflict
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r StartConnectionImportClientResponse) GetJSON200() *struct {
+	Data *struct {
+		// Connection The connection handle, e.g. `airbnb:1234567`.
+		Connection string `json:"connection"`
+
+		// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
+		ImportId *string `json:"importId"`
+
+		// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
+		QueuedAt *time.Time `json:"queuedAt"`
+
+		// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+		ReplacedImportId *string                                           `json:"replacedImportId"`
+		Scope            StartConnectionImport200JSONResponseBodyDataScope `json:"scope"`
+
+		// Status `queued`: the import was started or resumed (`202`). Booking.com Extranet, Vrbo and Expedia only (`200`): `running` when an import is already running and progressing, `up_to_date` when the latest import finished in full.
+		Status StartConnectionImport200JSONResponseBodyDataStatus `json:"status"`
+	} `json:"data,omitempty"`
+} {
+	return r.JSON200
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
@@ -94607,13 +94722,17 @@ func (r StartConnectionImportClientResponse) GetJSON202() *struct {
 		Connection string `json:"connection"`
 
 		// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
-		ImportId *string   `json:"importId"`
-		QueuedAt time.Time `json:"queuedAt"`
+		ImportId *string `json:"importId"`
 
-		// ReplacedImportId `full` only: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one.
-		ReplacedImportId *string                                            `json:"replacedImportId"`
-		Scope            StartConnectionImport202JSONResponseBodyDataScope  `json:"scope"`
-		Status           StartConnectionImport202JSONResponseBodyDataStatus `json:"status"`
+		// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
+		QueuedAt *time.Time `json:"queuedAt"`
+
+		// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+		ReplacedImportId *string                                           `json:"replacedImportId"`
+		Scope            StartConnectionImport202JSONResponseBodyDataScope `json:"scope"`
+
+		// Status `queued`: the import was started or resumed (`202`). Booking.com Extranet, Vrbo and Expedia only (`200`): `running` when an import is already running and progressing, `up_to_date` when the latest import finished in full.
+		Status StartConnectionImport202JSONResponseBodyDataStatus `json:"status"`
 	} `json:"data,omitempty"`
 } {
 	return r.JSON202
@@ -94637,6 +94756,11 @@ func (r StartConnectionImportClientResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r StartConnectionImportClientResponse) GetJSON409() *Conflict {
 	return r.JSON409
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r StartConnectionImportClientResponse) GetJSON502() *Error {
+	return r.JSON502
 }
 
 // GetBody returns the raw response body bytes
@@ -104532,15 +104656,24 @@ type SubmitGuestReviewClientResponse struct {
 		ExternalReviewId *string `json:"externalReviewId,omitempty"`
 		Id               *string `json:"id,omitempty"`
 
-		// Platform `vrbo` for a Vrbo rating.
+		// Platform `vrbo` for a Vrbo rating, `expedia` for an Expedia one.
 		Platform *string `json:"platform,omitempty"`
 
-		// Rating Vrbo: the rating as sent to Vrbo.
+		// Rating Vrbo and Expedia: the rating as sent to the channel.
 		Rating *map[string]interface{} `json:"rating,omitempty"`
 
 		// Review Airbnb: the review as stored after the submission — the same object `GET /v1/reviews/{id}` returns, with `publicReview`, `rating`, `categories` and `submittedAt` set. It can stay `hidden` until the guest reviews too.
 		Review    *map[string]interface{} `json:"review,omitempty"`
 		Submitted *bool                   `json:"submitted,omitempty"`
+	}
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		JobId   *string `json:"jobId,omitempty"`
+		Message *string `json:"message,omitempty"`
+
+		// Poll The path to poll for the job's outcome.
+		Poll   *string                                     `json:"poll,omitempty"`
+		Status *SubmitGuestReview202JSONResponseBodyStatus `json:"status,omitempty"`
 	}
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
@@ -104563,10 +104696,10 @@ func (r SubmitGuestReviewClientResponse) GetJSON200() *struct {
 	ExternalReviewId *string `json:"externalReviewId,omitempty"`
 	Id               *string `json:"id,omitempty"`
 
-	// Platform `vrbo` for a Vrbo rating.
+	// Platform `vrbo` for a Vrbo rating, `expedia` for an Expedia one.
 	Platform *string `json:"platform,omitempty"`
 
-	// Rating Vrbo: the rating as sent to Vrbo.
+	// Rating Vrbo and Expedia: the rating as sent to the channel.
 	Rating *map[string]interface{} `json:"rating,omitempty"`
 
 	// Review Airbnb: the review as stored after the submission — the same object `GET /v1/reviews/{id}` returns, with `publicReview`, `rating`, `categories` and `submittedAt` set. It can stay `hidden` until the guest reviews too.
@@ -104574,6 +104707,18 @@ func (r SubmitGuestReviewClientResponse) GetJSON200() *struct {
 	Submitted *bool                   `json:"submitted,omitempty"`
 } {
 	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r SubmitGuestReviewClientResponse) GetJSON202() *struct {
+	JobId   *string `json:"jobId,omitempty"`
+	Message *string `json:"message,omitempty"`
+
+	// Poll The path to poll for the job's outcome.
+	Poll   *string                                     `json:"poll,omitempty"`
+	Status *SubmitGuestReview202JSONResponseBodyStatus `json:"status,omitempty"`
+} {
+	return r.JSON202
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -104645,12 +104790,18 @@ type ReplyToReviewClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *struct {
-		Id       *string `json:"id,omitempty"`
+		Id *string `json:"id,omitempty"`
+
+		// JobId Expedia: the Partner Central job posting the reply.
+		JobId    *string `json:"jobId,omitempty"`
 		Platform *string `json:"platform,omitempty"`
 
 		// Pms The PMS the reply went through, when the review came from one.
 		Pms      *string `json:"pms,omitempty"`
 		Response *string `json:"response,omitempty"`
+
+		// Status Expedia: `queued` — the reply is being posted through Partner Central.
+		Status *string `json:"status,omitempty"`
 	}
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
@@ -104668,12 +104819,18 @@ type ReplyToReviewClientResponse struct {
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
 func (r ReplyToReviewClientResponse) GetJSON201() *struct {
-	Id       *string `json:"id,omitempty"`
+	Id *string `json:"id,omitempty"`
+
+	// JobId Expedia: the Partner Central job posting the reply.
+	JobId    *string `json:"jobId,omitempty"`
 	Platform *string `json:"platform,omitempty"`
 
 	// Pms The PMS the reply went through, when the review came from one.
 	Pms      *string `json:"pms,omitempty"`
 	Response *string `json:"response,omitempty"`
+
+	// Status Expedia: `queued` — the reply is being posted through Partner Central.
+	Status *string `json:"status,omitempty"`
 } {
 	return r.JSON201
 }
@@ -114446,9 +114603,9 @@ func (c *ClientWithResponses) SyncVrboTransactionsWithResponse(ctx context.Conte
 //
 // **One entry per Booking.com Extranet login.** Each Booking.com account that invites the Repull user connects as its own login, with its own `externalAccountId` — the Booking.com account id (handle `booking_extranet:{externalAccountId}`). A new login adds an entry next to the existing ones and never replaces them. Each login is its own connection with its own `id` (the `X-Account-Id`, and `account.id` in webhooks), and each login's listings, reservations, conversations and reviews stay under its own account (filter them with `?account=booking_extranet:{externalAccountId}`).
 //
-// **Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works — most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: "needs_permissions"`). A Smoobu connection still on a legacy single API key carries `action.reason: "reauth_required"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: "needs_mapping"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. These connections carry two extra fields:
+// **Spot connections that need attention.** A connection whose `status` is not `active` may need the host to do something before it works — most commonly a Booking.com Extranet connection where the invited user was granted only partial access (`status: "needs_permissions"`). A Smoobu connection still on a legacy single API key carries `action.reason: "reauth_required"` while its `status` is `active`: Smoobu stops accepting those keys on October 31, 2026, and `fixUrl` opens the form for a new API key + secret (the connection id stays the same). A Booking.com Extranet login whose rooms are imported but none matched to a listing carries `action.reason: "needs_mapping"` while its `status` is `active`: nothing syncs until the host maps the rooms, and `fixUrl` opens the room-mapping step. A Booking.com Extranet or Vrbo login that is signed in but whose latest import stopped (completed `partial`, `failed`, or no progress for an hour) carries `action.reason: "import_incomplete"`: resume it with `POST /v1/connections/{id}/imports`, or send the host to `fixUrl`, which opens a Resume import screen. Neither needs a new sign-in or invite. These connections carry two extra fields:
 //
-// - `action` — `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`); `message` is a host-facing one-liner describing what to do.
+// - `action` — `{ required: true, reason, message }`. `reason` is a stable machine code (`needs_permissions`, `needs_mapping`, `reauth_required`, `import_incomplete`); `message` is a host-facing one-liner describing what to do.
 // - `fixUrl` — a durable link that reopens the hosted Connect flow **bound to that account, on the fix screen** (e.g. "grant full access" + a Re-check button). It is safe to store and show in your own dashboard.
 //
 // **Self-serve repair:** when `action.required` is true, surface a "Fix" button that opens `fixUrl` in a new tab (or embed it). The host resolves the issue (e.g. grants the user full access in Booking.com) and clicks Re-check; the import finishes on its own and the connection flips back to `active` — no re-invite, no support ticket. Poll this endpoint (or read it after the host returns) to confirm `action` has cleared.
@@ -115765,7 +115922,7 @@ func (c *ClientWithResponses) ZeevouConnectCallbackWithResponse(ctx context.Cont
 
 // DeleteConnectionWithResponse Disconnect provider
 //
-// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …).
+// Disconnect ONE connected account of a provider from this workspace. Supported for `airbnb`, `booking`, `booking-extranet-login`, `vrbo-login` and every PMS (`guesty`, `hostaway`, `hospitable`, …). `vrbo` works the same as `vrbo-login` when the workspace's Vrbo connection is a Vrbo login (sign-in); the official Vrbo connection answers `501`.
 //
 // **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 //
@@ -115796,7 +115953,7 @@ func (c *ClientWithResponses) DeleteConnectionWithResponse(ctx context.Context, 
 //
 // Returns the current connection status for a provider, including host metadata (display name + avatar) for Airbnb so clients can render an account-level confirmation UI.
 //
-// **Access level.** `accessType` says what the connection may do: `read_only`, `messaging` or `full_access` (`null` when unknown). Airbnb reports it per host on `accounts[]` (the tier each host's token was granted with) and at the top level for the host in `externalAccountId`; Vrbo (`vrbo-login`) per account; Booking.com is always `full_access`, the Booking.com Extranet always `messaging`; a PMS is `read_only` when every `writePolicy` switch is off, else `full_access`. See the `ConnectionAccessType` schema for the meaning per provider.
+// **Access level.** `accessType` says what the connection may do: `read_only`, `messaging` or `full_access` (`null` when unknown). Airbnb reports it per host on `accounts[]` (the tier each host's token was granted with) and at the top level for the host in `externalAccountId`; Vrbo per account on `GET /v1/connect/vrbo-login`, and at the top level of `GET /v1/connect/vrbo` the tier of the connection's sign-in (a Vrbo login) or of its official connection; Booking.com is always `full_access`, the Booking.com Extranet always `messaging`; a PMS is `read_only` when every `writePolicy` switch is off, else `full_access`. See the `ConnectionAccessType` schema for the meaning per provider.
 //
 // **PriceLabs (an app).** `accounts[]` lists every PriceLabs connection of the workspace (each one key), with `scope`, `listingCount`, `keyMasked` and `health`: `status` (`active`, `idle`, `failing`, `never_connected`), last request, last successful price push, pushes per day for 7 days, error rates and the latest errors. Revoked ones stay listed as `disconnected` with `health: null`. `externalAccountId` is `null` (PriceLabs has no account id to give us); `id` is the connection.
 //
@@ -115931,9 +116088,9 @@ func (c *ClientWithResponses) ListConnectionImportsWithResponse(ctx context.Cont
 	return ParseListConnectionImportsClientResponse(rsp)
 }
 
-// StartConnectionImportWithBodyWithResponse Start an import of a connection
+// StartConnectionImportWithBodyWithResponse Start or resume an import of a connection
 //
-// Start an import of a connected Airbnb account now. Two scopes:
+// Start an import of a connected account now. Airbnb takes two scopes:
 //
 // **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 //
@@ -115945,7 +116102,16 @@ func (c *ClientWithResponses) ListConnectionImportsWithResponse(ctx context.Cont
 //
 // Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
 //
-// Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+//
+// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
+//
+// - `202`, `status: "queued"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.
+// - `200`, `status: "running"`: an import is running and progressing. Nothing new was started; `importId` is that run.
+// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
+// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
+//
+// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -115958,9 +116124,9 @@ func (c *ClientWithResponses) StartConnectionImportWithBodyWithResponse(ctx cont
 	return ParseStartConnectionImportClientResponse(rsp)
 }
 
-// StartConnectionImportWithResponse Start an import of a connection
+// StartConnectionImportWithResponse Start or resume an import of a connection
 //
-// Start an import of a connected Airbnb account now. Two scopes:
+// Start an import of a connected account now. Airbnb takes two scopes:
 //
 // **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 //
@@ -115972,7 +116138,16 @@ func (c *ClientWithResponses) StartConnectionImportWithBodyWithResponse(ctx cont
 //
 // Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
 //
-// Airbnb connections only for now. Returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+//
+// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
+//
+// - `202`, `status: "queued"`: the last import stopped (it completed `partial`, `failed`, or made no progress for an hour) or none ran, and the import is running again. `importId` is the run (the same id as the stalled run when it was resumed in place), and `replacedImportId` is the earlier run it takes over from.
+// - `200`, `status: "running"`: an import is running and progressing. Nothing new was started; `importId` is that run.
+// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
+// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
+//
+// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -119164,7 +119339,7 @@ func (c *ClientWithResponses) DeclineReservationRequestWithResponse(ctx context.
 //
 // **Reviews from a connected PMS** (Guesty, Hostaway, Hospitable) are in the same stream, with `pms` naming the PMS and `platform` the channel the guest wrote on (so `platform=airbnb` includes Airbnb reviews relayed by a PMS). They arrive with the PMS's first import and then within 30 minutes of the PMS receiving them. When the same stay's review comes both from a channel you connected directly and from a PMS, it is returned once: the channel's copy wins.
 //
-// Filters: `platform` (`airbnb`|`booking`|`vrbo`), `listing_id` (internal Repull listing id), `rating_min` / `rating_max` (inclusive bounds, 0..5), `status` (`responded`|`unanswered`|`all`), `reviewer_role` (`guest` (default) | `host` | `all`).
+// Filters: `platform` (`airbnb`|`booking`|`vrbo`|`expedia`), `listing_id` (internal Repull listing id), `rating_min` / `rating_max` (inclusive bounds, 0..5), `status` (`responded`|`unanswered`|`all`), `reviewer_role` (`guest` (default) | `host` | `all`).
 //
 // **Inactive listings:** reviews of inactive listings are left out of the page and of `pagination.total`. Filtering by an inactive `listing_id` returns `403 listing_inactive`. Inactive listings keep syncing; activate the listing to use it here.
 //
@@ -119198,7 +119373,7 @@ func (c *ClientWithResponses) GetReviewWithResponse(ctx context.Context, id int,
 
 // SubmitGuestReviewWithBodyWithResponse Review a guest
 //
-// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb and Vrbo let hosts review guests; a review from another channel returns `422 unsupported_channel`.
+// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb, Vrbo and Expedia let hosts review guests; a review from another channel returns `422 unsupported_channel`.
 //
 // **Airbnb — publishes it, final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`); after that, `409 review_window_closed`. Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published.
 //
@@ -119218,6 +119393,8 @@ func (c *ClientWithResponses) GetReviewWithResponse(ctx context.Context, id int,
 // ```json
 // { "rating": 5, "categoryRatings": [{ "category": "cleanliness", "rating": 4 }], "isRevieweeRecommended": true }
 // ```
+//
+// **Expedia — Partner Central's "Rate guest":** the same form as Vrbo's, and the same body: `rating` (overall, 1–5) is required; `categoryRatings` (cleanliness, communication, respect_house_rules) and `isRevieweeRecommended` (would you host them again) are optional; `publicReview` and `privateFeedback` must be left out or empty — text is refused by name. It is sent through the connected Partner Central login as a job: `200` with `data` (`platform: "expedia"`, `submitted`, `rating` as sent) and the `jobId`, or `202` with the `jobId` to poll at `GET /v1/channels/expedia/jobs/{jobId}` while Partner Central is still working. Expedia refusing the rating is `422 expedia_rejected`. To ask the guest of a stay to review it instead, use `POST /v1/channels/expedia/reviews/{id}/request-review`.
 //
 // A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to the channel. A guest's review of you (`reviewerRole: "guest"`) cannot be written here — `409 not_host_review` (Vrbo: `422`); answer it with `POST /v1/reviews/{id}/reply`. Guide: https://repull.dev/docs/reviews#review-a-guest
 //
@@ -119234,7 +119411,7 @@ func (c *ClientWithResponses) SubmitGuestReviewWithBodyWithResponse(ctx context.
 
 // SubmitGuestReviewWithResponse Review a guest
 //
-// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb and Vrbo let hosts review guests; a review from another channel returns `422 unsupported_channel`.
+// Submit your review of a guest — a review with `reviewerRole: "host"` from `GET /v1/reviews?reviewerRole=host`. Airbnb, Vrbo and Expedia let hosts review guests; a review from another channel returns `422 unsupported_channel`.
 //
 // **Airbnb — publishes it, final:** Airbnb has no draft and does not allow edits; a second submission is `409 review_already_submitted`. Airbnb accepts it up to 14 days after checkout (`expiresAt`); after that, `409 review_window_closed`. Required: `publicReview`, `isRevieweeRecommended` (whether you would host the guest again), and a 1–5 rating for **each** of `cleanliness`, `communication` and `respect_house_rules` — send `rating` to use one score for all three, `categoryRatings` to score them individually, or both (`rating` fills any category you did not rate). Optional: `privateFeedback`, a note to the guest that is not published.
 //
@@ -119254,6 +119431,8 @@ func (c *ClientWithResponses) SubmitGuestReviewWithBodyWithResponse(ctx context.
 // ```json
 // { "rating": 5, "categoryRatings": [{ "category": "cleanliness", "rating": 4 }], "isRevieweeRecommended": true }
 // ```
+//
+// **Expedia — Partner Central's "Rate guest":** the same form as Vrbo's, and the same body: `rating` (overall, 1–5) is required; `categoryRatings` (cleanliness, communication, respect_house_rules) and `isRevieweeRecommended` (would you host them again) are optional; `publicReview` and `privateFeedback` must be left out or empty — text is refused by name. It is sent through the connected Partner Central login as a job: `200` with `data` (`platform: "expedia"`, `submitted`, `rating` as sent) and the `jobId`, or `202` with the `jobId` to poll at `GET /v1/channels/expedia/jobs/{jobId}` while Partner Central is still working. Expedia refusing the rating is `422 expedia_rejected`. To ask the guest of a stay to review it instead, use `POST /v1/channels/expedia/reviews/{id}/request-review`.
 //
 // A request missing a required piece is refused with `422 invalid_params` naming it, before anything is sent to the channel. A guest's review of you (`reviewerRole: "guest"`) cannot be written here — `409 not_host_review` (Vrbo: `422`); answer it with `POST /v1/reviews/{id}/reply`. Guide: https://repull.dev/docs/reviews#review-a-guest
 //
@@ -119272,11 +119451,11 @@ func (c *ClientWithResponses) SubmitGuestReviewWithResponse(ctx context.Context,
 //
 // Resolves the review, reads its channel and dispatches the reply. Channel-neutral: you do not need to know where the review came from.
 //
-// Replies work on Airbnb, Booking.com and VRBO. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
+// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 //
 // **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 //
-// To review a guest (Airbnb and Vrbo), use `POST /v1/reviews/{id}/guest-review`.
+// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 //
 // **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
 //
@@ -119295,11 +119474,11 @@ func (c *ClientWithResponses) ReplyToReviewWithBodyWithResponse(ctx context.Cont
 //
 // Resolves the review, reads its channel and dispatches the reply. Channel-neutral: you do not need to know where the review came from.
 //
-// Replies work on Airbnb, Booking.com and VRBO. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
+// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 //
 // **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 //
-// To review a guest (Airbnb and Vrbo), use `POST /v1/reviews/{id}/guest-review`.
+// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 //
 // **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
 //
@@ -143762,7 +143941,7 @@ func ParseCreatePriceLabsKeyClientResponse(rsp *http.Response) (*CreatePriceLabs
 			// AccessType What this connection may do: `read_only`, `messaging` or `full_access` (see `ConnectionAccessType` for the meaning per provider). Airbnb: the tier of the host in `externalAccountId`. `null` when unknown.
 			AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-			// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. `null` when no action is pending.
+			// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
 			Action    *ConnectionAction `json:"action,omitempty"`
 			CreatedAt *time.Time        `json:"createdAt,omitempty"`
 
@@ -143774,7 +143953,7 @@ func ParseCreatePriceLabsKeyClientResponse(rsp *http.Response) (*CreatePriceLabs
 			// Example: 20123456
 			ExternalAccountId *string `json:"externalAccountId,omitempty"`
 
-			// FixUrl Durable link that reopens the hosted Connect flow bound to this account on the fix screen — send the host here to resolve `action`. For `needs_mapping` it opens the unit mapping directly (no new sign-in). Present whenever `action` is set; `null` otherwise.
+			// FixUrl Durable link that reopens the hosted Connect flow bound to this account on the fix screen — send the host here to resolve `action`. For `needs_mapping` it opens the unit mapping directly (no new sign-in). For `import_incomplete` it opens a Resume import screen: one button resumes the import, with no sign-in. Present whenever `action` is set; `null` otherwise.
 			FixUrl *string `json:"fixUrl,omitempty"`
 
 			// Health Apps only: how the app is doing on this connection. `null` once disconnected.
@@ -144873,6 +145052,31 @@ func ParseStartConnectionImportClientResponse(rsp *http.Response) (*StartConnect
 	}
 
 	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				// Connection The connection handle, e.g. `airbnb:1234567`.
+				Connection string `json:"connection"`
+
+				// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
+				ImportId *string `json:"importId"`
+
+				// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
+				QueuedAt *time.Time `json:"queuedAt"`
+
+				// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+				ReplacedImportId *string                                           `json:"replacedImportId"`
+				Scope            StartConnectionImport200JSONResponseBodyDataScope `json:"scope"`
+
+				// Status `queued`: the import was started or resumed (`202`). Booking.com Extranet, Vrbo and Expedia only (`200`): `running` when an import is already running and progressing, `up_to_date` when the latest import finished in full.
+				Status StartConnectionImport200JSONResponseBodyDataStatus `json:"status"`
+			} `json:"data,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
 		var dest struct {
 			Data *struct {
@@ -144880,13 +145084,17 @@ func ParseStartConnectionImportClientResponse(rsp *http.Response) (*StartConnect
 				Connection string `json:"connection"`
 
 				// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
-				ImportId *string   `json:"importId"`
-				QueuedAt time.Time `json:"queuedAt"`
+				ImportId *string `json:"importId"`
 
-				// ReplacedImportId `full` only: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one.
-				ReplacedImportId *string                                            `json:"replacedImportId"`
-				Scope            StartConnectionImport202JSONResponseBodyDataScope  `json:"scope"`
-				Status           StartConnectionImport202JSONResponseBodyDataStatus `json:"status"`
+				// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
+				QueuedAt *time.Time `json:"queuedAt"`
+
+				// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+				ReplacedImportId *string                                           `json:"replacedImportId"`
+				Scope            StartConnectionImport202JSONResponseBodyDataScope `json:"scope"`
+
+				// Status `queued`: the import was started or resumed (`202`). Booking.com Extranet, Vrbo and Expedia only (`200`): `running` when an import is already running and progressing, `up_to_date` when the latest import finished in full.
+				Status StartConnectionImport202JSONResponseBodyDataStatus `json:"status"`
 			} `json:"data,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -144921,6 +145129,13 @@ func ParseStartConnectionImportClientResponse(rsp *http.Response) (*StartConnect
 			return nil, err
 		}
 		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	}
 
@@ -152088,10 +152303,10 @@ func ParseSubmitGuestReviewClientResponse(rsp *http.Response) (*SubmitGuestRevie
 			ExternalReviewId *string `json:"externalReviewId,omitempty"`
 			Id               *string `json:"id,omitempty"`
 
-			// Platform `vrbo` for a Vrbo rating.
+			// Platform `vrbo` for a Vrbo rating, `expedia` for an Expedia one.
 			Platform *string `json:"platform,omitempty"`
 
-			// Rating Vrbo: the rating as sent to Vrbo.
+			// Rating Vrbo and Expedia: the rating as sent to the channel.
 			Rating *map[string]interface{} `json:"rating,omitempty"`
 
 			// Review Airbnb: the review as stored after the submission — the same object `GET /v1/reviews/{id}` returns, with `publicReview`, `rating`, `categories` and `submittedAt` set. It can stay `hidden` until the guest reviews too.
@@ -152102,6 +152317,20 @@ func ParseSubmitGuestReviewClientResponse(rsp *http.Response) (*SubmitGuestRevie
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			JobId   *string `json:"jobId,omitempty"`
+			Message *string `json:"message,omitempty"`
+
+			// Poll The path to poll for the job's outcome.
+			Poll   *string                                     `json:"poll,omitempty"`
+			Status *SubmitGuestReview202JSONResponseBodyStatus `json:"status,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
@@ -152173,12 +152402,18 @@ func ParseReplyToReviewClientResponse(rsp *http.Response) (*ReplyToReviewClientR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
 		var dest struct {
-			Id       *string `json:"id,omitempty"`
+			Id *string `json:"id,omitempty"`
+
+			// JobId Expedia: the Partner Central job posting the reply.
+			JobId    *string `json:"jobId,omitempty"`
 			Platform *string `json:"platform,omitempty"`
 
 			// Pms The PMS the reply went through, when the review came from one.
 			Pms      *string `json:"pms,omitempty"`
 			Response *string `json:"response,omitempty"`
+
+			// Status Expedia: `queued` — the reply is being posted through Partner Central.
+			Status *string `json:"status,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
