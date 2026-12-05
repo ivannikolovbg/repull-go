@@ -5530,6 +5530,24 @@ func (e TransactionBookingPaymentsApiSource) Valid() bool {
 	}
 }
 
+// Defines values for TransactionPayoutStatementUnavailableReason.
+const (
+	TransactionPayoutStatementUnavailableReasonCoversInactiveListings TransactionPayoutStatementUnavailableReason = "covers_inactive_listings"
+	TransactionPayoutStatementUnavailableReasonLessThannil            TransactionPayoutStatementUnavailableReason = "<nil>"
+)
+
+// Valid indicates whether the value is a known member of the TransactionPayoutStatementUnavailableReason enum.
+func (e TransactionPayoutStatementUnavailableReason) Valid() bool {
+	switch e {
+	case TransactionPayoutStatementUnavailableReasonCoversInactiveListings:
+		return true
+	case TransactionPayoutStatementUnavailableReasonLessThannil:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UnitBlockType.
 const (
 	UnitBlockTypeBlocked      UnitBlockType = "blocked"
@@ -15814,6 +15832,9 @@ type AirbnbTransaction struct {
 	// Example: 40.6
 	Amount *float32 `json:"amount,omitempty"`
 
+	// CollapsedLineCount On a `type: "inactive_listings"` line: how many lines on inactive listings it stands for. `null` on every other line.
+	CollapsedLineCount *int `json:"collapsedLineCount,omitempty"`
+
 	// ConfirmationCode Example: HMRQ8FC4YN
 	ConfirmationCode *string `json:"confirmationCode,omitempty"`
 
@@ -15851,7 +15872,7 @@ type AirbnbTransaction struct {
 	ListingName *string `json:"listingName,omitempty"`
 	Nights      *int    `json:"nights,omitempty"`
 
-	// OnInactiveListing `true` when the line is on a listing that is inactive in Repull. Still returned, so the payout reconciles.
+	// OnInactiveListing `true` only on a `type: "inactive_listings"` line. Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `inactive_listings` line carrying their count (`collapsedLineCount`) and summed `amount`, with no confirmation code, reservation, guest or listing. The payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. `false` on every other line.
 	OnInactiveListing bool `json:"onInactiveListing"`
 	Payout            struct {
 		// LineIndex Position within the payout, from 1. `null` on the Payout row and on unpaid lines.
@@ -15888,7 +15909,7 @@ type AirbnbTransaction struct {
 	// Example: M-HQLLNSWKUWK7R:reservation:HMRQ8FC4YN:1
 	TransactionId string `json:"transactionId"`
 
-	// Type Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, …
+	// Type Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, … — or `inactive_listings`: the one line that stands for a payout's lines on listings inactive in Repull (see `onInactiveListing`).
 	//
 	// Example: Reservation
 	Type string `json:"type"`
@@ -25717,6 +25738,9 @@ type Transaction struct {
 		VatOnFees *float32 `json:"vatOnFees,omitempty"`
 	} `json:"bookingPaymentsApi,omitempty"`
 
+	// CollapsedLineCount On a `type: "inactive_listings"` row: how many rows on inactive listings it stands for. `null` on every other row.
+	CollapsedLineCount *int `json:"collapsedLineCount,omitempty"`
+
 	// ConfirmationCode Example: 5463377687
 	ConfirmationCode *string `json:"confirmationCode,omitempty"`
 
@@ -25748,7 +25772,10 @@ type Transaction struct {
 	// IsPayout `true` when this is money that reached the host (a payout).
 	IsPayout  bool `json:"isPayout"`
 	ListingId *int `json:"listingId,omitempty"`
-	Payout    struct {
+
+	// OnInactiveListing `true` only on a `type: "inactive_listings"` row. Rows on listings inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `inactive_listings` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, listing or Booking.com breakdown, so a payout's rows still sum to it. Rows on inactive listings that belong to no payout are left out. Activate the listings to see each row.
+	OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
+	Payout            struct {
 		// BankDestination Masked destination bank account the payout was sent to (Booking.com payouts, from the statement PDF). Null on channels/rows without one.
 		//
 		// Example: NO***********404
@@ -25769,6 +25796,9 @@ type Transaction struct {
 		//
 		// Example: 010747030095
 		StatementId *string `json:"statementId,omitempty"`
+
+		// StatementUnavailableReason Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
+		StatementUnavailableReason *TransactionPayoutStatementUnavailableReason `json:"statementUnavailableReason,omitempty"`
 
 		// StatementUrl Repull-hosted download link for the original payout statement PDF (the authoritative settlement record). Add `?format=csv` for the CSV. Served by `GET /v1/transactions/{id}/statement` — no channel session needed. Null when none is stored.
 		StatementUrl *string `json:"statementUrl,omitempty"`
@@ -25791,7 +25821,7 @@ type Transaction struct {
 	// Example: booking_payout_5463377687_bank_transfer
 	TransactionId *string `json:"transactionId"`
 
-	// Type Transaction type: `Payout`, `Reservation`, `Refund`, …
+	// Type Transaction type: `Payout`, `Reservation`, `Refund`, … — or `inactive_listings`: the one row that stands for a payout's rows on listings inactive in Repull (see `onInactiveListing`).
 	//
 	// Example: Payout
 	Type *string `json:"type,omitempty"`
@@ -25802,6 +25832,9 @@ type TransactionBookingPaymentsApiChargesCategory string
 
 // TransactionBookingPaymentsApiSource defines model for Transaction.BookingPaymentsApi.Source.
 type TransactionBookingPaymentsApiSource string
+
+// TransactionPayoutStatementUnavailableReason Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
+type TransactionPayoutStatementUnavailableReason string
 
 // UnitBlock Units out of sale for a date range, in one property.
 type UnitBlock struct {

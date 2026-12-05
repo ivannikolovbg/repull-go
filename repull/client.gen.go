@@ -1513,7 +1513,7 @@ type ClientInterface interface {
 
 	// ListAirbnbResolutions List Airbnb Resolution Center cases
 	//
-	// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first.
+	// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
 	//
 	// Corresponds with GET /v1/channels/airbnb/resolutions (the `ListAirbnbResolutions` operationId).
 	ListAirbnbResolutions(ctx context.Context, params *ListAirbnbResolutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1538,7 +1538,7 @@ type ClientInterface interface {
 
 	// GetAirbnbResolution Get an Airbnb Resolution Center case
 	//
-	// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first).
+	// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
 	//
 	// Corresponds with GET /v1/channels/airbnb/resolutions/{id} (the `GetAirbnbResolution` operationId).
 	GetAirbnbResolution(ctx context.Context, id string, params *GetAirbnbResolutionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1657,7 +1657,7 @@ type ClientInterface interface {
 	//
 	// **Pure DB read** — never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.
 	//
-	// Lines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every payout reconciles. Lines Repull cannot match to a reservation keep `reservationId: null`.
+	// Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing — so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
 	//
 	// **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 	//
@@ -2331,7 +2331,7 @@ type ClientInterface interface {
 
 	// ListBookingTransactions List Booking.com transactions (settlement ledger)
 	//
-	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.)
+	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
 	//
 	// Corresponds with GET /v1/channels/booking/transactions (the `ListBookingTransactions` operationId).
 	ListBookingTransactions(ctx context.Context, params *ListBookingTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3335,7 +3335,7 @@ type ClientInterface interface {
 
 	// ListExpediaTransactions Payments from Expedia
 	//
-	// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties.
+	// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
 	//
 	// Corresponds with GET /v1/channels/expedia/transactions (the `ListExpediaTransactions` operationId).
 	ListExpediaTransactions(ctx context.Context, params *ListExpediaTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4929,7 +4929,7 @@ type ClientInterface interface {
 	//
 	// **From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old — or never filled — answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.
 	//
-	// Lines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every deposit reconciles. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
+	// Lines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing — so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 	//
 	// Corresponds with GET /v1/channels/vrbo/transactions (the `ListVrboTransactions` operationId).
 	ListVrboTransactions(ctx context.Context, params *ListVrboTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6335,7 +6335,7 @@ type ClientInterface interface {
 
 	// ListGroupHolds List group holds
 	//
-	// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+	// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a hold only on inactive listings is not listed.
 	//
 	// Corresponds with GET /v1/group-holds (the `ListGroupHolds` operationId).
 	ListGroupHolds(ctx context.Context, params *ListGroupHoldsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6382,14 +6382,14 @@ type ClientInterface interface {
 
 	// DeleteGroupHold Release a group hold
 	//
-	// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+	// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the hold covers a listing that is inactive in Repull.
 	//
 	// Corresponds with DELETE /v1/group-holds/{id} (the `DeleteGroupHold` operationId).
 	DeleteGroupHold(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetGroupHold Get a group hold
 	//
-	// One hold with units held and booked per listing and night.
+	// One hold with units held and booked per listing and night. Units on listings that are inactive in Repull are left out; a hold only on inactive listings answers `403 listing_inactive`.
 	//
 	// Corresponds with GET /v1/group-holds/{id} (the `GetGroupHold` operationId).
 	GetGroupHold(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -8377,21 +8377,21 @@ type ClientInterface interface {
 
 	// ListTransactions List transactions & payments (unified ledger)
 	//
-	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first.
+	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
 	//
 	// Corresponds with GET /v1/transactions (the `ListTransactions` operationId).
 	ListTransactions(ctx context.Context, params *ListTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTransactionStatement Download the original payout statement
 	//
-	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none).
+	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.
 	//
 	// Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 	GetTransactionStatement(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListUnitBlocks List unit blocks
 	//
-	// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+	// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a block only on inactive listings is not listed.
 	//
 	// Corresponds with GET /v1/unit-blocks (the `ListUnitBlocks` operationId).
 	ListUnitBlocks(ctx context.Context, params *ListUnitBlocksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -8450,14 +8450,14 @@ type ClientInterface interface {
 
 	// DeleteUnitBlock Remove a unit block
 	//
-	// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+	// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the block covers a listing that is inactive in Repull.
 	//
 	// Corresponds with DELETE /v1/unit-blocks/{id} (the `DeleteUnitBlock` operationId).
 	DeleteUnitBlock(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetUnitBlock Get a unit block
 	//
-	// One block with every unit it covers.
+	// One block with every unit it covers. Units on listings that are inactive in Repull are left out; a block only on inactive listings answers `403 listing_inactive`.
 	//
 	// Corresponds with GET /v1/unit-blocks/{id} (the `GetUnitBlock` operationId).
 	GetUnitBlock(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -11061,7 +11061,7 @@ func (c *Client) AirbnbReservationAction(ctx context.Context, code string, param
 
 // ListAirbnbResolutions List Airbnb Resolution Center cases
 //
-// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first.
+// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
 //
 // Corresponds with GET /v1/channels/airbnb/resolutions (the `ListAirbnbResolutions` operationId).
 func (c *Client) ListAirbnbResolutions(ctx context.Context, params *ListAirbnbResolutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11116,7 +11116,7 @@ func (c *Client) RefreshAirbnbResolutions(ctx context.Context, params *RefreshAi
 
 // GetAirbnbResolution Get an Airbnb Resolution Center case
 //
-// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first).
+// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
 //
 // Corresponds with GET /v1/channels/airbnb/resolutions/{id} (the `GetAirbnbResolution` operationId).
 func (c *Client) GetAirbnbResolution(ctx context.Context, id string, params *GetAirbnbResolutionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11306,7 +11306,7 @@ func (c *Client) RespondAirbnbReview(ctx context.Context, id string, body Respon
 //
 // **Pure DB read** — never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.
 //
-// Lines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every payout reconciles. Lines Repull cannot match to a reservation keep `reservationId: null`.
+// Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing — so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
 //
 // **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 //
@@ -12310,7 +12310,7 @@ func (c *Client) BookingSetup(ctx context.Context, body BookingSetupJSONRequestB
 
 // ListBookingTransactions List Booking.com transactions (settlement ledger)
 //
-// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.)
+// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
 //
 // Corresponds with GET /v1/channels/booking/transactions (the `ListBookingTransactions` operationId).
 func (c *Client) ListBookingTransactions(ctx context.Context, params *ListBookingTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -14490,7 +14490,7 @@ func (c *Client) RequestExpediaReview(ctx context.Context, id int, params *Reque
 
 // ListExpediaTransactions Payments from Expedia
 //
-// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties.
+// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
 //
 // Corresponds with GET /v1/channels/expedia/transactions (the `ListExpediaTransactions` operationId).
 func (c *Client) ListExpediaTransactions(ctx context.Context, params *ListExpediaTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -17324,7 +17324,7 @@ func (c *Client) SubmitVrboGuestReview(ctx context.Context, id string, body Subm
 //
 // **From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old — or never filled — answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.
 //
-// Lines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every deposit reconciles. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
+// Lines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing — so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 //
 // Corresponds with GET /v1/channels/vrbo/transactions (the `ListVrboTransactions` operationId).
 func (c *Client) ListVrboTransactions(ctx context.Context, params *ListVrboTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -19760,7 +19760,7 @@ func (c *Client) GetConversationSpecialOffer(ctx context.Context, id int, offerI
 
 // ListGroupHolds List group holds
 //
-// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a hold only on inactive listings is not listed.
 //
 // Corresponds with GET /v1/group-holds (the `ListGroupHolds` operationId).
 func (c *Client) ListGroupHolds(ctx context.Context, params *ListGroupHoldsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -19837,7 +19837,7 @@ func (c *Client) CreateGroupHold(ctx context.Context, body CreateGroupHoldJSONRe
 
 // DeleteGroupHold Release a group hold
 //
-// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the hold covers a listing that is inactive in Repull.
 //
 // Corresponds with DELETE /v1/group-holds/{id} (the `DeleteGroupHold` operationId).
 func (c *Client) DeleteGroupHold(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -19854,7 +19854,7 @@ func (c *Client) DeleteGroupHold(ctx context.Context, id string, reqEditors ...R
 
 // GetGroupHold Get a group hold
 //
-// One hold with units held and booked per listing and night.
+// One hold with units held and booked per listing and night. Units on listings that are inactive in Repull are left out; a hold only on inactive listings answers `403 listing_inactive`.
 //
 // Corresponds with GET /v1/group-holds/{id} (the `GetGroupHold` operationId).
 func (c *Client) GetGroupHold(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23206,7 +23206,7 @@ func (c *Client) UpdateCustomSchema(ctx context.Context, id openapi_types.UUID, 
 
 // ListTransactions List transactions & payments (unified ledger)
 //
-// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first.
+// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
 //
 // Corresponds with GET /v1/transactions (the `ListTransactions` operationId).
 func (c *Client) ListTransactions(ctx context.Context, params *ListTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23223,7 +23223,7 @@ func (c *Client) ListTransactions(ctx context.Context, params *ListTransactionsP
 
 // GetTransactionStatement Download the original payout statement
 //
-// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none).
+// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.
 //
 // Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 func (c *Client) GetTransactionStatement(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23240,7 +23240,7 @@ func (c *Client) GetTransactionStatement(ctx context.Context, id string, params 
 
 // ListUnitBlocks List unit blocks
 //
-// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a block only on inactive listings is not listed.
 //
 // Corresponds with GET /v1/unit-blocks (the `ListUnitBlocks` operationId).
 func (c *Client) ListUnitBlocks(ctx context.Context, params *ListUnitBlocksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23329,7 +23329,7 @@ func (c *Client) CreateUnitBlock(ctx context.Context, body CreateUnitBlockJSONRe
 
 // DeleteUnitBlock Remove a unit block
 //
-// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the block covers a listing that is inactive in Repull.
 //
 // Corresponds with DELETE /v1/unit-blocks/{id} (the `DeleteUnitBlock` operationId).
 func (c *Client) DeleteUnitBlock(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23346,7 +23346,7 @@ func (c *Client) DeleteUnitBlock(ctx context.Context, id string, reqEditors ...R
 
 // GetUnitBlock Get a unit block
 //
-// One block with every unit it covers.
+// One block with every unit it covers. Units on listings that are inactive in Repull are left out; a block only on inactive listings answers `403 listing_inactive`.
 //
 // Corresponds with GET /v1/unit-blocks/{id} (the `GetUnitBlock` operationId).
 func (c *Client) GetUnitBlock(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -51972,7 +51972,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListAirbnbResolutionsWithResponse List Airbnb Resolution Center cases
 	//
-	// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first.
+	// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -51999,7 +51999,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbResolutionWithResponse Get an Airbnb Resolution Center case
 	//
-	// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first).
+	// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -52124,7 +52124,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Pure DB read** — never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.
 	//
-	// Lines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every payout reconciles. Lines Repull cannot match to a reservation keep `reservationId: null`.
+	// Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing — so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
 	//
 	// **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 	//
@@ -52820,7 +52820,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListBookingTransactionsWithResponse List Booking.com transactions (settlement ledger)
 	//
-	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.)
+	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -53900,7 +53900,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListExpediaTransactionsWithResponse Payments from Expedia
 	//
-	// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties.
+	// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -55590,7 +55590,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old — or never filled — answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.
 	//
-	// Lines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every deposit reconciles. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
+	// Lines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing — so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -57050,7 +57050,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListGroupHoldsWithResponse List group holds
 	//
-	// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+	// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a hold only on inactive listings is not listed.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -57099,7 +57099,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteGroupHoldWithResponse Release a group hold
 	//
-	// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+	// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the hold covers a listing that is inactive in Repull.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -57108,7 +57108,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetGroupHoldWithResponse Get a group hold
 	//
-	// One hold with units held and booked per listing and night.
+	// One hold with units held and booked per listing and night. Units on listings that are inactive in Repull are left out; a hold only on inactive listings answers `403 listing_inactive`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -59216,7 +59216,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListTransactionsWithResponse List transactions & payments (unified ledger)
 	//
-	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first.
+	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -59225,7 +59225,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetTransactionStatementWithResponse Download the original payout statement
 	//
-	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none).
+	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -59234,7 +59234,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListUnitBlocksWithResponse List unit blocks
 	//
-	// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+	// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a block only on inactive listings is not listed.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -59295,7 +59295,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteUnitBlockWithResponse Remove a unit block
 	//
-	// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+	// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the block covers a listing that is inactive in Repull.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -59304,7 +59304,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetUnitBlockWithResponse Get a unit block
 	//
-	// One block with every unit it covers.
+	// One block with every unit it covers. Units on listings that are inactive in Repull are left out; a block only on inactive listings answers `403 listing_inactive`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -65654,6 +65654,8 @@ type GetAirbnbResolutionClientResponse struct {
 	JSON200 *Resolution
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -65668,6 +65670,11 @@ func (r GetAirbnbResolutionClientResponse) GetJSON200() *Resolution {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetAirbnbResolutionClientResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAirbnbResolutionClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -91027,14 +91034,19 @@ type ListVrboTransactionsClientResponse struct {
 			AccountName *string `json:"accountName,omitempty"`
 
 			// Amount Signed: what this line adds to its deposit. On a Payout row, the amount deposited.
-			Amount            *float32            `json:"amount,omitempty"`
-			ConfirmationCode  *string             `json:"confirmationCode,omitempty"`
-			Currency          *string             `json:"currency,omitempty"`
-			Date              *openapi_types.Date `json:"date,omitempty"`
-			GuestName         *string             `json:"guestName,omitempty"`
-			IsPayout          *bool               `json:"isPayout,omitempty"`
-			ListingId         *int                `json:"listingId,omitempty"`
-			OnInactiveListing *bool               `json:"onInactiveListing,omitempty"`
+			Amount *float32 `json:"amount,omitempty"`
+
+			// CollapsedLineCount On a `type: "inactive_listings"` line: how many lines it stands for. `null` on every other line.
+			CollapsedLineCount *int                `json:"collapsedLineCount,omitempty"`
+			ConfirmationCode   *string             `json:"confirmationCode,omitempty"`
+			Currency           *string             `json:"currency,omitempty"`
+			Date               *openapi_types.Date `json:"date,omitempty"`
+			GuestName          *string             `json:"guestName,omitempty"`
+			IsPayout           *bool               `json:"isPayout,omitempty"`
+			ListingId          *int                `json:"listingId,omitempty"`
+
+			// OnInactiveListing `true` only on a `type: "inactive_listings"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line.
+			OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
 			Payout            *struct {
 				// BankDestination The bank account, as Vrbo shows it (masked).
 				BankDestination *string             `json:"bankDestination,omitempty"`
@@ -91052,7 +91064,7 @@ type ListVrboTransactionsClientResponse struct {
 			// TransactionId Stable: the deposit's reference number on a Payout row; `<reference>:<confirmationCode>:<n>` on a line; `upcoming:<confirmationCode>:<n>` on a scheduled payout.
 			TransactionId *string `json:"transactionId,omitempty"`
 
-			// Type `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it).
+			// Type `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it), or `inactive_listings` (its bookings on inactive listings, summed — see `onInactiveListing`).
 			//
 			// Example: Reservation
 			Type              *string   `json:"type,omitempty"`
@@ -91091,14 +91103,19 @@ func (r ListVrboTransactionsClientResponse) GetJSON200() *struct {
 		AccountName *string `json:"accountName,omitempty"`
 
 		// Amount Signed: what this line adds to its deposit. On a Payout row, the amount deposited.
-		Amount            *float32            `json:"amount,omitempty"`
-		ConfirmationCode  *string             `json:"confirmationCode,omitempty"`
-		Currency          *string             `json:"currency,omitempty"`
-		Date              *openapi_types.Date `json:"date,omitempty"`
-		GuestName         *string             `json:"guestName,omitempty"`
-		IsPayout          *bool               `json:"isPayout,omitempty"`
-		ListingId         *int                `json:"listingId,omitempty"`
-		OnInactiveListing *bool               `json:"onInactiveListing,omitempty"`
+		Amount *float32 `json:"amount,omitempty"`
+
+		// CollapsedLineCount On a `type: "inactive_listings"` line: how many lines it stands for. `null` on every other line.
+		CollapsedLineCount *int                `json:"collapsedLineCount,omitempty"`
+		ConfirmationCode   *string             `json:"confirmationCode,omitempty"`
+		Currency           *string             `json:"currency,omitempty"`
+		Date               *openapi_types.Date `json:"date,omitempty"`
+		GuestName          *string             `json:"guestName,omitempty"`
+		IsPayout           *bool               `json:"isPayout,omitempty"`
+		ListingId          *int                `json:"listingId,omitempty"`
+
+		// OnInactiveListing `true` only on a `type: "inactive_listings"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line.
+		OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
 		Payout            *struct {
 			// BankDestination The bank account, as Vrbo shows it (masked).
 			BankDestination *string             `json:"bankDestination,omitempty"`
@@ -91116,7 +91133,7 @@ func (r ListVrboTransactionsClientResponse) GetJSON200() *struct {
 		// TransactionId Stable: the deposit's reference number on a Payout row; `<reference>:<confirmationCode>:<n>` on a line; `upcoming:<confirmationCode>:<n>` on a scheduled payout.
 		TransactionId *string `json:"transactionId,omitempty"`
 
-		// Type `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it).
+		// Type `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it), or `inactive_listings` (its bookings on inactive listings, summed — see `onInactiveListing`).
 		//
 		// Example: Reservation
 		Type              *string   `json:"type,omitempty"`
@@ -96945,6 +96962,8 @@ type DeleteGroupHoldClientResponse struct {
 	JSON200 *InventoryDeleted
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -96961,6 +96980,11 @@ func (r DeleteGroupHoldClientResponse) GetJSON200() *InventoryDeleted {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r DeleteGroupHoldClientResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteGroupHoldClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -97014,6 +97038,8 @@ type GetGroupHoldClientResponse struct {
 	JSON200 *GroupHold
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 }
@@ -97026,6 +97052,11 @@ func (r GetGroupHoldClientResponse) GetJSON200() *GroupHold {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetGroupHoldClientResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetGroupHoldClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -105730,6 +105761,8 @@ type GetTransactionStatementClientResponse struct {
 	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -105744,6 +105777,11 @@ func (r GetTransactionStatementClientResponse) GetJSON400() *BadRequest {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetTransactionStatementClientResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetTransactionStatementClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -105940,6 +105978,8 @@ type DeleteUnitBlockClientResponse struct {
 	JSON200 *InventoryDeleted
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -105956,6 +105996,11 @@ func (r DeleteUnitBlockClientResponse) GetJSON200() *InventoryDeleted {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r DeleteUnitBlockClientResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteUnitBlockClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -106009,6 +106054,8 @@ type GetUnitBlockClientResponse struct {
 	JSON200 *UnitBlock
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 }
@@ -106021,6 +106068,11 @@ func (r GetUnitBlockClientResponse) GetJSON200() *UnitBlock {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r GetUnitBlockClientResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetUnitBlockClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -109414,7 +109466,7 @@ func (c *ClientWithResponses) AirbnbReservationActionWithResponse(ctx context.Co
 
 // ListAirbnbResolutionsWithResponse List Airbnb Resolution Center cases
 //
-// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first.
+// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -109459,7 +109511,7 @@ func (c *ClientWithResponses) RefreshAirbnbResolutionsWithResponse(ctx context.C
 
 // GetAirbnbResolutionWithResponse Get an Airbnb Resolution Center case
 //
-// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first).
+// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -109629,7 +109681,7 @@ func (c *ClientWithResponses) RespondAirbnbReviewWithResponse(ctx context.Contex
 //
 // **Pure DB read** — never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.
 //
-// Lines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every payout reconciles. Lines Repull cannot match to a reservation keep `reservationId: null`.
+// Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing — so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
 //
 // **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 //
@@ -110523,7 +110575,7 @@ func (c *ClientWithResponses) BookingSetupWithResponse(ctx context.Context, body
 
 // ListBookingTransactionsWithResponse List Booking.com transactions (settlement ledger)
 //
-// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.)
+// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -112310,7 +112362,7 @@ func (c *ClientWithResponses) RequestExpediaReviewWithResponse(ctx context.Conte
 
 // ListExpediaTransactionsWithResponse Payments from Expedia
 //
-// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties.
+// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -114744,7 +114796,7 @@ func (c *ClientWithResponses) SubmitVrboGuestReviewWithResponse(ctx context.Cont
 //
 // **From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old — or never filled — answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.
 //
-// Lines on listings that are inactive in Repull are included and flagged `onInactiveListing: true`, so every deposit reconciles. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
+// Lines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing — so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -116822,7 +116874,7 @@ func (c *ClientWithResponses) GetConversationSpecialOfferWithResponse(ctx contex
 
 // ListGroupHoldsWithResponse List group holds
 //
-// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide.
+// Inventory held for groups (weddings, tours, events): per listing (room type) and night, how many units are held and how many are already booked against the hold. Holds made in the PMS appear too, refreshed on every sync. Book against a hold with `POST /v1/reservations` → `groupHoldId`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a hold only on inactive listings is not listed.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -116889,7 +116941,7 @@ func (c *ClientWithResponses) CreateGroupHoldWithResponse(ctx context.Context, b
 
 // DeleteGroupHoldWithResponse Release a group hold
 //
-// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+// Releases the hold's unbooked units back to sale: in the PMS first, then here. Bookings already made against it stay. Refused with `422 pms_write_unsupported` where the provider cannot, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the hold covers a listing that is inactive in Repull.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -116904,7 +116956,7 @@ func (c *ClientWithResponses) DeleteGroupHoldWithResponse(ctx context.Context, i
 
 // GetGroupHoldWithResponse Get a group hold
 //
-// One hold with units held and booked per listing and night.
+// One hold with units held and booked per listing and night. Units on listings that are inactive in Repull are left out; a hold only on inactive listings answers `403 listing_inactive`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -119832,7 +119884,7 @@ func (c *ClientWithResponses) UpdateCustomSchemaWithResponse(ctx context.Context
 
 // ListTransactionsWithResponse List transactions & payments (unified ledger)
 //
-// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first.
+// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -119847,7 +119899,7 @@ func (c *ClientWithResponses) ListTransactionsWithResponse(ctx context.Context, 
 
 // GetTransactionStatementWithResponse Download the original payout statement
 //
-// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none).
+// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -119862,7 +119914,7 @@ func (c *ClientWithResponses) GetTransactionStatementWithResponse(ctx context.Co
 
 // ListUnitBlocksWithResponse List unit blocks
 //
-// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide.
+// Units taken out of sale for a date range: `blocked` (owner stays, events, house use), `out_of_service` (maintenance) and `hold` (kept for a named guest until it lapses). Blocks made in the PMS appear too, refreshed on every sync. One entry per block, with every unit it covers. Overlapping filter: `startDate`/`endDate` return blocks that touch the range. Blocked units count as taken in `GET /v1/availability/{propertyId}` → `units`. See the Multi-unit bookings, blocks & holds guide. Units on listings that are inactive in Repull are left out, and a block only on inactive listings is not listed.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -119941,7 +119993,7 @@ func (c *ClientWithResponses) CreateUnitBlockWithResponse(ctx context.Context, b
 
 // DeleteUnitBlockWithResponse Remove a unit block
 //
-// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off.
+// Puts the block's units back on sale: removed in the PMS first, then here. A block the PMS no longer has is removed here too. Refused with `422 pms_write_unsupported` where the provider cannot remove blocks, and `409 pms_writes_off` when the connection's write policy turns API writes off. Refused with `403 listing_inactive` while the block covers a listing that is inactive in Repull.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -119956,7 +120008,7 @@ func (c *ClientWithResponses) DeleteUnitBlockWithResponse(ctx context.Context, i
 
 // GetUnitBlockWithResponse Get a unit block
 //
-// One block with every unit it covers.
+// One block with every unit it covers. Units on listings that are inactive in Repull are left out; a block only on inactive listings answers `403 listing_inactive`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -124921,6 +124973,13 @@ func ParseGetAirbnbResolutionClientResponse(rsp *http.Response) (*GetAirbnbResol
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
@@ -142718,14 +142777,19 @@ func ParseListVrboTransactionsClientResponse(rsp *http.Response) (*ListVrboTrans
 				AccountName *string `json:"accountName,omitempty"`
 
 				// Amount Signed: what this line adds to its deposit. On a Payout row, the amount deposited.
-				Amount            *float32            `json:"amount,omitempty"`
-				ConfirmationCode  *string             `json:"confirmationCode,omitempty"`
-				Currency          *string             `json:"currency,omitempty"`
-				Date              *openapi_types.Date `json:"date,omitempty"`
-				GuestName         *string             `json:"guestName,omitempty"`
-				IsPayout          *bool               `json:"isPayout,omitempty"`
-				ListingId         *int                `json:"listingId,omitempty"`
-				OnInactiveListing *bool               `json:"onInactiveListing,omitempty"`
+				Amount *float32 `json:"amount,omitempty"`
+
+				// CollapsedLineCount On a `type: "inactive_listings"` line: how many lines it stands for. `null` on every other line.
+				CollapsedLineCount *int                `json:"collapsedLineCount,omitempty"`
+				ConfirmationCode   *string             `json:"confirmationCode,omitempty"`
+				Currency           *string             `json:"currency,omitempty"`
+				Date               *openapi_types.Date `json:"date,omitempty"`
+				GuestName          *string             `json:"guestName,omitempty"`
+				IsPayout           *bool               `json:"isPayout,omitempty"`
+				ListingId          *int                `json:"listingId,omitempty"`
+
+				// OnInactiveListing `true` only on a `type: "inactive_listings"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line.
+				OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
 				Payout            *struct {
 					// BankDestination The bank account, as Vrbo shows it (masked).
 					BankDestination *string             `json:"bankDestination,omitempty"`
@@ -142743,7 +142807,7 @@ func ParseListVrboTransactionsClientResponse(rsp *http.Response) (*ListVrboTrans
 				// TransactionId Stable: the deposit's reference number on a Payout row; `<reference>:<confirmationCode>:<n>` on a line; `upcoming:<confirmationCode>:<n>` on a scheduled payout.
 				TransactionId *string `json:"transactionId,omitempty"`
 
-				// Type `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it).
+				// Type `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it), or `inactive_listings` (its bookings on inactive listings, summed — see `onInactiveListing`).
 				//
 				// Example: Reservation
 				Type              *string   `json:"type,omitempty"`
@@ -146764,6 +146828,13 @@ func ParseDeleteGroupHoldClientResponse(rsp *http.Response) (*DeleteGroupHoldCli
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -146817,6 +146888,13 @@ func ParseGetGroupHoldClientResponse(rsp *http.Response) (*GetGroupHoldClientRes
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
@@ -153208,6 +153286,13 @@ func ParseGetTransactionStatementClientResponse(rsp *http.Response) (*GetTransac
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -153368,6 +153453,13 @@ func ParseDeleteUnitBlockClientResponse(rsp *http.Response) (*DeleteUnitBlockCli
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -153421,6 +153513,13 @@ func ParseGetUnitBlockClientResponse(rsp *http.Response) (*GetUnitBlockClientRes
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
