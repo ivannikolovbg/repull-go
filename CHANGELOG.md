@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.75 — 2026-12-06
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.74 — 2026-12-05
 
 - New: transaction rows (Airbnb, Vrbo and `/v1/transactions`) carry `collapsedLineCount` — on a `type: "inactive_listings"` row, how many lines on listings that are not billed it stands for.
