@@ -14995,7 +14995,7 @@ type AirbnbConnection struct {
 	//
 	// - `sync_all` — Repull manages content, rates and availability.
 	// - `sync_rates_and_availability` — Repull manages rates and availability; listing content is managed by the host on Airbnb.
-	// - `none` — the listing is **not** connected to Repull on Airbnb's side. Every write to it is refused with `403 listing_not_api_connected`; reconnecting the Airbnb account does not change this, the host must switch the listing on in Airbnb.
+	// - `none` — the listing is **not** connected to Repull on Airbnb's side. Every write to it is refused with `403 listing_not_api_connected`; Repull switches it on through Airbnb's API (there is no setting for it in Airbnb): reconnect the account with Full access, or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}` for one listing.
 	//
 	// `null` when the listing has not synced yet. Not to be confused with `syncEnabled`, which is a Repull-side flag and says nothing about what Airbnb accepts.
 	//
@@ -15013,7 +15013,7 @@ type AirbnbConnection struct {
 //
 // - `sync_all` — Repull manages content, rates and availability.
 // - `sync_rates_and_availability` — Repull manages rates and availability; listing content is managed by the host on Airbnb.
-// - `none` — the listing is **not** connected to Repull on Airbnb's side. Every write to it is refused with `403 listing_not_api_connected`; reconnecting the Airbnb account does not change this, the host must switch the listing on in Airbnb.
+// - `none` — the listing is **not** connected to Repull on Airbnb's side. Every write to it is refused with `403 listing_not_api_connected`; Repull switches it on through Airbnb's API (there is no setting for it in Airbnb): reconnect the account with Full access, or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}` for one listing.
 //
 // `null` when the listing has not synced yet. Not to be confused with `syncEnabled`, which is a Repull-side flag and says nothing about what Airbnb accepts.
 //
@@ -17839,7 +17839,7 @@ type Connection struct {
 	// Scope Apps (`pricelabs`) only. `workspace`: every listing of the workspace, including listings added later. `listings`: only `listingIds`.
 	Scope *ConnectionScope `json:"scope,omitempty"`
 
-	// Status `active` — connected and working. `pending` — still settling. `needs_permissions` — connected but the host must grant more access before it works (see `action`/`fixUrl`). An `active` connection can also carry an `action` (e.g. a Smoobu legacy API key that must be replaced with a key + secret before October 31, 2026). `error` — the last operation failed. `disconnected` — revoked or superseded.
+	// Status `active` — connected and working. `pending` — still settling. `needs_permissions` — connected but the host must grant more access before it works (see `action`/`fixUrl`). An `active` connection can also carry an `action` (e.g. a Smoobu legacy API key that must be replaced with a key + secret before October 31, 2026). `error` — the last operation failed. `disconnected` — revoked or superseded, or a Booking.com connection Booking.com stopped for every hotel (it syncs nothing until the hotel is reconnected).
 	//
 	// Example: active
 	Status *ConnectionStatus `json:"status,omitempty"`
@@ -17851,7 +17851,7 @@ type Connection struct {
 // ConnectionScope Apps (`pricelabs`) only. `workspace`: every listing of the workspace, including listings added later. `listings`: only `listingIds`.
 type ConnectionScope string
 
-// ConnectionStatus `active` — connected and working. `pending` — still settling. `needs_permissions` — connected but the host must grant more access before it works (see `action`/`fixUrl`). An `active` connection can also carry an `action` (e.g. a Smoobu legacy API key that must be replaced with a key + secret before October 31, 2026). `error` — the last operation failed. `disconnected` — revoked or superseded.
+// ConnectionStatus `active` — connected and working. `pending` — still settling. `needs_permissions` — connected but the host must grant more access before it works (see `action`/`fixUrl`). An `active` connection can also carry an `action` (e.g. a Smoobu legacy API key that must be replaced with a key + secret before October 31, 2026). `error` — the last operation failed. `disconnected` — revoked or superseded, or a Booking.com connection Booking.com stopped for every hotel (it syncs nothing until the hotel is reconnected).
 //
 // Example: active
 type ConnectionStatus string
@@ -18217,6 +18217,11 @@ type Error struct {
 		// Example: 22616426
 		AirbnbListingId *string `json:"airbnb_listing_id,omitempty"`
 
+		// BillingUrl Where to pay for the plan: the payment link set for your account, or the dashboard billing page. Present on `billing_required` (HTTP 402).
+		//
+		// Example: https://repull.dev/dashboard/billing
+		BillingUrl *string `json:"billing_url,omitempty"`
+
 		// Code Stable machine-parseable error identifier. Match on this for retry logic. Codes are namespaced and never change meaning.
 		//
 		// Example: invalid_params
@@ -18347,7 +18352,7 @@ type Error struct {
 		// Example: none
 		SyncCategory *string `json:"sync_category,omitempty"`
 
-		// Tier The plan the request was counted against. Present on quota refusals (`rate_limit_exceeded`, `daily_limit_exceeded`, `credits_exhausted`).
+		// Tier The plan the request was counted against. Present on quota refusals (`rate_limit_exceeded`, `daily_limit_exceeded`, `credits_exhausted`) and on `billing_required`.
 		//
 		// Example: free
 		Tier *string `json:"tier,omitempty"`
@@ -26303,6 +26308,9 @@ type AirbnbWriteRejected = Error
 
 // BadRequest Standardized error envelope. Returned by EVERY 4xx/5xx response on this API. Required fields (`code`, `message`, `fix`, `docs_url`, `request_id`) are designed for LLM-driven self-recovery — an AI agent should be able to fix the underlying problem and retry without escalating to a human. Lead with `fix` and `docs_url` in your tooling; demote `support` (rare) to a last resort.
 type BadRequest = Error
+
+// BillingRequired Standardized error envelope. Returned by EVERY 4xx/5xx response on this API. Required fields (`code`, `message`, `fix`, `docs_url`, `request_id`) are designed for LLM-driven self-recovery — an AI agent should be able to fix the underlying problem and retry without escalating to a human. Lead with `fix` and `docs_url` in your tooling; demote `support` (rare) to a last resort.
+type BillingRequired = Error
 
 // BookingRateLimited Standardized error envelope. Returned by EVERY 4xx/5xx response on this API. Required fields (`code`, `message`, `fix`, `docs_url`, `request_id`) are designed for LLM-driven self-recovery — an AI agent should be able to fix the underlying problem and retry without escalating to a human. Lead with `fix` and `docs_url` in your tooling; demote `support` (rare) to a last resort.
 type BookingRateLimited = Error
