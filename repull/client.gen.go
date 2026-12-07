@@ -1513,7 +1513,7 @@ type ClientInterface interface {
 
 	// ListAirbnbResolutions List Airbnb Resolution Center cases
 	//
-	// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
+	// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them. A case tied to no listing in the workspace is listed only when its Airbnb account has an active listing.
 	//
 	// Corresponds with GET /v1/channels/airbnb/resolutions (the `ListAirbnbResolutions` operationId).
 	ListAirbnbResolutions(ctx context.Context, params *ListAirbnbResolutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1538,7 +1538,7 @@ type ClientInterface interface {
 
 	// GetAirbnbResolution Get an Airbnb Resolution Center case
 	//
-	// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
+	// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull, and `404` for a case tied to no listing in the workspace when its Airbnb account has no active listing.
 	//
 	// Corresponds with GET /v1/channels/airbnb/resolutions/{id} (the `GetAirbnbResolution` operationId).
 	GetAirbnbResolution(ctx context.Context, id string, params *GetAirbnbResolutionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1657,7 +1657,7 @@ type ClientInterface interface {
 	//
 	// **Pure DB read** — never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.
 	//
-	// Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing — so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
+	// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its lines are left out, paid or not; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A line tied to no listing (an account-level adjustment) is served only when its account has an active listing; a line on an Airbnb listing not in Repull at all is served. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
 	//
 	// **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 	//
@@ -2331,7 +2331,7 @@ type ClientInterface interface {
 
 	// ListBookingTransactions List Booking.com transactions (settlement ledger)
 	//
-	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
+	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 	//
 	// Corresponds with GET /v1/channels/booking/transactions (the `ListBookingTransactions` operationId).
 	ListBookingTransactions(ctx context.Context, params *ListBookingTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4929,7 +4929,7 @@ type ClientInterface interface {
 	//
 	// **From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old — or never filled — answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.
 	//
-	// Lines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing — so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
+	// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its bookings and scheduled payouts are left out; a deposit that paid only such bookings is left out; a deposit that also paid active listings shows only those bookings, and its `amount` / `payout.paidOutAmount` are their sum, not the bank deposit. A line on no listing is served only when its Vrbo account has an active listing. Activate the listings to see their lines. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 	//
 	// Corresponds with GET /v1/channels/vrbo/transactions (the `ListVrboTransactions` operationId).
 	ListVrboTransactions(ctx context.Context, params *ListVrboTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -5945,19 +5945,19 @@ type ClientInterface interface {
 
 	// StartConnectionImportWithBody Start or resume an import of a connection
 	//
-	// Start an import of a connected account now. Airbnb takes two scopes:
+	// Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:
 	//
-	// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
+	// **`full`** — the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 	//
-	// **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.
+	// **`listings`** — picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.
 	//
 	// With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.
 	//
-	// New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.
+	// New listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.
 	//
-	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
+	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).
 	//
-	// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	// Airbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
 	//
 	// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
 	//
@@ -5966,7 +5966,7 @@ type ClientInterface interface {
 	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
 	//
-	// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -5975,19 +5975,19 @@ type ClientInterface interface {
 
 	// StartConnectionImport Start or resume an import of a connection
 	//
-	// Start an import of a connected account now. Airbnb takes two scopes:
+	// Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:
 	//
-	// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
+	// **`full`** — the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 	//
-	// **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.
+	// **`listings`** — picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.
 	//
 	// With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.
 	//
-	// New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.
+	// New listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.
 	//
-	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
+	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).
 	//
-	// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	// Airbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
 	//
 	// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
 	//
@@ -5996,7 +5996,7 @@ type ClientInterface interface {
 	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
 	//
-	// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8377,14 +8377,14 @@ type ClientInterface interface {
 
 	// ListTransactions List transactions & payments (unified ledger)
 	//
-	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
+	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 	//
 	// Corresponds with GET /v1/transactions (the `ListTransactions` operationId).
 	ListTransactions(ctx context.Context, params *ListTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTransactionStatement Download the original payout statement
 	//
-	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.
+	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
 	//
 	// Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 	GetTransactionStatement(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -11061,7 +11061,7 @@ func (c *Client) AirbnbReservationAction(ctx context.Context, code string, param
 
 // ListAirbnbResolutions List Airbnb Resolution Center cases
 //
-// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
+// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them. A case tied to no listing in the workspace is listed only when its Airbnb account has an active listing.
 //
 // Corresponds with GET /v1/channels/airbnb/resolutions (the `ListAirbnbResolutions` operationId).
 func (c *Client) ListAirbnbResolutions(ctx context.Context, params *ListAirbnbResolutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11116,7 +11116,7 @@ func (c *Client) RefreshAirbnbResolutions(ctx context.Context, params *RefreshAi
 
 // GetAirbnbResolution Get an Airbnb Resolution Center case
 //
-// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
+// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull, and `404` for a case tied to no listing in the workspace when its Airbnb account has no active listing.
 //
 // Corresponds with GET /v1/channels/airbnb/resolutions/{id} (the `GetAirbnbResolution` operationId).
 func (c *Client) GetAirbnbResolution(ctx context.Context, id string, params *GetAirbnbResolutionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11306,7 +11306,7 @@ func (c *Client) RespondAirbnbReview(ctx context.Context, id string, body Respon
 //
 // **Pure DB read** — never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.
 //
-// Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing — so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
+// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its lines are left out, paid or not; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A line tied to no listing (an account-level adjustment) is served only when its account has an active listing; a line on an Airbnb listing not in Repull at all is served. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
 //
 // **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 //
@@ -12310,7 +12310,7 @@ func (c *Client) BookingSetup(ctx context.Context, body BookingSetupJSONRequestB
 
 // ListBookingTransactions List Booking.com transactions (settlement ledger)
 //
-// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
+// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 //
 // Corresponds with GET /v1/channels/booking/transactions (the `ListBookingTransactions` operationId).
 func (c *Client) ListBookingTransactions(ctx context.Context, params *ListBookingTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -17324,7 +17324,7 @@ func (c *Client) SubmitVrboGuestReview(ctx context.Context, id string, body Subm
 //
 // **From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old — or never filled — answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.
 //
-// Lines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing — so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
+// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its bookings and scheduled payouts are left out; a deposit that paid only such bookings is left out; a deposit that also paid active listings shows only those bookings, and its `amount` / `payout.paidOutAmount` are their sum, not the bank deposit. A line on no listing is served only when its Vrbo account has an active listing. Activate the listings to see their lines. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 //
 // Corresponds with GET /v1/channels/vrbo/transactions (the `ListVrboTransactions` operationId).
 func (c *Client) ListVrboTransactions(ctx context.Context, params *ListVrboTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -19150,19 +19150,19 @@ func (c *Client) ListConnectionImports(ctx context.Context, id string, params *L
 
 // StartConnectionImportWithBody Start or resume an import of a connection
 //
-// Start an import of a connected account now. Airbnb takes two scopes:
+// Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:
 //
-// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
+// **`full`** — the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 //
-// **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.
+// **`listings`** — picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.
 //
 // With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.
 //
-// New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.
+// New listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.
 //
-// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
+// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).
 //
-// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+// Airbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
 //
 // **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
 //
@@ -19171,7 +19171,7 @@ func (c *Client) ListConnectionImports(ctx context.Context, id string, params *L
 // - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 // - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
 //
-// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes any type of body and a specified content type.
 //
@@ -19190,19 +19190,19 @@ func (c *Client) StartConnectionImportWithBody(ctx context.Context, id string, c
 
 // StartConnectionImport Start or resume an import of a connection
 //
-// Start an import of a connected account now. Airbnb takes two scopes:
+// Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:
 //
-// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
+// **`full`** — the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 //
-// **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.
+// **`listings`** — picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.
 //
 // With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.
 //
-// New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.
+// New listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.
 //
-// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
+// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).
 //
-// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+// Airbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
 //
 // **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
 //
@@ -19211,7 +19211,7 @@ func (c *Client) StartConnectionImportWithBody(ctx context.Context, id string, c
 // - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 // - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
 //
-// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -23206,7 +23206,7 @@ func (c *Client) UpdateCustomSchema(ctx context.Context, id openapi_types.UUID, 
 
 // ListTransactions List transactions & payments (unified ledger)
 //
-// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
+// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 //
 // Corresponds with GET /v1/transactions (the `ListTransactions` operationId).
 func (c *Client) ListTransactions(ctx context.Context, params *ListTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23223,7 +23223,7 @@ func (c *Client) ListTransactions(ctx context.Context, params *ListTransactionsP
 
 // GetTransactionStatement Download the original payout statement
 //
-// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.
+// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
 //
 // Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 func (c *Client) GetTransactionStatement(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -51972,7 +51972,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListAirbnbResolutionsWithResponse List Airbnb Resolution Center cases
 	//
-	// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
+	// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them. A case tied to no listing in the workspace is listed only when its Airbnb account has an active listing.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -51999,7 +51999,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbResolutionWithResponse Get an Airbnb Resolution Center case
 	//
-	// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
+	// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull, and `404` for a case tied to no listing in the workspace when its Airbnb account has no active listing.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -52124,7 +52124,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Pure DB read** — never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.
 	//
-	// Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing — so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
+	// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its lines are left out, paid or not; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A line tied to no listing (an account-level adjustment) is served only when its account has an active listing; a line on an Airbnb listing not in Repull at all is served. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
 	//
 	// **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 	//
@@ -52820,7 +52820,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListBookingTransactionsWithResponse List Booking.com transactions (settlement ledger)
 	//
-	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
+	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -55590,7 +55590,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old — or never filled — answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.
 	//
-	// Lines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing — so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
+	// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its bookings and scheduled payouts are left out; a deposit that paid only such bookings is left out; a deposit that also paid active listings shows only those bookings, and its `amount` / `payout.paidOutAmount` are their sum, not the bank deposit. A line on no listing is served only when its Vrbo account has an active listing. Activate the listings to see their lines. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -56644,19 +56644,19 @@ type ClientWithResponsesInterface interface {
 
 	// StartConnectionImportWithBodyWithResponse Start or resume an import of a connection
 	//
-	// Start an import of a connected account now. Airbnb takes two scopes:
+	// Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:
 	//
-	// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
+	// **`full`** — the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 	//
-	// **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.
+	// **`listings`** — picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.
 	//
 	// With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.
 	//
-	// New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.
+	// New listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.
 	//
-	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
+	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).
 	//
-	// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	// Airbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
 	//
 	// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
 	//
@@ -56665,7 +56665,7 @@ type ClientWithResponsesInterface interface {
 	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
 	//
-	// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -56674,19 +56674,19 @@ type ClientWithResponsesInterface interface {
 
 	// StartConnectionImportWithResponse Start or resume an import of a connection
 	//
-	// Start an import of a connected account now. Airbnb takes two scopes:
+	// Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:
 	//
-	// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
+	// **`full`** — the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 	//
-	// **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.
+	// **`listings`** — picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.
 	//
 	// With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.
 	//
-	// New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.
+	// New listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.
 	//
-	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
+	// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).
 	//
-	// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+	// Airbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
 	//
 	// **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
 	//
@@ -56695,7 +56695,7 @@ type ClientWithResponsesInterface interface {
 	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
 	//
-	// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -59216,7 +59216,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListTransactionsWithResponse List transactions & payments (unified ledger)
 	//
-	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
+	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -59225,7 +59225,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetTransactionStatementWithResponse Download the original payout statement
 	//
-	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.
+	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -91036,7 +91036,8 @@ type ListVrboTransactionsClientResponse struct {
 			// Amount Signed: what this line adds to its deposit. On a Payout row, the amount deposited.
 			Amount *float32 `json:"amount,omitempty"`
 
-			// CollapsedLineCount On a `type: "inactive_listings"` line: how many lines it stands for. `null` on every other line.
+			// CollapsedLineCount Deprecated: always `null`. Lines on inactive listings are no longer summed into one line.
+			// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 			CollapsedLineCount *int                `json:"collapsedLineCount,omitempty"`
 			ConfirmationCode   *string             `json:"confirmationCode,omitempty"`
 			Currency           *string             `json:"currency,omitempty"`
@@ -91045,7 +91046,8 @@ type ListVrboTransactionsClientResponse struct {
 			IsPayout           *bool               `json:"isPayout,omitempty"`
 			ListingId          *int                `json:"listingId,omitempty"`
 
-			// OnInactiveListing `true` only on a `type: "inactive_listings"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line.
+			// OnInactiveListing Deprecated: always `false`. Lines on listings inactive in Repull are never served, so no line is on one.
+			// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 			OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
 			Payout            *struct {
 				// BankDestination The bank account, as Vrbo shows it (masked).
@@ -91105,7 +91107,8 @@ func (r ListVrboTransactionsClientResponse) GetJSON200() *struct {
 		// Amount Signed: what this line adds to its deposit. On a Payout row, the amount deposited.
 		Amount *float32 `json:"amount,omitempty"`
 
-		// CollapsedLineCount On a `type: "inactive_listings"` line: how many lines it stands for. `null` on every other line.
+		// CollapsedLineCount Deprecated: always `null`. Lines on inactive listings are no longer summed into one line.
+		// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 		CollapsedLineCount *int                `json:"collapsedLineCount,omitempty"`
 		ConfirmationCode   *string             `json:"confirmationCode,omitempty"`
 		Currency           *string             `json:"currency,omitempty"`
@@ -91114,7 +91117,8 @@ func (r ListVrboTransactionsClientResponse) GetJSON200() *struct {
 		IsPayout           *bool               `json:"isPayout,omitempty"`
 		ListingId          *int                `json:"listingId,omitempty"`
 
-		// OnInactiveListing `true` only on a `type: "inactive_listings"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line.
+		// OnInactiveListing Deprecated: always `false`. Lines on listings inactive in Repull are never served, so no line is on one.
+		// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 		OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
 		Payout            *struct {
 			// BankDestination The bank account, as Vrbo shows it (masked).
@@ -94806,7 +94810,7 @@ type StartConnectionImportClientResponse struct {
 	// JSON202 the response for an HTTP 202 `application/json` response
 	JSON202 *struct {
 		Data *struct {
-			// Connection The connection handle, e.g. `airbnb:1234567`.
+			// Connection The connection handle, e.g. `airbnb:1234567` or `hostaway:27434`.
 			Connection string `json:"connection"`
 
 			// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
@@ -94815,7 +94819,7 @@ type StartConnectionImportClientResponse struct {
 			// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
 			QueuedAt *time.Time `json:"queuedAt"`
 
-			// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+			// ReplacedImportId Airbnb and PMS `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one (PMS `listings` too). Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
 			ReplacedImportId *string                                           `json:"replacedImportId"`
 			Scope            StartConnectionImport202JSONResponseBodyDataScope `json:"scope"`
 
@@ -94861,7 +94865,7 @@ func (r StartConnectionImportClientResponse) GetJSON200() *struct {
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
 func (r StartConnectionImportClientResponse) GetJSON202() *struct {
 	Data *struct {
-		// Connection The connection handle, e.g. `airbnb:1234567`.
+		// Connection The connection handle, e.g. `airbnb:1234567` or `hostaway:27434`.
 		Connection string `json:"connection"`
 
 		// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
@@ -94870,7 +94874,7 @@ func (r StartConnectionImportClientResponse) GetJSON202() *struct {
 		// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
 		QueuedAt *time.Time `json:"queuedAt"`
 
-		// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+		// ReplacedImportId Airbnb and PMS `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one (PMS `listings` too). Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
 		ReplacedImportId *string                                           `json:"replacedImportId"`
 		Scope            StartConnectionImport202JSONResponseBodyDataScope `json:"scope"`
 
@@ -109508,7 +109512,7 @@ func (c *ClientWithResponses) AirbnbReservationActionWithResponse(ctx context.Co
 
 // ListAirbnbResolutionsWithResponse List Airbnb Resolution Center cases
 //
-// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them.
+// The host's Airbnb Resolution Center cases (AirCover / damage, extra-guest, refund and change requests), open and closed. Served from the database; `POST` this path to refresh from Airbnb. READ-ONLY upstream — Airbnb's Resolutions API is read-only; a claim is created, evidence added and status changed only in Airbnb's Resolution Center UI, not via API. Use this for visibility and action tracking (`suggestedActionText`). The money a resolution moved is in the transactions ledger as `Resolution Payout` / `Resolution Adjustment` rows sharing the same reference — join on `resolutionId`. Cursor-paginated, newest first. Cases whose stay is on a listing that is inactive in Repull are left out (they name the stay, the guest and the listing); activate the listing to see them. A case tied to no listing in the workspace is listed only when its Airbnb account has an active listing.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -109553,7 +109557,7 @@ func (c *ClientWithResponses) RefreshAirbnbResolutionsWithResponse(ctx context.C
 
 // GetAirbnbResolutionWithResponse Get an Airbnb Resolution Center case
 //
-// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull.
+// One Airbnb Resolution Center case. `{id}` is the Airbnb resolution id (the `resolutionId` from the list, also a transaction's `reference`). Read-only (see the list endpoint). The amounts moved are in the transactions ledger — join `resolutionId` to a transaction's `reference`. 404 when it isn't in this workspace (POST the list endpoint to refresh first). Returns `403 listing_inactive` when the case's stay is on a listing that is inactive in Repull, and `404` for a case tied to no listing in the workspace when its Airbnb account has no active listing.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -109723,7 +109727,7 @@ func (c *ClientWithResponses) RespondAirbnbReviewWithResponse(ctx context.Contex
 //
 // **Pure DB read** — never calls Airbnb. Refresh with `POST` on this path. `dataFreshness` reports when each account's ledger was last refreshed.
 //
-// Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, guest or listing — so the payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
+// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its lines are left out, paid or not; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A line tied to no listing (an account-level adjustment) is served only when its account has an active listing; a line on an Airbnb listing not in Repull at all is served. Activate the listings to see each line. Lines Repull cannot match to a reservation keep `reservationId: null`.
 //
 // **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 //
@@ -110617,7 +110621,7 @@ func (c *ClientWithResponses) BookingSetupWithResponse(ctx context.Context, body
 
 // ListBookingTransactionsWithResponse List Booking.com transactions (settlement ledger)
 //
-// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
+// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -114838,7 +114842,7 @@ func (c *ClientWithResponses) SubmitVrboGuestReviewWithResponse(ctx context.Cont
 //
 // **From Repull's copy.** The ledger is read from the Vrbo account (the last 12 months of deposits, and the payouts scheduled for the next 6) and kept: a read answers from it at once. A copy over a day old — or never filled — answers and is refreshed in the background (`dataFreshness.reason`: `refreshing` / `never_synced`); `POST` refreshes it now.
 //
-// Lines on listings that are inactive in Repull (not billed) are not served: a deposit's bookings on them collapse into ONE `type: "inactive_listings"` line with their count (`collapsedLineCount`) and summed `amount`, and no booking, guest or listing — so the deposit keeps its `paidOutAmount` and its lines still sum to it. Scheduled payouts on inactive listings are left out. Activate the listings to see each line. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
+// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its bookings and scheduled payouts are left out; a deposit that paid only such bookings is left out; a deposit that also paid active listings shows only those bookings, and its `amount` / `payout.paidOutAmount` are their sum, not the bank deposit. A line on no listing is served only when its Vrbo account has an active listing. Activate the listings to see their lines. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -116378,19 +116382,19 @@ func (c *ClientWithResponses) ListConnectionImportsWithResponse(ctx context.Cont
 
 // StartConnectionImportWithBodyWithResponse Start or resume an import of a connection
 //
-// Start an import of a connected account now. Airbnb takes two scopes:
+// Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:
 //
-// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
+// **`full`** — the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 //
-// **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.
+// **`listings`** — picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.
 //
 // With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.
 //
-// New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.
+// New listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.
 //
-// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
+// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).
 //
-// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+// Airbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
 //
 // **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
 //
@@ -116399,7 +116403,7 @@ func (c *ClientWithResponses) ListConnectionImportsWithResponse(ctx context.Cont
 // - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 // - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
 //
-// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -116414,19 +116418,19 @@ func (c *ClientWithResponses) StartConnectionImportWithBodyWithResponse(ctx cont
 
 // StartConnectionImportWithResponse Start or resume an import of a connection
 //
-// Start an import of a connected account now. Airbnb takes two scopes:
+// Start an import of a connected account now. Airbnb and PMS connections (Hostaway, Guesty, Smoobu, Tokeet, Cloudbeds, Mews, Lodgify, OwnerRez, Hospitable and the other PMSs Repull connects) take two scopes:
 //
-// **`full`** — the import that runs when an account is first connected, again: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
+// **`full`** — the import that runs when an account is first connected, again. Airbnb: listings with their calendars (pricing and availability), reservations, then payouts, reviews and conversations. PMS: listings, reservations and calendars. For an account that has never fully imported, e.g. a first import that never started or stalled. Returns `409 conflict` once the account has been fully imported (everything keeps syncing on its own after that).
 //
-// **`listings`** — picks up listings you've added on Airbnb since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On a full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb account, and when the host reconnects.
+// **`listings`** — picks up listings you've added on Airbnb or in your PMS since you connected. Re-reads the connected account's listings now: a new property comes in as a new listing, together with its calendar (pricing and availability), and existing listings are refreshed. On an Airbnb full-access connection Repull is the source of your calendars, so the calendars of listings already in Repull are not re-read from Airbnb; on read-only and messaging connections they are. On a PMS connection, when new properties come in, their reservations are imported too. Nothing else is re-imported. The same import runs on its own once a day for every connected Airbnb and PMS account (on a PMS, new properties only), and when an Airbnb host reconnects. A booking on a PMS property Repull has not imported yet also brings that property in at once.
 //
 // With no body, Repull chooses: `full` for an account that has never fully imported, `listings` otherwise.
 //
-// New listings obey your plan's active-listing limit: past it, and when the property is unlisted on Airbnb, they arrive inactive. Existing listings keep their status.
+// New listings obey your plan's active-listing limit: past it they arrive inactive (not billed) and you can activate them with `PATCH /v1/listings/{id}`; on Airbnb an unlisted property also arrives inactive. Existing listings keep their status.
 //
-// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A `full` request also replaces such an import itself (`replacedImportId`).
+// Every scope runs in the background (`202`) and is recorded like any other import: follow it on `GET /v1/connections/{id}/imports` (`importId`, when returned, is its id there) or wait for `account.import.completed`. An import no worker picks up within 10 minutes ends `failed` with reason `did_not_start` (and `account.import.failed`); call this again. A new request also replaces such an import itself (`replacedImportId`).
 //
-// Airbnb: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
+// Airbnb and PMS: returns `409 conflict` while an import of the account is already running, and `409 connection_reauth_required` when the account is disconnected.
 //
 // **Booking.com Extranet, Vrbo and Expedia: resume an import.** For a `booking_extranet`, `vrbo` or `expedia` connection this resumes the account's unfinished import, or starts one when none has run. The host does not sign in again and no new invite is needed. It is idempotent, so it is safe to call from a button or a retry loop:
 //
@@ -116435,7 +116439,7 @@ func (c *ClientWithResponses) StartConnectionImportWithBodyWithResponse(ctx cont
 // - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 // - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`.
 //
-// `scope` is always `full` for these channels (`listings` is Airbnb-only). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -119926,7 +119930,7 @@ func (c *ClientWithResponses) UpdateCustomSchemaWithResponse(ctx context.Context
 
 // ListTransactionsWithResponse List transactions & payments (unified ledger)
 //
-// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Rows on listings that are inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `type: "inactive_listings"` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation or listing — so a payout's rows still sum to it; rows on inactive listings that belong to no payout are left out. A payout statement that lists an inactive listing's booking is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see each row.
+// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -119941,7 +119945,7 @@ func (c *ClientWithResponses) ListTransactionsWithResponse(ctx context.Context, 
 
 // GetTransactionStatementWithResponse Download the original payout statement
 //
-// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). Returns `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when the payout paid a booking on a listing that is inactive in Repull: a statement is the channel's original document and cannot be redacted, so it is served only when every listing it covers is active. The ledger shows that payout with its lines on inactive listings summed into one line.
+// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -142821,7 +142825,8 @@ func ParseListVrboTransactionsClientResponse(rsp *http.Response) (*ListVrboTrans
 				// Amount Signed: what this line adds to its deposit. On a Payout row, the amount deposited.
 				Amount *float32 `json:"amount,omitempty"`
 
-				// CollapsedLineCount On a `type: "inactive_listings"` line: how many lines it stands for. `null` on every other line.
+				// CollapsedLineCount Deprecated: always `null`. Lines on inactive listings are no longer summed into one line.
+				// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 				CollapsedLineCount *int                `json:"collapsedLineCount,omitempty"`
 				ConfirmationCode   *string             `json:"confirmationCode,omitempty"`
 				Currency           *string             `json:"currency,omitempty"`
@@ -142830,7 +142835,8 @@ func ParseListVrboTransactionsClientResponse(rsp *http.Response) (*ListVrboTrans
 				IsPayout           *bool               `json:"isPayout,omitempty"`
 				ListingId          *int                `json:"listingId,omitempty"`
 
-				// OnInactiveListing `true` only on a `type: "inactive_listings"` line: the one line that stands for a deposit's bookings on listings inactive in Repull (count in `collapsedLineCount`, amounts summed, no booking, guest or listing). `false` on every other line.
+				// OnInactiveListing Deprecated: always `false`. Lines on listings inactive in Repull are never served, so no line is on one.
+				// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 				OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
 				Payout            *struct {
 					// BankDestination The bank account, as Vrbo shows it (masked).
@@ -145416,7 +145422,7 @@ func ParseStartConnectionImportClientResponse(rsp *http.Response) (*StartConnect
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
 		var dest struct {
 			Data *struct {
-				// Connection The connection handle, e.g. `airbnb:1234567`.
+				// Connection The connection handle, e.g. `airbnb:1234567` or `hostaway:27434`.
 				Connection string `json:"connection"`
 
 				// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
@@ -145425,7 +145431,7 @@ func ParseStartConnectionImportClientResponse(rsp *http.Response) (*StartConnect
 				// QueuedAt When the import was queued (`running`: when the running import started). `null` for `up_to_date`.
 				QueuedAt *time.Time `json:"queuedAt"`
 
-				// ReplacedImportId Airbnb `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one. Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
+				// ReplacedImportId Airbnb and PMS `full`: an earlier import of this account that no worker had picked up, closed as `failed` (`did_not_start`) and replaced by this one (PMS `listings` too). Booking.com Extranet and Vrbo: the earlier import that stopped (partial, failed or stalled) and that this one takes over from.
 				ReplacedImportId *string                                           `json:"replacedImportId"`
 				Scope            StartConnectionImport202JSONResponseBodyDataScope `json:"scope"`
 

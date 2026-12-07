@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.76 — 2026-12-07
+
+- Regenerated from the live spec: `StartConnectionImport` (`POST /v1/connections/{id}/imports`) now documents PMS connections (Hostaway, Guesty, Smoobu and the rest): the `full` and `listings` scopes, PMS connection handles for `id`, and `ReplacedImportId` for PMS imports. Doc comments only; no signature changes.
+
 ## 0.2.75 — 2026-12-06
 
 - Regenerated from the live spec (automated spec refresh).
