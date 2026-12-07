@@ -15817,7 +15817,7 @@ type AirbnbThreadListResponse struct {
 	Pagination *Pagination `json:"pagination,omitempty"`
 }
 
-// AirbnbTransaction One line of the Airbnb settlement ledger: a Payout row (`isPayout: true`) or a line it paid. Money is in the payout currency; `amount` is signed (negative = taken back, e.g. an adjustment offset against this payout). A payout's lines sum to its `payout.paidOutAmount`.
+// AirbnbTransaction One line of the Airbnb settlement ledger: a Payout row (`isPayout: true`) or a line it paid. Money is in the payout currency; `amount` is signed (negative = taken back, e.g. an adjustment offset against this payout). A payout's lines sum to its `payout.paidOutAmount`. Nothing about a listing inactive in Repull is served: its lines are left out, a payout that paid only such lines is left out, and a payout that also paid active listings carries the sum of its active lines as its `amount` / `paidOutAmount`.
 type AirbnbTransaction struct {
 	// AccountId The connected Airbnb account (host id, as a string — they exceed 2^53).
 	//
@@ -15832,7 +15832,8 @@ type AirbnbTransaction struct {
 	// Example: 40.6
 	Amount *float32 `json:"amount,omitempty"`
 
-	// CollapsedLineCount On a `type: "inactive_listings"` line: how many lines on inactive listings it stands for. `null` on every other line.
+	// CollapsedLineCount Deprecated: always `null`. Lines on inactive listings are no longer summed into one line.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CollapsedLineCount *int `json:"collapsedLineCount,omitempty"`
 
 	// ConfirmationCode Example: HMRQ8FC4YN
@@ -15872,13 +15873,14 @@ type AirbnbTransaction struct {
 	ListingName *string `json:"listingName,omitempty"`
 	Nights      *int    `json:"nights,omitempty"`
 
-	// OnInactiveListing `true` only on a `type: "inactive_listings"` line. Lines on listings that are inactive in Repull (not billed) are not served: each payout's lines on them collapse into ONE `inactive_listings` line carrying their count (`collapsedLineCount`) and summed `amount`, with no confirmation code, reservation, guest or listing. The payout keeps its `paidOutAmount` and its lines still sum to it. Unpaid lines on inactive listings are left out. Activate the listings to see each line. `false` on every other line.
+	// OnInactiveListing Deprecated: always `false`. Lines on listings inactive in Repull (not billed) are never served, so no line is on one. Activate the listings to see their lines.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	OnInactiveListing bool `json:"onInactiveListing"`
 	Payout            struct {
 		// LineIndex Position within the payout, from 1. `null` on the Payout row and on unpaid lines.
 		LineIndex *int `json:"lineIndex"`
 
-		// PaidOutAmount On the Payout row only: the amount paid out. Its lines sum to it.
+		// PaidOutAmount On the Payout row only: the amount paid out. Its lines sum to it. When the payout also paid lines on listings inactive in Repull (not served), the sum of the lines served, not the bank transfer.
 		PaidOutAmount *float32            `json:"paidOutAmount"`
 		PayoutDate    *openapi_types.Date `json:"payoutDate"`
 
@@ -15909,7 +15911,7 @@ type AirbnbTransaction struct {
 	// Example: M-HQLLNSWKUWK7R:reservation:HMRQ8FC4YN:1
 	TransactionId string `json:"transactionId"`
 
-	// Type Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, … — or `inactive_listings`: the one line that stands for a payout's lines on listings inactive in Repull (see `onInactiveListing`).
+	// Type Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, ….
 	//
 	// Example: Reservation
 	Type string `json:"type"`
@@ -22020,7 +22022,7 @@ type PayoutCompletedPayload struct {
 	// Lines In payout order (`payout.lineIndex`).
 	Lines []AirbnbTransaction `json:"lines"`
 
-	// Payout One line of the Airbnb settlement ledger: a Payout row (`isPayout: true`) or a line it paid. Money is in the payout currency; `amount` is signed (negative = taken back, e.g. an adjustment offset against this payout). A payout's lines sum to its `payout.paidOutAmount`.
+	// Payout One line of the Airbnb settlement ledger: a Payout row (`isPayout: true`) or a line it paid. Money is in the payout currency; `amount` is signed (negative = taken back, e.g. an adjustment offset against this payout). A payout's lines sum to its `payout.paidOutAmount`. Nothing about a listing inactive in Repull is served: its lines are left out, a payout that paid only such lines is left out, and a payout that also paid active listings carries the sum of its active lines as its `amount` / `paidOutAmount`.
 	Payout AirbnbTransaction `json:"payout"`
 }
 
@@ -25743,7 +25745,8 @@ type Transaction struct {
 		VatOnFees *float32 `json:"vatOnFees,omitempty"`
 	} `json:"bookingPaymentsApi,omitempty"`
 
-	// CollapsedLineCount On a `type: "inactive_listings"` row: how many rows on inactive listings it stands for. `null` on every other row.
+	// CollapsedLineCount Deprecated: always `null`. Rows on inactive listings are no longer summed into one row.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CollapsedLineCount *int `json:"collapsedLineCount,omitempty"`
 
 	// ConfirmationCode Example: 5463377687
@@ -25778,7 +25781,8 @@ type Transaction struct {
 	IsPayout  bool `json:"isPayout"`
 	ListingId *int `json:"listingId,omitempty"`
 
-	// OnInactiveListing `true` only on a `type: "inactive_listings"` row. Rows on listings inactive in Repull (not billed) are not served: a payout's rows on them collapse into ONE `inactive_listings` row with their count (`collapsedLineCount`) and summed `amount`, and no confirmation code, reservation, listing or Booking.com breakdown, so a payout's rows still sum to it. Rows on inactive listings that belong to no payout are left out. Activate the listings to see each row.
+	// OnInactiveListing Deprecated: always `false`. Rows on listings inactive in Repull (not billed) are never served, so no row is on one. Activate the listings to see their rows.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
 	Payout            struct {
 		// BankDestination Masked destination bank account the payout was sent to (Booking.com payouts, from the statement PDF). Null on channels/rows without one.
@@ -25786,7 +25790,7 @@ type Transaction struct {
 		// Example: NO***********404
 		BankDestination *string `json:"bankDestination,omitempty"`
 
-		// PaidOutAmount On a payout row: the net paid out to the host.
+		// PaidOutAmount On a payout row: the net paid out to the host. When an Airbnb payout also paid lines on listings inactive in Repull (not served), the sum of the lines served, not the bank transfer.
 		//
 		// Example: 18597.12
 		PaidOutAmount *float32 `json:"paidOutAmount"`
@@ -25802,7 +25806,7 @@ type Transaction struct {
 		// Example: 010747030095
 		StatementId *string `json:"statementId,omitempty"`
 
-		// StatementUnavailableReason Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
+		// StatementUnavailableReason Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement also lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
 		StatementUnavailableReason *TransactionPayoutStatementUnavailableReason `json:"statementUnavailableReason,omitempty"`
 
 		// StatementUrl Repull-hosted download link for the original payout statement PDF (the authoritative settlement record). Add `?format=csv` for the CSV. Served by `GET /v1/transactions/{id}/statement` — no channel session needed. Null when none is stored.
@@ -25826,7 +25830,7 @@ type Transaction struct {
 	// Example: booking_payout_5463377687_bank_transfer
 	TransactionId *string `json:"transactionId"`
 
-	// Type Transaction type: `Payout`, `Reservation`, `Refund`, … — or `inactive_listings`: the one row that stands for a payout's rows on listings inactive in Repull (see `onInactiveListing`).
+	// Type Transaction type: `Payout`, `Reservation`, `Refund`, ….
 	//
 	// Example: Payout
 	Type *string `json:"type,omitempty"`
@@ -25838,7 +25842,7 @@ type TransactionBookingPaymentsApiChargesCategory string
 // TransactionBookingPaymentsApiSource defines model for Transaction.BookingPaymentsApi.Source.
 type TransactionBookingPaymentsApiSource string
 
-// TransactionPayoutStatementUnavailableReason Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
+// TransactionPayoutStatementUnavailableReason Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement also lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
 type TransactionPayoutStatementUnavailableReason string
 
 // UnitBlock Units out of sale for a date range, in one property.
@@ -31846,7 +31850,7 @@ type ListConnectionImportsParams struct {
 
 // StartConnectionImportJSONBody defines parameters for StartConnectionImport.
 type StartConnectionImportJSONBody struct {
-	// Scope What to import. `full` = the first-connect import again (listings, calendars, reservations, payouts, reviews, conversations), for an account that has never fully imported. `listings` = the account's listings with their calendars. Omit to let Repull choose: `full` for an account that has never fully imported, else `listings`.
+	// Scope What to import. `full` = the first-connect import again (Airbnb: listings, calendars, reservations, payouts, reviews, conversations; PMS: listings, reservations, calendars), for an account that has never fully imported. `listings` = the account's listings with their calendars. Omit to let Repull choose: `full` for an account that has never fully imported, else `listings`.
 	Scope *StartConnectionImportJSONBodyScope `json:"scope,omitempty"`
 }
 
