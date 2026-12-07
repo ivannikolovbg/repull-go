@@ -1153,6 +1153,39 @@ func (e BookingConnectRoomsResponseStatus) Valid() bool {
 	}
 }
 
+// Defines values for BookingContentFacilityState.
+const (
+	MISSING BookingContentFacilityState = "MISSING"
+	PRESENT BookingContentFacilityState = "PRESENT"
+)
+
+// Valid indicates whether the value is a known member of the BookingContentFacilityState enum.
+func (e BookingContentFacilityState) Valid() bool {
+	switch e {
+	case MISSING:
+		return true
+	case PRESENT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingContentResponseSource.
+const (
+	BookingContentResponseSourceExtranet BookingContentResponseSource = "extranet"
+)
+
+// Valid indicates whether the value is a known member of the BookingContentResponseSource enum.
+func (e BookingContentResponseSource) Valid() bool {
+	switch e {
+	case BookingContentResponseSourceExtranet:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BookingDerivedPricingWriteResponseApplied.
 const (
 	BookingDerivedPricingWriteResponseAppliedMismatch   BookingDerivedPricingWriteResponseApplied = "mismatch"
@@ -1638,14 +1671,17 @@ func (e BookingRestrictionWriteResponseApplied) Valid() bool {
 
 // Defines values for BookingRoomsRatesResponseSource.
 const (
-	BookingRoomsRatesResponseSourceBooking BookingRoomsRatesResponseSource = "booking"
-	BookingRoomsRatesResponseSourceMirror  BookingRoomsRatesResponseSource = "mirror"
+	BookingRoomsRatesResponseSourceBooking  BookingRoomsRatesResponseSource = "booking"
+	BookingRoomsRatesResponseSourceExtranet BookingRoomsRatesResponseSource = "extranet"
+	BookingRoomsRatesResponseSourceMirror   BookingRoomsRatesResponseSource = "mirror"
 )
 
 // Valid indicates whether the value is a known member of the BookingRoomsRatesResponseSource enum.
 func (e BookingRoomsRatesResponseSource) Valid() bool {
 	switch e {
 	case BookingRoomsRatesResponseSourceBooking:
+		return true
+	case BookingRoomsRatesResponseSourceExtranet:
 		return true
 	case BookingRoomsRatesResponseSourceMirror:
 		return true
@@ -15645,7 +15681,10 @@ type AirbnbReservationDetail struct {
 	Currency     *string                 `json:"currency"`
 	CustomFields *map[string]interface{} `json:"customFields,omitempty"`
 	CustomerId   *string                 `json:"customerId,omitempty"`
-	GuestCount   *int                    `json:"guestCount"`
+
+	// FreeCancellationUntil The last moment the guest can cancel free of charge; null when not stated. Same value as `financials.freeCancellationUntil` on `GET /v1/reservations/{id}`.
+	FreeCancellationUntil *time.Time `json:"freeCancellationUntil,omitempty"`
+	GuestCount            *int       `json:"guestCount"`
 
 	// GuestDetails Guest counts: `numberOfGuests`, `numberOfAdults`, `numberOfChildren`, `numberOfInfants`, `numberOfPets`.
 	GuestDetails *map[string]interface{} `json:"guestDetails,omitempty"`
@@ -15678,6 +15717,12 @@ type AirbnbReservationDetail struct {
 
 	// PriceBreakdown Nightly rates, fees, taxes, discounts, `hostPayout`.
 	PriceBreakdown *map[string]interface{} `json:"priceBreakdown,omitempty"`
+
+	// RatePlanId The channel rate plan id the booking was sold on; null when not stated. Same as `financials.ratePlan.id` on `GET /v1/reservations/{id}`.
+	RatePlanId *string `json:"ratePlanId,omitempty"`
+
+	// RatePlanName The rate plan's name; null when not stated. Same as `financials.ratePlan.name` on `GET /v1/reservations/{id}`.
+	RatePlanName *string `json:"ratePlanName,omitempty"`
 
 	// ReservationId The unified reservation id: `GET /v1/reservations/{id}`.
 	//
@@ -16312,6 +16357,166 @@ type BookingConnectRoomsResponseMissingCapabilities string
 
 // BookingConnectRoomsResponseStatus `importing` — listings_booking row exists but rooms not yet imported. `ready` — rooms imported, awaiting mapping. `completed` — session already finished.
 type BookingConnectRoomsResponseStatus string
+
+// BookingContentFacility One Booking.com facility. `facilityId` is Booking.com's own facility id (the same ids `POST /v1/channels/booking/content` with `type: "facilities"` takes). With `room_id`, items carry `roomFacilityId` instead of `facilityId`.
+type BookingContentFacility struct {
+	// Category Booking.com facility group, e.g. `Safety & security`. Extranet-connected properties only.
+	Category *string `json:"category,omitempty"`
+
+	// FacilityId Booking.com facility id, e.g. `109` (Air conditioning). Property facilities only.
+	FacilityId *string `json:"facilityId,omitempty"`
+
+	// Instances Booking.com's per-instance details, when it sends them. Official connection only.
+	Instances *[]map[string]interface{} `json:"instances,omitempty"`
+
+	// Name English name, as Booking.com shows it. Extranet-connected properties only.
+	Name *string `json:"name,omitempty"`
+
+	// RoomFacilityId Booking.com room facility id. Room facilities only (`room_id` sent).
+	RoomFacilityId *string `json:"roomFacilityId,omitempty"`
+
+	// State `PRESENT` when the property has it. Extranet-connected properties list only facilities that are present.
+	State *BookingContentFacilityState `json:"state,omitempty"`
+}
+
+// BookingContentFacilityState `PRESENT` when the property has it. Extranet-connected properties list only facilities that are present.
+type BookingContentFacilityState string
+
+// BookingContentPolicy One cancellation and prepayment policy of a Booking.com property.
+type BookingContentPolicy struct {
+	// Description The cancellation terms, in Booking.com's words.
+	Description *string `json:"description,omitempty"`
+
+	// Id Booking.com policy id — the `policyId` on `GET /v1/channels/booking/properties/{id}/rooms` rates. Null for an Extranet policy that no rate plan uses.
+	Id *string `json:"id,omitempty"`
+
+	// IsDefault The property's general (default) policy.
+	IsDefault *bool `json:"isDefault,omitempty"`
+
+	// Name Policy name, e.g. `Flexible - 7 days`. Extranet-connected properties only.
+	Name *string `json:"name,omitempty"`
+
+	// NonRefundable Extranet-connected properties only.
+	NonRefundable *bool `json:"nonRefundable,omitempty"`
+
+	// PolicyCode Booking.com cancellation-policy code (152 = free cancellation at any time, 1 = non-refundable, …). Null for Extranet-connected properties, where Booking.com shows the policy's terms instead of its code.
+	PolicyCode *int `json:"policyCode,omitempty"`
+
+	// PrepaymentDescription When and how much the guest prepays, in Booking.com's words. Extranet-connected properties only.
+	PrepaymentDescription *string `json:"prepaymentDescription,omitempty"`
+
+	// PrepaymentRequired Whether the guest pays in advance.
+	PrepaymentRequired *bool `json:"prepaymentRequired,omitempty"`
+
+	// RatePlans The rate plans that use this policy. Extranet-connected properties only.
+	RatePlans *[]struct {
+		Name *string `json:"name,omitempty"`
+
+		// RateId Booking.com rate plan id.
+		RateId *string `json:"rateId,omitempty"`
+
+		// RoomIds Booking.com room ids the rate plan is sold on.
+		RoomIds *[]string `json:"roomIds,omitempty"`
+	} `json:"ratePlans,omitempty"`
+}
+
+// BookingContentResponse `GET /v1/channels/booking/content`. The content sits under a key named for `type`. For a property connected through the Booking.com Extranet login, `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: "extranet"` and `readAt`; other types answer `422 not_available_on_extranet`.
+type BookingContentResponse struct {
+	// Contacts `type=contacts`.
+	Contacts *[]map[string]interface{} `json:"contacts,omitempty"`
+
+	// Description `type=description`.
+	Description *map[string]interface{} `json:"description,omitempty"`
+
+	// Facilities `type=facilities`.
+	Facilities *[]BookingContentFacility `json:"facilities,omitempty"`
+
+	// Photos `type=photos`.
+	Photos *[]map[string]interface{} `json:"photos,omitempty"`
+
+	// Policies `type=policies`. Null for an Extranet property whose cancellation policies have not been read yet (its `rules` may already be there).
+	Policies   *[]BookingContentPolicy `json:"policies,omitempty"`
+	PropertyId string                  `json:"propertyId"`
+
+	// ReadAt When the data was read off the Extranet. Extranet-connected properties only.
+	ReadAt *time.Time `json:"readAt,omitempty"`
+
+	// RoomId Echoed when `room_id` was sent.
+	RoomId *string `json:"roomId,omitempty"`
+
+	// Rules `type=policies`, Extranet-connected properties only.
+	Rules *BookingContentRules `json:"rules,omitempty"`
+
+	// Settings `type=settings`.
+	Settings *map[string]interface{} `json:"settings,omitempty"`
+
+	// Source Present only for Extranet-connected properties.
+	Source               *BookingContentResponseSource `json:"source,omitempty"`
+	Type                 string                        `json:"type"`
+	AdditionalProperties map[string]interface{}        `json:"-"`
+}
+
+// BookingContentResponseSource Present only for Extranet-connected properties.
+type BookingContentResponseSource string
+
+// BookingContentRules House rules and stay terms as the property's Booking.com policies page states them. Extranet-connected properties only; null until that page has been read.
+type BookingContentRules struct {
+	AcceptedCards *[]string `json:"acceptedCards,omitempty"`
+
+	// AdditionalCharges e.g. a city or environment fee not included in the price.
+	AdditionalCharges *[]string `json:"additionalCharges,omitempty"`
+	AgeRestriction    *struct {
+		MaxAge *int `json:"maxAge,omitempty"`
+		MinAge *int `json:"minAge,omitempty"`
+	} `json:"ageRestriction,omitempty"`
+	CheckIn *struct {
+		// From `HH:MM`
+		From *string `json:"from,omitempty"`
+
+		// Until `HH:MM`
+		Until *string `json:"until,omitempty"`
+	} `json:"checkIn,omitempty"`
+
+	// CheckInMethod How guests get in, and what to do if that fails.
+	CheckInMethod *[]string `json:"checkInMethod,omitempty"`
+	CheckOut      *struct {
+		// From `HH:MM`
+		From *string `json:"from,omitempty"`
+
+		// Until `HH:MM`
+		Until *string `json:"until,omitempty"`
+	} `json:"checkOut,omitempty"`
+	Children *struct {
+		Allowed   *bool `json:"allowed,omitempty"`
+		Cribs     *bool `json:"cribs,omitempty"`
+		ExtraBeds *bool `json:"extraBeds,omitempty"`
+		MinAge    *int  `json:"minAge,omitempty"`
+
+		// Rules Per-age prices for children in existing beds, cribs and extra beds.
+		Rules *[]struct {
+			// Bed `existing_bed`, `crib` or `extra_bed`.
+			Bed     *string `json:"bed,omitempty"`
+			FromAge *int    `json:"fromAge,omitempty"`
+			Price   *string `json:"price,omitempty"`
+
+			// PriceMode e.g. `per_night`.
+			PriceMode *string `json:"priceMode,omitempty"`
+
+			// PriceType e.g. `free`.
+			PriceType *string `json:"priceType,omitempty"`
+			ToAge     *int    `json:"toAge,omitempty"`
+		} `json:"rules,omitempty"`
+	} `json:"children,omitempty"`
+	DamageDeposit *string `json:"damageDeposit,omitempty"`
+
+	// HouseRules e.g. `Pets are not allowed.`
+	HouseRules *[]string `json:"houseRules,omitempty"`
+	Internet   *string   `json:"internet,omitempty"`
+
+	// MaxLengthOfStay Longest stay in nights.
+	MaxLengthOfStay *int    `json:"maxLengthOfStay,omitempty"`
+	Parking         *string `json:"parking,omitempty"`
+}
 
 // BookingConversation A Booking.com guest conversation.
 type BookingConversation struct {
@@ -17006,11 +17211,14 @@ type BookingRoomsRatesResponse struct {
 	// ListingId Repull listing id echoed back.
 	ListingId *string `json:"listingId,omitempty"`
 
-	// MirrorReason Why the live read was not used. Null when `source` is `booking`.
+	// MirrorReason Why the live read was not used. Null when `source` is `booking`. With `source: extranet`, set only while the rate plans have not been read yet.
 	MirrorReason *string `json:"mirrorReason,omitempty"`
 
 	// OtherHotelIds Other Booking.com properties this listing is also published under. Empty in the normal case. Pass one as `?hotel_id=` to read its rooms instead.
 	OtherHotelIds *[]string `json:"otherHotelIds,omitempty"`
+
+	// ReadAt When the rooms and rate plans were read off the Extranet. Present only with `source: extranet`.
+	ReadAt *time.Time `json:"readAt,omitempty"`
 
 	// Rooms Empty only when Booking.com reports no rooms for this property AND nothing was recorded at the last import. A failed read is never an empty list — it is an error.
 	Rooms *[]struct {
@@ -17043,11 +17251,11 @@ type BookingRoomsRatesResponse struct {
 		RoomName *string `json:"roomName,omitempty"`
 	} `json:"rooms,omitempty"`
 
-	// Source Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them.
+	// Source Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them. `extranet` — the property is connected with the Booking.com Extranet login: rooms and rate plans, with each rate plan's `policy` and `policyId`, as last read off the Extranet (once a day, see `readAt`); `maxPersons` and `pricingType` are `null`.
 	Source *BookingRoomsRatesResponseSource `json:"source,omitempty"`
 }
 
-// BookingRoomsRatesResponseSource Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them.
+// BookingRoomsRatesResponseSource Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them. `extranet` — the property is connected with the Booking.com Extranet login: rooms and rate plans, with each rate plan's `policy` and `policyId`, as last read off the Extranet (once a day, see `readAt`); `maxPersons` and `pricingType` are `null`.
 type BookingRoomsRatesResponseSource string
 
 // BookingUnacknowledgedEvent defines model for BookingUnacknowledgedEvent.
@@ -34559,6 +34767,235 @@ func (a BookingAvailabilityStateResponse) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'property_id': %w", err)
 		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for BookingContentResponse. Returns the specified
+// element and whether it was found
+func (a BookingContentResponse) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for BookingContentResponse
+func (a *BookingContentResponse) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for BookingContentResponse to handle AdditionalProperties
+func (a *BookingContentResponse) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["contacts"]; found {
+		err = json.Unmarshal(raw, &a.Contacts)
+		if err != nil {
+			return fmt.Errorf("error reading 'contacts': %w", err)
+		}
+		delete(object, "contacts")
+	}
+
+	if raw, found := object["description"]; found {
+		err = json.Unmarshal(raw, &a.Description)
+		if err != nil {
+			return fmt.Errorf("error reading 'description': %w", err)
+		}
+		delete(object, "description")
+	}
+
+	if raw, found := object["facilities"]; found {
+		err = json.Unmarshal(raw, &a.Facilities)
+		if err != nil {
+			return fmt.Errorf("error reading 'facilities': %w", err)
+		}
+		delete(object, "facilities")
+	}
+
+	if raw, found := object["photos"]; found {
+		err = json.Unmarshal(raw, &a.Photos)
+		if err != nil {
+			return fmt.Errorf("error reading 'photos': %w", err)
+		}
+		delete(object, "photos")
+	}
+
+	if raw, found := object["policies"]; found {
+		err = json.Unmarshal(raw, &a.Policies)
+		if err != nil {
+			return fmt.Errorf("error reading 'policies': %w", err)
+		}
+		delete(object, "policies")
+	}
+
+	if raw, found := object["propertyId"]; found {
+		err = json.Unmarshal(raw, &a.PropertyId)
+		if err != nil {
+			return fmt.Errorf("error reading 'propertyId': %w", err)
+		}
+		delete(object, "propertyId")
+	}
+
+	if raw, found := object["readAt"]; found {
+		err = json.Unmarshal(raw, &a.ReadAt)
+		if err != nil {
+			return fmt.Errorf("error reading 'readAt': %w", err)
+		}
+		delete(object, "readAt")
+	}
+
+	if raw, found := object["roomId"]; found {
+		err = json.Unmarshal(raw, &a.RoomId)
+		if err != nil {
+			return fmt.Errorf("error reading 'roomId': %w", err)
+		}
+		delete(object, "roomId")
+	}
+
+	if raw, found := object["rules"]; found {
+		err = json.Unmarshal(raw, &a.Rules)
+		if err != nil {
+			return fmt.Errorf("error reading 'rules': %w", err)
+		}
+		delete(object, "rules")
+	}
+
+	if raw, found := object["settings"]; found {
+		err = json.Unmarshal(raw, &a.Settings)
+		if err != nil {
+			return fmt.Errorf("error reading 'settings': %w", err)
+		}
+		delete(object, "settings")
+	}
+
+	if raw, found := object["source"]; found {
+		err = json.Unmarshal(raw, &a.Source)
+		if err != nil {
+			return fmt.Errorf("error reading 'source': %w", err)
+		}
+		delete(object, "source")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for BookingContentResponse to handle AdditionalProperties
+func (a BookingContentResponse) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Contacts != nil {
+		object["contacts"], err = json.Marshal(a.Contacts)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contacts': %w", err)
+		}
+	}
+
+	if a.Description != nil {
+		object["description"], err = json.Marshal(a.Description)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'description': %w", err)
+		}
+	}
+
+	if a.Facilities != nil {
+		object["facilities"], err = json.Marshal(a.Facilities)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'facilities': %w", err)
+		}
+	}
+
+	if a.Photos != nil {
+		object["photos"], err = json.Marshal(a.Photos)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'photos': %w", err)
+		}
+	}
+
+	if a.Policies != nil {
+		object["policies"], err = json.Marshal(a.Policies)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'policies': %w", err)
+		}
+	}
+
+	object["propertyId"], err = json.Marshal(a.PropertyId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'propertyId': %w", err)
+	}
+
+	if a.ReadAt != nil {
+		object["readAt"], err = json.Marshal(a.ReadAt)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'readAt': %w", err)
+		}
+	}
+
+	if a.RoomId != nil {
+		object["roomId"], err = json.Marshal(a.RoomId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'roomId': %w", err)
+		}
+	}
+
+	if a.Rules != nil {
+		object["rules"], err = json.Marshal(a.Rules)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'rules': %w", err)
+		}
+	}
+
+	if a.Settings != nil {
+		object["settings"], err = json.Marshal(a.Settings)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'settings': %w", err)
+		}
+	}
+
+	if a.Source != nil {
+		object["source"], err = json.Marshal(a.Source)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'source': %w", err)
+		}
+	}
+
+	object["type"], err = json.Marshal(a.Type)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'type': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {

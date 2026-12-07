@@ -1815,6 +1815,8 @@ type ClientInterface interface {
 	//
 	// `amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.
 	//
+	// **Properties connected through the Booking.com Extranet login.** Booking.com's content API does not answer for them, so `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: "extranet"` and `readAt`. Facilities list only what is present, with each one's `name` and `category`; `room_id` returns that room's amenities. Policies add each policy's `name`, `prepaymentDescription`, `nonRefundable` and the `ratePlans` that use it (`policyCode` is null), and the response adds `rules`: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer `422 not_available_on_extranet`; before the first read, `409 content_not_synced`. Neither means the connection needs reconnecting.
+	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 	//
 	// Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
@@ -1842,7 +1844,7 @@ type ClientInterface interface {
 	// What each `type` takes:
 	//
 	// - `description`: `text`, optional `language` (default `en`).
-	// - `facilities`: `facilities: [{ facility_id | room_facility_id, state: "PRESENT" | "MISSING", instances? }]`. Facilities you do not send stay as they are.
+	// - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: "PRESENT" | "MISSING", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.
 	// - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.
 	// - `settings`: `settings: { <block>: {…} }`, for example `{ "pets": { "pets_allowed": "PETS_ALLOWED" } }`. Each block is written separately and reported in `results`.
 	// - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.
@@ -1881,7 +1883,7 @@ type ClientInterface interface {
 	// What each `type` takes:
 	//
 	// - `description`: `text`, optional `language` (default `en`).
-	// - `facilities`: `facilities: [{ facility_id | room_facility_id, state: "PRESENT" | "MISSING", instances? }]`. Facilities you do not send stay as they are.
+	// - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: "PRESENT" | "MISSING", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.
 	// - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.
 	// - `settings`: `settings: { <block>: {…} }`, for example `{ "pets": { "pets_allowed": "PETS_ALLOWED" } }`. Each block is written separately and reported in `results`.
 	// - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.
@@ -11554,6 +11556,8 @@ func (c *Client) UpdateBookingCharges(ctx context.Context, body UpdateBookingCha
 //
 // `amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.
 //
+// **Properties connected through the Booking.com Extranet login.** Booking.com's content API does not answer for them, so `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: "extranet"` and `readAt`. Facilities list only what is present, with each one's `name` and `category`; `room_id` returns that room's amenities. Policies add each policy's `name`, `prepaymentDescription`, `nonRefundable` and the `ratePlans` that use it (`policyCode` is null), and the response adds `rules`: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer `422 not_available_on_extranet`; before the first read, `409 content_not_synced`. Neither means the connection needs reconnecting.
+//
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 //
 // Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
@@ -11591,7 +11595,7 @@ func (c *Client) GetBookingContent(ctx context.Context, params *GetBookingConten
 // What each `type` takes:
 //
 // - `description`: `text`, optional `language` (default `en`).
-// - `facilities`: `facilities: [{ facility_id | room_facility_id, state: "PRESENT" | "MISSING", instances? }]`. Facilities you do not send stay as they are.
+// - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: "PRESENT" | "MISSING", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.
 // - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.
 // - `settings`: `settings: { <block>: {…} }`, for example `{ "pets": { "pets_allowed": "PETS_ALLOWED" } }`. Each block is written separately and reported in `results`.
 // - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.
@@ -11640,7 +11644,7 @@ func (c *Client) UpdateBookingContentWithBody(ctx context.Context, contentType s
 // What each `type` takes:
 //
 // - `description`: `text`, optional `language` (default `en`).
-// - `facilities`: `facilities: [{ facility_id | room_facility_id, state: "PRESENT" | "MISSING", instances? }]`. Facilities you do not send stay as they are.
+// - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: "PRESENT" | "MISSING", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.
 // - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.
 // - `settings`: `settings: { <block>: {…} }`, for example `{ "pets": { "pets_allowed": "PETS_ALLOWED" } }`. Each block is written separately and reported in `results`.
 // - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.
@@ -52288,6 +52292,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// `amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.
 	//
+	// **Properties connected through the Booking.com Extranet login.** Booking.com's content API does not answer for them, so `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: "extranet"` and `readAt`. Facilities list only what is present, with each one's `name` and `category`; `room_id` returns that room's amenities. Policies add each policy's `name`, `prepaymentDescription`, `nonRefundable` and the `ratePlans` that use it (`policyCode` is null), and the response adds `rules`: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer `422 not_available_on_extranet`; before the first read, `409 content_not_synced`. Neither means the connection needs reconnecting.
+	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 	//
 	// Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
@@ -52317,7 +52323,7 @@ type ClientWithResponsesInterface interface {
 	// What each `type` takes:
 	//
 	// - `description`: `text`, optional `language` (default `en`).
-	// - `facilities`: `facilities: [{ facility_id | room_facility_id, state: "PRESENT" | "MISSING", instances? }]`. Facilities you do not send stay as they are.
+	// - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: "PRESENT" | "MISSING", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.
 	// - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.
 	// - `settings`: `settings: { <block>: {…} }`, for example `{ "pets": { "pets_allowed": "PETS_ALLOWED" } }`. Each block is written separately and reported in `results`.
 	// - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.
@@ -52356,7 +52362,7 @@ type ClientWithResponsesInterface interface {
 	// What each `type` takes:
 	//
 	// - `description`: `text`, optional `language` (default `en`).
-	// - `facilities`: `facilities: [{ facility_id | room_facility_id, state: "PRESENT" | "MISSING", instances? }]`. Facilities you do not send stay as they are.
+	// - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: "PRESENT" | "MISSING", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.
 	// - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.
 	// - `settings`: `settings: { <block>: {…} }`, for example `{ "pets": { "pets_allowed": "PETS_ALLOWED" } }`. Each block is written separately and reported in `results`.
 	// - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.
@@ -66564,14 +66570,23 @@ func (r UpdateBookingChargesClientResponse) ContentType() string {
 type GetBookingContentClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BookingContentResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetBookingContentClientResponse) GetJSON200() *BookingContentResponse {
+	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -66587,6 +66602,11 @@ func (r GetBookingContentClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r GetBookingContentClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetBookingContentClientResponse) GetJSON409() *Error {
+	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
@@ -109945,6 +109965,8 @@ func (c *ClientWithResponses) UpdateBookingChargesWithResponse(ctx context.Conte
 //
 // `amenities` is accepted as another name for `facilities`, and `descriptions` for `description`.
 //
+// **Properties connected through the Booking.com Extranet login.** Booking.com's content API does not answer for them, so `facilities` and `policies` come from what Repull reads off the Extranet once a day, in the same shape, with `source: "extranet"` and `readAt`. Facilities list only what is present, with each one's `name` and `category`; `room_id` returns that room's amenities. Policies add each policy's `name`, `prepaymentDescription`, `nonRefundable` and the `ratePlans` that use it (`policyCode` is null), and the response adds `rules`: check-in and check-out times, house rules, children, age limit, internet, parking, damage deposit, extra charges, accepted cards and how guests get in. Other types, and every write, answer `422 not_available_on_extranet`; before the first read, `409 content_not_synced`. Neither means the connection needs reconnecting.
+//
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 //
 // Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
@@ -109980,7 +110002,7 @@ func (c *ClientWithResponses) GetBookingContentWithResponse(ctx context.Context,
 // What each `type` takes:
 //
 // - `description`: `text`, optional `language` (default `en`).
-// - `facilities`: `facilities: [{ facility_id | room_facility_id, state: "PRESENT" | "MISSING", instances? }]`. Facilities you do not send stay as they are.
+// - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: "PRESENT" | "MISSING", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.
 // - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.
 // - `settings`: `settings: { <block>: {…} }`, for example `{ "pets": { "pets_allowed": "PETS_ALLOWED" } }`. Each block is written separately and reported in `results`.
 // - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.
@@ -110025,7 +110047,7 @@ func (c *ClientWithResponses) UpdateBookingContentWithBodyWithResponse(ctx conte
 // What each `type` takes:
 //
 // - `description`: `text`, optional `language` (default `en`).
-// - `facilities`: `facilities: [{ facility_id | room_facility_id, state: "PRESENT" | "MISSING", instances? }]`. Facilities you do not send stay as they are.
+// - `facilities`: `facilities: [{ facilityId | roomFacilityId, state: "PRESENT" | "MISSING", instances? }]` — the ids `GET ?type=facilities` returns. Facilities you do not send stay as they are.
 // - `photos`: `photos: [{ url }]`, uploaded in the background. With `room_id`, send `photo_ids` instead to add photos that have finished processing to that room.
 // - `settings`: `settings: { <block>: {…} }`, for example `{ "pets": { "pets_allowed": "PETS_ALLOWED" } }`. Each block is written separately and reported in `results`.
 // - `policies`: `policyCode` (152 = free cancellation at any time, 1 = non-refundable, …), optional `prepaymentRequired`; add `policyId` to change an existing policy. A property holds at most 7 policies and none can be deleted.
@@ -125735,8 +125757,12 @@ func ParseGetBookingContentClientResponse(rsp *http.Response) (*GetBookingConten
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BookingContentResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
@@ -125758,6 +125784,13 @@ func ParseGetBookingContentClientResponse(rsp *http.Response) (*GetBookingConten
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest UnprocessableEntity
