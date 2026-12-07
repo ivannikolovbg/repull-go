@@ -23418,7 +23418,7 @@ type ReservationCreatedPayload struct {
 //
 // Not yet served here: individual guest **payment records** (charges, refunds, schedules) and post-booking **adjustments** — neither is stored on the reservation breakdown.
 type ReservationFinancials struct {
-	// CancellationPolicy Channel cancellation policy code, verbatim from the reservation. Airbnb codes look like `strict_14_with_grace_period`, `moderate`, `flexible`, `tiered_pricing_non_refundable`; Booking.com reports a numeric policy id. Omitted when the channel did not supply one.
+	// CancellationPolicy The cancellation policy the booking was made under, verbatim from the channel. Airbnb codes look like `strict_14_with_grace_period`, `moderate`, `flexible`, `tiered_pricing_non_refundable`. Booking.com reports a numeric policy id on an official connection, and on an Extranet connection the policy exactly as Booking.com shows it on the reservation (e.g. `The guest can cancel free of charge until 7 days before arrival. The guest will be charged 50% of the total price if they cancel in the 7 days before arrival.`). Omitted when the channel did not supply one.
 	//
 	// Example: strict_14_with_grace_period
 	CancellationPolicy *string `json:"cancellationPolicy,omitempty"`
@@ -23427,6 +23427,11 @@ type ReservationFinancials struct {
 	//
 	// Example: USD
 	Currency *string `json:"currency,omitempty"`
+
+	// FreeCancellationUntil The last moment the guest can cancel free of charge (ISO 8601, UTC), worked out from the policy against the check-in date in the property's own time zone. `null` when cancelling is never free (non-refundable, or charged from the moment of booking) or the channel did not state the policy. Filled for Booking.com Extranet reservations.
+	//
+	// Example: 2026-12-18T22:00:00.000Z
+	FreeCancellationUntil *time.Time `json:"freeCancellationUntil,omitempty"`
 
 	// Guest GUEST-side view of the stay — what the guest was actually charged. Same non-fabrication rule as `ReservationHostFinancials`: absent components are omitted, never zero-filled.
 	Guest *ReservationGuestFinancials `json:"guest,omitempty"`
@@ -23438,6 +23443,19 @@ type ReservationFinancials struct {
 
 	// PaymentStatus Payment lifecycle status (e.g. `pending`, `paid`, `refunded`).
 	PaymentStatus *string `json:"paymentStatus,omitempty"`
+
+	// RatePlan The channel rate plan the booking was sold on. `null` when the channel did not state it. Filled for Booking.com Extranet reservations; `id` is the Booking.com rate id, or `null` when the rate plan no longer exists on the property.
+	RatePlan *struct {
+		// Id Channel rate plan id (Booking.com rate id).
+		//
+		// Example: 70403228
+		Id *string `json:"id"`
+
+		// Name Rate plan name as the channel shows it, without the deals applied to the booking.
+		//
+		// Example: 3Nights Rate
+		Name *string `json:"name"`
+	} `json:"ratePlan,omitempty"`
 
 	// TotalPrice GUEST-side stay total in `currency` — what the guest paid, not the host payout. Number, not string. For the host payout see `financials.host.revenue`.
 	//
