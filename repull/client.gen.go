@@ -1684,6 +1684,8 @@ type ClientInterface interface {
 
 	// GetBookingAvailability Read current Booking.com rates/availability/restrictions
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own rates and availability API, so it answers only for properties on the official Booking.com connection. To read a listing's calendar on any channel and connection type, use `GET /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Read the current rate, availability, and restriction state for a Booking.com property so you can reconcile before writing with the PUT on this path. Keyed by `property_id` (the Booking hotel id), symmetric with the PUT.
 	//
 	// Proxies Booking's `getRoomRateAvailability` — the returned fields (price, rooms-to-sell, min/max stay, closed-to-arrival/departure, stop-sell) are whatever Booking.com emits for the window. A listing-id-keyed equivalent is available at `GET /v1/channels/booking/listings/{id}/pricing`.
@@ -1696,6 +1698,8 @@ type ClientInterface interface {
 	GetBookingAvailability(ctx context.Context, params *GetBookingAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateBookingAvailabilityWithBody Update Booking.com rates/availability
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own rates and availability API, so it works only for properties on the official Booking.com connection. To change a listing's calendar on any channel, use `PUT /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Write rates, availability and restrictions to a Booking.com property. `type` selects the write:
 	//
@@ -1730,6 +1734,8 @@ type ClientInterface interface {
 
 	// UpdateBookingAvailability Update Booking.com rates/availability
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own rates and availability API, so it works only for properties on the official Booking.com connection. To change a listing's calendar on any channel, use `PUT /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Write rates, availability and restrictions to a Booking.com property. `type` selects the write:
 	//
 	// - `rates` — nightly prices, plus any length-of-stay / arrival restrictions sent with them.
@@ -1763,6 +1769,8 @@ type ClientInterface interface {
 
 	// GetBookingCharges Get Booking.com charges
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own charges API, which is available only on the official Booking.com connection; there is no unified equivalent. What a guest was charged on a stay is in the reservation's price breakdown on `GET /v1/reservations/{id}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Fetch the extra-charge set (cleaning fee, resort fee, city tax, etc.) configured for a Booking.com property. Pass the Booking.com `property_id` as a query param — required.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -1773,6 +1781,8 @@ type ClientInterface interface {
 	GetBookingCharges(ctx context.Context, params *GetBookingChargesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateBookingChargesWithBody Set Booking.com charges
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
 	//
@@ -1786,6 +1796,8 @@ type ClientInterface interface {
 	UpdateBookingChargesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateBookingCharges Set Booking.com charges
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
 	//
@@ -2005,6 +2017,8 @@ type ClientInterface interface {
 
 	// ListBookingConversations List Booking.com conversations
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own messaging API, so it answers only for properties on the official Booking.com connection. To read guest messages from every channel and connection type, use `GET /v1/conversations` (`platform=booking` for Booking.com only) and `GET /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// List Booking.com guest conversations. Cursor-paginated. Use the messaging POST to send a reply.
 	//
 	// Scoped to this workspace. With `property_id`, the property must be connected to this workspace — any other id returns `404 not_found`. Without it, only messages for this workspace's own Booking.com properties are returned.
@@ -2015,6 +2029,8 @@ type ClientInterface interface {
 	ListBookingConversations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SendBookingMessageWithBody Send Booking.com message
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This sends through Booking.com's own messaging API, so it works only for properties on the official Booking.com connection. To message a guest on any channel and connection type, use `POST /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Send a text message in a Booking.com conversation as the host. Booking enforces content rules similar to Airbnb.
 	//
@@ -2030,6 +2046,8 @@ type ClientInterface interface {
 	SendBookingMessageWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SendBookingMessage Send Booking.com message
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This sends through Booking.com's own messaging API, so it works only for properties on the official Booking.com connection. To message a guest on any channel and connection type, use `POST /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Send a text message in a Booking.com conversation as the host. Booking enforces content rules similar to Airbnb.
 	//
@@ -2061,7 +2079,7 @@ type ClientInterface interface {
 	//
 	// Return the Booking.com connection record(s) for a Repull listing — the linked Booking hotel id, sync flags, markup, sync category, suspension state, and the Booking room the mapping runs through.
 	//
-	// `id` is a **Repull listing id**, not a Booking.com hotel id, despite the `properties` segment. (The hotel-id surface is `/v1/channels/booking/availability`.) The mapping is read from wherever the Connect flow recorded it — `listings_booking_rooms` for anything mapped through `POST /v1/connect/booking/map-rooms`, which is essentially every live mapping.
+	// `id` is a **Repull listing id**, not a Booking.com hotel id, despite the `properties` segment. (The hotel-id surface is `/v1/channels/booking/availability`.) The mapping is read from wherever the Connect flow recorded it — `listings_booking_rooms` for anything mapped through `POST /v1/connect/booking/map-rooms`, which is essentially every live mapping. A listing on a room of a property connected through the Booking.com Extranet login is returned the same way, as `GET /v1/channels/booking/properties` lists it (each row's `id` is then the Extranet connection's id).
 	//
 	// An ARRAY, because one listing can be published under several Booking.com properties at once; `mappedVia` says which record carries each mapping. A listing with no Booking.com mapping returns 404, and the message says which id space the path takes.
 	//
@@ -2166,6 +2184,8 @@ type ClientInterface interface {
 
 	// ListBookingReviews List Booking.com reviews
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own reviews API, so it answers only for properties on the official Booking.com connection. To read reviews from every channel and connection type, use `GET /v1/reviews` (`platform=booking` for Booking.com only). For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// List guest reviews for a Booking.com property. Pass `property_id` (the Booking.com hotel id) as a query param — required.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -2176,6 +2196,8 @@ type ClientInterface interface {
 	ListBookingReviews(ctx context.Context, params *ListBookingReviewsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReplyBookingReviewWithBody Reply to Booking.com review
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.
 	//
@@ -2192,6 +2214,8 @@ type ClientInterface interface {
 
 	// ReplyBookingReview Reply to Booking.com review
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.
 	//
 	// Booking.com does NOT support host-authored reviews of guests via the API (platform-level limitation), so this endpoint is reply-only.
@@ -2206,6 +2230,8 @@ type ClientInterface interface {
 	ReplyBookingReview(ctx context.Context, body ReplyBookingReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BookingSetupWithBody Booking.com property setup actions
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** Every action uses Booking.com's own property management API, so it works only for properties on the official Booking.com connection. An action on a `property_id` connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
 	//
 	// Action-router for putting a property onto Booking.com — including building one from nothing. Select the step with `action`.
 	//
@@ -2269,6 +2295,8 @@ type ClientInterface interface {
 	BookingSetupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BookingSetup Booking.com property setup actions
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** Every action uses Booking.com's own property management API, so it works only for properties on the official Booking.com connection. An action on a `property_id` connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
 	//
 	// Action-router for putting a property onto Booking.com — including building one from nothing. Select the step with `action`.
 	//
@@ -11365,6 +11393,8 @@ func (c *Client) SyncAirbnbTransactions(ctx context.Context, params *SyncAirbnbT
 
 // GetBookingAvailability Read current Booking.com rates/availability/restrictions
 //
+// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own rates and availability API, so it answers only for properties on the official Booking.com connection. To read a listing's calendar on any channel and connection type, use `GET /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Read the current rate, availability, and restriction state for a Booking.com property so you can reconcile before writing with the PUT on this path. Keyed by `property_id` (the Booking hotel id), symmetric with the PUT.
 //
 // Proxies Booking's `getRoomRateAvailability` — the returned fields (price, rooms-to-sell, min/max stay, closed-to-arrival/departure, stop-sell) are whatever Booking.com emits for the window. A listing-id-keyed equivalent is available at `GET /v1/channels/booking/listings/{id}/pricing`.
@@ -11387,6 +11417,8 @@ func (c *Client) GetBookingAvailability(ctx context.Context, params *GetBookingA
 }
 
 // UpdateBookingAvailabilityWithBody Update Booking.com rates/availability
+//
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own rates and availability API, so it works only for properties on the official Booking.com connection. To change a listing's calendar on any channel, use `PUT /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Write rates, availability and restrictions to a Booking.com property. `type` selects the write:
 //
@@ -11431,6 +11463,8 @@ func (c *Client) UpdateBookingAvailabilityWithBody(ctx context.Context, contentT
 
 // UpdateBookingAvailability Update Booking.com rates/availability
 //
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own rates and availability API, so it works only for properties on the official Booking.com connection. To change a listing's calendar on any channel, use `PUT /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Write rates, availability and restrictions to a Booking.com property. `type` selects the write:
 //
 // - `rates` — nightly prices, plus any length-of-stay / arrival restrictions sent with them.
@@ -11474,6 +11508,8 @@ func (c *Client) UpdateBookingAvailability(ctx context.Context, body UpdateBooki
 
 // GetBookingCharges Get Booking.com charges
 //
+// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own charges API, which is available only on the official Booking.com connection; there is no unified equivalent. What a guest was charged on a stay is in the reservation's price breakdown on `GET /v1/reservations/{id}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Fetch the extra-charge set (cleaning fee, resort fee, city tax, etc.) configured for a Booking.com property. Pass the Booking.com `property_id` as a query param — required.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -11494,6 +11530,8 @@ func (c *Client) GetBookingCharges(ctx context.Context, params *GetBookingCharge
 }
 
 // UpdateBookingChargesWithBody Set Booking.com charges
+//
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
 //
@@ -11517,6 +11555,8 @@ func (c *Client) UpdateBookingChargesWithBody(ctx context.Context, contentType s
 }
 
 // UpdateBookingCharges Set Booking.com charges
+//
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
 //
@@ -11826,6 +11866,8 @@ func (c *Client) UpdateBookingListingPricing(ctx context.Context, id int, params
 
 // ListBookingConversations List Booking.com conversations
 //
+// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own messaging API, so it answers only for properties on the official Booking.com connection. To read guest messages from every channel and connection type, use `GET /v1/conversations` (`platform=booking` for Booking.com only) and `GET /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // List Booking.com guest conversations. Cursor-paginated. Use the messaging POST to send a reply.
 //
 // Scoped to this workspace. With `property_id`, the property must be connected to this workspace — any other id returns `404 not_found`. Without it, only messages for this workspace's own Booking.com properties are returned.
@@ -11846,6 +11888,8 @@ func (c *Client) ListBookingConversations(ctx context.Context, reqEditors ...Req
 }
 
 // SendBookingMessageWithBody Send Booking.com message
+//
+// **Official Booking.com connection only (raw Booking.com data).** This sends through Booking.com's own messaging API, so it works only for properties on the official Booking.com connection. To message a guest on any channel and connection type, use `POST /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Send a text message in a Booking.com conversation as the host. Booking enforces content rules similar to Airbnb.
 //
@@ -11871,6 +11915,8 @@ func (c *Client) SendBookingMessageWithBody(ctx context.Context, contentType str
 }
 
 // SendBookingMessage Send Booking.com message
+//
+// **Official Booking.com connection only (raw Booking.com data).** This sends through Booking.com's own messaging API, so it works only for properties on the official Booking.com connection. To message a guest on any channel and connection type, use `POST /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Send a text message in a Booking.com conversation as the host. Booking enforces content rules similar to Airbnb.
 //
@@ -11922,7 +11968,7 @@ func (c *Client) ListBookingProperties(ctx context.Context, params *ListBookingP
 //
 // Return the Booking.com connection record(s) for a Repull listing — the linked Booking hotel id, sync flags, markup, sync category, suspension state, and the Booking room the mapping runs through.
 //
-// `id` is a **Repull listing id**, not a Booking.com hotel id, despite the `properties` segment. (The hotel-id surface is `/v1/channels/booking/availability`.) The mapping is read from wherever the Connect flow recorded it — `listings_booking_rooms` for anything mapped through `POST /v1/connect/booking/map-rooms`, which is essentially every live mapping.
+// `id` is a **Repull listing id**, not a Booking.com hotel id, despite the `properties` segment. (The hotel-id surface is `/v1/channels/booking/availability`.) The mapping is read from wherever the Connect flow recorded it — `listings_booking_rooms` for anything mapped through `POST /v1/connect/booking/map-rooms`, which is essentially every live mapping. A listing on a room of a property connected through the Booking.com Extranet login is returned the same way, as `GET /v1/channels/booking/properties` lists it (each row's `id` is then the Extranet connection's id).
 //
 // An ARRAY, because one listing can be published under several Booking.com properties at once; `mappedVia` says which record carries each mapping. A listing with no Booking.com mapping returns 404, and the message says which id space the path takes.
 //
@@ -12097,6 +12143,8 @@ func (c *Client) AcknowledgeBookingReservations(ctx context.Context, body Acknow
 
 // ListBookingReviews List Booking.com reviews
 //
+// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own reviews API, so it answers only for properties on the official Booking.com connection. To read reviews from every channel and connection type, use `GET /v1/reviews` (`platform=booking` for Booking.com only). For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // List guest reviews for a Booking.com property. Pass `property_id` (the Booking.com hotel id) as a query param — required.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -12117,6 +12165,8 @@ func (c *Client) ListBookingReviews(ctx context.Context, params *ListBookingRevi
 }
 
 // ReplyBookingReviewWithBody Reply to Booking.com review
+//
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.
 //
@@ -12143,6 +12193,8 @@ func (c *Client) ReplyBookingReviewWithBody(ctx context.Context, contentType str
 
 // ReplyBookingReview Reply to Booking.com review
 //
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.
 //
 // Booking.com does NOT support host-authored reviews of guests via the API (platform-level limitation), so this endpoint is reply-only.
@@ -12167,6 +12219,8 @@ func (c *Client) ReplyBookingReview(ctx context.Context, body ReplyBookingReview
 }
 
 // BookingSetupWithBody Booking.com property setup actions
+//
+// **Official Booking.com connection only (raw Booking.com data).** Every action uses Booking.com's own property management API, so it works only for properties on the official Booking.com connection. An action on a `property_id` connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
 //
 // Action-router for putting a property onto Booking.com — including building one from nothing. Select the step with `action`.
 //
@@ -12240,6 +12294,8 @@ func (c *Client) BookingSetupWithBody(ctx context.Context, contentType string, b
 }
 
 // BookingSetup Booking.com property setup actions
+//
+// **Official Booking.com connection only (raw Booking.com data).** Every action uses Booking.com's own property management API, so it works only for properties on the official Booking.com connection. An action on a `property_id` connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
 //
 // Action-router for putting a property onto Booking.com — including building one from nothing. Select the step with `action`.
 //
@@ -52157,6 +52213,8 @@ type ClientWithResponsesInterface interface {
 
 	// GetBookingAvailabilityWithResponse Read current Booking.com rates/availability/restrictions
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own rates and availability API, so it answers only for properties on the official Booking.com connection. To read a listing's calendar on any channel and connection type, use `GET /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Read the current rate, availability, and restriction state for a Booking.com property so you can reconcile before writing with the PUT on this path. Keyed by `property_id` (the Booking hotel id), symmetric with the PUT.
 	//
 	// Proxies Booking's `getRoomRateAvailability` — the returned fields (price, rooms-to-sell, min/max stay, closed-to-arrival/departure, stop-sell) are whatever Booking.com emits for the window. A listing-id-keyed equivalent is available at `GET /v1/channels/booking/listings/{id}/pricing`.
@@ -52171,6 +52229,8 @@ type ClientWithResponsesInterface interface {
 	GetBookingAvailabilityWithResponse(ctx context.Context, params *GetBookingAvailabilityParams, reqEditors ...RequestEditorFn) (*GetBookingAvailabilityClientResponse, error)
 
 	// UpdateBookingAvailabilityWithBodyWithResponse Update Booking.com rates/availability
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own rates and availability API, so it works only for properties on the official Booking.com connection. To change a listing's calendar on any channel, use `PUT /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Write rates, availability and restrictions to a Booking.com property. `type` selects the write:
 	//
@@ -52205,6 +52265,8 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateBookingAvailabilityWithResponse Update Booking.com rates/availability
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own rates and availability API, so it works only for properties on the official Booking.com connection. To change a listing's calendar on any channel, use `PUT /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Write rates, availability and restrictions to a Booking.com property. `type` selects the write:
 	//
 	// - `rates` — nightly prices, plus any length-of-stay / arrival restrictions sent with them.
@@ -52238,6 +52300,8 @@ type ClientWithResponsesInterface interface {
 
 	// GetBookingChargesWithResponse Get Booking.com charges
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own charges API, which is available only on the official Booking.com connection; there is no unified equivalent. What a guest was charged on a stay is in the reservation's price breakdown on `GET /v1/reservations/{id}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Fetch the extra-charge set (cleaning fee, resort fee, city tax, etc.) configured for a Booking.com property. Pass the Booking.com `property_id` as a query param — required.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -52251,6 +52315,8 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateBookingChargesWithBodyWithResponse Set Booking.com charges
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -52263,6 +52329,8 @@ type ClientWithResponsesInterface interface {
 	UpdateBookingChargesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookingChargesClientResponse, error)
 
 	// UpdateBookingChargesWithResponse Set Booking.com charges
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
 	//
@@ -52486,6 +52554,8 @@ type ClientWithResponsesInterface interface {
 
 	// ListBookingConversationsWithResponse List Booking.com conversations
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own messaging API, so it answers only for properties on the official Booking.com connection. To read guest messages from every channel and connection type, use `GET /v1/conversations` (`platform=booking` for Booking.com only) and `GET /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// List Booking.com guest conversations. Cursor-paginated. Use the messaging POST to send a reply.
 	//
 	// Scoped to this workspace. With `property_id`, the property must be connected to this workspace — any other id returns `404 not_found`. Without it, only messages for this workspace's own Booking.com properties are returned.
@@ -52498,6 +52568,8 @@ type ClientWithResponsesInterface interface {
 	ListBookingConversationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListBookingConversationsClientResponse, error)
 
 	// SendBookingMessageWithBodyWithResponse Send Booking.com message
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This sends through Booking.com's own messaging API, so it works only for properties on the official Booking.com connection. To message a guest on any channel and connection type, use `POST /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Send a text message in a Booking.com conversation as the host. Booking enforces content rules similar to Airbnb.
 	//
@@ -52513,6 +52585,8 @@ type ClientWithResponsesInterface interface {
 	SendBookingMessageWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SendBookingMessageClientResponse, error)
 
 	// SendBookingMessageWithResponse Send Booking.com message
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This sends through Booking.com's own messaging API, so it works only for properties on the official Booking.com connection. To message a guest on any channel and connection type, use `POST /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Send a text message in a Booking.com conversation as the host. Booking enforces content rules similar to Airbnb.
 	//
@@ -52546,7 +52620,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Return the Booking.com connection record(s) for a Repull listing — the linked Booking hotel id, sync flags, markup, sync category, suspension state, and the Booking room the mapping runs through.
 	//
-	// `id` is a **Repull listing id**, not a Booking.com hotel id, despite the `properties` segment. (The hotel-id surface is `/v1/channels/booking/availability`.) The mapping is read from wherever the Connect flow recorded it — `listings_booking_rooms` for anything mapped through `POST /v1/connect/booking/map-rooms`, which is essentially every live mapping.
+	// `id` is a **Repull listing id**, not a Booking.com hotel id, despite the `properties` segment. (The hotel-id surface is `/v1/channels/booking/availability`.) The mapping is read from wherever the Connect flow recorded it — `listings_booking_rooms` for anything mapped through `POST /v1/connect/booking/map-rooms`, which is essentially every live mapping. A listing on a room of a property connected through the Booking.com Extranet login is returned the same way, as `GET /v1/channels/booking/properties` lists it (each row's `id` is then the Extranet connection's id).
 	//
 	// An ARRAY, because one listing can be published under several Booking.com properties at once; `mappedVia` says which record carries each mapping. A listing with no Booking.com mapping returns 404, and the message says which id space the path takes.
 	//
@@ -52657,6 +52731,8 @@ type ClientWithResponsesInterface interface {
 
 	// ListBookingReviewsWithResponse List Booking.com reviews
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own reviews API, so it answers only for properties on the official Booking.com connection. To read reviews from every channel and connection type, use `GET /v1/reviews` (`platform=booking` for Booking.com only). For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// List guest reviews for a Booking.com property. Pass `property_id` (the Booking.com hotel id) as a query param — required.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -52669,6 +52745,8 @@ type ClientWithResponsesInterface interface {
 	ListBookingReviewsWithResponse(ctx context.Context, params *ListBookingReviewsParams, reqEditors ...RequestEditorFn) (*ListBookingReviewsClientResponse, error)
 
 	// ReplyBookingReviewWithBodyWithResponse Reply to Booking.com review
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
 	// Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.
 	//
@@ -52685,6 +52763,8 @@ type ClientWithResponsesInterface interface {
 
 	// ReplyBookingReviewWithResponse Reply to Booking.com review
 	//
+	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+	//
 	// Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.
 	//
 	// Booking.com does NOT support host-authored reviews of guests via the API (platform-level limitation), so this endpoint is reply-only.
@@ -52699,6 +52779,8 @@ type ClientWithResponsesInterface interface {
 	ReplyBookingReviewWithResponse(ctx context.Context, body ReplyBookingReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplyBookingReviewClientResponse, error)
 
 	// BookingSetupWithBodyWithResponse Booking.com property setup actions
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** Every action uses Booking.com's own property management API, so it works only for properties on the official Booking.com connection. An action on a `property_id` connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
 	//
 	// Action-router for putting a property onto Booking.com — including building one from nothing. Select the step with `action`.
 	//
@@ -52762,6 +52844,8 @@ type ClientWithResponsesInterface interface {
 	BookingSetupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BookingSetupClientResponse, error)
 
 	// BookingSetupWithResponse Booking.com property setup actions
+	//
+	// **Official Booking.com connection only (raw Booking.com data).** Every action uses Booking.com's own property management API, so it works only for properties on the official Booking.com connection. An action on a `property_id` connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
 	//
 	// Action-router for putting a property onto Booking.com — including building one from nothing. Select the step with `action`.
 	//
@@ -66262,6 +66346,8 @@ type GetBookingAvailabilityClientResponse struct {
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 	// JSON502 the response for an HTTP 502 `application/json` response
@@ -66291,6 +66377,11 @@ func (r GetBookingAvailabilityClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r GetBookingAvailabilityClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetBookingAvailabilityClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -66440,6 +66531,8 @@ type GetBookingChargesClientResponse struct {
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 }
@@ -66462,6 +66555,11 @@ func (r GetBookingChargesClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r GetBookingChargesClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetBookingChargesClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -66509,6 +66607,8 @@ type UpdateBookingChargesClientResponse struct {
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 }
@@ -66531,6 +66631,11 @@ func (r UpdateBookingChargesClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r UpdateBookingChargesClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateBookingChargesClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -66970,6 +67075,8 @@ type ListBookingConversationsClientResponse struct {
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -66985,6 +67092,11 @@ func (r ListBookingConversationsClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r ListBookingConversationsClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListBookingConversationsClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
 }
 
 // GetBody returns the raw response body bytes
@@ -67536,6 +67648,8 @@ type ListBookingReviewsClientResponse struct {
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 }
@@ -67553,6 +67667,11 @@ func (r ListBookingReviewsClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r ListBookingReviewsClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListBookingReviewsClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -109794,6 +109913,8 @@ func (c *ClientWithResponses) SyncAirbnbTransactionsWithResponse(ctx context.Con
 
 // GetBookingAvailabilityWithResponse Read current Booking.com rates/availability/restrictions
 //
+// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own rates and availability API, so it answers only for properties on the official Booking.com connection. To read a listing's calendar on any channel and connection type, use `GET /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Read the current rate, availability, and restriction state for a Booking.com property so you can reconcile before writing with the PUT on this path. Keyed by `property_id` (the Booking hotel id), symmetric with the PUT.
 //
 // Proxies Booking's `getRoomRateAvailability` — the returned fields (price, rooms-to-sell, min/max stay, closed-to-arrival/departure, stop-sell) are whatever Booking.com emits for the window. A listing-id-keyed equivalent is available at `GET /v1/channels/booking/listings/{id}/pricing`.
@@ -109814,6 +109935,8 @@ func (c *ClientWithResponses) GetBookingAvailabilityWithResponse(ctx context.Con
 }
 
 // UpdateBookingAvailabilityWithBodyWithResponse Update Booking.com rates/availability
+//
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own rates and availability API, so it works only for properties on the official Booking.com connection. To change a listing's calendar on any channel, use `PUT /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Write rates, availability and restrictions to a Booking.com property. `type` selects the write:
 //
@@ -109854,6 +109977,8 @@ func (c *ClientWithResponses) UpdateBookingAvailabilityWithBodyWithResponse(ctx 
 
 // UpdateBookingAvailabilityWithResponse Update Booking.com rates/availability
 //
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own rates and availability API, so it works only for properties on the official Booking.com connection. To change a listing's calendar on any channel, use `PUT /v1/availability/{propertyId}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Write rates, availability and restrictions to a Booking.com property. `type` selects the write:
 //
 // - `rates` — nightly prices, plus any length-of-stay / arrival restrictions sent with them.
@@ -109893,6 +110018,8 @@ func (c *ClientWithResponses) UpdateBookingAvailabilityWithResponse(ctx context.
 
 // GetBookingChargesWithResponse Get Booking.com charges
 //
+// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own charges API, which is available only on the official Booking.com connection; there is no unified equivalent. What a guest was charged on a stay is in the reservation's price breakdown on `GET /v1/reservations/{id}`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Fetch the extra-charge set (cleaning fee, resort fee, city tax, etc.) configured for a Booking.com property. Pass the Booking.com `property_id` as a query param — required.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -109912,6 +110039,8 @@ func (c *ClientWithResponses) GetBookingChargesWithResponse(ctx context.Context,
 
 // UpdateBookingChargesWithBodyWithResponse Set Booking.com charges
 //
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -109930,6 +110059,8 @@ func (c *ClientWithResponses) UpdateBookingChargesWithBodyWithResponse(ctx conte
 }
 
 // UpdateBookingChargesWithResponse Set Booking.com charges
+//
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
 //
@@ -110207,6 +110338,8 @@ func (c *ClientWithResponses) UpdateBookingListingPricingWithResponse(ctx contex
 
 // ListBookingConversationsWithResponse List Booking.com conversations
 //
+// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own messaging API, so it answers only for properties on the official Booking.com connection. To read guest messages from every channel and connection type, use `GET /v1/conversations` (`platform=booking` for Booking.com only) and `GET /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // List Booking.com guest conversations. Cursor-paginated. Use the messaging POST to send a reply.
 //
 // Scoped to this workspace. With `property_id`, the property must be connected to this workspace — any other id returns `404 not_found`. Without it, only messages for this workspace's own Booking.com properties are returned.
@@ -110225,6 +110358,8 @@ func (c *ClientWithResponses) ListBookingConversationsWithResponse(ctx context.C
 }
 
 // SendBookingMessageWithBodyWithResponse Send Booking.com message
+//
+// **Official Booking.com connection only (raw Booking.com data).** This sends through Booking.com's own messaging API, so it works only for properties on the official Booking.com connection. To message a guest on any channel and connection type, use `POST /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Send a text message in a Booking.com conversation as the host. Booking enforces content rules similar to Airbnb.
 //
@@ -110246,6 +110381,8 @@ func (c *ClientWithResponses) SendBookingMessageWithBodyWithResponse(ctx context
 }
 
 // SendBookingMessageWithResponse Send Booking.com message
+//
+// **Official Booking.com connection only (raw Booking.com data).** This sends through Booking.com's own messaging API, so it works only for properties on the official Booking.com connection. To message a guest on any channel and connection type, use `POST /v1/conversations/{id}/messages`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Send a text message in a Booking.com conversation as the host. Booking enforces content rules similar to Airbnb.
 //
@@ -110291,7 +110428,7 @@ func (c *ClientWithResponses) ListBookingPropertiesWithResponse(ctx context.Cont
 //
 // Return the Booking.com connection record(s) for a Repull listing — the linked Booking hotel id, sync flags, markup, sync category, suspension state, and the Booking room the mapping runs through.
 //
-// `id` is a **Repull listing id**, not a Booking.com hotel id, despite the `properties` segment. (The hotel-id surface is `/v1/channels/booking/availability`.) The mapping is read from wherever the Connect flow recorded it — `listings_booking_rooms` for anything mapped through `POST /v1/connect/booking/map-rooms`, which is essentially every live mapping.
+// `id` is a **Repull listing id**, not a Booking.com hotel id, despite the `properties` segment. (The hotel-id surface is `/v1/channels/booking/availability`.) The mapping is read from wherever the Connect flow recorded it — `listings_booking_rooms` for anything mapped through `POST /v1/connect/booking/map-rooms`, which is essentially every live mapping. A listing on a room of a property connected through the Booking.com Extranet login is returned the same way, as `GET /v1/channels/booking/properties` lists it (each row's `id` is then the Extranet connection's id).
 //
 // An ARRAY, because one listing can be published under several Booking.com properties at once; `mappedVia` says which record carries each mapping. A listing with no Booking.com mapping returns 404, and the message says which id space the path takes.
 //
@@ -110444,6 +110581,8 @@ func (c *ClientWithResponses) AcknowledgeBookingReservationsWithResponse(ctx con
 
 // ListBookingReviewsWithResponse List Booking.com reviews
 //
+// **Official Booking.com connection only (raw Booking.com data).** This reads Booking.com's own reviews API, so it answers only for properties on the official Booking.com connection. To read reviews from every channel and connection type, use `GET /v1/reviews` (`platform=booking` for Booking.com only). For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // List guest reviews for a Booking.com property. Pass `property_id` (the Booking.com hotel id) as a query param — required.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
@@ -110462,6 +110601,8 @@ func (c *ClientWithResponses) ListBookingReviewsWithResponse(ctx context.Context
 }
 
 // ReplyBookingReviewWithBodyWithResponse Reply to Booking.com review
+//
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
 // Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.
 //
@@ -110484,6 +110625,8 @@ func (c *ClientWithResponses) ReplyBookingReviewWithBodyWithResponse(ctx context
 
 // ReplyBookingReviewWithResponse Reply to Booking.com review
 //
+// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own reviews API, so it works only for properties on the official Booking.com connection. To reply on any channel and connection type, use `POST /v1/reviews/{id}/reply`. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
+//
 // Post a public host reply to a guest review on Booking.com. Booking allows one host reply per review — repeated POSTs are rejected by upstream.
 //
 // Booking.com does NOT support host-authored reviews of guests via the API (platform-level limitation), so this endpoint is reply-only.
@@ -110504,6 +110647,8 @@ func (c *ClientWithResponses) ReplyBookingReviewWithResponse(ctx context.Context
 }
 
 // BookingSetupWithBodyWithResponse Booking.com property setup actions
+//
+// **Official Booking.com connection only (raw Booking.com data).** Every action uses Booking.com's own property management API, so it works only for properties on the official Booking.com connection. An action on a `property_id` connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
 //
 // Action-router for putting a property onto Booking.com — including building one from nothing. Select the step with `action`.
 //
@@ -110573,6 +110718,8 @@ func (c *ClientWithResponses) BookingSetupWithBodyWithResponse(ctx context.Conte
 }
 
 // BookingSetupWithResponse Booking.com property setup actions
+//
+// **Official Booking.com connection only (raw Booking.com data).** Every action uses Booking.com's own property management API, so it works only for properties on the official Booking.com connection. An action on a `property_id` connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
 //
 // Action-router for putting a property onto Booking.com — including building one from nothing. Select the step with `action`.
 //
@@ -125528,6 +125675,13 @@ func ParseGetBookingAvailabilityClientResponse(rsp *http.Response) (*GetBookingA
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -125674,6 +125828,13 @@ func ParseGetBookingChargesClientResponse(rsp *http.Response) (*GetBookingCharge
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -125730,6 +125891,13 @@ func ParseUpdateBookingChargesClientResponse(rsp *http.Response) (*UpdateBooking
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError
@@ -126099,6 +126267,13 @@ func ParseListBookingConversationsClientResponse(rsp *http.Response) (*ListBooki
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	}
 
@@ -126557,6 +126732,13 @@ func ParseListBookingReviewsClientResponse(rsp *http.Response) (*ListBookingRevi
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError
