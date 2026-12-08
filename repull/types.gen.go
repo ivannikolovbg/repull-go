@@ -21358,9 +21358,6 @@ type MapAirbnbListingRequest struct {
 
 	// ListingId Canonical Repull listing id to link the Airbnb listing to. Must belong to your workspace. A numeric string is also accepted.
 	ListingId int `json:"listingId"`
-
-	// SyncEnabled Whether the resulting platform link has sync enabled.
-	SyncEnabled *bool `json:"syncEnabled,omitempty"`
 }
 
 // MapAirbnbListingResponse Id fields are strings (API-wide convention — bigint ids are stringified to avoid 53-bit JS-number precision loss).
@@ -21395,9 +21392,6 @@ type MapBookingRoomRequest struct {
 
 	// RoomBookingId Booking.com's own room id. Discover it via `GET /v1/channels/booking/properties/{id}/rooms` (`rooms[].roomId`). A number is also accepted.
 	RoomBookingId string `json:"roomBookingId"`
-
-	// SyncEnabled Whether the resulting channel link has sync enabled.
-	SyncEnabled *bool `json:"syncEnabled,omitempty"`
 }
 
 // MapBookingRoomResponse Id fields are strings (API-wide convention — bigint ids are stringified to avoid 53-bit JS-number precision loss).
