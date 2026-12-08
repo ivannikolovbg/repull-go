@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.77 — 2026-12-08
+
+- Regenerated from the live spec: `syncEnabled` removed from the Airbnb and Booking.com listing-map requests (`map_airbnb_listing`, `map_booking_room`); the API ignores it if sent.
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.76 — 2026-12-07
 
 - Regenerated from the live spec: `StartConnectionImport` (`POST /v1/connections/{id}/imports`) now documents PMS connections (Hostaway, Guesty, Smoobu and the rest): the `full` and `listings` scopes, PMS connection handles for `id`, and `ReplacedImportId` for PMS imports. Doc comments only; no signature changes.
