@@ -13495,21 +13495,6 @@ func (e AcceptReservationRequest200JSONResponseBodyAction) Valid() bool {
 	}
 }
 
-// Defines values for AcceptReservationRequest200JSONResponseBodyChannel.
-const (
-	AcceptReservationRequest200JSONResponseBodyChannelAirbnb AcceptReservationRequest200JSONResponseBodyChannel = "airbnb"
-)
-
-// Valid indicates whether the value is a known member of the AcceptReservationRequest200JSONResponseBodyChannel enum.
-func (e AcceptReservationRequest200JSONResponseBodyChannel) Valid() bool {
-	switch e {
-	case AcceptReservationRequest200JSONResponseBodyChannelAirbnb:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for AcceptReservationRequest200JSONResponseBodyDeclineReason.
 const (
 	AcceptReservationRequest200JSONResponseBodyDeclineReasonDatesNotAvailable    AcceptReservationRequest200JSONResponseBodyDeclineReason = "dates_not_available"
@@ -13678,21 +13663,6 @@ func (e DeclineReservationRequest200JSONResponseBodyAction) Valid() bool {
 	case DeclineReservationRequest200JSONResponseBodyActionAccept:
 		return true
 	case DeclineReservationRequest200JSONResponseBodyActionDecline:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for DeclineReservationRequest200JSONResponseBodyChannel.
-const (
-	DeclineReservationRequest200JSONResponseBodyChannelAirbnb DeclineReservationRequest200JSONResponseBodyChannel = "airbnb"
-)
-
-// Valid indicates whether the value is a known member of the DeclineReservationRequest200JSONResponseBodyChannel enum.
-func (e DeclineReservationRequest200JSONResponseBodyChannel) Valid() bool {
-	switch e {
-	case DeclineReservationRequest200JSONResponseBodyChannelAirbnb:
 		return true
 	default:
 		return false
@@ -18140,7 +18110,7 @@ type ConversationPlatform string
 // ConversationStatus `archived` is reserved for a future bit on `message_threads` — currently always `open`.
 type ConversationStatus string
 
-// ConversationCapabilities What the inquiry actions can do on this conversation right now — one set of endpoints for every channel, so an app shows the right actions instead of learning from a `422`. All `false` / `null` when nothing applies (a booked or closed inquiry, Booking.com, direct, an Airbnb inquiry relayed by a PMS).
+// ConversationCapabilities What the inquiry actions can do on this conversation right now — one set of endpoints for every channel, so an app shows the right actions instead of learning from a `422`. All `false` / `null` when nothing applies (a booked or closed inquiry, Booking.com, direct, an Airbnb inquiry relayed by a PMS). These are the inquiry actions only: replying works on every conversation that takes messages, Booking.com included, and a Booking.com booking request is answered on its reservation with `POST /v1/reservations/{id}/accept` / `/decline` — Booking.com has no pre-approvals or special offers.
 //
 // Example: {"canPreApprove":false,"canPreviewOffer":true,"canSendOffer":true,"canWithdraw":true,"offerPrice":"breakdown"}
 type ConversationCapabilities struct {
@@ -18171,7 +18141,7 @@ type ConversationDetail struct {
 	// AirbnbAccess Airbnb conversations, on `GET /v1/conversations/{id}`: every account on the listing (owner and co-hosts) with its state, and `defaultAccount` — the one a send uses when `account` is not given. Pass any connected one as `account` on `POST /v1/conversations/{id}/messages` to send as it.
 	AirbnbAccess *AirbnbAccess `json:"airbnbAccess,omitempty"`
 
-	// Capabilities What the inquiry actions can do on this conversation right now — one set of endpoints for every channel, so an app shows the right actions instead of learning from a `422`. All `false` / `null` when nothing applies (a booked or closed inquiry, Booking.com, direct, an Airbnb inquiry relayed by a PMS).
+	// Capabilities What the inquiry actions can do on this conversation right now — one set of endpoints for every channel, so an app shows the right actions instead of learning from a `422`. All `false` / `null` when nothing applies (a booked or closed inquiry, Booking.com, direct, an Airbnb inquiry relayed by a PMS). These are the inquiry actions only: replying works on every conversation that takes messages, Booking.com included, and a Booking.com booking request is answered on its reservation with `POST /v1/reservations/{id}/accept` / `/decline` — Booking.com has no pre-approvals or special offers.
 	//
 	// Example: {"canPreApprove":false,"canPreviewOffer":true,"canSendOffer":true,"canWithdraw":true,"offerPrice":"breakdown"}
 	Capabilities *ConversationCapabilities `json:"capabilities,omitempty"`
@@ -23084,7 +23054,7 @@ type Reservation struct {
 	// Occupancy Normalized guest counts. May be undefined when the source channel did not provide counts.
 	Occupancy *ReservationOccupancy `json:"occupancy,omitempty"`
 
-	// PendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay. `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and Airbnb does not publish a deadline for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
+	// PendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
 	//
 	// Example: guest_verification
 	PendingReason *ReservationPendingReason `json:"pendingReason,omitempty"`
@@ -23103,7 +23073,7 @@ type Reservation struct {
 	// PrimaryGuest Inline guest summary. May be undefined for owner-blocks / pre-arrival rows.
 	PrimaryGuest *ReservationPrimaryGuest `json:"primaryGuest,omitempty"`
 
-	// RespondBy On a `pending` Airbnb booking request (`pendingReason: host_approval`) that can still be answered: when it lapses (24 hours after the guest asked). Accept or decline before then with `POST /v1/reservations/{id}/accept` / `/decline`. Absent on every other reservation, including bookings Airbnb is holding for the guest's payment or verification — those have no deadline we can report.
+	// RespondBy On a `pending` Airbnb, Vrbo or Booking.com booking request (`pendingReason: host_approval`) that can still be answered: when it lapses (24 hours after the guest asked; on Booking.com, Booking's own request time). Accept or decline before then with `POST /v1/reservations/{id}/accept` / `/decline`. Absent on every other reservation, including bookings held for the guest's payment or verification — those have no host deadline.
 	//
 	// Example: 2026-09-23T09:00:00.000Z
 	RespondBy *time.Time `json:"respondBy,omitempty"`
@@ -23113,12 +23083,12 @@ type Reservation struct {
 	// Example: airbnb
 	Source *ReservationSource `json:"source,omitempty"`
 
-	// Status Lifecycle status. The API normalises a multi-decade internal taxonomy down to these four buckets, so the value you receive is always one of the enum constants. `completed` is derived from `checkOut < today`. A `pending` booking request the channel already let lapse — Airbnb expires an unanswered request 24 hours after the guest asks, and no request can be answered once its check-in has passed — is reported as `cancelled` with `statusDetail: "request_expired"`, even when the channel never told us. Every `cancelled` reservation says how it ended in `statusDetail` when the channel tells us.
+	// Status Lifecycle status. The API normalises a multi-decade internal taxonomy down to these four buckets, so the value you receive is always one of the enum constants. `completed` is derived from `checkOut < today`. A `pending` booking request the channel already let lapse — Airbnb, Vrbo and Booking.com expire an unanswered request 24 hours after the guest asks, Booking.com gives the guest 24 hours to book an inquiry the host approved, and no request can be answered once its check-in has passed — is reported as `cancelled` with `statusDetail: "request_expired"`, even when the channel never told us. Every `cancelled` reservation says how it ended in `statusDetail` when the channel tells us.
 	//
 	// Example: confirmed
 	Status ReservationStatus `json:"status"`
 
-	// StatusDetail On a `cancelled` reservation: how it ended. `request_expired` — a booking request nobody answered in time (Airbnb's 24-hour window passed, or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
+	// StatusDetail On a `cancelled` reservation: how it ended. `request_expired` — a booking request nobody answered in time (the channel's 24-hour window passed — Airbnb, Vrbo, Booking.com — or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
 	//
 	// Example: declined
 	StatusDetail *ReservationStatusDetail `json:"statusDetail,omitempty"`
@@ -23147,7 +23117,7 @@ type Reservation struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// ReservationPendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay. `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and Airbnb does not publish a deadline for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
+// ReservationPendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
 //
 // Example: guest_verification
 type ReservationPendingReason string
@@ -23164,12 +23134,12 @@ type ReservationPlatform string
 // Example: airbnb
 type ReservationSource string
 
-// ReservationStatus Lifecycle status. The API normalises a multi-decade internal taxonomy down to these four buckets, so the value you receive is always one of the enum constants. `completed` is derived from `checkOut < today`. A `pending` booking request the channel already let lapse — Airbnb expires an unanswered request 24 hours after the guest asks, and no request can be answered once its check-in has passed — is reported as `cancelled` with `statusDetail: "request_expired"`, even when the channel never told us. Every `cancelled` reservation says how it ended in `statusDetail` when the channel tells us.
+// ReservationStatus Lifecycle status. The API normalises a multi-decade internal taxonomy down to these four buckets, so the value you receive is always one of the enum constants. `completed` is derived from `checkOut < today`. A `pending` booking request the channel already let lapse — Airbnb, Vrbo and Booking.com expire an unanswered request 24 hours after the guest asks, Booking.com gives the guest 24 hours to book an inquiry the host approved, and no request can be answered once its check-in has passed — is reported as `cancelled` with `statusDetail: "request_expired"`, even when the channel never told us. Every `cancelled` reservation says how it ended in `statusDetail` when the channel tells us.
 //
 // Example: confirmed
 type ReservationStatus string
 
-// ReservationStatusDetail On a `cancelled` reservation: how it ended. `request_expired` — a booking request nobody answered in time (Airbnb's 24-hour window passed, or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
+// ReservationStatusDetail On a `cancelled` reservation: how it ended. `request_expired` — a booking request nobody answered in time (the channel's 24-hour window passed — Airbnb, Vrbo, Booking.com — or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
 //
 // Example: declined
 type ReservationStatusDetail string
@@ -24437,7 +24407,7 @@ type ReservationRequestCreatedPayload struct {
 	// RequestStatus Always `pending` on this event.
 	RequestStatus ReservationRequestCreatedPayloadRequestStatus `json:"requestStatus"`
 
-	// RespondBy When the request lapses if nobody answers — Airbnb gives the host 24 hours from the request. `null` on channels without a request clock.
+	// RespondBy When the request lapses if nobody answers — Airbnb, Vrbo and Booking.com give the host 24 hours from the request. `null` on channels without a request clock.
 	//
 	// Example: 2026-09-23T09:00:00.000Z
 	RespondBy *time.Time `json:"respondBy,omitempty"`
@@ -33158,9 +33128,6 @@ type AcceptReservationRequestParams struct {
 // AcceptReservationRequest200JSONResponseBodyAction defines parameters for AcceptReservationRequest.
 type AcceptReservationRequest200JSONResponseBodyAction string
 
-// AcceptReservationRequest200JSONResponseBodyChannel defines parameters for AcceptReservationRequest.
-type AcceptReservationRequest200JSONResponseBodyChannel string
-
 // AcceptReservationRequest200JSONResponseBodyDeclineReason defines parameters for AcceptReservationRequest.
 type AcceptReservationRequest200JSONResponseBodyDeclineReason string
 
@@ -33225,12 +33192,14 @@ type ConfirmReservation200JSONResponseBodyConfirmedIn string
 
 // DeclineReservationRequestJSONBody defines parameters for DeclineReservationRequest.
 type DeclineReservationRequestJSONBody struct {
-	// Message Sent to the guest by Airbnb with the decline.
+	// Message Sent to the guest with the decline (on Booking.com, as a message in the request’s conversation).
 	//
 	// Example: Sorry, those dates are no longer available.
 	Message string `json:"message"`
 
 	// Reason Airbnb’s decline reason, verbatim. `dates_not_available` — the dates are taken; `not_comfortable` — you are not comfortable with the booking; `listing_not_ready` — the listing cannot be booked right now; `different_dates_needed` — you want different dates; `spam` — the request is spam; `other` — anything else (explain in `message`).
+	//
+	// On Booking.com each is sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`.
 	Reason DeclineReservationRequestJSONBodyReason `json:"reason"`
 }
 
@@ -33249,9 +33218,6 @@ type DeclineReservationRequestJSONBodyReason string
 
 // DeclineReservationRequest200JSONResponseBodyAction defines parameters for DeclineReservationRequest.
 type DeclineReservationRequest200JSONResponseBodyAction string
-
-// DeclineReservationRequest200JSONResponseBodyChannel defines parameters for DeclineReservationRequest.
-type DeclineReservationRequest200JSONResponseBodyChannel string
 
 // DeclineReservationRequest200JSONResponseBodyDeclineReason defines parameters for DeclineReservationRequest.
 type DeclineReservationRequest200JSONResponseBodyDeclineReason string

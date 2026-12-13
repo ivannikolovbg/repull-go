@@ -8077,11 +8077,13 @@ type ClientInterface interface {
 
 	// AcceptReservationRequest Accept a booking request
 	//
-	// Accept a pending Airbnb or Vrbo booking request — a reservation with status `pending`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb and Vrbo expire a request the host has not answered within 24 hours.
+	// Accept a pending Airbnb, Vrbo or Booking.com booking request — a reservation with status `pending` and `pendingReason: host_approval`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb, Vrbo and Booking.com expire a request the host has not answered within 24 hours (`respondBy`).
 	//
-	// Airbnb confirms asynchronously: the reservation’s status moves to confirmed, and a `reservation.updated` webhook fires, when Airbnb’s notification lands (usually within seconds). The response reports what Airbnb was asked to do.
+	// The channel confirms asynchronously: the reservation’s status moves to confirmed, and a `reservation.updated` webhook fires, when the channel’s update lands (usually within seconds). The response reports what the channel was asked to do.
 	//
-	// **Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`); other channels have no request step (`422 channel_not_supported`). **A request relayed by a PMS** (Guesty, Hostaway, …) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` → `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before Airbnb is contacted (`409 reservation_not_pending`); one Airbnb says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.
+	// **Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`). **Booking.com** (Request to Book), on the official Booking.com connection only — a Booking.com Extranet login cannot answer requests. A request of type `RTB` is booked the moment it is accepted. One of type `INQUIRY` is not: accepting it gives the guest 24 hours to book, and until then the reservation stays `pending` with `pendingReason: guest_payment` (it reads `cancelled` / `statusDetail: request_expired` if the guest does not book in time). **Booking.com requires the host to see its non-discrimination notice every time they accept or decline a request**, so an app that offers these actions for Booking.com must show it next to the buttons: “By accepting or declining this request, you acknowledge that you are doing so in accordance with Booking.com’s [non-discrimination policy](https://partner.booking.com/en-gb/help/legal-security/policies-local-laws/non-discrimination-guidelines-when-accepting-or-declining).” (Booking.com Request to Book onboarding: https://developers.booking.com/connectivity/docs/request-to-book/onboarding.) Other channels have no request step (`422 channel_not_supported`).
+	//
+	// **A request relayed by a PMS** (Guesty, Hostaway, …) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` → `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before the channel is contacted (`409 reservation_not_pending`); one the channel says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.
 	//
 	// Takes no body.
 	//
@@ -8176,13 +8178,15 @@ type ClientInterface interface {
 
 	// DeclineReservationRequestWithBody Decline a booking request
 	//
-	// Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
+	// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 	//
-	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted — a canned message would put words in your mouth.
+	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+	//
+	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 	//
 	// **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 	//
-	// Airbnb confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
+	// The channel confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored — nothing was done — so retrying with the same key reaches Airbnb again.
 	//
@@ -8193,13 +8197,15 @@ type ClientInterface interface {
 
 	// DeclineReservationRequest Decline a booking request
 	//
-	// Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
+	// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 	//
-	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted — a canned message would put words in your mouth.
+	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+	//
+	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 	//
 	// **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 	//
-	// Airbnb confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
+	// The channel confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored — nothing was done — so retrying with the same key reaches Airbnb again.
 	//
@@ -22712,11 +22718,13 @@ func (c *Client) UpdateReservation(ctx context.Context, id int, params *UpdateRe
 
 // AcceptReservationRequest Accept a booking request
 //
-// Accept a pending Airbnb or Vrbo booking request — a reservation with status `pending`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb and Vrbo expire a request the host has not answered within 24 hours.
+// Accept a pending Airbnb, Vrbo or Booking.com booking request — a reservation with status `pending` and `pendingReason: host_approval`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb, Vrbo and Booking.com expire a request the host has not answered within 24 hours (`respondBy`).
 //
-// Airbnb confirms asynchronously: the reservation’s status moves to confirmed, and a `reservation.updated` webhook fires, when Airbnb’s notification lands (usually within seconds). The response reports what Airbnb was asked to do.
+// The channel confirms asynchronously: the reservation’s status moves to confirmed, and a `reservation.updated` webhook fires, when the channel’s update lands (usually within seconds). The response reports what the channel was asked to do.
 //
-// **Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`); other channels have no request step (`422 channel_not_supported`). **A request relayed by a PMS** (Guesty, Hostaway, …) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` → `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before Airbnb is contacted (`409 reservation_not_pending`); one Airbnb says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.
+// **Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`). **Booking.com** (Request to Book), on the official Booking.com connection only — a Booking.com Extranet login cannot answer requests. A request of type `RTB` is booked the moment it is accepted. One of type `INQUIRY` is not: accepting it gives the guest 24 hours to book, and until then the reservation stays `pending` with `pendingReason: guest_payment` (it reads `cancelled` / `statusDetail: request_expired` if the guest does not book in time). **Booking.com requires the host to see its non-discrimination notice every time they accept or decline a request**, so an app that offers these actions for Booking.com must show it next to the buttons: “By accepting or declining this request, you acknowledge that you are doing so in accordance with Booking.com’s [non-discrimination policy](https://partner.booking.com/en-gb/help/legal-security/policies-local-laws/non-discrimination-guidelines-when-accepting-or-declining).” (Booking.com Request to Book onboarding: https://developers.booking.com/connectivity/docs/request-to-book/onboarding.) Other channels have no request step (`422 channel_not_supported`).
+//
+// **A request relayed by a PMS** (Guesty, Hostaway, …) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` → `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before the channel is contacted (`409 reservation_not_pending`); one the channel says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.
 //
 // Takes no body.
 //
@@ -22861,13 +22869,15 @@ func (c *Client) ConfirmReservation(ctx context.Context, id int, params *Confirm
 
 // DeclineReservationRequestWithBody Decline a booking request
 //
-// Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
+// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 //
-// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted — a canned message would put words in your mouth.
+// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+//
+// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 //
 // **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 //
-// Airbnb confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
+// The channel confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored — nothing was done — so retrying with the same key reaches Airbnb again.
 //
@@ -22888,13 +22898,15 @@ func (c *Client) DeclineReservationRequestWithBody(ctx context.Context, id int, 
 
 // DeclineReservationRequest Decline a booking request
 //
-// Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
+// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 //
-// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted — a canned message would put words in your mouth.
+// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+//
+// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 //
 // **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 //
-// Airbnb confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
+// The channel confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored — nothing was done — so retrying with the same key reaches Airbnb again.
 //
@@ -58960,11 +58972,13 @@ type ClientWithResponsesInterface interface {
 
 	// AcceptReservationRequestWithResponse Accept a booking request
 	//
-	// Accept a pending Airbnb or Vrbo booking request — a reservation with status `pending`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb and Vrbo expire a request the host has not answered within 24 hours.
+	// Accept a pending Airbnb, Vrbo or Booking.com booking request — a reservation with status `pending` and `pendingReason: host_approval`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb, Vrbo and Booking.com expire a request the host has not answered within 24 hours (`respondBy`).
 	//
-	// Airbnb confirms asynchronously: the reservation’s status moves to confirmed, and a `reservation.updated` webhook fires, when Airbnb’s notification lands (usually within seconds). The response reports what Airbnb was asked to do.
+	// The channel confirms asynchronously: the reservation’s status moves to confirmed, and a `reservation.updated` webhook fires, when the channel’s update lands (usually within seconds). The response reports what the channel was asked to do.
 	//
-	// **Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`); other channels have no request step (`422 channel_not_supported`). **A request relayed by a PMS** (Guesty, Hostaway, …) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` → `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before Airbnb is contacted (`409 reservation_not_pending`); one Airbnb says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.
+	// **Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`). **Booking.com** (Request to Book), on the official Booking.com connection only — a Booking.com Extranet login cannot answer requests. A request of type `RTB` is booked the moment it is accepted. One of type `INQUIRY` is not: accepting it gives the guest 24 hours to book, and until then the reservation stays `pending` with `pendingReason: guest_payment` (it reads `cancelled` / `statusDetail: request_expired` if the guest does not book in time). **Booking.com requires the host to see its non-discrimination notice every time they accept or decline a request**, so an app that offers these actions for Booking.com must show it next to the buttons: “By accepting or declining this request, you acknowledge that you are doing so in accordance with Booking.com’s [non-discrimination policy](https://partner.booking.com/en-gb/help/legal-security/policies-local-laws/non-discrimination-guidelines-when-accepting-or-declining).” (Booking.com Request to Book onboarding: https://developers.booking.com/connectivity/docs/request-to-book/onboarding.) Other channels have no request step (`422 channel_not_supported`).
+	//
+	// **A request relayed by a PMS** (Guesty, Hostaway, …) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` → `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before the channel is contacted (`409 reservation_not_pending`); one the channel says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.
 	//
 	// Takes no body.
 	//
@@ -59061,13 +59075,15 @@ type ClientWithResponsesInterface interface {
 
 	// DeclineReservationRequestWithBodyWithResponse Decline a booking request
 	//
-	// Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
+	// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 	//
-	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted — a canned message would put words in your mouth.
+	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+	//
+	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 	//
 	// **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 	//
-	// Airbnb confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
+	// The channel confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored — nothing was done — so retrying with the same key reaches Airbnb again.
 	//
@@ -59078,13 +59094,15 @@ type ClientWithResponsesInterface interface {
 
 	// DeclineReservationRequestWithResponse Decline a booking request
 	//
-	// Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
+	// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 	//
-	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted — a canned message would put words in your mouth.
+	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+	//
+	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 	//
 	// **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 	//
-	// Airbnb confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
+	// The channel confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored — nothing was done — so retrying with the same key reaches Airbnb again.
 	//
@@ -104274,17 +104292,26 @@ type AcceptReservationRequestClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		Action  AcceptReservationRequest200JSONResponseBodyAction  `json:"action"`
-		Channel AcceptReservationRequest200JSONResponseBodyChannel `json:"channel"`
+		Action AcceptReservationRequest200JSONResponseBodyAction `json:"action"`
+
+		// Channel The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value.
+		//
+		// Example: airbnb
+		Channel string `json:"channel"`
 
 		// ConfirmationCode Example: HM9J2MFR3W
 		ConfirmationCode string                                                    `json:"confirmationCode"`
 		DeclineReason    *AcceptReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
+		// Pms Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).
+		//
+		// Example: guesty
+		Pms *string `json:"pms,omitempty"`
+
 		// ReservationId Example: 236354
 		ReservationId string `json:"reservationId"`
 
-		// Status What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb’s own notification lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
+		// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
 		Status AcceptReservationRequest200JSONResponseBodyStatus `json:"status"`
 	}
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -104307,17 +104334,26 @@ type AcceptReservationRequestClientResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r AcceptReservationRequestClientResponse) GetJSON200() *struct {
-	Action  AcceptReservationRequest200JSONResponseBodyAction  `json:"action"`
-	Channel AcceptReservationRequest200JSONResponseBodyChannel `json:"channel"`
+	Action AcceptReservationRequest200JSONResponseBodyAction `json:"action"`
+
+	// Channel The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value.
+	//
+	// Example: airbnb
+	Channel string `json:"channel"`
 
 	// ConfirmationCode Example: HM9J2MFR3W
 	ConfirmationCode string                                                    `json:"confirmationCode"`
 	DeclineReason    *AcceptReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
+	// Pms Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).
+	//
+	// Example: guesty
+	Pms *string `json:"pms,omitempty"`
+
 	// ReservationId Example: 236354
 	ReservationId string `json:"reservationId"`
 
-	// Status What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb’s own notification lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
+	// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
 	Status AcceptReservationRequest200JSONResponseBodyStatus `json:"status"`
 } {
 	return r.JSON200
@@ -104720,17 +104756,26 @@ type DeclineReservationRequestClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		Action  DeclineReservationRequest200JSONResponseBodyAction  `json:"action"`
-		Channel DeclineReservationRequest200JSONResponseBodyChannel `json:"channel"`
+		Action DeclineReservationRequest200JSONResponseBodyAction `json:"action"`
+
+		// Channel The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value.
+		//
+		// Example: airbnb
+		Channel string `json:"channel"`
 
 		// ConfirmationCode Example: HM9J2MFR3W
 		ConfirmationCode string                                                     `json:"confirmationCode"`
 		DeclineReason    *DeclineReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
+		// Pms Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).
+		//
+		// Example: guesty
+		Pms *string `json:"pms,omitempty"`
+
 		// ReservationId Example: 236354
 		ReservationId string `json:"reservationId"`
 
-		// Status What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb’s own notification lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
+		// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
 		Status DeclineReservationRequest200JSONResponseBodyStatus `json:"status"`
 	}
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -104753,17 +104798,26 @@ type DeclineReservationRequestClientResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r DeclineReservationRequestClientResponse) GetJSON200() *struct {
-	Action  DeclineReservationRequest200JSONResponseBodyAction  `json:"action"`
-	Channel DeclineReservationRequest200JSONResponseBodyChannel `json:"channel"`
+	Action DeclineReservationRequest200JSONResponseBodyAction `json:"action"`
+
+	// Channel The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value.
+	//
+	// Example: airbnb
+	Channel string `json:"channel"`
 
 	// ConfirmationCode Example: HM9J2MFR3W
 	ConfirmationCode string                                                     `json:"confirmationCode"`
 	DeclineReason    *DeclineReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
+	// Pms Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).
+	//
+	// Example: guesty
+	Pms *string `json:"pms,omitempty"`
+
 	// ReservationId Example: 236354
 	ReservationId string `json:"reservationId"`
 
-	// Status What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb’s own notification lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
+	// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
 	Status DeclineReservationRequest200JSONResponseBodyStatus `json:"status"`
 } {
 	return r.JSON200
@@ -119617,11 +119671,13 @@ func (c *ClientWithResponses) UpdateReservationWithResponse(ctx context.Context,
 
 // AcceptReservationRequestWithResponse Accept a booking request
 //
-// Accept a pending Airbnb or Vrbo booking request — a reservation with status `pending`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb and Vrbo expire a request the host has not answered within 24 hours.
+// Accept a pending Airbnb, Vrbo or Booking.com booking request — a reservation with status `pending` and `pendingReason: host_approval`, made on a listing without Instant Book. Find them with `GET /v1/reservations?status=pending`. Airbnb, Vrbo and Booking.com expire a request the host has not answered within 24 hours (`respondBy`).
 //
-// Airbnb confirms asynchronously: the reservation’s status moves to confirmed, and a `reservation.updated` webhook fires, when Airbnb’s notification lands (usually within seconds). The response reports what Airbnb was asked to do.
+// The channel confirms asynchronously: the reservation’s status moves to confirmed, and a `reservation.updated` webhook fires, when the channel’s update lands (usually within seconds). The response reports what the channel was asked to do.
 //
-// **Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`); other channels have no request step (`422 channel_not_supported`). **A request relayed by a PMS** (Guesty, Hostaway, …) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` → `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before Airbnb is contacted (`409 reservation_not_pending`); one Airbnb says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.
+// **Airbnb**, for listings connected to Airbnb directly, and **Vrbo**, where the request is answered on Vrbo itself (the same as `POST /v1/channels/vrbo/reservations/{code}`). **Booking.com** (Request to Book), on the official Booking.com connection only — a Booking.com Extranet login cannot answer requests. A request of type `RTB` is booked the moment it is accepted. One of type `INQUIRY` is not: accepting it gives the guest 24 hours to book, and until then the reservation stays `pending` with `pendingReason: guest_payment` (it reads `cancelled` / `statusDetail: request_expired` if the guest does not book in time). **Booking.com requires the host to see its non-discrimination notice every time they accept or decline a request**, so an app that offers these actions for Booking.com must show it next to the buttons: “By accepting or declining this request, you acknowledge that you are doing so in accordance with Booking.com’s [non-discrimination policy](https://partner.booking.com/en-gb/help/legal-security/policies-local-laws/non-discrimination-guidelines-when-accepting-or-declining).” (Booking.com Request to Book onboarding: https://developers.booking.com/connectivity/docs/request-to-book/onboarding.) Other channels have no request step (`422 channel_not_supported`).
+//
+// **A request relayed by a PMS** (Guesty, Hostaway, …) is answered in that PMS, whatever channel it came from; a PMS whose API cannot answer requests returns `422 pms_write_unsupported` naming it (Hostaway today), and `GET /v1/connect/{provider}` → `capabilities.pms.reservations.respond` says so beforehand. The response then carries `pms`. A reservation that is not pending is refused before the channel is contacted (`409 reservation_not_pending`); one the channel says already moved on is `409 request_no_longer_pending`. Neither is worth retrying.
 //
 // Takes no body.
 //
@@ -119748,13 +119804,15 @@ func (c *ClientWithResponses) ConfirmReservationWithResponse(ctx context.Context
 
 // DeclineReservationRequestWithBodyWithResponse Decline a booking request
 //
-// Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
+// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 //
-// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted — a canned message would put words in your mouth.
+// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+//
+// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 //
 // **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 //
-// Airbnb confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
+// The channel confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored — nothing was done — so retrying with the same key reaches Airbnb again.
 //
@@ -119771,13 +119829,15 @@ func (c *ClientWithResponses) DeclineReservationRequestWithBodyWithResponse(ctx 
 
 // DeclineReservationRequestWithResponse Decline a booking request
 //
-// Decline a pending Airbnb or Vrbo booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
+// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 //
-// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250). It is not defaulted — a canned message would put words in your mouth.
+// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+//
+// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 //
 // **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 //
-// Airbnb confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its notification lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
+// The channel confirms asynchronously; the reservation’s status moves, and `reservation.updated` fires, when its update lands. Same channel and status rules as `POST /v1/reservations/{id}/accept`.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of acting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx, a `429 airbnb_rate_limited` or a `403 connection_reauth_required` is not stored — nothing was done — so retrying with the same key reaches Airbnb again.
 //
@@ -152383,17 +152443,26 @@ func ParseAcceptReservationRequestClientResponse(rsp *http.Response) (*AcceptRes
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			Action  AcceptReservationRequest200JSONResponseBodyAction  `json:"action"`
-			Channel AcceptReservationRequest200JSONResponseBodyChannel `json:"channel"`
+			Action AcceptReservationRequest200JSONResponseBodyAction `json:"action"`
+
+			// Channel The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value.
+			//
+			// Example: airbnb
+			Channel string `json:"channel"`
 
 			// ConfirmationCode Example: HM9J2MFR3W
 			ConfirmationCode string                                                    `json:"confirmationCode"`
 			DeclineReason    *AcceptReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
+			// Pms Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).
+			//
+			// Example: guesty
+			Pms *string `json:"pms,omitempty"`
+
 			// ReservationId Example: 236354
 			ReservationId string `json:"reservationId"`
 
-			// Status What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb’s own notification lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
+			// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
 			Status AcceptReservationRequest200JSONResponseBodyStatus `json:"status"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -152696,17 +152765,26 @@ func ParseDeclineReservationRequestClientResponse(rsp *http.Response) (*DeclineR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			Action  DeclineReservationRequest200JSONResponseBodyAction  `json:"action"`
-			Channel DeclineReservationRequest200JSONResponseBodyChannel `json:"channel"`
+			Action DeclineReservationRequest200JSONResponseBodyAction `json:"action"`
+
+			// Channel The channel the request came from: `airbnb`, `vrbo` or `booking` (Booking.com) when it was answered on the channel. A request relayed by a PMS (`pms` is set) carries the channel that PMS reported for it, which can be any reservation `platform` value.
+			//
+			// Example: airbnb
+			Channel string `json:"channel"`
 
 			// ConfirmationCode Example: HM9J2MFR3W
 			ConfirmationCode string                                                     `json:"confirmationCode"`
 			DeclineReason    *DeclineReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
+			// Pms Present only when the request came through a PMS and was answered in it: the PMS (e.g. `guesty`).
+			//
+			// Example: guesty
+			Pms *string `json:"pms,omitempty"`
+
 			// ReservationId Example: 236354
 			ReservationId string `json:"reservationId"`
 
-			// Status What Airbnb was asked to do and did not refuse. The reservation itself moves when Airbnb’s own notification lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
+			// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
 			Status DeclineReservationRequest200JSONResponseBodyStatus `json:"status"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
