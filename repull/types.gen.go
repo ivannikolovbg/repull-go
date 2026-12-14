@@ -5020,6 +5020,24 @@ func (e ReservationMoneyLinePromotionType) Valid() bool {
 	}
 }
 
+// Defines values for ReservationPaymentCollectionCollectedBy.
+const (
+	ReservationPaymentCollectionCollectedByChannel  ReservationPaymentCollectionCollectedBy = "channel"
+	ReservationPaymentCollectionCollectedByProperty ReservationPaymentCollectionCollectedBy = "property"
+)
+
+// Valid indicates whether the value is a known member of the ReservationPaymentCollectionCollectedBy enum.
+func (e ReservationPaymentCollectionCollectedBy) Valid() bool {
+	switch e {
+	case ReservationPaymentCollectionCollectedByChannel:
+		return true
+	case ReservationPaymentCollectionCollectedByProperty:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReservationRequestCreatedEventEvent.
 const (
 	ReservationRequestCreatedEventEventReservationRequestCreated ReservationRequestCreatedEventEvent = "reservation.request.created"
@@ -17972,7 +17990,7 @@ type Connection struct {
 	// AccessType What this connection may do: `read_only`, `messaging` or `full_access` (see `ConnectionAccessType` for the meaning per provider). Airbnb: the tier of the host in `externalAccountId`. `null` when unknown.
 	AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
+	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet: `reason: reconnect_required` while Booking.com refuses the user's sign-in; `fixUrl` opens a screen with the user's login to sign in once at Booking.com, or to invite a new user. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
 	Action    *ConnectionAction `json:"action,omitempty"`
 	CreatedAt *time.Time        `json:"createdAt,omitempty"`
 
@@ -23016,6 +23034,9 @@ type Reservation struct {
 	// Example: 2680544213
 	ExternalThreadId *string `json:"externalThreadId,omitempty"`
 
+	// ExtraBeds Extra beds booked with the stay, and their charge. `null` when none were booked or the channel does not report them.
+	ExtraBeds *ReservationExtraBeds `json:"extraBeds,omitempty"`
+
 	// Financials Normalized money block. Always populated for paid reservations.
 	Financials *ReservationFinancials `json:"financials,omitempty"`
 
@@ -23054,6 +23075,9 @@ type Reservation struct {
 	// Occupancy Normalized guest counts. May be undefined when the source channel did not provide counts.
 	Occupancy *ReservationOccupancy `json:"occupancy,omitempty"`
 
+	// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; Booking.com does not share the card's details, so a virtual card's fields are `null`). `null` when the channel did not state it.
+	PaymentCollection *ReservationPaymentCollection `json:"paymentCollection,omitempty"`
+
 	// PendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
 	//
 	// Example: guest_verification
@@ -23073,15 +23097,29 @@ type Reservation struct {
 	// PrimaryGuest Inline guest summary. May be undefined for owner-blocks / pre-arrival rows.
 	PrimaryGuest *ReservationPrimaryGuest `json:"primaryGuest,omitempty"`
 
+	// Promotions Promotions the channel applied to the booking. `[]` when none were applied or the channel does not report them. For the discount amounts see `financials.host.discounts`.
+	Promotions *[]ReservationPromotion `json:"promotions,omitempty"`
+
+	// RatePlan The rate plan the booking was sold on, with what it includes. `null` when the channel did not state it. Filled for Booking.com reservations that carry their rate plan (`benefits` is then `[]`). `financials.ratePlan` keeps serving the id and name.
+	RatePlan *ReservationBookingRatePlan `json:"ratePlan,omitempty"`
+
 	// RespondBy On a `pending` Airbnb, Vrbo or Booking.com booking request (`pendingReason: host_approval`) that can still be answered: when it lapses (24 hours after the guest asked; on Booking.com, Booking's own request time). Accept or decline before then with `POST /v1/reservations/{id}/accept` / `/decline`. Absent on every other reservation, including bookings held for the guest's payment or verification — those have no host deadline.
 	//
 	// Example: 2026-09-23T09:00:00.000Z
 	RespondBy *time.Time `json:"respondBy,omitempty"`
 
+	// SalesChannel The channel's own sales sub-channel the booking came through (e.g. its mobile app). Not the platform — that is `source`. `null` when the channel does not report one.
+	SalesChannel *ReservationSalesChannel `json:"salesChannel,omitempty"`
+
 	// Source Booking source / channel. Lowercase. May be null on legacy rows. Booking.com reservations are `booking`. Canonical name as of 2026-05; `platform` is kept as an alias.
 	//
 	// Example: airbnb
 	Source *ReservationSource `json:"source,omitempty"`
+
+	// SpecialRequests The guest's special requests as separate items (e.g. `Non-smoking room`, `Late check-in`), when the channel sends them as a list. `[]` otherwise. Free-text remarks stay in `guestNotes`.
+	//
+	// Example: ["Non-smoking room","Late check-in"]
+	SpecialRequests *[]string `json:"specialRequests,omitempty"`
 
 	// Status Lifecycle status. The API normalises a multi-decade internal taxonomy down to these four buckets, so the value you receive is always one of the enum constants. `completed` is derived from `checkOut < today`. A `pending` booking request the channel already let lapse — Airbnb, Vrbo and Booking.com expire an unanswered request 24 hours after the guest asks, Booking.com gives the guest 24 hours to book an inquiry the host approved, and no request can be answered once its check-in has passed — is reported as `cancelled` with `statusDetail: "request_expired"`, even when the channel never told us. Every `cancelled` reservation says how it ended in `statusDetail` when the channel tells us.
 	//
@@ -23281,6 +23319,24 @@ type ReservationAlterationRespondedPayload struct {
 	//
 	// Example: 2026-05-01T16:30:00.000Z
 	RespondedAt *time.Time `json:"respondedAt,omitempty"`
+}
+
+// ReservationBookingRatePlan The rate plan the booking was sold on, with the inclusions the channel lists for it.
+type ReservationBookingRatePlan struct {
+	// Benefits What the rate includes, as the channel names it (e.g. `Breakfast`, `Free WiFi`). `[]` when the channel lists none.
+	//
+	// Example: ["Breakfast","Free WiFi"]
+	Benefits []string `json:"benefits"`
+
+	// Id The channel's rate plan id.
+	//
+	// Example: 9589912
+	Id *string `json:"id"`
+
+	// Name Rate plan name as the channel shows it.
+	//
+	// Example: Breakfast
+	Name *string `json:"name"`
 }
 
 // ReservationCancelledEvent defines model for ReservationCancelledEvent.
@@ -23582,6 +23638,27 @@ type ReservationCreatedPayload struct {
 	//
 	// All three are `null` when the source channel did not supply them. They are never defaulted: a fabricated policy is worse than a missing one.
 	Object ReservationWebhookObject `json:"object"`
+}
+
+// ReservationExtraBeds Extra beds booked with the stay.
+type ReservationExtraBeds struct {
+	// Charge What the extra beds cost for the whole stay. `null` when the channel did not state a charge.
+	Charge *struct {
+		// Amount Total for the stay.
+		//
+		// Example: 20
+		Amount float32 `json:"amount"`
+
+		// Currency ISO 4217 currency code.
+		//
+		// Example: EUR
+		Currency *string `json:"currency"`
+	} `json:"charge"`
+
+	// Count Number of extra beds booked.
+	//
+	// Example: 1
+	Count int `json:"count"`
 }
 
 // ReservationFinancials Normalized money block. `totalPrice` is a `number` (NOT a decimal-as-string) — the legacy top-level `totalPrice` string field is kept on the parent for back-compat but is deprecated. `totalPrice` is the GUEST-side stay total (what the guest paid), NOT the host payout.
@@ -24219,6 +24296,22 @@ type ReservationOccupancy struct {
 	Total *int `json:"total,omitempty"`
 }
 
+// ReservationPaymentCollection Who collects the guest's payment for this booking.
+type ReservationPaymentCollection struct {
+	// CollectedBy `channel`: the channel takes the guest's money and pays the property (by bank transfer or a virtual card). `property`: the guest pays the property directly.
+	//
+	// Example: channel
+	CollectedBy ReservationPaymentCollectionCollectedBy `json:"collectedBy"`
+
+	// VirtualCard The virtual card the channel pays the property with. `null` when payment is not by virtual card.
+	VirtualCard *ReservationVirtualCard `json:"virtualCard"`
+}
+
+// ReservationPaymentCollectionCollectedBy `channel`: the channel takes the guest's money and pays the property (by bank transfer or a virtual card). `property`: the guest pays the property directly.
+//
+// Example: channel
+type ReservationPaymentCollectionCollectedBy string
+
 // ReservationPmsOutcome Present when the write was made in a PMS: what the PMS applied. `partial: true` means the booking exists in the PMS but the steps in `failedSections` (e.g. notes, a tentative state) did not apply — do not create it again.
 type ReservationPmsOutcome struct {
 	// Applied Example: ["reservation"]
@@ -24290,6 +24383,19 @@ type ReservationPrimaryGuest struct {
 
 	// PhoneType Present whenever `phone` is. `airbnb_relay` when `phone` is a temporary Airbnb relay number (SMS only, expires 48h after checkout, shared across hosts, never a guest identifier); `guest` otherwise.
 	PhoneType *GuestPhoneType `json:"phoneType,omitempty"`
+}
+
+// ReservationPromotion A promotion the channel applied to the booking.
+type ReservationPromotion struct {
+	// Id The channel's promotion id.
+	//
+	// Example: 555123
+	Id *string `json:"id"`
+
+	// Name Promotion name as the channel shows it.
+	//
+	// Example: Early Bird 20%
+	Name *string `json:"name"`
 }
 
 // ReservationQuoteRequest defines model for ReservationQuoteRequest.
@@ -24482,6 +24588,19 @@ type ReservationRequestUpdatedPayload struct {
 // Example: accepted
 type ReservationRequestUpdatedPayloadRequestStatus string
 
+// ReservationSalesChannel The channel's own sales sub-channel the booking came through — for example its mobile app, or a member-only or wholesale rate channel. This is not the platform: the platform is `source`.
+type ReservationSalesChannel struct {
+	// Id The channel's id for the sales sub-channel.
+	//
+	// Example: 2
+	Id *string `json:"id"`
+
+	// Name Its name as the channel shows it.
+	//
+	// Example: Mobile
+	Name *string `json:"name"`
+}
+
 // ReservationThreadAssignedEvent defines model for ReservationThreadAssignedEvent.
 type ReservationThreadAssignedEvent struct {
 	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
@@ -24655,6 +24774,29 @@ type ReservationUpdatedPayload struct {
 // Example: repull
 type ReservationUpdatedPayloadConfirmedIn string
 
+// ReservationVirtualCard Summary of the virtual card the channel issued to pay the property. The full card number and security code are never returned. A field is `null` when the channel did not share it — a card can be known to exist while its details are not.
+type ReservationVirtualCard struct {
+	// ActivatesOn First day the card can be charged (YYYY-MM-DD).
+	//
+	// Example: 2027-02-12
+	ActivatesOn *openapi_types.Date `json:"activatesOn"`
+
+	// Brand Card brand as the channel reports it.
+	//
+	// Example: Mastercard
+	Brand *string `json:"brand"`
+
+	// ExpiresOn Last day the card can be charged (YYYY-MM-DD).
+	//
+	// Example: 2027-02-28
+	ExpiresOn *openapi_types.Date `json:"expiresOn"`
+
+	// Last4 Last 4 digits of the card number.
+	//
+	// Example: 4444
+	Last4 *string `json:"last4"`
+}
+
 // ReservationWebhookObject Lightweight reservation snapshot delivered as `data.object` on every reservation webhook event. Stable across `reservation.created`, `reservation.updated`, and `reservation.cancelled`. Fetch the full reservation via `GET /v1/reservations/{id}` if you need pricing, guest contact info, or audit history — those are deliberately omitted to keep deliveries small.
 //
 // **Stay terms are the one exception to that rule.** `cancellationPolicy`, `checkInTime` and `checkOutTime` ride on every delivery, because the decisions they drive — is a refund owed, when can housekeeping turn the unit over — are made at the moment the webhook lands, not on a follow-up fetch. They are operational parameters of the booking, not contact or payment data. Guest email, payment method and payment reference stay off the snapshot; see `GET /v1/reservations/{id}`.
@@ -24711,6 +24853,9 @@ type ReservationWebhookObject struct {
 	// Example: 2680544213
 	ExternalThreadId *string `json:"externalThreadId,omitempty"`
 
+	// ExtraBeds Same as `extraBeds` on `GET /v1/reservations/{id}`.
+	ExtraBeds *ReservationExtraBeds `json:"extraBeds,omitempty"`
+
 	// GuestNotes What the guest wrote with the booking — on Booking.com, the estimated arrival time and special requests. Free text. `null` when there were none.
 	//
 	// Example: Approximate time of arrival: between 15:00 and 16:00
@@ -24730,6 +24875,21 @@ type ReservationWebhookObject struct {
 	//
 	// Example: 5668
 	ListingId int `json:"listingId"`
+
+	// PaymentCollection Same as `paymentCollection` on `GET /v1/reservations/{id}`.
+	PaymentCollection *ReservationPaymentCollection `json:"paymentCollection,omitempty"`
+
+	// Promotions Same as `promotions` on `GET /v1/reservations/{id}`.
+	Promotions *[]ReservationPromotion `json:"promotions,omitempty"`
+
+	// RatePlan Same as `ratePlan` on `GET /v1/reservations/{id}`.
+	RatePlan *ReservationBookingRatePlan `json:"ratePlan,omitempty"`
+
+	// SalesChannel Same as `salesChannel` on `GET /v1/reservations/{id}`.
+	SalesChannel *ReservationSalesChannel `json:"salesChannel,omitempty"`
+
+	// SpecialRequests Same as `specialRequests` on `GET /v1/reservations/{id}`.
+	SpecialRequests *[]string `json:"specialRequests,omitempty"`
 
 	// Status Lifecycle status — typically `confirmed`, `cancelled`, `pending`, `inquiry`.
 	//
