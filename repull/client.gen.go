@@ -569,6 +569,8 @@ type ClientInterface interface {
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive — an inactive listing keeps syncing but cannot be read or changed through the API until it is activated.
 	//
+	// **Grouped listings (Airbnb properties).** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), check-in/out, Instant Book and the cancellation settings (policies and the non-refundable option) are read live from the property — what guests actually see — and listed in `propertyFields`; everything else is Repull's stored copy.
+	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/booking-settings (the `GetAirbnbBookingSettings` operationId).
 	GetAirbnbBookingSettings(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -581,6 +583,8 @@ type ClientInterface interface {
 	// The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.
 	//
 	// **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.
+	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
 	// **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 	//
@@ -602,6 +606,8 @@ type ClientInterface interface {
 	// The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.
 	//
 	// **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.
+	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
 	// **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 	//
@@ -627,6 +633,8 @@ type ClientInterface interface {
 	//
 	// Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
 	//
+	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
+	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
 	// Takes any type of body and a specified content type.
@@ -637,6 +645,8 @@ type ClientInterface interface {
 	// UpdateAirbnbListingCancellation Update the Airbnb cancellation policy
 	//
 	// Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+	//
+	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -722,6 +732,8 @@ type ClientInterface interface {
 	//
 	// Returns `403 listing_inactive` when the listing is inactive.
 	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` on `GET /v1/channels/airbnb/listings/{id}`), `neighborhood_overview` and `transit` belong to the property: Repull writes them there, so they apply to **every room** of it — the property keeps one copy, not one per `locale` — and writes `name`, `summary`, `space`, `access`, `interaction`, `notes` and `house_rules` to this listing in `locale`. `appliedTo` says which went where.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/descriptions (the `UpdateAirbnbListingDescription` operationId).
@@ -742,6 +754,8 @@ type ClientInterface interface {
 	// Send `Idempotency-Key` to make a retry safe.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` on `GET /v1/channels/airbnb/listings/{id}`), `neighborhood_overview` and `transit` belong to the property: Repull writes them there, so they apply to **every room** of it — the property keeps one copy, not one per `locale` — and writes `name`, `summary`, `space`, `access`, `interaction`, `notes` and `house_rules` to this listing in `locale`. `appliedTo` says which went where.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -773,6 +787,8 @@ type ClientInterface interface {
 	//
 	// Send `Idempotency-Key` to make a retry safe.
 	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/details (the `UpdateAirbnbListingDetails` operationId).
@@ -789,6 +805,8 @@ type ClientInterface interface {
 	// Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 	//
 	// Send `Idempotency-Key` to make a retry safe.
+	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -832,6 +850,8 @@ type ClientInterface interface {
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
+	// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
+	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/house-rules (the `GetAirbnbHouseRules` operationId).
 	GetAirbnbHouseRules(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -840,6 +860,8 @@ type ClientInterface interface {
 	// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -852,6 +874,8 @@ type ClientInterface interface {
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
+	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/house-rules (the `UpdateAirbnbHouseRules` operationId).
@@ -862,6 +886,8 @@ type ClientInterface interface {
 	// The listing's address, map pin, directions and whether guests see the exact location — the same section as `GET /v1/channels/vrbo/listings/{id}/location`. Read-only: Airbnb changes a listed address only in its own flow in the host app (`addressEditable: false`). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/location (the `GetAirbnbLocation` operationId).
 	GetAirbnbLocation(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6545,7 +6571,7 @@ type ClientInterface interface {
 
 	// ListHotels List hotels
 	//
-	// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews) and Booking.com properties with several room types or rooms. Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+	// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
 	//
 	// Corresponds with GET /v1/hotels (the `ListHotels` operationId).
 	ListHotels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6767,7 +6793,7 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/listings/{id} (the `GetListing` operationId).
 	GetListing(ctx context.Context, id int, params *GetListingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateListingActiveWithBody Deactivate or reactivate a listing
+	// UpdateListingActiveWithBody Deactivate or reactivate a listing, or set its units (Airbnb multi-unit)
 	//
 	// Toggle a listing's active state. Send `{ "active": false }` to **deactivate** (exclude the listing from Repull) or `{ "active": true }` to **reactivate** it.
 	//
@@ -6778,13 +6804,15 @@ type ClientInterface interface {
 	// Idempotent: setting a listing to the state it's already in returns 200.
 	//
 	// To change many listings at once, all or nothing, use `POST /v1/listings/status`.
+	//
+	// **Airbnb multi-unit (`unitCount`).** Send `{ "unitCount": N }` (2 or more) to make an Airbnb listing sell N identical units, in step with every other channel. The listing must be linked to Airbnb through a Full access connection and must not be an Airbnb `house`. Repull sets the total on Airbnb, tags the listing with the Repull hotel id, and in the same step pushes the recount of the whole calendar window to every channel in one batch, so nights holding reservations never reopen. From then on every booking, change or cancellation sends the units left to Airbnb (`available_count`) and Booking.com; channels without unit counts (Vrbo) stay open while at least 1 unit is left. Airbnb's and Booking.com's own counts never turn this on. `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` reports the result. Refusals change nothing: `422 airbnb_rejected` (Airbnb `house`, or Airbnb refused the total), `409 managed_by_pms`, `403 listing_not_api_connected` (Read only or Messaging & reviews connection), `409 invalid_state` (units from another source), `403 forbidden` (not open to the workspace yet).
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /v1/listings/{id} (the `UpdateListingActive` operationId).
 	UpdateListingActiveWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateListingActive Deactivate or reactivate a listing
+	// UpdateListingActive Deactivate or reactivate a listing, or set its units (Airbnb multi-unit)
 	//
 	// Toggle a listing's active state. Send `{ "active": false }` to **deactivate** (exclude the listing from Repull) or `{ "active": true }` to **reactivate** it.
 	//
@@ -6795,6 +6823,8 @@ type ClientInterface interface {
 	// Idempotent: setting a listing to the state it's already in returns 200.
 	//
 	// To change many listings at once, all or nothing, use `POST /v1/listings/status`.
+	//
+	// **Airbnb multi-unit (`unitCount`).** Send `{ "unitCount": N }` (2 or more) to make an Airbnb listing sell N identical units, in step with every other channel. The listing must be linked to Airbnb through a Full access connection and must not be an Airbnb `house`. Repull sets the total on Airbnb, tags the listing with the Repull hotel id, and in the same step pushes the recount of the whole calendar window to every channel in one batch, so nights holding reservations never reopen. From then on every booking, change or cancellation sends the units left to Airbnb (`available_count`) and Booking.com; channels without unit counts (Vrbo) stay open while at least 1 unit is left. Airbnb's and Booking.com's own counts never turn this on. `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` reports the result. Refusals change nothing: `422 airbnb_rejected` (Airbnb `house`, or Airbnb refused the total), `409 managed_by_pms`, `403 listing_not_api_connected` (Read only or Messaging & reviews connection), `409 invalid_state` (units from another source), `403 forbidden` (not open to the workspace yet).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6845,6 +6875,8 @@ type ClientInterface interface {
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
+	// **Airbnb properties.** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), `appliedTo.property` names the changed sections Airbnb holds at the property level (`address`, `checkInOut`, `policies`): on Airbnb they are the same for every room of the property. `property` is `[]` for any other listing.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/listings/{id}/content (the `UpdateListingContent` operationId).
@@ -6867,6 +6899,8 @@ type ClientInterface interface {
 	// Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403. This endpoint is served even when the account is over the plan-listings cap, since editing content on a listing you already own never grows the portfolio.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+	//
+	// **Airbnb properties.** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), `appliedTo.property` names the changed sections Airbnb holds at the property level (`address`, `checkInOut`, `policies`): on Airbnb they are the same for every room of the property. `property` is `[]` for any other listing.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -7907,6 +7941,13 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/reservations (the `CreateReservation` operationId).
 	CreateReservation(ctx context.Context, params *CreateReservationParams, body CreateReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListGuestMisconductCategories List guest misconduct categories
+	//
+	// Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
+	//
+	// Corresponds with GET /v1/reservations/guest-misconduct-categories (the `ListGuestMisconductCategories` operationId).
+	ListGuestMisconductCategories(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// QuoteReservationWithBody Quote a reservation in the PMS
 	//
 	// Prices a stay and checks its availability **in the PMS that manages the listing**, without booking anything. It is the same check `POST /v1/reservations` makes before booking when no `totalPrice` is sent, so `available: true` with a `total` is what that create would be priced at (dates can still be taken in between).
@@ -8002,7 +8043,7 @@ type ClientInterface interface {
 
 	// GetReservation Get reservation details
 	//
-	// Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.
+	// Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both, plus `capabilities`: which reservation actions (accept, decline, cancel, report a no-show or an invalid card, change the stay, report misconduct) work on it right now, and the channel's time window for the window-bound ones. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
@@ -8017,6 +8058,8 @@ type ClientInterface interface {
 	//
 	// **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.
 	//
+	// **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.
+	//
 	// Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.
 	//
 	// **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.
@@ -8028,7 +8071,7 @@ type ClientInterface interface {
 	// | Field | Why |
 	// |---|---|
 	// | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. |
-	// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. |
+	// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) |
 	// | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. |
 	// | `platform` | Immutable: it records where the booking actually originated. |
 	// | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |
@@ -8050,6 +8093,8 @@ type ClientInterface interface {
 	//
 	// **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.
 	//
+	// **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.
+	//
 	// Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.
 	//
 	// **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.
@@ -8061,7 +8106,7 @@ type ClientInterface interface {
 	// | Field | Why |
 	// |---|---|
 	// | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. |
-	// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. |
+	// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) |
 	// | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. |
 	// | `platform` | Immutable: it records where the booking actually originated. |
 	// | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |
@@ -8213,6 +8258,98 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/reservations/{id}/decline (the `DeclineReservationRequest` operationId).
 	DeclineReservationRequest(ctx context.Context, id int, params *DeclineReservationRequestParams, body DeclineReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReportGuestMisconductWithBody Report guest misconduct
+	//
+	// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
+	//
+	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/reservations/{id}/guest-misconduct (the `ReportGuestMisconduct` operationId).
+	ReportGuestMisconductWithBody(ctx context.Context, id int, params *ReportGuestMisconductParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReportGuestMisconduct Report guest misconduct
+	//
+	// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
+	//
+	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/reservations/{id}/guest-misconduct (the `ReportGuestMisconduct` operationId).
+	ReportGuestMisconduct(ctx context.Context, id int, params *ReportGuestMisconductParams, body ReportGuestMisconductJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReportInvalidCardWithBody Report an invalid card
+	//
+	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+	//
+	// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
+	// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+	//
+	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/reservations/{id}/invalid-card (the `ReportInvalidCard` operationId).
+	ReportInvalidCardWithBody(ctx context.Context, id int, params *ReportInvalidCardParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReportInvalidCard Report an invalid card
+	//
+	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+	//
+	// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
+	// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+	//
+	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/reservations/{id}/invalid-card (the `ReportInvalidCard` operationId).
+	ReportInvalidCard(ctx context.Context, id int, params *ReportInvalidCardParams, body ReportInvalidCardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReportNoShowWithBody Report a no-show
+	//
+	// Report that the guest did not show up.
+	//
+	// **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+	//
+	// **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{"action":"no_show"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.
+	//
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
+	ReportNoShowWithBody(ctx context.Context, id int, params *ReportNoShowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReportNoShow Report a no-show
+	//
+	// Report that the guest did not show up.
+	//
+	// **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+	//
+	// **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{"action":"no_show"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.
+	//
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
+	ReportNoShow(ctx context.Context, id int, params *ReportNoShowParams, body ReportNoShowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListReviews List reviews
 	//
@@ -9493,6 +9630,8 @@ func (c *Client) UpdateAirbnbListingAvailability(ctx context.Context, id string,
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive — an inactive listing keeps syncing but cannot be read or changed through the API until it is activated.
 //
+// **Grouped listings (Airbnb properties).** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), check-in/out, Instant Book and the cancellation settings (policies and the non-refundable option) are read live from the property — what guests actually see — and listed in `propertyFields`; everything else is Repull's stored copy.
+//
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/booking-settings (the `GetAirbnbBookingSettings` operationId).
 func (c *Client) GetAirbnbBookingSettings(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAirbnbBookingSettingsRequest(c.Server, id)
@@ -9515,6 +9654,8 @@ func (c *Client) GetAirbnbBookingSettings(ctx context.Context, id string, reqEdi
 // The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.
 //
 // **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.
+//
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
 // **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 //
@@ -9546,6 +9687,8 @@ func (c *Client) UpdateAirbnbBookingSettingsWithBody(ctx context.Context, id str
 // The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.
 //
 // **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.
+//
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
 // **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 //
@@ -9591,6 +9734,8 @@ func (c *Client) GetAirbnbListingCancellation(ctx context.Context, id string, re
 //
 // Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
 //
+// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
+//
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
 // Takes any type of body and a specified content type.
@@ -9611,6 +9756,8 @@ func (c *Client) UpdateAirbnbListingCancellationWithBody(ctx context.Context, id
 // UpdateAirbnbListingCancellation Update the Airbnb cancellation policy
 //
 // Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+//
+// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -9756,6 +9903,8 @@ func (c *Client) ListAirbnbListingDescriptions(ctx context.Context, id string, p
 //
 // Returns `403 listing_inactive` when the listing is inactive.
 //
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` on `GET /v1/channels/airbnb/listings/{id}`), `neighborhood_overview` and `transit` belong to the property: Repull writes them there, so they apply to **every room** of it — the property keeps one copy, not one per `locale` — and writes `name`, `summary`, `space`, `access`, `interaction`, `notes` and `house_rules` to this listing in `locale`. `appliedTo` says which went where.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/descriptions (the `UpdateAirbnbListingDescription` operationId).
@@ -9786,6 +9935,8 @@ func (c *Client) UpdateAirbnbListingDescriptionWithBody(ctx context.Context, id 
 // Send `Idempotency-Key` to make a retry safe.
 //
 // Returns `403 listing_inactive` when the listing is inactive.
+//
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` on `GET /v1/channels/airbnb/listings/{id}`), `neighborhood_overview` and `transit` belong to the property: Repull writes them there, so they apply to **every room** of it — the property keeps one copy, not one per `locale` — and writes `name`, `summary`, `space`, `access`, `interaction`, `notes` and `house_rules` to this listing in `locale`. `appliedTo` says which went where.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9837,6 +9988,8 @@ func (c *Client) GetAirbnbListingDetails(ctx context.Context, id string, reqEdit
 //
 // Send `Idempotency-Key` to make a retry safe.
 //
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/details (the `UpdateAirbnbListingDetails` operationId).
@@ -9863,6 +10016,8 @@ func (c *Client) UpdateAirbnbListingDetailsWithBody(ctx context.Context, id stri
 // Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 //
 // Send `Idempotency-Key` to make a retry safe.
+//
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9946,6 +10101,8 @@ func (c *Client) UpdateAirbnbListingFees(ctx context.Context, id string, body Up
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
+// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
+//
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/house-rules (the `GetAirbnbHouseRules` operationId).
 func (c *Client) GetAirbnbHouseRules(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAirbnbHouseRulesRequest(c.Server, id)
@@ -9964,6 +10121,8 @@ func (c *Client) GetAirbnbHouseRules(ctx context.Context, id string, reqEditors 
 // Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 //
 // Takes any type of body and a specified content type.
 //
@@ -9986,6 +10145,8 @@ func (c *Client) UpdateAirbnbHouseRulesWithBody(ctx context.Context, id string, 
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
+// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/house-rules (the `UpdateAirbnbHouseRules` operationId).
@@ -10006,6 +10167,8 @@ func (c *Client) UpdateAirbnbHouseRules(ctx context.Context, id string, body Upd
 // The listing's address, map pin, directions and whether guests see the exact location — the same section as `GET /v1/channels/vrbo/listings/{id}/location`. Read-only: Airbnb changes a listed address only in its own flow in the host app (`addressEditable: false`). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
 //
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/location (the `GetAirbnbLocation` operationId).
 func (c *Client) GetAirbnbLocation(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -20166,7 +20329,7 @@ func (c *Client) GetWebhooksHealth(ctx context.Context, reqEditors ...RequestEdi
 
 // ListHotels List hotels
 //
-// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews) and Booking.com properties with several room types or rooms. Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
 //
 // Corresponds with GET /v1/hotels (the `ListHotels` operationId).
 func (c *Client) ListHotels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -20588,7 +20751,7 @@ func (c *Client) GetListing(ctx context.Context, id int, params *GetListingParam
 	return c.Client.Do(req)
 }
 
-// UpdateListingActiveWithBody Deactivate or reactivate a listing
+// UpdateListingActiveWithBody Deactivate or reactivate a listing, or set its units (Airbnb multi-unit)
 //
 // Toggle a listing's active state. Send `{ "active": false }` to **deactivate** (exclude the listing from Repull) or `{ "active": true }` to **reactivate** it.
 //
@@ -20599,6 +20762,8 @@ func (c *Client) GetListing(ctx context.Context, id int, params *GetListingParam
 // Idempotent: setting a listing to the state it's already in returns 200.
 //
 // To change many listings at once, all or nothing, use `POST /v1/listings/status`.
+//
+// **Airbnb multi-unit (`unitCount`).** Send `{ "unitCount": N }` (2 or more) to make an Airbnb listing sell N identical units, in step with every other channel. The listing must be linked to Airbnb through a Full access connection and must not be an Airbnb `house`. Repull sets the total on Airbnb, tags the listing with the Repull hotel id, and in the same step pushes the recount of the whole calendar window to every channel in one batch, so nights holding reservations never reopen. From then on every booking, change or cancellation sends the units left to Airbnb (`available_count`) and Booking.com; channels without unit counts (Vrbo) stay open while at least 1 unit is left. Airbnb's and Booking.com's own counts never turn this on. `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` reports the result. Refusals change nothing: `422 airbnb_rejected` (Airbnb `house`, or Airbnb refused the total), `409 managed_by_pms`, `403 listing_not_api_connected` (Read only or Messaging & reviews connection), `409 invalid_state` (units from another source), `403 forbidden` (not open to the workspace yet).
 //
 // Takes any type of body and a specified content type.
 //
@@ -20615,7 +20780,7 @@ func (c *Client) UpdateListingActiveWithBody(ctx context.Context, id int, conten
 	return c.Client.Do(req)
 }
 
-// UpdateListingActive Deactivate or reactivate a listing
+// UpdateListingActive Deactivate or reactivate a listing, or set its units (Airbnb multi-unit)
 //
 // Toggle a listing's active state. Send `{ "active": false }` to **deactivate** (exclude the listing from Repull) or `{ "active": true }` to **reactivate** it.
 //
@@ -20626,6 +20791,8 @@ func (c *Client) UpdateListingActiveWithBody(ctx context.Context, id int, conten
 // Idempotent: setting a listing to the state it's already in returns 200.
 //
 // To change many listings at once, all or nothing, use `POST /v1/listings/status`.
+//
+// **Airbnb multi-unit (`unitCount`).** Send `{ "unitCount": N }` (2 or more) to make an Airbnb listing sell N identical units, in step with every other channel. The listing must be linked to Airbnb through a Full access connection and must not be an Airbnb `house`. Repull sets the total on Airbnb, tags the listing with the Repull hotel id, and in the same step pushes the recount of the whole calendar window to every channel in one batch, so nights holding reservations never reopen. From then on every booking, change or cancellation sends the units left to Airbnb (`available_count`) and Booking.com; channels without unit counts (Vrbo) stay open while at least 1 unit is left. Airbnb's and Booking.com's own counts never turn this on. `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` reports the result. Refusals change nothing: `422 airbnb_rejected` (Airbnb `house`, or Airbnb refused the total), `409 managed_by_pms`, `403 listing_not_api_connected` (Read only or Messaging & reviews connection), `409 invalid_state` (units from another source), `403 forbidden` (not open to the workspace yet).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -20706,6 +20873,8 @@ func (c *Client) ListListingComps(ctx context.Context, id int, params *ListListi
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
+// **Airbnb properties.** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), `appliedTo.property` names the changed sections Airbnb holds at the property level (`address`, `checkInOut`, `policies`): on Airbnb they are the same for every room of the property. `property` is `[]` for any other listing.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/listings/{id}/content (the `UpdateListingContent` operationId).
@@ -20738,6 +20907,8 @@ func (c *Client) UpdateListingContentWithBody(ctx context.Context, id int, param
 // Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403. This endpoint is served even when the account is over the plan-listings cap, since editing content on a listing you already own never grows the portfolio.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+//
+// **Airbnb properties.** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), `appliedTo.property` names the changed sections Airbnb holds at the property level (`address`, `checkInOut`, `policies`): on Airbnb they are the same for every room of the property. `property` is `[]` for any other listing.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -22488,6 +22659,23 @@ func (c *Client) CreateReservation(ctx context.Context, params *CreateReservatio
 	return c.Client.Do(req)
 }
 
+// ListGuestMisconductCategories List guest misconduct categories
+//
+// Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
+//
+// Corresponds with GET /v1/reservations/guest-misconduct-categories (the `ListGuestMisconductCategories` operationId).
+func (c *Client) ListGuestMisconductCategories(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListGuestMisconductCategoriesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // QuoteReservationWithBody Quote a reservation in the PMS
 //
 // Prices a stay and checks its availability **in the PMS that manages the listing**, without booking anything. It is the same check `POST /v1/reservations` makes before booking when no `totalPrice` is sent, so `available: true` with a `total` is what that create would be priced at (dates can still be taken in between).
@@ -22613,7 +22801,7 @@ func (c *Client) GetReservationSummary(ctx context.Context, params *GetReservati
 
 // GetReservation Get reservation details
 //
-// Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.
+// Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both, plus `capabilities`: which reservation actions (accept, decline, cancel, report a no-show or an invalid card, change the stay, report misconduct) work on it right now, and the channel's time window for the window-bound ones. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
@@ -22638,6 +22826,8 @@ func (c *Client) GetReservation(ctx context.Context, id int, params *GetReservat
 //
 // **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.
 //
+// **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.
+//
 // Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.
 //
 // **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.
@@ -22649,7 +22839,7 @@ func (c *Client) GetReservation(ctx context.Context, id int, params *GetReservat
 // | Field | Why |
 // |---|---|
 // | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. |
-// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. |
+// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) |
 // | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. |
 // | `platform` | Immutable: it records where the booking actually originated. |
 // | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |
@@ -22681,6 +22871,8 @@ func (c *Client) UpdateReservationWithBody(ctx context.Context, id int, params *
 //
 // **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.
 //
+// **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.
+//
 // Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.
 //
 // **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.
@@ -22692,7 +22884,7 @@ func (c *Client) UpdateReservationWithBody(ctx context.Context, id int, params *
 // | Field | Why |
 // |---|---|
 // | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. |
-// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. |
+// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) |
 // | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. |
 // | `platform` | Immutable: it records where the booking actually originated. |
 // | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |
@@ -22915,6 +23107,158 @@ func (c *Client) DeclineReservationRequestWithBody(ctx context.Context, id int, 
 // Corresponds with POST /v1/reservations/{id}/decline (the `DeclineReservationRequest` operationId).
 func (c *Client) DeclineReservationRequest(ctx context.Context, id int, params *DeclineReservationRequestParams, body DeclineReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeclineReservationRequestRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReportGuestMisconductWithBody Report guest misconduct
+//
+// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
+//
+// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/reservations/{id}/guest-misconduct (the `ReportGuestMisconduct` operationId).
+func (c *Client) ReportGuestMisconductWithBody(ctx context.Context, id int, params *ReportGuestMisconductParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReportGuestMisconductRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReportGuestMisconduct Report guest misconduct
+//
+// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
+//
+// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/reservations/{id}/guest-misconduct (the `ReportGuestMisconduct` operationId).
+func (c *Client) ReportGuestMisconduct(ctx context.Context, id int, params *ReportGuestMisconductParams, body ReportGuestMisconductJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReportGuestMisconductRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReportInvalidCardWithBody Report an invalid card
+//
+// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+//
+// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
+// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+//
+// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/reservations/{id}/invalid-card (the `ReportInvalidCard` operationId).
+func (c *Client) ReportInvalidCardWithBody(ctx context.Context, id int, params *ReportInvalidCardParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReportInvalidCardRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReportInvalidCard Report an invalid card
+//
+// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+//
+// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
+// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+//
+// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/reservations/{id}/invalid-card (the `ReportInvalidCard` operationId).
+func (c *Client) ReportInvalidCard(ctx context.Context, id int, params *ReportInvalidCardParams, body ReportInvalidCardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReportInvalidCardRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReportNoShowWithBody Report a no-show
+//
+// Report that the guest did not show up.
+//
+// **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+//
+// **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{"action":"no_show"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.
+//
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
+func (c *Client) ReportNoShowWithBody(ctx context.Context, id int, params *ReportNoShowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReportNoShowRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReportNoShow Report a no-show
+//
+// Report that the guest did not show up.
+//
+// **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+//
+// **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{"action":"no_show"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.
+//
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
+func (c *Client) ReportNoShow(ctx context.Context, id int, params *ReportNoShowParams, body ReportNoShowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReportNoShowRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -48010,6 +48354,33 @@ func NewCreateReservationRequestWithBody(server string, params *CreateReservatio
 	return req, nil
 }
 
+// NewListGuestMisconductCategoriesRequest constructs an http.Request for the ListGuestMisconductCategories method
+func NewListGuestMisconductCategoriesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/reservations/guest-misconduct-categories")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewQuoteReservationRequest calls the generic QuoteReservation builder with application/json body
 func NewQuoteReservationRequest(server string, params *QuoteReservationParams, body QuoteReservationJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -48567,6 +48938,225 @@ func NewDeclineReservationRequestRequestWithBody(server string, id int, params *
 			}
 
 			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewReportGuestMisconductRequest calls the generic ReportGuestMisconduct builder with application/json body
+func NewReportGuestMisconductRequest(server string, id int, params *ReportGuestMisconductParams, body ReportGuestMisconductJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReportGuestMisconductRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewReportGuestMisconductRequestWithBody constructs an http.Request for the ReportGuestMisconduct method, with any body, and a specified content type
+func NewReportGuestMisconductRequestWithBody(server string, id int, params *ReportGuestMisconductParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/reservations/%s/guest-misconduct", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", *params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+		if params.XAccountId != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Account-Id", *params.XAccountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Account-Id", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewReportInvalidCardRequest calls the generic ReportInvalidCard builder with application/json body
+func NewReportInvalidCardRequest(server string, id int, params *ReportInvalidCardParams, body ReportInvalidCardJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReportInvalidCardRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewReportInvalidCardRequestWithBody constructs an http.Request for the ReportInvalidCard method, with any body, and a specified content type
+func NewReportInvalidCardRequestWithBody(server string, id int, params *ReportInvalidCardParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/reservations/%s/invalid-card", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", *params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+		if params.XAccountId != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Account-Id", *params.XAccountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Account-Id", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewReportNoShowRequest calls the generic ReportNoShow builder with application/json body
+func NewReportNoShowRequest(server string, id int, params *ReportNoShowParams, body ReportNoShowJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReportNoShowRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewReportNoShowRequestWithBody constructs an http.Request for the ReportNoShow method, with any body, and a specified content type
+func NewReportNoShowRequestWithBody(server string, id int, params *ReportNoShowParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/reservations/%s/no-show", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", *params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+		if params.XAccountId != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-Account-Id", *params.XAccountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Account-Id", headerParam1)
 		}
 
 	}
@@ -51048,6 +51638,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive — an inactive listing keeps syncing but cannot be read or changed through the API until it is activated.
 	//
+	// **Grouped listings (Airbnb properties).** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), check-in/out, Instant Book and the cancellation settings (policies and the non-refundable option) are read live from the property — what guests actually see — and listed in `propertyFields`; everything else is Repull's stored copy.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/booking-settings (the `GetAirbnbBookingSettings` operationId).
@@ -51062,6 +51654,8 @@ type ClientWithResponsesInterface interface {
 	// The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.
 	//
 	// **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.
+	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
 	// **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 	//
@@ -51083,6 +51677,8 @@ type ClientWithResponsesInterface interface {
 	// The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.
 	//
 	// **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.
+	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
 	// **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 	//
@@ -51110,6 +51706,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
 	//
+	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
+	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -51120,6 +51718,8 @@ type ClientWithResponsesInterface interface {
 	// UpdateAirbnbListingCancellationWithResponse Update the Airbnb cancellation policy
 	//
 	// Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+	//
+	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -51211,6 +51811,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns `403 listing_inactive` when the listing is inactive.
 	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` on `GET /v1/channels/airbnb/listings/{id}`), `neighborhood_overview` and `transit` belong to the property: Repull writes them there, so they apply to **every room** of it — the property keeps one copy, not one per `locale` — and writes `name`, `summary`, `space`, `access`, `interaction`, `notes` and `house_rules` to this listing in `locale`. `appliedTo` says which went where.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/descriptions (the `UpdateAirbnbListingDescription` operationId).
@@ -51231,6 +51833,8 @@ type ClientWithResponsesInterface interface {
 	// Send `Idempotency-Key` to make a retry safe.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` on `GET /v1/channels/airbnb/listings/{id}`), `neighborhood_overview` and `transit` belong to the property: Repull writes them there, so they apply to **every room** of it — the property keeps one copy, not one per `locale` — and writes `name`, `summary`, `space`, `access`, `interaction`, `notes` and `house_rules` to this listing in `locale`. `appliedTo` says which went where.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -51264,6 +51868,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Send `Idempotency-Key` to make a retry safe.
 	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/details (the `UpdateAirbnbListingDetails` operationId).
@@ -51280,6 +51886,8 @@ type ClientWithResponsesInterface interface {
 	// Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 	//
 	// Send `Idempotency-Key` to make a retry safe.
+	//
+	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -51325,6 +51933,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
+	// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/house-rules (the `GetAirbnbHouseRules` operationId).
@@ -51335,6 +51945,8 @@ type ClientWithResponsesInterface interface {
 	// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -51347,6 +51959,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
+	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/house-rules (the `UpdateAirbnbHouseRules` operationId).
@@ -51357,6 +51971,8 @@ type ClientWithResponsesInterface interface {
 	// The listing's address, map pin, directions and whether guests see the exact location — the same section as `GET /v1/channels/vrbo/listings/{id}/location`. Read-only: Airbnb changes a listed address only in its own flow in the host app (`addressEditable: false`). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -57352,7 +57968,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListHotelsWithResponse List hotels
 	//
-	// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews) and Booking.com properties with several room types or rooms. Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+	// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -57594,7 +58210,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/listings/{id} (the `GetListing` operationId).
 	GetListingWithResponse(ctx context.Context, id int, params *GetListingParams, reqEditors ...RequestEditorFn) (*GetListingClientResponse, error)
 
-	// UpdateListingActiveWithBodyWithResponse Deactivate or reactivate a listing
+	// UpdateListingActiveWithBodyWithResponse Deactivate or reactivate a listing, or set its units (Airbnb multi-unit)
 	//
 	// Toggle a listing's active state. Send `{ "active": false }` to **deactivate** (exclude the listing from Repull) or `{ "active": true }` to **reactivate** it.
 	//
@@ -57605,13 +58221,15 @@ type ClientWithResponsesInterface interface {
 	// Idempotent: setting a listing to the state it's already in returns 200.
 	//
 	// To change many listings at once, all or nothing, use `POST /v1/listings/status`.
+	//
+	// **Airbnb multi-unit (`unitCount`).** Send `{ "unitCount": N }` (2 or more) to make an Airbnb listing sell N identical units, in step with every other channel. The listing must be linked to Airbnb through a Full access connection and must not be an Airbnb `house`. Repull sets the total on Airbnb, tags the listing with the Repull hotel id, and in the same step pushes the recount of the whole calendar window to every channel in one batch, so nights holding reservations never reopen. From then on every booking, change or cancellation sends the units left to Airbnb (`available_count`) and Booking.com; channels without unit counts (Vrbo) stay open while at least 1 unit is left. Airbnb's and Booking.com's own counts never turn this on. `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` reports the result. Refusals change nothing: `422 airbnb_rejected` (Airbnb `house`, or Airbnb refused the total), `409 managed_by_pms`, `403 listing_not_api_connected` (Read only or Messaging & reviews connection), `409 invalid_state` (units from another source), `403 forbidden` (not open to the workspace yet).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /v1/listings/{id} (the `UpdateListingActive` operationId).
 	UpdateListingActiveWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingActiveClientResponse, error)
 
-	// UpdateListingActiveWithResponse Deactivate or reactivate a listing
+	// UpdateListingActiveWithResponse Deactivate or reactivate a listing, or set its units (Airbnb multi-unit)
 	//
 	// Toggle a listing's active state. Send `{ "active": false }` to **deactivate** (exclude the listing from Repull) or `{ "active": true }` to **reactivate** it.
 	//
@@ -57622,6 +58240,8 @@ type ClientWithResponsesInterface interface {
 	// Idempotent: setting a listing to the state it's already in returns 200.
 	//
 	// To change many listings at once, all or nothing, use `POST /v1/listings/status`.
+	//
+	// **Airbnb multi-unit (`unitCount`).** Send `{ "unitCount": N }` (2 or more) to make an Airbnb listing sell N identical units, in step with every other channel. The listing must be linked to Airbnb through a Full access connection and must not be an Airbnb `house`. Repull sets the total on Airbnb, tags the listing with the Repull hotel id, and in the same step pushes the recount of the whole calendar window to every channel in one batch, so nights holding reservations never reopen. From then on every booking, change or cancellation sends the units left to Airbnb (`available_count`) and Booking.com; channels without unit counts (Vrbo) stay open while at least 1 unit is left. Airbnb's and Booking.com's own counts never turn this on. `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` reports the result. Refusals change nothing: `422 airbnb_rejected` (Airbnb `house`, or Airbnb refused the total), `409 managed_by_pms`, `403 listing_not_api_connected` (Read only or Messaging & reviews connection), `409 invalid_state` (units from another source), `403 forbidden` (not open to the workspace yet).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -57676,6 +58296,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
+	// **Airbnb properties.** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), `appliedTo.property` names the changed sections Airbnb holds at the property level (`address`, `checkInOut`, `policies`): on Airbnb they are the same for every room of the property. `property` is `[]` for any other listing.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/listings/{id}/content (the `UpdateListingContent` operationId).
@@ -57698,6 +58320,8 @@ type ClientWithResponsesInterface interface {
 	// Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403. This endpoint is served even when the account is over the plan-listings cap, since editing content on a listing you already own never grows the portfolio.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+	//
+	// **Airbnb properties.** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), `appliedTo.property` names the changed sections Airbnb holds at the property level (`address`, `checkInOut`, `policies`): on Airbnb they are the same for every room of the property. `property` is `[]` for any other listing.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -58798,6 +59422,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/reservations (the `CreateReservation` operationId).
 	CreateReservationWithResponse(ctx context.Context, params *CreateReservationParams, body CreateReservationJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateReservationClientResponse, error)
 
+	// ListGuestMisconductCategoriesWithResponse List guest misconduct categories
+	//
+	// Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/reservations/guest-misconduct-categories (the `ListGuestMisconductCategories` operationId).
+	ListGuestMisconductCategoriesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListGuestMisconductCategoriesClientResponse, error)
+
 	// QuoteReservationWithBodyWithResponse Quote a reservation in the PMS
 	//
 	// Prices a stay and checks its availability **in the PMS that manages the listing**, without booking anything. It is the same check `POST /v1/reservations` makes before booking when no `totalPrice` is sent, so `available: true` with a `total` is what that create would be priced at (dates can still be taken in between).
@@ -58895,7 +59528,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetReservationWithResponse Get reservation details
 	//
-	// Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.
+	// Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both, plus `capabilities`: which reservation actions (accept, decline, cancel, report a no-show or an invalid card, change the stay, report misconduct) work on it right now, and the channel's time window for the window-bound ones. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
@@ -58912,6 +59545,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.
 	//
+	// **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.
+	//
 	// Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.
 	//
 	// **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.
@@ -58923,7 +59558,7 @@ type ClientWithResponsesInterface interface {
 	// | Field | Why |
 	// |---|---|
 	// | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. |
-	// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. |
+	// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) |
 	// | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. |
 	// | `platform` | Immutable: it records where the booking actually originated. |
 	// | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |
@@ -58945,6 +59580,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.
 	//
+	// **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.
+	//
 	// Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.
 	//
 	// **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.
@@ -58956,7 +59593,7 @@ type ClientWithResponsesInterface interface {
 	// | Field | Why |
 	// |---|---|
 	// | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. |
-	// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. |
+	// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) |
 	// | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. |
 	// | `platform` | Immutable: it records where the booking actually originated. |
 	// | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |
@@ -59110,6 +59747,98 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/reservations/{id}/decline (the `DeclineReservationRequest` operationId).
 	DeclineReservationRequestWithResponse(ctx context.Context, id int, params *DeclineReservationRequestParams, body DeclineReservationRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*DeclineReservationRequestClientResponse, error)
+
+	// ReportGuestMisconductWithBodyWithResponse Report guest misconduct
+	//
+	// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
+	//
+	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/reservations/{id}/guest-misconduct (the `ReportGuestMisconduct` operationId).
+	ReportGuestMisconductWithBodyWithResponse(ctx context.Context, id int, params *ReportGuestMisconductParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportGuestMisconductClientResponse, error)
+
+	// ReportGuestMisconductWithResponse Report guest misconduct
+	//
+	// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
+	//
+	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/reservations/{id}/guest-misconduct (the `ReportGuestMisconduct` operationId).
+	ReportGuestMisconductWithResponse(ctx context.Context, id int, params *ReportGuestMisconductParams, body ReportGuestMisconductJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportGuestMisconductClientResponse, error)
+
+	// ReportInvalidCardWithBodyWithResponse Report an invalid card
+	//
+	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+	//
+	// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
+	// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+	//
+	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/reservations/{id}/invalid-card (the `ReportInvalidCard` operationId).
+	ReportInvalidCardWithBodyWithResponse(ctx context.Context, id int, params *ReportInvalidCardParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportInvalidCardClientResponse, error)
+
+	// ReportInvalidCardWithResponse Report an invalid card
+	//
+	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+	//
+	// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
+	// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+	//
+	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/reservations/{id}/invalid-card (the `ReportInvalidCard` operationId).
+	ReportInvalidCardWithResponse(ctx context.Context, id int, params *ReportInvalidCardParams, body ReportInvalidCardJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportInvalidCardClientResponse, error)
+
+	// ReportNoShowWithBodyWithResponse Report a no-show
+	//
+	// Report that the guest did not show up.
+	//
+	// **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+	//
+	// **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{"action":"no_show"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.
+	//
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
+	ReportNoShowWithBodyWithResponse(ctx context.Context, id int, params *ReportNoShowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportNoShowClientResponse, error)
+
+	// ReportNoShowWithResponse Report a no-show
+	//
+	// Report that the guest did not show up.
+	//
+	// **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+	//
+	// **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{"action":"no_show"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.
+	//
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.
+	//
+	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
+	ReportNoShowWithResponse(ctx context.Context, id int, params *ReportNoShowParams, body ReportNoShowJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportNoShowClientResponse, error)
 
 	// ListReviewsWithResponse List reviews
 	//
@@ -61161,6 +61890,11 @@ type GetAirbnbBookingSettingsClientResponse struct {
 				SameDayCutoff *string `json:"sameDayCutoff,omitempty"`
 			} `json:"advanceNotice,omitempty"`
 
+			// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`. For a grouped listing the property owns check-in/out, Instant Book and the cancellation policy, and they are the same for every room.
+			//
+			// Example: 900001
+			AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
 			// BookingMode Derived from `instantBook`. `request_to_book` means every booking needs the host to approve it.
 			BookingMode *GetAirbnbBookingSettings200JSONResponseBodyDataBookingMode `json:"bookingMode,omitempty"`
 
@@ -61211,6 +61945,9 @@ type GetAirbnbBookingSettingsClientResponse struct {
 			PreparationTime *struct {
 				Nights *int `json:"nights,omitempty"`
 			} `json:"preparationTime,omitempty"`
+
+			// PropertyFields The fields read live from the Airbnb property (grouped listings only), e.g. `checkIn`, `instantBook`, `cancellation.shortStayPolicy`. Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+			PropertyFields *[]string `json:"propertyFields,omitempty"`
 		} `json:"data"`
 
 		// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -61249,6 +61986,11 @@ func (r GetAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 			// Example: 23:00
 			SameDayCutoff *string `json:"sameDayCutoff,omitempty"`
 		} `json:"advanceNotice,omitempty"`
+
+		// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`. For a grouped listing the property owns check-in/out, Instant Book and the cancellation policy, and they are the same for every room.
+		//
+		// Example: 900001
+		AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
 
 		// BookingMode Derived from `instantBook`. `request_to_book` means every booking needs the host to approve it.
 		BookingMode *GetAirbnbBookingSettings200JSONResponseBodyDataBookingMode `json:"bookingMode,omitempty"`
@@ -61300,6 +62042,9 @@ func (r GetAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 		PreparationTime *struct {
 			Nights *int `json:"nights,omitempty"`
 		} `json:"preparationTime,omitempty"`
+
+		// PropertyFields The fields read live from the Airbnb property (grouped listings only), e.g. `checkIn`, `instantBook`, `cancellation.shortStayPolicy`. Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+		PropertyFields *[]string `json:"propertyFields,omitempty"`
 	} `json:"data"`
 
 	// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -61370,8 +62115,22 @@ type UpdateAirbnbBookingSettingsClientResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
 		Data struct {
-			// Applied Which upstream groups this request wrote.
-			Applied  []UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied `json:"applied"`
+			// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`. For a grouped listing the property owns check-in/out, Instant Book and the cancellation policy, and they are the same for every room.
+			//
+			// Example: 900001
+			AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
+			// Applied Which upstream groups this request wrote. `propertyAttributes` is the Airbnb property of a grouped listing.
+			Applied []UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied `json:"applied"`
+
+			// AppliedTo Which of the fields you sent were written to the Airbnb **property** — they now apply to **every room** of the property — and which to this listing only. `property` is always `[]` for a listing that is not grouped into a property. Field names are the request's own.
+			AppliedTo *struct {
+				// Listing Example: ["advanceNotice"]
+				Listing []string `json:"listing"`
+
+				// Property Example: ["checkIn","cancellation.shortStayPolicy"]
+				Property []string `json:"property"`
+			} `json:"appliedTo,omitempty"`
 			Settings struct {
 				// AdvanceNotice How much notice a booking needs.
 				AdvanceNotice *struct {
@@ -61460,8 +62219,22 @@ type UpdateAirbnbBookingSettingsClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r UpdateAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 	Data struct {
-		// Applied Which upstream groups this request wrote.
-		Applied  []UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied `json:"applied"`
+		// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`. For a grouped listing the property owns check-in/out, Instant Book and the cancellation policy, and they are the same for every room.
+		//
+		// Example: 900001
+		AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
+		// Applied Which upstream groups this request wrote. `propertyAttributes` is the Airbnb property of a grouped listing.
+		Applied []UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied `json:"applied"`
+
+		// AppliedTo Which of the fields you sent were written to the Airbnb **property** — they now apply to **every room** of the property — and which to this listing only. `property` is always `[]` for a listing that is not grouped into a property. Field names are the request's own.
+		AppliedTo *struct {
+			// Listing Example: ["advanceNotice"]
+			Listing []string `json:"listing"`
+
+			// Property Example: ["checkIn","cancellation.shortStayPolicy"]
+			Property []string `json:"property"`
+		} `json:"appliedTo,omitempty"`
 		Settings struct {
 			// AdvanceNotice How much notice a booking needs.
 			AdvanceNotice *struct {
@@ -62607,6 +63380,11 @@ type GetAirbnbHouseRulesClientResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
 		Data struct {
+			// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+			//
+			// Example: 900001
+			AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
 			// CheckInTime Earliest check-in, `HH:00` or `FLEXIBLE`.
 			//
 			// Example: 16:00
@@ -62638,7 +63416,10 @@ type GetAirbnbHouseRulesClientResponse struct {
 			Pets      *struct {
 				Allowed *bool `json:"allowed,omitempty"`
 			} `json:"pets,omitempty"`
-			Smoking *struct {
+
+			// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+			PropertyFields *[]string `json:"propertyFields,omitempty"`
+			Smoking        *struct {
 				Allowed *bool `json:"allowed,omitempty"`
 			} `json:"smoking,omitempty"`
 		} `json:"data"`
@@ -62661,6 +63442,11 @@ type GetAirbnbHouseRulesClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAirbnbHouseRulesClientResponse) GetJSON200() *struct {
 	Data struct {
+		// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+		//
+		// Example: 900001
+		AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
 		// CheckInTime Earliest check-in, `HH:00` or `FLEXIBLE`.
 		//
 		// Example: 16:00
@@ -62692,7 +63478,10 @@ func (r GetAirbnbHouseRulesClientResponse) GetJSON200() *struct {
 		Pets      *struct {
 			Allowed *bool `json:"allowed,omitempty"`
 		} `json:"pets,omitempty"`
-		Smoking *struct {
+
+		// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+		PropertyFields *[]string `json:"propertyFields,omitempty"`
+		Smoking        *struct {
 			Allowed *bool `json:"allowed,omitempty"`
 		} `json:"smoking,omitempty"`
 	} `json:"data"`
@@ -62851,11 +63640,19 @@ type GetAirbnbLocationClientResponse struct {
 				State       *string `json:"state,omitempty"`
 				Street      *string `json:"street,omitempty"`
 			} `json:"address,omitempty"`
-			AddressEditable   *bool    `json:"addressEditable,omitempty"`
-			Directions        *string  `json:"directions,omitempty"`
-			Lat               *float32 `json:"lat,omitempty"`
-			Lng               *float32 `json:"lng,omitempty"`
-			ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+			AddressEditable *bool `json:"addressEditable,omitempty"`
+
+			// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+			//
+			// Example: 900001
+			AirbnbPropertyId *string  `json:"airbnbPropertyId,omitempty"`
+			Directions       *string  `json:"directions,omitempty"`
+			Lat              *float32 `json:"lat,omitempty"`
+			Lng              *float32 `json:"lng,omitempty"`
+
+			// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+			PropertyFields    *[]string `json:"propertyFields,omitempty"`
+			ShowExactLocation *bool     `json:"showExactLocation,omitempty"`
 		} `json:"data"`
 
 		// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -62884,11 +63681,19 @@ func (r GetAirbnbLocationClientResponse) GetJSON200() *struct {
 			State       *string `json:"state,omitempty"`
 			Street      *string `json:"street,omitempty"`
 		} `json:"address,omitempty"`
-		AddressEditable   *bool    `json:"addressEditable,omitempty"`
-		Directions        *string  `json:"directions,omitempty"`
-		Lat               *float32 `json:"lat,omitempty"`
-		Lng               *float32 `json:"lng,omitempty"`
-		ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+		AddressEditable *bool `json:"addressEditable,omitempty"`
+
+		// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+		//
+		// Example: 900001
+		AirbnbPropertyId *string  `json:"airbnbPropertyId,omitempty"`
+		Directions       *string  `json:"directions,omitempty"`
+		Lat              *float32 `json:"lat,omitempty"`
+		Lng              *float32 `json:"lng,omitempty"`
+
+		// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+		PropertyFields    *[]string `json:"propertyFields,omitempty"`
+		ShowExactLocation *bool     `json:"showExactLocation,omitempty"`
 	} `json:"data"`
 
 	// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -97811,7 +98616,7 @@ type ListHotelsClientResponse struct {
 		Data *[]struct {
 			City *string `json:"city,omitempty"`
 
-			// Id A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+			// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 			//
 			// Example: 30910
 			Id   *string `json:"id,omitempty"`
@@ -97821,7 +98626,7 @@ type ListHotelsClientResponse struct {
 			Provider      *string `json:"provider,omitempty"`
 			RoomTypeCount *int    `json:"roomTypeCount,omitempty"`
 
-			// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com.
+			// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 			Source *ListHotels200JSONResponseBodyDataSource `json:"source,omitempty"`
 
 			// UnitCount Rooms across all room types.
@@ -97842,7 +98647,7 @@ func (r ListHotelsClientResponse) GetJSON200() *struct {
 	Data *[]struct {
 		City *string `json:"city,omitempty"`
 
-		// Id A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 		//
 		// Example: 30910
 		Id   *string `json:"id,omitempty"`
@@ -97852,7 +98657,7 @@ func (r ListHotelsClientResponse) GetJSON200() *struct {
 		Provider      *string `json:"provider,omitempty"`
 		RoomTypeCount *int    `json:"roomTypeCount,omitempty"`
 
-		// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com.
+		// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 		Source *ListHotels200JSONResponseBodyDataSource `json:"source,omitempty"`
 
 		// UnitCount Rooms across all room types.
@@ -97908,7 +98713,7 @@ type GetHotelClientResponse struct {
 	JSON200 *struct {
 		City *string `json:"city,omitempty"`
 
-		// Id A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 		//
 		// Example: 30910
 		Id   *string `json:"id,omitempty"`
@@ -97926,7 +98731,7 @@ type GetHotelClientResponse struct {
 			UnitCount *int `json:"unitCount,omitempty"`
 		} `json:"roomTypes,omitempty"`
 
-		// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com.
+		// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 		Source *GetHotel200JSONResponseBodySource `json:"source,omitempty"`
 
 		// UnitCount Rooms across all room types.
@@ -97944,7 +98749,7 @@ type GetHotelClientResponse struct {
 func (r GetHotelClientResponse) GetJSON200() *struct {
 	City *string `json:"city,omitempty"`
 
-	// Id A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+	// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 	//
 	// Example: 30910
 	Id   *string `json:"id,omitempty"`
@@ -97962,7 +98767,7 @@ func (r GetHotelClientResponse) GetJSON200() *struct {
 		UnitCount *int `json:"unitCount,omitempty"`
 	} `json:"roomTypes,omitempty"`
 
-	// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com.
+	// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 	Source *GetHotel200JSONResponseBodySource `json:"source,omitempty"`
 
 	// UnitCount Rooms across all room types.
@@ -99022,8 +99827,12 @@ type UpdateListingActiveClientResponse struct {
 	JSON401 *Unauthorized
 	// JSON402 the response for an HTTP 402 `application/json` response
 	JSON402 *PaymentRequired
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *UnprocessableEntity
 }
@@ -99043,9 +99852,19 @@ func (r UpdateListingActiveClientResponse) GetJSON402() *PaymentRequired {
 	return r.JSON402
 }
 
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateListingActiveClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r UpdateListingActiveClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateListingActiveClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
@@ -103576,6 +104395,141 @@ func (r CreateReservationClientResponse) ContentType() string {
 	return ""
 }
 
+type ListGuestMisconductCategoriesClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data []struct {
+			// AdditionalFields Extra fields this category takes, as Booking.com describes them: `name`, `type`, `description` and, for a choice, `possibleValues` (`value`, `description`).
+			AdditionalFields []struct {
+				Description *string `json:"description,omitempty"`
+
+				// Name Example: damage_type
+				Name           *string `json:"name,omitempty"`
+				PossibleValues *[]struct {
+					// Description Example: Furniture
+					Description *string `json:"description,omitempty"`
+
+					// Value Example: 2
+					Value *string `json:"value,omitempty"`
+				} `json:"possibleValues,omitempty"`
+
+				// Type Example: enum
+				Type *string `json:"type,omitempty"`
+			} `json:"additionalFields"`
+
+			// Id Send it as `categoryId`.
+			//
+			// Example: 3
+			Id            string `json:"id"`
+			Subcategories []struct {
+				// Id Send it as `subcategoryId`.
+				//
+				// Example: 12
+				Id *string `json:"id,omitempty"`
+
+				// Title Example: Furniture
+				Title *string `json:"title,omitempty"`
+			} `json:"subcategories"`
+
+			// Title Example: Property damage
+			Title *string `json:"title"`
+		} `json:"data"`
+
+		// FetchedAt When the list was read from Booking.com.
+		FetchedAt *time.Time `json:"fetchedAt"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListGuestMisconductCategoriesClientResponse) GetJSON200() *struct {
+	Data []struct {
+		// AdditionalFields Extra fields this category takes, as Booking.com describes them: `name`, `type`, `description` and, for a choice, `possibleValues` (`value`, `description`).
+		AdditionalFields []struct {
+			Description *string `json:"description,omitempty"`
+
+			// Name Example: damage_type
+			Name           *string `json:"name,omitempty"`
+			PossibleValues *[]struct {
+				// Description Example: Furniture
+				Description *string `json:"description,omitempty"`
+
+				// Value Example: 2
+				Value *string `json:"value,omitempty"`
+			} `json:"possibleValues,omitempty"`
+
+			// Type Example: enum
+			Type *string `json:"type,omitempty"`
+		} `json:"additionalFields"`
+
+		// Id Send it as `categoryId`.
+		//
+		// Example: 3
+		Id            string `json:"id"`
+		Subcategories []struct {
+			// Id Send it as `subcategoryId`.
+			//
+			// Example: 12
+			Id *string `json:"id,omitempty"`
+
+			// Title Example: Furniture
+			Title *string `json:"title,omitempty"`
+		} `json:"subcategories"`
+
+		// Title Example: Property damage
+		Title *string `json:"title"`
+	} `json:"data"`
+
+	// FetchedAt When the list was read from Booking.com.
+	FetchedAt *time.Time `json:"fetchedAt"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListGuestMisconductCategoriesClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r ListGuestMisconductCategoriesClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r ListGuestMisconductCategoriesClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListGuestMisconductCategoriesClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListGuestMisconductCategoriesClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListGuestMisconductCategoriesClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type QuoteReservationClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -104886,6 +105840,678 @@ func (r DeclineReservationRequestClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DeclineReservationRequestClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ReportGuestMisconductClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+		//
+		// Example: no_show
+		Action ReportGuestMisconduct200JSONResponseBodyAction `json:"action"`
+
+		// Channel The channel the report went to.
+		//
+		// Example: booking
+		Channel ReportGuestMisconduct200JSONResponseBodyChannel `json:"channel"`
+
+		// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+		//
+		// Example: enqueued
+		ChannelStatus *ReportGuestMisconduct200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+		// ConfirmationCode Example: 4312338472
+		ConfirmationCode *string `json:"confirmationCode"`
+
+		// Id The Repull reservation id.
+		//
+		// Example: 236400
+		Id string `json:"id"`
+
+		// ListingId Example: 4118
+		ListingId *string `json:"listingId"`
+
+		// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+		Released *struct {
+			// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+			//
+			// Example: []
+			NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+			// ReleasedOn Your other channels the nights were reopened on.
+			//
+			// Example: ["airbnb","vrbo"]
+			ReleasedOn *[]string `json:"releasedOn,omitempty"`
+		} `json:"released"`
+
+		// ReportedAt Example: 2026-12-14T19:00:00.000Z
+		ReportedAt *time.Time `json:"reportedAt"`
+
+		// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+		Rooms *[]string `json:"rooms"`
+
+		// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+		//
+		// Example: UmFuZG9tSVYkc2RlIyh9Yb
+		Ruid *string `json:"ruid"`
+
+		// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+		//
+		// Example: reported
+		Status ReportGuestMisconduct200JSONResponseBodyStatus `json:"status"`
+
+		// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+		//
+		// Example: false
+		WaivedFees *bool `json:"waivedFees"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON200() *struct {
+	// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+	//
+	// Example: no_show
+	Action ReportGuestMisconduct200JSONResponseBodyAction `json:"action"`
+
+	// Channel The channel the report went to.
+	//
+	// Example: booking
+	Channel ReportGuestMisconduct200JSONResponseBodyChannel `json:"channel"`
+
+	// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+	//
+	// Example: enqueued
+	ChannelStatus *ReportGuestMisconduct200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+	// ConfirmationCode Example: 4312338472
+	ConfirmationCode *string `json:"confirmationCode"`
+
+	// Id The Repull reservation id.
+	//
+	// Example: 236400
+	Id string `json:"id"`
+
+	// ListingId Example: 4118
+	ListingId *string `json:"listingId"`
+
+	// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+	Released *struct {
+		// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+		//
+		// Example: []
+		NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+		// ReleasedOn Your other channels the nights were reopened on.
+		//
+		// Example: ["airbnb","vrbo"]
+		ReleasedOn *[]string `json:"releasedOn,omitempty"`
+	} `json:"released"`
+
+	// ReportedAt Example: 2026-12-14T19:00:00.000Z
+	ReportedAt *time.Time `json:"reportedAt"`
+
+	// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+	Rooms *[]string `json:"rooms"`
+
+	// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+	//
+	// Example: UmFuZG9tSVYkc2RlIyh9Yb
+	Ruid *string `json:"ruid"`
+
+	// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+	//
+	// Example: reported
+	Status ReportGuestMisconduct200JSONResponseBodyStatus `json:"status"`
+
+	// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+	//
+	// Example: false
+	WaivedFees *bool `json:"waivedFees"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON500() *Error {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r ReportGuestMisconductClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReportGuestMisconductClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReportGuestMisconductClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReportGuestMisconductClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ReportInvalidCardClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+		//
+		// Example: no_show
+		Action ReportInvalidCard200JSONResponseBodyAction `json:"action"`
+
+		// Channel The channel the report went to.
+		//
+		// Example: booking
+		Channel ReportInvalidCard200JSONResponseBodyChannel `json:"channel"`
+
+		// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+		//
+		// Example: enqueued
+		ChannelStatus *ReportInvalidCard200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+		// ConfirmationCode Example: 4312338472
+		ConfirmationCode *string `json:"confirmationCode"`
+
+		// Id The Repull reservation id.
+		//
+		// Example: 236400
+		Id string `json:"id"`
+
+		// ListingId Example: 4118
+		ListingId *string `json:"listingId"`
+
+		// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+		Released *struct {
+			// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+			//
+			// Example: []
+			NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+			// ReleasedOn Your other channels the nights were reopened on.
+			//
+			// Example: ["airbnb","vrbo"]
+			ReleasedOn *[]string `json:"releasedOn,omitempty"`
+		} `json:"released"`
+
+		// ReportedAt Example: 2026-12-14T19:00:00.000Z
+		ReportedAt *time.Time `json:"reportedAt"`
+
+		// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+		Rooms *[]string `json:"rooms"`
+
+		// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+		//
+		// Example: UmFuZG9tSVYkc2RlIyh9Yb
+		Ruid *string `json:"ruid"`
+
+		// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+		//
+		// Example: reported
+		Status ReportInvalidCard200JSONResponseBodyStatus `json:"status"`
+
+		// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+		//
+		// Example: false
+		WaivedFees *bool `json:"waivedFees"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON200() *struct {
+	// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+	//
+	// Example: no_show
+	Action ReportInvalidCard200JSONResponseBodyAction `json:"action"`
+
+	// Channel The channel the report went to.
+	//
+	// Example: booking
+	Channel ReportInvalidCard200JSONResponseBodyChannel `json:"channel"`
+
+	// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+	//
+	// Example: enqueued
+	ChannelStatus *ReportInvalidCard200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+	// ConfirmationCode Example: 4312338472
+	ConfirmationCode *string `json:"confirmationCode"`
+
+	// Id The Repull reservation id.
+	//
+	// Example: 236400
+	Id string `json:"id"`
+
+	// ListingId Example: 4118
+	ListingId *string `json:"listingId"`
+
+	// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+	Released *struct {
+		// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+		//
+		// Example: []
+		NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+		// ReleasedOn Your other channels the nights were reopened on.
+		//
+		// Example: ["airbnb","vrbo"]
+		ReleasedOn *[]string `json:"releasedOn,omitempty"`
+	} `json:"released"`
+
+	// ReportedAt Example: 2026-12-14T19:00:00.000Z
+	ReportedAt *time.Time `json:"reportedAt"`
+
+	// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+	Rooms *[]string `json:"rooms"`
+
+	// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+	//
+	// Example: UmFuZG9tSVYkc2RlIyh9Yb
+	Ruid *string `json:"ruid"`
+
+	// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+	//
+	// Example: reported
+	Status ReportInvalidCard200JSONResponseBodyStatus `json:"status"`
+
+	// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+	//
+	// Example: false
+	WaivedFees *bool `json:"waivedFees"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON500() *Error {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r ReportInvalidCardClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReportInvalidCardClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReportInvalidCardClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReportInvalidCardClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ReportNoShowClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+		//
+		// Example: no_show
+		Action ReportNoShow200JSONResponseBodyAction `json:"action"`
+
+		// Channel The channel the report went to.
+		//
+		// Example: booking
+		Channel ReportNoShow200JSONResponseBodyChannel `json:"channel"`
+
+		// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+		//
+		// Example: enqueued
+		ChannelStatus *ReportNoShow200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+		// ConfirmationCode Example: 4312338472
+		ConfirmationCode *string `json:"confirmationCode"`
+
+		// Id The Repull reservation id.
+		//
+		// Example: 236400
+		Id string `json:"id"`
+
+		// ListingId Example: 4118
+		ListingId *string `json:"listingId"`
+
+		// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+		Released *struct {
+			// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+			//
+			// Example: []
+			NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+			// ReleasedOn Your other channels the nights were reopened on.
+			//
+			// Example: ["airbnb","vrbo"]
+			ReleasedOn *[]string `json:"releasedOn,omitempty"`
+		} `json:"released"`
+
+		// ReportedAt Example: 2026-12-14T19:00:00.000Z
+		ReportedAt *time.Time `json:"reportedAt"`
+
+		// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+		Rooms *[]string `json:"rooms"`
+
+		// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+		//
+		// Example: UmFuZG9tSVYkc2RlIyh9Yb
+		Ruid *string `json:"ruid"`
+
+		// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+		//
+		// Example: reported
+		Status ReportNoShow200JSONResponseBodyStatus `json:"status"`
+
+		// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+		//
+		// Example: false
+		WaivedFees *bool `json:"waivedFees"`
+	}
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		JobId   *string `json:"jobId,omitempty"`
+		Message *string `json:"message,omitempty"`
+
+		// Poll Example: /v1/channels/expedia/jobs/9c2f…
+		Poll   *string                                `json:"poll,omitempty"`
+		Status *ReportNoShow202JSONResponseBodyStatus `json:"status,omitempty"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON200() *struct {
+	// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+	//
+	// Example: no_show
+	Action ReportNoShow200JSONResponseBodyAction `json:"action"`
+
+	// Channel The channel the report went to.
+	//
+	// Example: booking
+	Channel ReportNoShow200JSONResponseBodyChannel `json:"channel"`
+
+	// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+	//
+	// Example: enqueued
+	ChannelStatus *ReportNoShow200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+	// ConfirmationCode Example: 4312338472
+	ConfirmationCode *string `json:"confirmationCode"`
+
+	// Id The Repull reservation id.
+	//
+	// Example: 236400
+	Id string `json:"id"`
+
+	// ListingId Example: 4118
+	ListingId *string `json:"listingId"`
+
+	// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+	Released *struct {
+		// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+		//
+		// Example: []
+		NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+		// ReleasedOn Your other channels the nights were reopened on.
+		//
+		// Example: ["airbnb","vrbo"]
+		ReleasedOn *[]string `json:"releasedOn,omitempty"`
+	} `json:"released"`
+
+	// ReportedAt Example: 2026-12-14T19:00:00.000Z
+	ReportedAt *time.Time `json:"reportedAt"`
+
+	// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+	Rooms *[]string `json:"rooms"`
+
+	// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+	//
+	// Example: UmFuZG9tSVYkc2RlIyh9Yb
+	Ruid *string `json:"ruid"`
+
+	// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+	//
+	// Example: reported
+	Status ReportNoShow200JSONResponseBodyStatus `json:"status"`
+
+	// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+	//
+	// Example: false
+	WaivedFees *bool `json:"waivedFees"`
+} {
+	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON202() *struct {
+	JobId   *string `json:"jobId,omitempty"`
+	Message *string `json:"message,omitempty"`
+
+	// Poll Example: /v1/channels/expedia/jobs/9c2f…
+	Poll   *string                                `json:"poll,omitempty"`
+	Status *ReportNoShow202JSONResponseBodyStatus `json:"status,omitempty"`
+} {
+	return r.JSON202
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON500() *Error {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r ReportNoShowClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r ReportNoShowClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReportNoShowClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReportNoShowClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReportNoShowClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -108313,6 +109939,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingAvailabilityWithResponse(ctx co
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive — an inactive listing keeps syncing but cannot be read or changed through the API until it is activated.
 //
+// **Grouped listings (Airbnb properties).** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), check-in/out, Instant Book and the cancellation settings (policies and the non-refundable option) are read live from the property — what guests actually see — and listed in `propertyFields`; everything else is Repull's stored copy.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/booking-settings (the `GetAirbnbBookingSettings` operationId).
@@ -108333,6 +109961,8 @@ func (c *ClientWithResponses) GetAirbnbBookingSettingsWithResponse(ctx context.C
 // The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.
 //
 // **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.
+//
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
 // **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 //
@@ -108360,6 +109990,8 @@ func (c *ClientWithResponses) UpdateAirbnbBookingSettingsWithBodyWithResponse(ct
 // The body is validated before anything reaches Airbnb, so a bad value is a `422` naming the field rather than a failed upstream call. Unknown fields are refused rather than dropped.
 //
 // **Two groups, applied in order.** Instant Book, check-in/out and the cancellation fields go to Airbnb's booking-settings resource. Advance notice, preparation time and booking window go to Airbnb's availability rules — Airbnb replaces that whole document, so Repull reads the current rules first and merges your change onto them, which is why setting a preparation time does not blank the listing's min/max nights. The response's `applied` array names the groups that were written.
+//
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
 // **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 //
@@ -108399,6 +110031,8 @@ func (c *ClientWithResponses) GetAirbnbListingCancellationWithResponse(ctx conte
 //
 // Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
 //
+// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
+//
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -108415,6 +110049,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingCancellationWithBodyWithRespons
 // UpdateAirbnbListingCancellationWithResponse Update the Airbnb cancellation policy
 //
 // Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+//
+// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -108542,6 +110178,8 @@ func (c *ClientWithResponses) ListAirbnbListingDescriptionsWithResponse(ctx cont
 //
 // Returns `403 listing_inactive` when the listing is inactive.
 //
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` on `GET /v1/channels/airbnb/listings/{id}`), `neighborhood_overview` and `transit` belong to the property: Repull writes them there, so they apply to **every room** of it — the property keeps one copy, not one per `locale` — and writes `name`, `summary`, `space`, `access`, `interaction`, `notes` and `house_rules` to this listing in `locale`. `appliedTo` says which went where.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/descriptions (the `UpdateAirbnbListingDescription` operationId).
@@ -108568,6 +110206,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingDescriptionWithBodyWithResponse
 // Send `Idempotency-Key` to make a retry safe.
 //
 // Returns `403 listing_inactive` when the listing is inactive.
+//
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` on `GET /v1/channels/airbnb/listings/{id}`), `neighborhood_overview` and `transit` belong to the property: Repull writes them there, so they apply to **every room** of it — the property keeps one copy, not one per `locale` — and writes `name`, `summary`, `space`, `access`, `interaction`, `notes` and `house_rules` to this listing in `locale`. `appliedTo` says which went where.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -108613,6 +110253,8 @@ func (c *ClientWithResponses) GetAirbnbListingDetailsWithResponse(ctx context.Co
 //
 // Send `Idempotency-Key` to make a retry safe.
 //
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/details (the `UpdateAirbnbListingDetails` operationId).
@@ -108635,6 +110277,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingDetailsWithBodyWithResponse(ctx
 // Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 //
 // Send `Idempotency-Key` to make a retry safe.
+//
+// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -108704,6 +110348,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingFeesWithResponse(ctx context.Co
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
+// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/house-rules (the `GetAirbnbHouseRules` operationId).
@@ -108720,6 +110366,8 @@ func (c *ClientWithResponses) GetAirbnbHouseRulesWithResponse(ctx context.Contex
 // Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -108738,6 +110386,8 @@ func (c *ClientWithResponses) UpdateAirbnbHouseRulesWithBodyWithResponse(ctx con
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
+// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/house-rules (the `UpdateAirbnbHouseRules` operationId).
@@ -108754,6 +110404,8 @@ func (c *ClientWithResponses) UpdateAirbnbHouseRulesWithResponse(ctx context.Con
 // The listing's address, map pin, directions and whether guests see the exact location — the same section as `GET /v1/channels/vrbo/listings/{id}/location`. Read-only: Airbnb changes a listed address only in its own flow in the host app (`addressEditable: false`). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -117439,7 +119091,7 @@ func (c *ClientWithResponses) GetWebhooksHealthWithResponse(ctx context.Context,
 
 // ListHotelsWithResponse List hotels
 //
-// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews) and Booking.com properties with several room types or rooms. Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -117801,7 +119453,7 @@ func (c *ClientWithResponses) GetListingWithResponse(ctx context.Context, id int
 	return ParseGetListingClientResponse(rsp)
 }
 
-// UpdateListingActiveWithBodyWithResponse Deactivate or reactivate a listing
+// UpdateListingActiveWithBodyWithResponse Deactivate or reactivate a listing, or set its units (Airbnb multi-unit)
 //
 // Toggle a listing's active state. Send `{ "active": false }` to **deactivate** (exclude the listing from Repull) or `{ "active": true }` to **reactivate** it.
 //
@@ -117812,6 +119464,8 @@ func (c *ClientWithResponses) GetListingWithResponse(ctx context.Context, id int
 // Idempotent: setting a listing to the state it's already in returns 200.
 //
 // To change many listings at once, all or nothing, use `POST /v1/listings/status`.
+//
+// **Airbnb multi-unit (`unitCount`).** Send `{ "unitCount": N }` (2 or more) to make an Airbnb listing sell N identical units, in step with every other channel. The listing must be linked to Airbnb through a Full access connection and must not be an Airbnb `house`. Repull sets the total on Airbnb, tags the listing with the Repull hotel id, and in the same step pushes the recount of the whole calendar window to every channel in one batch, so nights holding reservations never reopen. From then on every booking, change or cancellation sends the units left to Airbnb (`available_count`) and Booking.com; channels without unit counts (Vrbo) stay open while at least 1 unit is left. Airbnb's and Booking.com's own counts never turn this on. `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` reports the result. Refusals change nothing: `422 airbnb_rejected` (Airbnb `house`, or Airbnb refused the total), `409 managed_by_pms`, `403 listing_not_api_connected` (Read only or Messaging & reviews connection), `409 invalid_state` (units from another source), `403 forbidden` (not open to the workspace yet).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -117824,7 +119478,7 @@ func (c *ClientWithResponses) UpdateListingActiveWithBodyWithResponse(ctx contex
 	return ParseUpdateListingActiveClientResponse(rsp)
 }
 
-// UpdateListingActiveWithResponse Deactivate or reactivate a listing
+// UpdateListingActiveWithResponse Deactivate or reactivate a listing, or set its units (Airbnb multi-unit)
 //
 // Toggle a listing's active state. Send `{ "active": false }` to **deactivate** (exclude the listing from Repull) or `{ "active": true }` to **reactivate** it.
 //
@@ -117835,6 +119489,8 @@ func (c *ClientWithResponses) UpdateListingActiveWithBodyWithResponse(ctx contex
 // Idempotent: setting a listing to the state it's already in returns 200.
 //
 // To change many listings at once, all or nothing, use `POST /v1/listings/status`.
+//
+// **Airbnb multi-unit (`unitCount`).** Send `{ "unitCount": N }` (2 or more) to make an Airbnb listing sell N identical units, in step with every other channel. The listing must be linked to Airbnb through a Full access connection and must not be an Airbnb `house`. Repull sets the total on Airbnb, tags the listing with the Repull hotel id, and in the same step pushes the recount of the whole calendar window to every channel in one batch, so nights holding reservations never reopen. From then on every booking, change or cancellation sends the units left to Airbnb (`available_count`) and Booking.com; channels without unit counts (Vrbo) stay open while at least 1 unit is left. Airbnb's and Booking.com's own counts never turn this on. `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` reports the result. Refusals change nothing: `422 airbnb_rejected` (Airbnb `house`, or Airbnb refused the total), `409 managed_by_pms`, `403 listing_not_api_connected` (Read only or Messaging & reviews connection), `409 invalid_state` (units from another source), `403 forbidden` (not open to the workspace yet).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -117907,6 +119563,8 @@ func (c *ClientWithResponses) ListListingCompsWithResponse(ctx context.Context, 
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
+// **Airbnb properties.** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), `appliedTo.property` names the changed sections Airbnb holds at the property level (`address`, `checkInOut`, `policies`): on Airbnb they are the same for every room of the property. `property` is `[]` for any other listing.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/listings/{id}/content (the `UpdateListingContent` operationId).
@@ -117935,6 +119593,8 @@ func (c *ClientWithResponses) UpdateListingContentWithBodyWithResponse(ctx conte
 // Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403. This endpoint is served even when the account is over the plan-listings cap, since editing content on a listing you already own never grows the portfolio.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
+//
+// **Airbnb properties.** For a listing Airbnb has grouped into a property (`airbnbPropertyId`), `appliedTo.property` names the changed sections Airbnb holds at the property level (`address`, `checkInOut`, `policies`): on Airbnb they are the same for every room of the property. `property` is `[]` for any other listing.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -119461,6 +121121,21 @@ func (c *ClientWithResponses) CreateReservationWithResponse(ctx context.Context,
 	return ParseCreateReservationClientResponse(rsp)
 }
 
+// ListGuestMisconductCategoriesWithResponse List guest misconduct categories
+//
+// Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/reservations/guest-misconduct-categories (the `ListGuestMisconductCategories` operationId).
+func (c *ClientWithResponses) ListGuestMisconductCategoriesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListGuestMisconductCategoriesClientResponse, error) {
+	rsp, err := c.ListGuestMisconductCategories(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListGuestMisconductCategoriesClientResponse(rsp)
+}
+
 // QuoteReservationWithBodyWithResponse Quote a reservation in the PMS
 //
 // Prices a stay and checks its availability **in the PMS that manages the listing**, without booking anything. It is the same check `POST /v1/reservations` makes before booking when no `totalPrice` is sent, so `available: true` with a `total` is what that create would be priced at (dates can still be taken in between).
@@ -119576,7 +121251,7 @@ func (c *ClientWithResponses) GetReservationSummaryWithResponse(ctx context.Cont
 
 // GetReservationWithResponse Get reservation details
 //
-// Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.
+// Returns the full record for a single reservation, scoped to the authenticated workspace. Response shape is identical to a single row in `GET /v1/reservations` so SDK consumers can use the same type for both, plus `capabilities`: which reservation actions (accept, decline, cancel, report a no-show or an invalid card, change the stay, report misconduct) work on it right now, and the channel's time window for the window-bound ones. Returns **404** if the id does not exist OR belongs to a different workspace — the API never differentiates the two so caller can't enumerate other workspaces' ids.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
@@ -119599,6 +121274,8 @@ func (c *ClientWithResponses) GetReservationWithResponse(ctx context.Context, id
 //
 // **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.
 //
+// **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.
+//
 // Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.
 //
 // **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.
@@ -119610,7 +121287,7 @@ func (c *ClientWithResponses) GetReservationWithResponse(ctx context.Context, id
 // | Field | Why |
 // |---|---|
 // | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. |
-// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. |
+// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) |
 // | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. |
 // | `platform` | Immutable: it records where the booking actually originated. |
 // | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |
@@ -119638,6 +121315,8 @@ func (c *ClientWithResponses) UpdateReservationWithBodyWithResponse(ctx context.
 //
 // **Any other stay** drives the same command path the dashboard does, so the side effects come with it: the change audit is appended, bound task due dates re-sync, the old calendar dates unblock and the new ones block, the conversation's cached listing is invalidated, and `reservation.updated` fires — which is what revokes and re-issues the door code.
 //
+// **A Booking.com booking after check-in** (connected directly on the official Booking.com connection, confirmed, check-in date today or earlier in the property's time zone): `checkOut` and/or `total` — and nothing else — change the stay **on Booking.com** (a stay change: the guest leaves earlier or later, at a new total for the whole stay). Booking.com does not recount availability for it, so Repull reprices and recounts the nights and pushes them to your channels; the response carries `stayChange` with Booking.com's answer. Booking.com refuses it for properties on Booking.com payments (Repull cannot see which those are): that comes back as `422 channel_rejected` with Booking.com's text, as does any other refusal. A property connected only through the Booking.com Extranet login answers `422 not_available_on_extranet`. Any other change to a Booking.com booking, and every change before check-in, is the channel's (`409 reservation_owned_by_channel`). `total` on any other reservation is refused by name (`422 unsupported_field`). `GET /v1/reservations/{id}` → `capabilities.canChangeStay` says whether it applies.
+//
 // Supply at least one field; an empty body returns 422 rather than a 200 that changed nothing.
 //
 // **Moving and re-dating in one call is one operation.** Send `listingId` together with `checkIn`/`checkOut` and it is applied as a single move, so the access code is re-issued once rather than twice.
@@ -119649,7 +121328,7 @@ func (c *ClientWithResponses) UpdateReservationWithBodyWithResponse(ctx context.
 // | Field | Why |
 // |---|---|
 // | `guest` / `guestDetails` | Guest name, email and phone live on the guest record. The underlying command has no branch for them, so accepting them would return a success that changed nothing. |
-// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. |
+// | `pricing` / `totalPrice` / `currency` | Repricing writes the price breakdown, the pricing row and a pricing-history entry. It belongs to its own endpoint. (The one exception is `total` in a Booking.com stay change, above.) |
 // | `status` | Not a field. Cancelling, confirming and checking out are separate operations with materially different side effects — cancellation issues a credit refund and revokes access codes. |
 // | `platform` | Immutable: it records where the booking actually originated. |
 // | `notes` | `internal_notes` is an append-only audit trail the system writes on every change. |
@@ -119850,6 +121529,134 @@ func (c *ClientWithResponses) DeclineReservationRequestWithResponse(ctx context.
 		return nil, err
 	}
 	return ParseDeclineReservationRequestClientResponse(rsp)
+}
+
+// ReportGuestMisconductWithBodyWithResponse Report guest misconduct
+//
+// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
+//
+// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/reservations/{id}/guest-misconduct (the `ReportGuestMisconduct` operationId).
+func (c *ClientWithResponses) ReportGuestMisconductWithBodyWithResponse(ctx context.Context, id int, params *ReportGuestMisconductParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportGuestMisconductClientResponse, error) {
+	rsp, err := c.ReportGuestMisconductWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReportGuestMisconductClientResponse(rsp)
+}
+
+// ReportGuestMisconductWithResponse Report guest misconduct
+//
+// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
+//
+// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/reservations/{id}/guest-misconduct (the `ReportGuestMisconduct` operationId).
+func (c *ClientWithResponses) ReportGuestMisconductWithResponse(ctx context.Context, id int, params *ReportGuestMisconductParams, body ReportGuestMisconductJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportGuestMisconductClientResponse, error) {
+	rsp, err := c.ReportGuestMisconduct(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReportGuestMisconductClientResponse(rsp)
+}
+
+// ReportInvalidCardWithBodyWithResponse Report an invalid card
+//
+// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+//
+// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
+// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+//
+// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/reservations/{id}/invalid-card (the `ReportInvalidCard` operationId).
+func (c *ClientWithResponses) ReportInvalidCardWithBodyWithResponse(ctx context.Context, id int, params *ReportInvalidCardParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportInvalidCardClientResponse, error) {
+	rsp, err := c.ReportInvalidCardWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReportInvalidCardClientResponse(rsp)
+}
+
+// ReportInvalidCardWithResponse Report an invalid card
+//
+// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+//
+// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
+// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+//
+// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/reservations/{id}/invalid-card (the `ReportInvalidCard` operationId).
+func (c *ClientWithResponses) ReportInvalidCardWithResponse(ctx context.Context, id int, params *ReportInvalidCardParams, body ReportInvalidCardJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportInvalidCardClientResponse, error) {
+	rsp, err := c.ReportInvalidCard(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReportInvalidCardClientResponse(rsp)
+}
+
+// ReportNoShowWithBodyWithResponse Report a no-show
+//
+// Report that the guest did not show up.
+//
+// **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+//
+// **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{"action":"no_show"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.
+//
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
+func (c *ClientWithResponses) ReportNoShowWithBodyWithResponse(ctx context.Context, id int, params *ReportNoShowParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReportNoShowClientResponse, error) {
+	rsp, err := c.ReportNoShowWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReportNoShowClientResponse(rsp)
+}
+
+// ReportNoShowWithResponse Report a no-show
+//
+// Report that the guest did not show up.
+//
+// **Booking.com** (official Booking.com connection): sent to Booking.com as a no-show, for the whole reservation or for some of its rooms (`rooms`), optionally waiving the no-show fee (`waiveFees` — Booking.com then charges no commission for the booking). Booking.com takes it from 00:00 on the check-in date (property time) until 48 hours after the check-out date. **A no-show is final:** Booking.com releases the room and the booking cannot change any more, so the reservation becomes `status: cancelled` with `statusDetail: no_show`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
+//
+// **Expedia**: Partner Central's no-show, the same as `POST /v1/channels/expedia/reservations/{code}` with `{"action":"no_show"}` (from check-in day). Send no body. While Partner Central is still working the answer is `202` with a `jobId` to read at `GET /v1/channels/expedia/jobs/{jobId}`.
+//
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportNoShow` says beforehand whether it applies, and `capabilities.windows.canReportNoShow` when.
+//
+// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
+func (c *ClientWithResponses) ReportNoShowWithResponse(ctx context.Context, id int, params *ReportNoShowParams, body ReportNoShowJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportNoShowClientResponse, error) {
+	rsp, err := c.ReportNoShow(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReportNoShowClientResponse(rsp)
 }
 
 // ListReviewsWithResponse List reviews
@@ -121852,6 +123659,11 @@ func ParseGetAirbnbBookingSettingsClientResponse(rsp *http.Response) (*GetAirbnb
 					SameDayCutoff *string `json:"sameDayCutoff,omitempty"`
 				} `json:"advanceNotice,omitempty"`
 
+				// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`. For a grouped listing the property owns check-in/out, Instant Book and the cancellation policy, and they are the same for every room.
+				//
+				// Example: 900001
+				AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
 				// BookingMode Derived from `instantBook`. `request_to_book` means every booking needs the host to approve it.
 				BookingMode *GetAirbnbBookingSettings200JSONResponseBodyDataBookingMode `json:"bookingMode,omitempty"`
 
@@ -121902,6 +123714,9 @@ func ParseGetAirbnbBookingSettingsClientResponse(rsp *http.Response) (*GetAirbnb
 				PreparationTime *struct {
 					Nights *int `json:"nights,omitempty"`
 				} `json:"preparationTime,omitempty"`
+
+				// PropertyFields The fields read live from the Airbnb property (grouped listings only), e.g. `checkIn`, `instantBook`, `cancellation.shortStayPolicy`. Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+				PropertyFields *[]string `json:"propertyFields,omitempty"`
 			} `json:"data"`
 
 			// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -121971,8 +123786,22 @@ func ParseUpdateAirbnbBookingSettingsClientResponse(rsp *http.Response) (*Update
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Data struct {
-				// Applied Which upstream groups this request wrote.
-				Applied  []UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied `json:"applied"`
+				// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`. For a grouped listing the property owns check-in/out, Instant Book and the cancellation policy, and they are the same for every room.
+				//
+				// Example: 900001
+				AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
+				// Applied Which upstream groups this request wrote. `propertyAttributes` is the Airbnb property of a grouped listing.
+				Applied []UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied `json:"applied"`
+
+				// AppliedTo Which of the fields you sent were written to the Airbnb **property** — they now apply to **every room** of the property — and which to this listing only. `property` is always `[]` for a listing that is not grouped into a property. Field names are the request's own.
+				AppliedTo *struct {
+					// Listing Example: ["advanceNotice"]
+					Listing []string `json:"listing"`
+
+					// Property Example: ["checkIn","cancellation.shortStayPolicy"]
+					Property []string `json:"property"`
+				} `json:"appliedTo,omitempty"`
 				Settings struct {
 					// AdvanceNotice How much notice a booking needs.
 					AdvanceNotice *struct {
@@ -122890,6 +124719,11 @@ func ParseGetAirbnbHouseRulesClientResponse(rsp *http.Response) (*GetAirbnbHouse
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Data struct {
+				// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+				//
+				// Example: 900001
+				AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
 				// CheckInTime Earliest check-in, `HH:00` or `FLEXIBLE`.
 				//
 				// Example: 16:00
@@ -122921,7 +124755,10 @@ func ParseGetAirbnbHouseRulesClientResponse(rsp *http.Response) (*GetAirbnbHouse
 				Pets      *struct {
 					Allowed *bool `json:"allowed,omitempty"`
 				} `json:"pets,omitempty"`
-				Smoking *struct {
+
+				// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+				PropertyFields *[]string `json:"propertyFields,omitempty"`
+				Smoking        *struct {
 					Allowed *bool `json:"allowed,omitempty"`
 				} `json:"smoking,omitempty"`
 			} `json:"data"`
@@ -123062,11 +124899,19 @@ func ParseGetAirbnbLocationClientResponse(rsp *http.Response) (*GetAirbnbLocatio
 					State       *string `json:"state,omitempty"`
 					Street      *string `json:"street,omitempty"`
 				} `json:"address,omitempty"`
-				AddressEditable   *bool    `json:"addressEditable,omitempty"`
-				Directions        *string  `json:"directions,omitempty"`
-				Lat               *float32 `json:"lat,omitempty"`
-				Lng               *float32 `json:"lng,omitempty"`
-				ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+				AddressEditable *bool `json:"addressEditable,omitempty"`
+
+				// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+				//
+				// Example: 900001
+				AirbnbPropertyId *string  `json:"airbnbPropertyId,omitempty"`
+				Directions       *string  `json:"directions,omitempty"`
+				Lat              *float32 `json:"lat,omitempty"`
+				Lng              *float32 `json:"lng,omitempty"`
+
+				// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
+				PropertyFields    *[]string `json:"propertyFields,omitempty"`
+				ShowExactLocation *bool     `json:"showExactLocation,omitempty"`
 			} `json:"data"`
 
 			// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -147658,7 +149503,7 @@ func ParseListHotelsClientResponse(rsp *http.Response) (*ListHotelsClientRespons
 			Data *[]struct {
 				City *string `json:"city,omitempty"`
 
-				// Id A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+				// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 				//
 				// Example: 30910
 				Id   *string `json:"id,omitempty"`
@@ -147668,7 +149513,7 @@ func ParseListHotelsClientResponse(rsp *http.Response) (*ListHotelsClientRespons
 				Provider      *string `json:"provider,omitempty"`
 				RoomTypeCount *int    `json:"roomTypeCount,omitempty"`
 
-				// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com.
+				// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 				Source *ListHotels200JSONResponseBodyDataSource `json:"source,omitempty"`
 
 				// UnitCount Rooms across all room types.
@@ -147715,7 +149560,7 @@ func ParseGetHotelClientResponse(rsp *http.Response) (*GetHotelClientResponse, e
 		var dest struct {
 			City *string `json:"city,omitempty"`
 
-			// Id A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+			// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 			//
 			// Example: 30910
 			Id   *string `json:"id,omitempty"`
@@ -147733,7 +149578,7 @@ func ParseGetHotelClientResponse(rsp *http.Response) (*GetHotelClientResponse, e
 				UnitCount *int `json:"unitCount,omitempty"`
 			} `json:"roomTypes,omitempty"`
 
-			// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com.
+			// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 			Source *GetHotel200JSONResponseBodySource `json:"source,omitempty"`
 
 			// UnitCount Rooms across all room types.
@@ -148505,6 +150350,13 @@ func ParseUpdateListingActiveClientResponse(rsp *http.Response) (*UpdateListingA
 		}
 		response.JSON402 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -148512,12 +150364,22 @@ func ParseUpdateListingActiveClientResponse(rsp *http.Response) (*UpdateListingA
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest UnprocessableEntity
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
 
 	}
 
@@ -151969,6 +153831,86 @@ func ParseCreateReservationClientResponse(rsp *http.Response) (*CreateReservatio
 	return response, nil
 }
 
+// ParseListGuestMisconductCategoriesClientResponse parses an HTTP response from a ListGuestMisconductCategoriesWithResponse call
+func ParseListGuestMisconductCategoriesClientResponse(rsp *http.Response) (*ListGuestMisconductCategoriesClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListGuestMisconductCategoriesClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data []struct {
+				// AdditionalFields Extra fields this category takes, as Booking.com describes them: `name`, `type`, `description` and, for a choice, `possibleValues` (`value`, `description`).
+				AdditionalFields []struct {
+					Description *string `json:"description,omitempty"`
+
+					// Name Example: damage_type
+					Name           *string `json:"name,omitempty"`
+					PossibleValues *[]struct {
+						// Description Example: Furniture
+						Description *string `json:"description,omitempty"`
+
+						// Value Example: 2
+						Value *string `json:"value,omitempty"`
+					} `json:"possibleValues,omitempty"`
+
+					// Type Example: enum
+					Type *string `json:"type,omitempty"`
+				} `json:"additionalFields"`
+
+				// Id Send it as `categoryId`.
+				//
+				// Example: 3
+				Id            string `json:"id"`
+				Subcategories []struct {
+					// Id Send it as `subcategoryId`.
+					//
+					// Example: 12
+					Id *string `json:"id,omitempty"`
+
+					// Title Example: Furniture
+					Title *string `json:"title,omitempty"`
+				} `json:"subcategories"`
+
+				// Title Example: Property damage
+				Title *string `json:"title"`
+			} `json:"data"`
+
+			// FetchedAt When the list was read from Booking.com.
+			FetchedAt *time.Time `json:"fetchedAt"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseQuoteReservationClientResponse parses an HTTP response from a QuoteReservationWithResponse call
 func ParseQuoteReservationClientResponse(rsp *http.Response) (*QuoteReservationClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -152833,6 +154775,446 @@ func ParseDeclineReservationRequestClientResponse(rsp *http.Response) (*DeclineR
 			return nil, err
 		}
 		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReportGuestMisconductClientResponse parses an HTTP response from a ReportGuestMisconductWithResponse call
+func ParseReportGuestMisconductClientResponse(rsp *http.Response) (*ReportGuestMisconductClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReportGuestMisconductClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+			//
+			// Example: no_show
+			Action ReportGuestMisconduct200JSONResponseBodyAction `json:"action"`
+
+			// Channel The channel the report went to.
+			//
+			// Example: booking
+			Channel ReportGuestMisconduct200JSONResponseBodyChannel `json:"channel"`
+
+			// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+			//
+			// Example: enqueued
+			ChannelStatus *ReportGuestMisconduct200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+			// ConfirmationCode Example: 4312338472
+			ConfirmationCode *string `json:"confirmationCode"`
+
+			// Id The Repull reservation id.
+			//
+			// Example: 236400
+			Id string `json:"id"`
+
+			// ListingId Example: 4118
+			ListingId *string `json:"listingId"`
+
+			// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+			Released *struct {
+				// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+				//
+				// Example: []
+				NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+				// ReleasedOn Your other channels the nights were reopened on.
+				//
+				// Example: ["airbnb","vrbo"]
+				ReleasedOn *[]string `json:"releasedOn,omitempty"`
+			} `json:"released"`
+
+			// ReportedAt Example: 2026-12-14T19:00:00.000Z
+			ReportedAt *time.Time `json:"reportedAt"`
+
+			// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+			Rooms *[]string `json:"rooms"`
+
+			// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+			//
+			// Example: UmFuZG9tSVYkc2RlIyh9Yb
+			Ruid *string `json:"ruid"`
+
+			// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+			//
+			// Example: reported
+			Status ReportGuestMisconduct200JSONResponseBodyStatus `json:"status"`
+
+			// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+			//
+			// Example: false
+			WaivedFees *bool `json:"waivedFees"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReportInvalidCardClientResponse parses an HTTP response from a ReportInvalidCardWithResponse call
+func ParseReportInvalidCardClientResponse(rsp *http.Response) (*ReportInvalidCardClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReportInvalidCardClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+			//
+			// Example: no_show
+			Action ReportInvalidCard200JSONResponseBodyAction `json:"action"`
+
+			// Channel The channel the report went to.
+			//
+			// Example: booking
+			Channel ReportInvalidCard200JSONResponseBodyChannel `json:"channel"`
+
+			// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+			//
+			// Example: enqueued
+			ChannelStatus *ReportInvalidCard200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+			// ConfirmationCode Example: 4312338472
+			ConfirmationCode *string `json:"confirmationCode"`
+
+			// Id The Repull reservation id.
+			//
+			// Example: 236400
+			Id string `json:"id"`
+
+			// ListingId Example: 4118
+			ListingId *string `json:"listingId"`
+
+			// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+			Released *struct {
+				// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+				//
+				// Example: []
+				NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+				// ReleasedOn Your other channels the nights were reopened on.
+				//
+				// Example: ["airbnb","vrbo"]
+				ReleasedOn *[]string `json:"releasedOn,omitempty"`
+			} `json:"released"`
+
+			// ReportedAt Example: 2026-12-14T19:00:00.000Z
+			ReportedAt *time.Time `json:"reportedAt"`
+
+			// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+			Rooms *[]string `json:"rooms"`
+
+			// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+			//
+			// Example: UmFuZG9tSVYkc2RlIyh9Yb
+			Ruid *string `json:"ruid"`
+
+			// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+			//
+			// Example: reported
+			Status ReportInvalidCard200JSONResponseBodyStatus `json:"status"`
+
+			// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+			//
+			// Example: false
+			WaivedFees *bool `json:"waivedFees"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReportNoShowClientResponse parses an HTTP response from a ReportNoShowWithResponse call
+func ParseReportNoShowClientResponse(rsp *http.Response) (*ReportNoShowClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReportNoShowClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Action What was reported. `cancel_invalid_card`: the booking was cancelled because the card is invalid (`POST …/invalid-card` with `cancel: true`).
+			//
+			// Example: no_show
+			Action ReportNoShow200JSONResponseBodyAction `json:"action"`
+
+			// Channel The channel the report went to.
+			//
+			// Example: booking
+			Channel ReportNoShow200JSONResponseBodyChannel `json:"channel"`
+
+			// ChannelStatus Booking.com's answer: `ok` (done) or `enqueued` (accepted; Booking.com applies it shortly). Expedia: `ok`.
+			//
+			// Example: enqueued
+			ChannelStatus *ReportNoShow200JSONResponseBodyChannelStatus `json:"channelStatus"`
+
+			// ConfirmationCode Example: 4312338472
+			ConfirmationCode *string `json:"confirmationCode"`
+
+			// Id The Repull reservation id.
+			//
+			// Example: 236400
+			Id string `json:"id"`
+
+			// ListingId Example: 4118
+			ListingId *string `json:"listingId"`
+
+			// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+			Released *struct {
+				// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+				//
+				// Example: []
+				NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+				// ReleasedOn Your other channels the nights were reopened on.
+				//
+				// Example: ["airbnb","vrbo"]
+				ReleasedOn *[]string `json:"releasedOn,omitempty"`
+			} `json:"released"`
+
+			// ReportedAt Example: 2026-12-14T19:00:00.000Z
+			ReportedAt *time.Time `json:"reportedAt"`
+
+			// Rooms No-show on Booking.com: the room reservation ids reported, when not the whole reservation. `null` = the whole reservation.
+			Rooms *[]string `json:"rooms"`
+
+			// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support. `null` on Expedia.
+			//
+			// Example: UmFuZG9tSVYkc2RlIyh9Yb
+			Ruid *string `json:"ruid"`
+
+			// Status `reported`: the channel took the report. `cancelled`: the channel cancelled the booking (a cancel for an invalid card). After a no-show the reservation itself reads `status: cancelled`, `statusDetail: no_show`.
+			//
+			// Example: reported
+			Status ReportNoShow200JSONResponseBodyStatus `json:"status"`
+
+			// WaivedFees No-show on Booking.com: whether the no-show fee was waived (Booking.com then charges no commission for the booking). `null` for other reports.
+			//
+			// Example: false
+			WaivedFees *bool `json:"waivedFees"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			JobId   *string `json:"jobId,omitempty"`
+			Message *string `json:"message,omitempty"`
+
+			// Poll Example: /v1/channels/expedia/jobs/9c2f…
+			Poll   *string                                `json:"poll,omitempty"`
+			Status *ReportNoShow202JSONResponseBodyStatus `json:"status,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest Error

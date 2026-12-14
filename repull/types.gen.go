@@ -2880,6 +2880,7 @@ func (e KeptClosedNightReason) Valid() bool {
 
 // Defines values for ListingHotelSource.
 const (
+	ListingHotelSourceAirbnb  ListingHotelSource = "airbnb"
 	ListingHotelSourceBooking ListingHotelSource = "booking"
 	ListingHotelSourcePms     ListingHotelSource = "pms"
 )
@@ -2887,6 +2888,8 @@ const (
 // Valid indicates whether the value is a known member of the ListingHotelSource enum.
 func (e ListingHotelSource) Valid() bool {
 	switch e {
+	case ListingHotelSourceAirbnb:
+		return true
 	case ListingHotelSourceBooking:
 		return true
 	case ListingHotelSourcePms:
@@ -2898,16 +2901,16 @@ func (e ListingHotelSource) Valid() bool {
 
 // Defines values for ListingKind.
 const (
-	Home     ListingKind = "home"
-	RoomType ListingKind = "room_type"
+	ListingKindHome     ListingKind = "home"
+	ListingKindRoomType ListingKind = "room_type"
 )
 
 // Valid indicates whether the value is a known member of the ListingKind enum.
 func (e ListingKind) Valid() bool {
 	switch e {
-	case Home:
+	case ListingKindHome:
 		return true
-	case RoomType:
+	case ListingKindRoomType:
 		return true
 	default:
 		return false
@@ -2929,6 +2932,21 @@ func (e ListingStatus) Valid() bool {
 	case ListingStatusArchived:
 		return true
 	case ListingStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingActiveResponseKind.
+const (
+	ListingActiveResponseKindRoomType ListingActiveResponseKind = "room_type"
+)
+
+// Valid indicates whether the value is a known member of the ListingActiveResponseKind enum.
+func (e ListingActiveResponseKind) Valid() bool {
+	switch e {
+	case ListingActiveResponseKindRoomType:
 		return true
 	default:
 		return false
@@ -4608,14 +4626,16 @@ func (e ReservationStatus) Valid() bool {
 
 // Defines values for ReservationStatusDetail.
 const (
-	ReservationStatusDetailCancelledByGuest    ReservationStatusDetail = "cancelled_by_guest"
-	ReservationStatusDetailCancelledByHost     ReservationStatusDetail = "cancelled_by_host"
-	ReservationStatusDetailCancelledByPlatform ReservationStatusDetail = "cancelled_by_platform"
-	ReservationStatusDetailDeclined            ReservationStatusDetail = "declined"
-	ReservationStatusDetailHoldVoided          ReservationStatusDetail = "hold_voided"
-	ReservationStatusDetailRequestExpired      ReservationStatusDetail = "request_expired"
-	ReservationStatusDetailRequestVoided       ReservationStatusDetail = "request_voided"
-	ReservationStatusDetailVerificationFailed  ReservationStatusDetail = "verification_failed"
+	ReservationStatusDetailCancelledByGuest     ReservationStatusDetail = "cancelled_by_guest"
+	ReservationStatusDetailCancelledByHost      ReservationStatusDetail = "cancelled_by_host"
+	ReservationStatusDetailCancelledByPlatform  ReservationStatusDetail = "cancelled_by_platform"
+	ReservationStatusDetailCancelledInvalidCard ReservationStatusDetail = "cancelled_invalid_card"
+	ReservationStatusDetailDeclined             ReservationStatusDetail = "declined"
+	ReservationStatusDetailHoldVoided           ReservationStatusDetail = "hold_voided"
+	ReservationStatusDetailNoShow               ReservationStatusDetail = "no_show"
+	ReservationStatusDetailRequestExpired       ReservationStatusDetail = "request_expired"
+	ReservationStatusDetailRequestVoided        ReservationStatusDetail = "request_voided"
+	ReservationStatusDetailVerificationFailed   ReservationStatusDetail = "verification_failed"
 )
 
 // Valid indicates whether the value is a known member of the ReservationStatusDetail enum.
@@ -4627,9 +4647,13 @@ func (e ReservationStatusDetail) Valid() bool {
 		return true
 	case ReservationStatusDetailCancelledByPlatform:
 		return true
+	case ReservationStatusDetailCancelledInvalidCard:
+		return true
 	case ReservationStatusDetailDeclined:
 		return true
 	case ReservationStatusDetailHoldVoided:
+		return true
+	case ReservationStatusDetailNoShow:
 		return true
 	case ReservationStatusDetailRequestExpired:
 		return true
@@ -4783,6 +4807,48 @@ func (e ReservationCapabilitiesVerifiedAgainst) Valid() bool {
 	}
 }
 
+// Defines values for ReservationCardStatusChangedEventEvent.
+const (
+	ReservationCardStatusChangedEventEventReservationCardStatusChanged ReservationCardStatusChangedEventEvent = "reservation.card.status_changed"
+)
+
+// Valid indicates whether the value is a known member of the ReservationCardStatusChangedEventEvent enum.
+func (e ReservationCardStatusChangedEventEvent) Valid() bool {
+	switch e {
+	case ReservationCardStatusChangedEventEventReservationCardStatusChanged:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReservationCardStatusChangedPayloadCardStatus.
+const (
+	ReservationCardStatusChangedPayloadCardStatusCheckFailed   ReservationCardStatusChangedPayloadCardStatus = "check_failed"
+	ReservationCardStatusChangedPayloadCardStatusInvalid       ReservationCardStatusChangedPayloadCardStatus = "invalid"
+	ReservationCardStatusChangedPayloadCardStatusPendingUpdate ReservationCardStatusChangedPayloadCardStatus = "pending_update"
+	ReservationCardStatusChangedPayloadCardStatusUnknown       ReservationCardStatusChangedPayloadCardStatus = "unknown"
+	ReservationCardStatusChangedPayloadCardStatusVerified      ReservationCardStatusChangedPayloadCardStatus = "verified"
+)
+
+// Valid indicates whether the value is a known member of the ReservationCardStatusChangedPayloadCardStatus enum.
+func (e ReservationCardStatusChangedPayloadCardStatus) Valid() bool {
+	switch e {
+	case ReservationCardStatusChangedPayloadCardStatusCheckFailed:
+		return true
+	case ReservationCardStatusChangedPayloadCardStatusInvalid:
+		return true
+	case ReservationCardStatusChangedPayloadCardStatusPendingUpdate:
+		return true
+	case ReservationCardStatusChangedPayloadCardStatusUnknown:
+		return true
+	case ReservationCardStatusChangedPayloadCardStatusVerified:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReservationCreateRequestPlatform.
 const (
 	ReservationCreateRequestPlatformDirect  ReservationCreateRequestPlatform = "direct"
@@ -4831,6 +4897,36 @@ const (
 func (e ReservationCreatedEventEvent) Valid() bool {
 	switch e {
 	case ReservationCreatedEventEventReservationCreated:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReservationFinancialsCardStatus.
+const (
+	ReservationFinancialsCardStatusCheckFailed   ReservationFinancialsCardStatus = "check_failed"
+	ReservationFinancialsCardStatusInvalid       ReservationFinancialsCardStatus = "invalid"
+	ReservationFinancialsCardStatusLessThannil   ReservationFinancialsCardStatus = "<nil>"
+	ReservationFinancialsCardStatusPendingUpdate ReservationFinancialsCardStatus = "pending_update"
+	ReservationFinancialsCardStatusUnknown       ReservationFinancialsCardStatus = "unknown"
+	ReservationFinancialsCardStatusVerified      ReservationFinancialsCardStatus = "verified"
+)
+
+// Valid indicates whether the value is a known member of the ReservationFinancialsCardStatus enum.
+func (e ReservationFinancialsCardStatus) Valid() bool {
+	switch e {
+	case ReservationFinancialsCardStatusCheckFailed:
+		return true
+	case ReservationFinancialsCardStatusInvalid:
+		return true
+	case ReservationFinancialsCardStatusLessThannil:
+		return true
+	case ReservationFinancialsCardStatusPendingUpdate:
+		return true
+	case ReservationFinancialsCardStatusUnknown:
+		return true
+	case ReservationFinancialsCardStatusVerified:
 		return true
 	default:
 		return false
@@ -5116,6 +5212,42 @@ const (
 func (e ReservationThreadAssignedEventEvent) Valid() bool {
 	switch e {
 	case ReservationThreadAssignedEventEventReservationThreadAssigned:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReservationUpdateResponseStayChangeChannel.
+const (
+	ReservationUpdateResponseStayChangeChannelBooking ReservationUpdateResponseStayChangeChannel = "booking"
+)
+
+// Valid indicates whether the value is a known member of the ReservationUpdateResponseStayChangeChannel enum.
+func (e ReservationUpdateResponseStayChangeChannel) Valid() bool {
+	switch e {
+	case ReservationUpdateResponseStayChangeChannelBooking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReservationUpdateResponseStayChangeChannelStatus.
+const (
+	ReservationUpdateResponseStayChangeChannelStatusEnqueued    ReservationUpdateResponseStayChangeChannelStatus = "enqueued"
+	ReservationUpdateResponseStayChangeChannelStatusLessThannil ReservationUpdateResponseStayChangeChannelStatus = "<nil>"
+	ReservationUpdateResponseStayChangeChannelStatusOk          ReservationUpdateResponseStayChangeChannelStatus = "ok"
+)
+
+// Valid indicates whether the value is a known member of the ReservationUpdateResponseStayChangeChannelStatus enum.
+func (e ReservationUpdateResponseStayChangeChannelStatus) Valid() bool {
+	switch e {
+	case ReservationUpdateResponseStayChangeChannelStatusEnqueued:
+		return true
+	case ReservationUpdateResponseStayChangeChannelStatusLessThannil:
+		return true
+	case ReservationUpdateResponseStayChangeChannelStatusOk:
 		return true
 	default:
 		return false
@@ -5823,6 +5955,7 @@ const (
 	WebhookEventTypeReservationAlterationCreated     WebhookEventType = "reservation.alteration.created"
 	WebhookEventTypeReservationAlterationResponded   WebhookEventType = "reservation.alteration.responded"
 	WebhookEventTypeReservationCancelled             WebhookEventType = "reservation.cancelled"
+	WebhookEventTypeReservationCardStatusChanged     WebhookEventType = "reservation.card.status_changed"
 	WebhookEventTypeReservationCreated               WebhookEventType = "reservation.created"
 	WebhookEventTypeReservationMessageReaction       WebhookEventType = "reservation.message.reaction"
 	WebhookEventTypeReservationMessageRead           WebhookEventType = "reservation.message.read"
@@ -5906,6 +6039,8 @@ func (e WebhookEventType) Valid() bool {
 	case WebhookEventTypeReservationAlterationResponded:
 		return true
 	case WebhookEventTypeReservationCancelled:
+		return true
+	case WebhookEventTypeReservationCardStatusChanged:
 		return true
 	case WebhookEventTypeReservationCreated:
 		return true
@@ -6309,8 +6444,9 @@ func (e UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategory) Valid() boo
 
 // Defines values for UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied.
 const (
-	UpdateAirbnbBookingSettings200JSONResponseBodyDataAppliedAvailabilityRules UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied = "availabilityRules"
-	UpdateAirbnbBookingSettings200JSONResponseBodyDataAppliedBookingSettings   UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied = "bookingSettings"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataAppliedAvailabilityRules  UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied = "availabilityRules"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataAppliedBookingSettings    UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied = "bookingSettings"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataAppliedPropertyAttributes UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied = "propertyAttributes"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied enum.
@@ -6319,6 +6455,8 @@ func (e UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied) Valid() bool 
 	case UpdateAirbnbBookingSettings200JSONResponseBodyDataAppliedAvailabilityRules:
 		return true
 	case UpdateAirbnbBookingSettings200JSONResponseBodyDataAppliedBookingSettings:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataAppliedPropertyAttributes:
 		return true
 	default:
 		return false
@@ -12711,6 +12849,7 @@ func (e GetChannelHealth200JSONResponseBodyStatus) Valid() bool {
 
 // Defines values for ListHotels200JSONResponseBodyDataSource.
 const (
+	ListHotels200JSONResponseBodyDataSourceAirbnb  ListHotels200JSONResponseBodyDataSource = "airbnb"
 	ListHotels200JSONResponseBodyDataSourceBooking ListHotels200JSONResponseBodyDataSource = "booking"
 	ListHotels200JSONResponseBodyDataSourcePms     ListHotels200JSONResponseBodyDataSource = "pms"
 )
@@ -12718,6 +12857,8 @@ const (
 // Valid indicates whether the value is a known member of the ListHotels200JSONResponseBodyDataSource enum.
 func (e ListHotels200JSONResponseBodyDataSource) Valid() bool {
 	switch e {
+	case ListHotels200JSONResponseBodyDataSourceAirbnb:
+		return true
 	case ListHotels200JSONResponseBodyDataSourceBooking:
 		return true
 	case ListHotels200JSONResponseBodyDataSourcePms:
@@ -12729,6 +12870,7 @@ func (e ListHotels200JSONResponseBodyDataSource) Valid() bool {
 
 // Defines values for GetHotel200JSONResponseBodySource.
 const (
+	GetHotel200JSONResponseBodySourceAirbnb  GetHotel200JSONResponseBodySource = "airbnb"
 	GetHotel200JSONResponseBodySourceBooking GetHotel200JSONResponseBodySource = "booking"
 	GetHotel200JSONResponseBodySourcePms     GetHotel200JSONResponseBodySource = "pms"
 )
@@ -12736,6 +12878,8 @@ const (
 // Valid indicates whether the value is a known member of the GetHotel200JSONResponseBodySource enum.
 func (e GetHotel200JSONResponseBodySource) Valid() bool {
 	switch e {
+	case GetHotel200JSONResponseBodySourceAirbnb:
+		return true
 	case GetHotel200JSONResponseBodySourceBooking:
 		return true
 	case GetHotel200JSONResponseBodySourcePms:
@@ -13732,6 +13876,264 @@ func (e DeclineReservationRequest200JSONResponseBodyStatus) Valid() bool {
 	case DeclineReservationRequest200JSONResponseBodyStatusAccepted:
 		return true
 	case DeclineReservationRequest200JSONResponseBodyStatusDeclined:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportGuestMisconduct200JSONResponseBodyAction.
+const (
+	ReportGuestMisconduct200JSONResponseBodyActionCancelInvalidCard ReportGuestMisconduct200JSONResponseBodyAction = "cancel_invalid_card"
+	ReportGuestMisconduct200JSONResponseBodyActionGuestMisconduct   ReportGuestMisconduct200JSONResponseBodyAction = "guest_misconduct"
+	ReportGuestMisconduct200JSONResponseBodyActionInvalidCard       ReportGuestMisconduct200JSONResponseBodyAction = "invalid_card"
+	ReportGuestMisconduct200JSONResponseBodyActionNoShow            ReportGuestMisconduct200JSONResponseBodyAction = "no_show"
+)
+
+// Valid indicates whether the value is a known member of the ReportGuestMisconduct200JSONResponseBodyAction enum.
+func (e ReportGuestMisconduct200JSONResponseBodyAction) Valid() bool {
+	switch e {
+	case ReportGuestMisconduct200JSONResponseBodyActionCancelInvalidCard:
+		return true
+	case ReportGuestMisconduct200JSONResponseBodyActionGuestMisconduct:
+		return true
+	case ReportGuestMisconduct200JSONResponseBodyActionInvalidCard:
+		return true
+	case ReportGuestMisconduct200JSONResponseBodyActionNoShow:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportGuestMisconduct200JSONResponseBodyChannel.
+const (
+	ReportGuestMisconduct200JSONResponseBodyChannelBooking ReportGuestMisconduct200JSONResponseBodyChannel = "booking"
+	ReportGuestMisconduct200JSONResponseBodyChannelExpedia ReportGuestMisconduct200JSONResponseBodyChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the ReportGuestMisconduct200JSONResponseBodyChannel enum.
+func (e ReportGuestMisconduct200JSONResponseBodyChannel) Valid() bool {
+	switch e {
+	case ReportGuestMisconduct200JSONResponseBodyChannelBooking:
+		return true
+	case ReportGuestMisconduct200JSONResponseBodyChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportGuestMisconduct200JSONResponseBodyChannelStatus.
+const (
+	ReportGuestMisconduct200JSONResponseBodyChannelStatusEnqueued    ReportGuestMisconduct200JSONResponseBodyChannelStatus = "enqueued"
+	ReportGuestMisconduct200JSONResponseBodyChannelStatusLessThannil ReportGuestMisconduct200JSONResponseBodyChannelStatus = "<nil>"
+	ReportGuestMisconduct200JSONResponseBodyChannelStatusOk          ReportGuestMisconduct200JSONResponseBodyChannelStatus = "ok"
+)
+
+// Valid indicates whether the value is a known member of the ReportGuestMisconduct200JSONResponseBodyChannelStatus enum.
+func (e ReportGuestMisconduct200JSONResponseBodyChannelStatus) Valid() bool {
+	switch e {
+	case ReportGuestMisconduct200JSONResponseBodyChannelStatusEnqueued:
+		return true
+	case ReportGuestMisconduct200JSONResponseBodyChannelStatusLessThannil:
+		return true
+	case ReportGuestMisconduct200JSONResponseBodyChannelStatusOk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportGuestMisconduct200JSONResponseBodyStatus.
+const (
+	ReportGuestMisconduct200JSONResponseBodyStatusCancelled ReportGuestMisconduct200JSONResponseBodyStatus = "cancelled"
+	ReportGuestMisconduct200JSONResponseBodyStatusReported  ReportGuestMisconduct200JSONResponseBodyStatus = "reported"
+)
+
+// Valid indicates whether the value is a known member of the ReportGuestMisconduct200JSONResponseBodyStatus enum.
+func (e ReportGuestMisconduct200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ReportGuestMisconduct200JSONResponseBodyStatusCancelled:
+		return true
+	case ReportGuestMisconduct200JSONResponseBodyStatusReported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportInvalidCard200JSONResponseBodyAction.
+const (
+	ReportInvalidCard200JSONResponseBodyActionCancelInvalidCard ReportInvalidCard200JSONResponseBodyAction = "cancel_invalid_card"
+	ReportInvalidCard200JSONResponseBodyActionGuestMisconduct   ReportInvalidCard200JSONResponseBodyAction = "guest_misconduct"
+	ReportInvalidCard200JSONResponseBodyActionInvalidCard       ReportInvalidCard200JSONResponseBodyAction = "invalid_card"
+	ReportInvalidCard200JSONResponseBodyActionNoShow            ReportInvalidCard200JSONResponseBodyAction = "no_show"
+)
+
+// Valid indicates whether the value is a known member of the ReportInvalidCard200JSONResponseBodyAction enum.
+func (e ReportInvalidCard200JSONResponseBodyAction) Valid() bool {
+	switch e {
+	case ReportInvalidCard200JSONResponseBodyActionCancelInvalidCard:
+		return true
+	case ReportInvalidCard200JSONResponseBodyActionGuestMisconduct:
+		return true
+	case ReportInvalidCard200JSONResponseBodyActionInvalidCard:
+		return true
+	case ReportInvalidCard200JSONResponseBodyActionNoShow:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportInvalidCard200JSONResponseBodyChannel.
+const (
+	ReportInvalidCard200JSONResponseBodyChannelBooking ReportInvalidCard200JSONResponseBodyChannel = "booking"
+	ReportInvalidCard200JSONResponseBodyChannelExpedia ReportInvalidCard200JSONResponseBodyChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the ReportInvalidCard200JSONResponseBodyChannel enum.
+func (e ReportInvalidCard200JSONResponseBodyChannel) Valid() bool {
+	switch e {
+	case ReportInvalidCard200JSONResponseBodyChannelBooking:
+		return true
+	case ReportInvalidCard200JSONResponseBodyChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportInvalidCard200JSONResponseBodyChannelStatus.
+const (
+	ReportInvalidCard200JSONResponseBodyChannelStatusEnqueued    ReportInvalidCard200JSONResponseBodyChannelStatus = "enqueued"
+	ReportInvalidCard200JSONResponseBodyChannelStatusLessThannil ReportInvalidCard200JSONResponseBodyChannelStatus = "<nil>"
+	ReportInvalidCard200JSONResponseBodyChannelStatusOk          ReportInvalidCard200JSONResponseBodyChannelStatus = "ok"
+)
+
+// Valid indicates whether the value is a known member of the ReportInvalidCard200JSONResponseBodyChannelStatus enum.
+func (e ReportInvalidCard200JSONResponseBodyChannelStatus) Valid() bool {
+	switch e {
+	case ReportInvalidCard200JSONResponseBodyChannelStatusEnqueued:
+		return true
+	case ReportInvalidCard200JSONResponseBodyChannelStatusLessThannil:
+		return true
+	case ReportInvalidCard200JSONResponseBodyChannelStatusOk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportInvalidCard200JSONResponseBodyStatus.
+const (
+	ReportInvalidCard200JSONResponseBodyStatusCancelled ReportInvalidCard200JSONResponseBodyStatus = "cancelled"
+	ReportInvalidCard200JSONResponseBodyStatusReported  ReportInvalidCard200JSONResponseBodyStatus = "reported"
+)
+
+// Valid indicates whether the value is a known member of the ReportInvalidCard200JSONResponseBodyStatus enum.
+func (e ReportInvalidCard200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ReportInvalidCard200JSONResponseBodyStatusCancelled:
+		return true
+	case ReportInvalidCard200JSONResponseBodyStatusReported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportNoShow200JSONResponseBodyAction.
+const (
+	ReportNoShow200JSONResponseBodyActionCancelInvalidCard ReportNoShow200JSONResponseBodyAction = "cancel_invalid_card"
+	ReportNoShow200JSONResponseBodyActionGuestMisconduct   ReportNoShow200JSONResponseBodyAction = "guest_misconduct"
+	ReportNoShow200JSONResponseBodyActionInvalidCard       ReportNoShow200JSONResponseBodyAction = "invalid_card"
+	ReportNoShow200JSONResponseBodyActionNoShow            ReportNoShow200JSONResponseBodyAction = "no_show"
+)
+
+// Valid indicates whether the value is a known member of the ReportNoShow200JSONResponseBodyAction enum.
+func (e ReportNoShow200JSONResponseBodyAction) Valid() bool {
+	switch e {
+	case ReportNoShow200JSONResponseBodyActionCancelInvalidCard:
+		return true
+	case ReportNoShow200JSONResponseBodyActionGuestMisconduct:
+		return true
+	case ReportNoShow200JSONResponseBodyActionInvalidCard:
+		return true
+	case ReportNoShow200JSONResponseBodyActionNoShow:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportNoShow200JSONResponseBodyChannel.
+const (
+	ReportNoShow200JSONResponseBodyChannelBooking ReportNoShow200JSONResponseBodyChannel = "booking"
+	ReportNoShow200JSONResponseBodyChannelExpedia ReportNoShow200JSONResponseBodyChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the ReportNoShow200JSONResponseBodyChannel enum.
+func (e ReportNoShow200JSONResponseBodyChannel) Valid() bool {
+	switch e {
+	case ReportNoShow200JSONResponseBodyChannelBooking:
+		return true
+	case ReportNoShow200JSONResponseBodyChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportNoShow200JSONResponseBodyChannelStatus.
+const (
+	ReportNoShow200JSONResponseBodyChannelStatusEnqueued    ReportNoShow200JSONResponseBodyChannelStatus = "enqueued"
+	ReportNoShow200JSONResponseBodyChannelStatusLessThannil ReportNoShow200JSONResponseBodyChannelStatus = "<nil>"
+	ReportNoShow200JSONResponseBodyChannelStatusOk          ReportNoShow200JSONResponseBodyChannelStatus = "ok"
+)
+
+// Valid indicates whether the value is a known member of the ReportNoShow200JSONResponseBodyChannelStatus enum.
+func (e ReportNoShow200JSONResponseBodyChannelStatus) Valid() bool {
+	switch e {
+	case ReportNoShow200JSONResponseBodyChannelStatusEnqueued:
+		return true
+	case ReportNoShow200JSONResponseBodyChannelStatusLessThannil:
+		return true
+	case ReportNoShow200JSONResponseBodyChannelStatusOk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportNoShow200JSONResponseBodyStatus.
+const (
+	ReportNoShow200JSONResponseBodyStatusCancelled ReportNoShow200JSONResponseBodyStatus = "cancelled"
+	ReportNoShow200JSONResponseBodyStatusReported  ReportNoShow200JSONResponseBodyStatus = "reported"
+)
+
+// Valid indicates whether the value is a known member of the ReportNoShow200JSONResponseBodyStatus enum.
+func (e ReportNoShow200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ReportNoShow200JSONResponseBodyStatusCancelled:
+		return true
+	case ReportNoShow200JSONResponseBodyStatusReported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportNoShow202JSONResponseBodyStatus.
+const (
+	ReportNoShow202JSONResponseBodyStatusRunning ReportNoShow202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ReportNoShow202JSONResponseBodyStatus enum.
+func (e ReportNoShow202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ReportNoShow202JSONResponseBodyStatusRunning:
 		return true
 	default:
 		return false
@@ -14914,6 +15316,9 @@ type AirbnbCalendarOperation struct {
 	// Availability Stop-sell is expressed here: `unavailable` blocks the date(s); `available` re-opens; `default` reverts to rule-based availability.
 	Availability *AirbnbCalendarOperationAvailability `json:"availability,omitempty"`
 
+	// AvailableCount Airbnb multi-unit listings only: units left to sell on the date(s) (0 closes them). Airbnb never lowers it on a booking. Refused with `409 invalid_state` on a listing that is not multi-unit in Repull (turn it on with `PATCH /v1/listings/{id}` `unitCount`), `422 invalid_params` above its units, `403 forbidden` while multi-unit writes are not open to the workspace.
+	AvailableCount *int `json:"available_count,omitempty"`
+
 	// BusySubtype Why a blocked date is blocked. Airbnb requires it whenever `availability` is `unavailable`; when you leave it out, Repull sends **`BLOCKED_BY_HOST`**. Use `OUTSIDE_RESERVATION` for a date held by a booking made on another channel.
 	BusySubtype *AirbnbCalendarOperationBusySubtype `json:"busy_subtype,omitempty"`
 
@@ -14985,6 +15390,11 @@ type AirbnbConnection struct {
 	//
 	// Example: 1234567890123456789
 	AirbnbId *string `json:"airbnbId,omitempty"`
+
+	// AirbnbPropertyId `GET /v1/channels/airbnb/listings/{id}`. The Airbnb property this listing is grouped into, else `null`. Airbnb groups B&B and serviced-apartment listings that share a host and an address into a property; the property then owns check-in/out, pets and events, Instant Book, the cancellation policy (non-refundable option included), the location, directions and the house manual, and a change to those reaches every room. Repull routes such writes to the property and reports it in `appliedTo`. Also the hotel id `airbnb:<propertyId>` in `GET /v1/hotels`. Refreshed daily.
+	//
+	// Example: 900001
+	AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
 
 	// Amenities Present only when `?include=amenities` is passed. Sourced from the local `listings_airbnb_amenities` cache (populated by the Airbnb sync worker). Returns `null` when the cache is empty for this connection — see the top-level `dataFreshness` envelope to disambiguate "never synced" vs "host disconnected" vs "fresh and genuinely empty".
 	Amenities *[]struct {
@@ -15100,6 +15510,20 @@ type AirbnbContentWriteResponse struct {
 	// AirbnbListingId The Airbnb-side listing id the write went to.
 	AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
+	// AirbnbPropertyId The Airbnb property the listing is grouped into, else `null`.
+	//
+	// Example: 900001
+	AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
+	// AppliedTo Which written fields went to the Airbnb **property** — they now apply to **every room** of it — and which to this listing only. For a listing Airbnb grouped into a property, `neighborhood_overview` and `transit` (descriptions) and `house_manual` and `directions` (details) belong to the property, which keeps one copy of them for all rooms and languages; Airbnb would accept them on the listing with a 200 and ignore them. `property` is `[]` for a listing that is not grouped.
+	AppliedTo *struct {
+		// Listing Example: ["summary"]
+		Listing []string `json:"listing"`
+
+		// Property Example: ["house_rules"]
+		Property []string `json:"property"`
+	} `json:"appliedTo,omitempty"`
+
 	// BlockedFields Fields you sent that Airbnb refused to change. Not retryable — the content is managed on Airbnb.
 	BlockedFields []string `json:"blockedFields"`
 
@@ -15116,7 +15540,7 @@ type AirbnbContentWriteResponse struct {
 	// Result Airbnb's raw response.
 	Result *map[string]interface{} `json:"result,omitempty"`
 
-	// Written Fields that were applied.
+	// Written Fields that were applied — on the listing or, for a grouped listing, on its property (see `appliedTo`).
 	Written []string `json:"written"`
 }
 
@@ -16066,7 +16490,7 @@ type AvailabilityBatchWriteRequest struct {
 	// Available Block or unblock the dates.
 	Available *bool `json:"available,omitempty"`
 
-	// AvailableUnits Rooms to sell on these dates, for a listing that sells several identical rooms (`unitCount` > 1, e.g. a Booking.com room type). Up to the listing's `unitCount`. Refused with `409 managed_by_pms` on a hotel PMS room type (Cloudbeds, Mews) — its PMS owns the room count.
+	// AvailableUnits Rooms to sell on these dates, for a listing that sells several identical rooms (`unitCount` > 1, e.g. a Booking.com room type or an Airbnb multi-unit listing). Up to the listing's `unitCount`. Refused with `409 managed_by_pms` on a hotel PMS room type (Cloudbeds, Mews) — its PMS owns the room count — and with `409 invalid_state` above 1 on a listing whose units only Airbnb counts until multi-unit is turned on (`PATCH /v1/listings/{id}` `unitCount`). `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` says whether it is writable.
 	AvailableUnits *int `json:"availableUnits,omitempty"`
 
 	// ClosedToArrival No check-in on these dates (`true`), or check-in allowed again (`false`). Sent to Airbnb, Booking.com and Vrbo. Leaving it out keeps the current value.
@@ -16092,7 +16516,7 @@ type AvailabilityWriteRequest struct {
 	// Available Block or unblock the dates.
 	Available *bool `json:"available,omitempty"`
 
-	// AvailableUnits Rooms to sell on these dates, for a listing that sells several identical rooms (`unitCount` > 1, e.g. a Booking.com room type). Up to the listing's `unitCount`. Refused with `409 managed_by_pms` on a hotel PMS room type (Cloudbeds, Mews) — its PMS owns the room count.
+	// AvailableUnits Rooms to sell on these dates, for a listing that sells several identical rooms (`unitCount` > 1, e.g. a Booking.com room type or an Airbnb multi-unit listing). Up to the listing's `unitCount`. Refused with `409 managed_by_pms` on a hotel PMS room type (Cloudbeds, Mews) — its PMS owns the room count — and with `409 invalid_state` above 1 on a listing whose units only Airbnb counts until multi-unit is turned on (`PATCH /v1/listings/{id}` `unitCount`). `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` says whether it is writable.
 	AvailableUnits *int `json:"availableUnits,omitempty"`
 
 	// ClosedToArrival No check-in on these dates (`true`), or check-in allowed again (`false`). Sent to Airbnb, Booking.com and Vrbo. Leaving it out keeps the current value.
@@ -16162,7 +16586,7 @@ type AvailabilityWriteSettings struct {
 	// Available Block or unblock the dates.
 	Available *bool `json:"available,omitempty"`
 
-	// AvailableUnits Rooms to sell on these dates, for a listing that sells several identical rooms (`unitCount` > 1, e.g. a Booking.com room type). Up to the listing's `unitCount`. Refused with `409 managed_by_pms` on a hotel PMS room type (Cloudbeds, Mews) — its PMS owns the room count.
+	// AvailableUnits Rooms to sell on these dates, for a listing that sells several identical rooms (`unitCount` > 1, e.g. a Booking.com room type or an Airbnb multi-unit listing). Up to the listing's `unitCount`. Refused with `409 managed_by_pms` on a hotel PMS room type (Cloudbeds, Mews) — its PMS owns the room count — and with `409 invalid_state` above 1 on a listing whose units only Airbnb counts until multi-unit is turned on (`PATCH /v1/listings/{id}` `unitCount`). `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` says whether it is writable.
 	AvailableUnits *int `json:"availableUnits,omitempty"`
 
 	// ClosedToArrival No check-in on these dates (`true`), or check-in allowed again (`false`). Sent to Airbnb, Booking.com and Vrbo. Leaving it out keeps the current value.
@@ -19411,6 +19835,9 @@ type InventoryCapabilities struct {
 
 	// UnitBlocks `POST /v1/unit-blocks` with `type` `blocked` or `out_of_service`, and `DELETE /v1/unit-blocks/{id}`.
 	UnitBlocks *bool `json:"unitBlocks,omitempty"`
+
+	// UnitsToSell On `GET /v1/listings/{id}`: Repull writes units to sell for this listing — `PUT /v1/availability/{propertyId}` `availableUnits` above 1. True for a multi-unit listing no PMS owns (a Booking.com room with several rooms, a room type created through Repull, an Airbnb multi-unit listing turned on with `PATCH /v1/listings/{id}` `unitCount`). False for a hotel PMS room type (`409 managed_by_pms`) and for a listing whose units only Airbnb counts.
+	UnitsToSell *bool `json:"unitsToSell,omitempty"`
 }
 
 // InventoryDeleted defines model for InventoryDeleted.
@@ -19519,9 +19946,9 @@ type Listing struct {
 	// Fees **Only present with `?include=fees`.** Every fee, the cleaning fee included, whatever channel or PMS it came from. `[]` when none.
 	Fees *[]ListingFee `json:"fees,omitempty"`
 
-	// Hotel The hotel the listing belongs to: a hotel PMS hotel (Cloudbeds, Mews) or a Booking.com property with several room types or rooms. `null` for a standalone home. `GET /v1/hotels/{id}` lists its room types.
+	// Hotel The hotel the listing belongs to: a hotel PMS hotel (Cloudbeds, Mews), a Booking.com property with several room types or rooms, or an Airbnb property the listing is grouped into. `null` for a standalone home. `GET /v1/hotels/{id}` lists its room types.
 	Hotel *struct {
-		// Id A Repull hotel id, or `booking:<hotelId>` for a Booking.com property.
+		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property (listings Airbnb grouped by host and address).
 		//
 		// Example: booking:255832
 		Id     *string             `json:"id,omitempty"`
@@ -19532,7 +19959,7 @@ type Listing struct {
 	// Id Repull listing id
 	Id *string `json:"id,omitempty"`
 
-	// Kind `room_type` when the listing sells several units (a hotel room type or a Guesty multi-unit listing: `unitCount` > 1) or is a hotel PMS room type; `home` otherwise. See the Hotels & multi-unit guide.
+	// Kind `room_type` when the listing is a multi-unit listing — it sells several identical units (a hotel room type, a Guesty multi-unit listing, a Booking.com room with several rooms, an Airbnb multi-unit listing: `unitCount` > 1) — or is a hotel PMS room type; `home` otherwise. See the Hotels & multi-unit guide.
 	Kind *ListingKind `json:"kind,omitempty"`
 
 	// Latitude `GET /v1/listings/{id}` only. Map pin latitude in decimal degrees, as a string; the same value as `GET /v1/properties/{id}`. Null when the listing has no coordinates.
@@ -19584,7 +20011,7 @@ type Listing struct {
 	// ThumbnailUrl Cover photo URL. Always present on an active listing. On an **inactive** one it is present only when the caller passes `?include=thumbnail`; `null` means the listing has no cover photo stored, absent means the expansion was not requested.
 	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
 
-	// UnitCount How many units (rooms) this listing sells: the hotel PMS rooms of the room type, the units of a Guesty multi-unit listing, the room count on Booking.com, or 1 for a home. Units left per night are `availableUnits` on `GET /v1/availability/{propertyId}`, and which unit is free is `units` there.
+	// UnitCount How many units (rooms) this listing sells: the hotel PMS rooms of the room type, the units of a Guesty multi-unit listing, the room count on Booking.com, the units Airbnb sells on this listing, or 1 for a home. Set it on an Airbnb listing with `PATCH /v1/listings/{id}` `{ "unitCount": N }` to turn on multi-unit writes. Units left per night are `availableUnits` on `GET /v1/availability/{propertyId}`, and which unit is free is `units` there.
 	UnitCount *int `json:"unitCount,omitempty"`
 
 	// Units `GET /v1/listings/{id}` only. The units under the listing: a Mews or Cloudbeds room type's rooms, or a Guesty multi-unit listing's units; empty for a single home. Same items as `GET /v1/listings/{id}/units`.
@@ -19610,16 +20037,21 @@ type Listing struct {
 // ListingHotelSource defines model for Listing.Hotel.Source.
 type ListingHotelSource string
 
-// ListingKind `room_type` when the listing sells several units (a hotel room type or a Guesty multi-unit listing: `unitCount` > 1) or is a hotel PMS room type; `home` otherwise. See the Hotels & multi-unit guide.
+// ListingKind `room_type` when the listing is a multi-unit listing — it sells several identical units (a hotel room type, a Guesty multi-unit listing, a Booking.com room with several rooms, an Airbnb multi-unit listing: `unitCount` > 1) — or is a hotel PMS room type; `home` otherwise. See the Hotels & multi-unit guide.
 type ListingKind string
 
 // ListingStatus defines model for Listing.Status.
 type ListingStatus string
 
-// ListingActiveRequest defines model for ListingActiveRequest.
+// ListingActiveRequest Send `active`, `unitCount`, or both.
 type ListingActiveRequest struct {
 	// Active Target active state. `false` deactivates the listing and removes it from your billable listing count; `true` reactivates it. Free-tier workspaces are still subject to their listing cap.
-	Active bool `json:"active"`
+	Active *bool `json:"active,omitempty"`
+
+	// UnitCount Airbnb multi-unit: the identical units this listing sells. On a listing linked to Airbnb through a Full access connection, Repull sets the total on Airbnb, tags it with the Repull hotel id, and in the same step pushes the recount of the whole calendar window (units − bookings − units out of service; closed nights stay closed) to every channel in one batch, so nights holding reservations never reopen. After that every booking, change or cancellation sends the units left to Airbnb and Booking.com. Never turned on by Airbnb's or Booking.com's own counts. Refused with `422 airbnb_rejected` for an Airbnb `house` property type, `409 managed_by_pms` when a PMS owns the count, `403 listing_not_api_connected` without Full access.
+	//
+	// Example: 3
+	UnitCount *int `json:"unitCount,omitempty"`
 }
 
 // ListingActiveResponse defines model for ListingActiveResponse.
@@ -19632,7 +20064,42 @@ type ListingActiveResponse struct {
 
 	// Id The listing id (id fields are serialized as strings to preserve precision).
 	Id *string `json:"id,omitempty"`
+
+	// Kind Only with `unitCount`: the listing is now a multi-unit listing.
+	Kind *ListingActiveResponseKind `json:"kind,omitempty"`
+
+	// MultiUnit Only with `unitCount`: what was sent to Airbnb and the recount pushed to every channel.
+	MultiUnit *struct {
+		Airbnb *struct {
+			// ListingId The Airbnb listing id.
+			ListingId *string `json:"listingId,omitempty"`
+
+			// PropertyExternalId The Repull hotel id sent to Airbnb (shared by every multi-unit listing of one building); `null` when the listing has no hotel.
+			PropertyExternalId *string `json:"propertyExternalId,omitempty"`
+
+			// TotalInventoryCount The total units Airbnb now sells on the listing.
+			TotalInventoryCount *int `json:"totalInventoryCount,omitempty"`
+		} `json:"airbnb,omitempty"`
+		Recount *struct {
+			// ChangedNights Nights whose units changed.
+			ChangedNights *int                `json:"changedNights,omitempty"`
+			From          *openapi_types.Date `json:"from,omitempty"`
+
+			// Nights Nights recounted.
+			Nights *int `json:"nights,omitempty"`
+
+			// Pushed Every channel accepted the push.
+			Pushed *bool               `json:"pushed,omitempty"`
+			To     *openapi_types.Date `json:"to,omitempty"`
+		} `json:"recount,omitempty"`
+	} `json:"multiUnit,omitempty"`
+
+	// UnitCount Only with `unitCount` in the request: the units the listing now sells.
+	UnitCount *int `json:"unitCount,omitempty"`
 }
+
+// ListingActiveResponseKind Only with `unitCount`: the listing is now a multi-unit listing.
+type ListingActiveResponseKind string
 
 // ListingAddressReadiness Whether one channel would accept this listing's postal address, answered WITHOUT attempting a publish.
 type ListingAddressReadiness struct {
@@ -20028,6 +20495,20 @@ type ListingContentUpdateRequestPoliciesCheckInMethod string
 
 // ListingContentUpdateResponse defines model for ListingContentUpdateResponse.
 type ListingContentUpdateResponse struct {
+	// AirbnbPropertyId The Airbnb property the listing is grouped into, else `null`.
+	//
+	// Example: 900001
+	AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
+	// AppliedTo The `changed` sections by the level Airbnb holds them at. For a listing Airbnb grouped into a property (`airbnbPropertyId`), `address`, `checkInOut` and `policies` belong to the property: on Airbnb they are the same for every room of it. `property` is `[]` for a listing that is not grouped.
+	AppliedTo *struct {
+		// Listing Example: ["title"]
+		Listing []string `json:"listing"`
+
+		// Property Example: ["checkInOut"]
+		Property []string `json:"property"`
+	} `json:"appliedTo,omitempty"`
+
 	// Changed Content slabs that were actually written, e.g. ["title","occupancy","amenities"]. A non-English write also reports `locale:<tag>` so you can see which row was written. A rate change reports `pricing`, and `calendar` as well when nights on the calendar moved to the new rate.
 	Changed *[]string `json:"changed,omitempty"`
 
@@ -22813,7 +23294,7 @@ type PropertyAvailabilityDay struct {
 	// Available Whether the property is bookable on this date. `false` when the calendar marks the date booked or blocked. Only dates we actually hold a calendar row for appear in `days`, so this is never a guess — a date with no data is listed in `coverage.missingDates` instead.
 	Available bool `json:"available"`
 
-	// AvailableUnits Units still sellable that night. 1 or 0 for a single home. For a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing) the units left, e.g. 3 of 5 — see `GET /v1/listings/{id}/units`. `available` is false whenever this is 0.
+	// AvailableUnits Units still sellable that night. 1 or 0 for a single home. For a listing with units (a Mews or Cloudbeds room type, a Guesty multi-unit listing, a Booking.com or Airbnb multi-unit listing) the units left, e.g. 3 of 5 — see `GET /v1/listings/{id}/units`. `available` is false whenever this is 0.
 	//
 	// Example: 1
 	AvailableUnits int `json:"availableUnits"`
@@ -22994,6 +23475,9 @@ type Reservation struct {
 	// BookedAt When the booking was made on the source channel (when reported by the channel).
 	BookedAt *time.Time `json:"bookedAt,omitempty"`
 
+	// Capabilities Only on `GET /v1/reservations/{id}` (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close.
+	Capabilities *ReservationActionCapabilities `json:"capabilities,omitempty"`
+
 	// CheckIn Example: 2026-04-15
 	CheckIn openapi_types.Date `json:"checkIn"`
 
@@ -23126,7 +23610,7 @@ type Reservation struct {
 	// Example: confirmed
 	Status ReservationStatus `json:"status"`
 
-	// StatusDetail On a `cancelled` reservation: how it ended. `request_expired` — a booking request nobody answered in time (the channel's 24-hour window passed — Airbnb, Vrbo, Booking.com — or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
+	// StatusDetail On a `cancelled` reservation: how it ended. `no_show` — the host reported a no-show (`POST /v1/reservations/{id}/no-show`); Booking.com released the room and the booking cannot change any more. `cancelled_invalid_card` — the booking was cancelled because the guest's card was invalid (`POST /v1/reservations/{id}/invalid-card` with `cancel: true`). `request_expired` — a booking request nobody answered in time (the channel's 24-hour window passed — Airbnb, Vrbo, Booking.com — or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
 	//
 	// Example: declined
 	StatusDetail *ReservationStatusDetail `json:"statusDetail,omitempty"`
@@ -23177,7 +23661,7 @@ type ReservationSource string
 // Example: confirmed
 type ReservationStatus string
 
-// ReservationStatusDetail On a `cancelled` reservation: how it ended. `request_expired` — a booking request nobody answered in time (the channel's 24-hour window passed — Airbnb, Vrbo, Booking.com — or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
+// ReservationStatusDetail On a `cancelled` reservation: how it ended. `no_show` — the host reported a no-show (`POST /v1/reservations/{id}/no-show`); Booking.com released the room and the booking cannot change any more. `cancelled_invalid_card` — the booking was cancelled because the guest's card was invalid (`POST /v1/reservations/{id}/invalid-card` with `cancel: true`). `request_expired` — a booking request nobody answered in time (the channel's 24-hour window passed — Airbnb, Vrbo, Booking.com — or the check-in did), whether the channel reported it or we derived it. `declined` — the host declined the request. `request_voided` — the request was withdrawn or voided before anyone answered it. `verification_failed` — the guest failed Airbnb's identity verification. `hold_voided` — Airbnb voided a booking it was holding for the guest's payment or verification. `cancelled_by_guest` / `cancelled_by_host` / `cancelled_by_platform` — a booking cancelled by that party (`platform` is the channel itself, e.g. Airbnb support). Matches what the webhooks report for the same change. Absent on every other status, and on a cancellation whose channel gives no reason.
 //
 // Example: declined
 type ReservationStatusDetail string
@@ -23240,6 +23724,61 @@ type ReservationAccessCode struct {
 //
 // Example: guest
 type ReservationAccessCodeType string
+
+// ReservationActionCapabilities What the reservation actions can do on this reservation right now, so an app shows the right actions instead of learning from a `422` or `409`. Only on `GET /v1/reservations/{id}` (not on list rows or webhooks). The flags are booleans; for the actions a channel only takes inside a time window, `windows` carries that window under the same name, so an app can say when an action opens or closes. The channel still decides: a refusal comes back as `422 channel_rejected` with its reason.
+//
+// Booking.com reports need the official Booking.com connection (not an Extranet login). Booking.com's windows, in the property's time zone: no-show from 00:00 on the check-in date until 48 hours after the check-out date; invalid card from the booking until 00:00 on the check-in date; stay change from 00:00 on the check-in date; guest misconduct from the check-in date until 7 days after the check-out date. Expedia: no-show from 00:00 on the check-in date.
+//
+// Example: {"canAccept":false,"canCancel":false,"canChangeStay":true,"canDecline":false,"canReportInvalidCard":false,"canReportMisconduct":true,"canReportNoShow":true,"windows":{"canChangeStay":{"from":"2026-12-19T23:00:00.000Z","until":null},"canReportInvalidCard":{"from":"2026-11-01T10:00:00.000Z","until":"2026-12-19T23:00:00.000Z"},"canReportMisconduct":{"from":"2026-12-19T23:00:00.000Z","until":"2026-12-29T23:00:00.000Z"},"canReportNoShow":{"from":"2026-12-19T23:00:00.000Z","until":"2026-12-24T23:00:00.000Z"}}}
+type ReservationActionCapabilities struct {
+	// CanAccept `POST /v1/reservations/{id}/accept` would accept it: a pending booking request (`pendingReason: host_approval`) that has not lapsed, on Airbnb, Vrbo, Booking.com (official connection) or a PMS that answers requests.
+	CanAccept bool `json:"canAccept"`
+
+	// CanCancel `POST /v1/reservations/{id}/cancel` cancels it where it lives: a direct, website or owner booking, or one made in a PMS whose API cancels, that has not checked out. A channel booking reads `false` — cancel it on the channel, or in Repull only with `scope: "repull"`.
+	CanCancel bool `json:"canCancel"`
+
+	// CanChangeStay `PATCH /v1/reservations/{id}` with `checkOut` and/or `total` would change the stay on Booking.com now: a confirmed Booking.com booking (official connection) from its check-in date. Booking.com refuses it for properties on Booking.com payments, which Repull cannot see — that refusal comes back as `422 channel_rejected`.
+	CanChangeStay bool `json:"canChangeStay"`
+
+	// CanDecline `POST /v1/reservations/{id}/decline` would decline it (the same requests as `canAccept`).
+	CanDecline bool `json:"canDecline"`
+
+	// CanReportInvalidCard `POST /v1/reservations/{id}/invalid-card` would report the card invalid now: a confirmed Booking.com booking (official connection) inside `windows.canReportInvalidCard`, not already reported. Cancelling for the invalid card (`cancel: true`) is decided by Booking.com, usually after the guest did not give a new card.
+	CanReportInvalidCard bool `json:"canReportInvalidCard"`
+
+	// CanReportMisconduct `POST /v1/reservations/{id}/guest-misconduct` would report misconduct now: a Booking.com booking (official connection) inside `windows.canReportMisconduct`, not already reported.
+	CanReportMisconduct bool `json:"canReportMisconduct"`
+
+	// CanReportNoShow `POST /v1/reservations/{id}/no-show` would report a no-show now: a confirmed Booking.com (official connection) or Expedia booking inside `windows.canReportNoShow`, not already reported.
+	CanReportNoShow bool `json:"canReportNoShow"`
+
+	// Windows The channel's window for each window-bound action, under the flag's name.
+	Windows struct {
+		// CanChangeStay The channel's time window for this action on this booking (ISO 8601, UTC; worked out in the property's time zone). `until: null` = no end we know of. `null` when the channel has no such action for this booking.
+		CanChangeStay *struct {
+			From  *time.Time `json:"from,omitempty"`
+			Until *time.Time `json:"until,omitempty"`
+		} `json:"canChangeStay"`
+
+		// CanReportInvalidCard The channel's time window for this action on this booking (ISO 8601, UTC; worked out in the property's time zone). `until: null` = no end we know of. `null` when the channel has no such action for this booking.
+		CanReportInvalidCard *struct {
+			From  *time.Time `json:"from,omitempty"`
+			Until *time.Time `json:"until,omitempty"`
+		} `json:"canReportInvalidCard"`
+
+		// CanReportMisconduct The channel's time window for this action on this booking (ISO 8601, UTC; worked out in the property's time zone). `until: null` = no end we know of. `null` when the channel has no such action for this booking.
+		CanReportMisconduct *struct {
+			From  *time.Time `json:"from,omitempty"`
+			Until *time.Time `json:"until,omitempty"`
+		} `json:"canReportMisconduct"`
+
+		// CanReportNoShow The channel's time window for this action on this booking (ISO 8601, UTC; worked out in the property's time zone). `until: null` = no end we know of. `null` when the channel has no such action for this booking.
+		CanReportNoShow *struct {
+			From  *time.Time `json:"from,omitempty"`
+			Until *time.Time `json:"until,omitempty"`
+		} `json:"canReportNoShow"`
+	} `json:"windows"`
+}
 
 // ReservationAlterationCreatedEvent defines model for ReservationAlterationCreatedEvent.
 type ReservationAlterationCreatedEvent struct {
@@ -23347,7 +23886,7 @@ type ReservationCancelledEvent struct {
 	// ApiVersion Example: 2026-04
 	ApiVersion string `json:"apiVersion"`
 
-	// Data Payload for `reservation.cancelled`. A reservation was cancelled by the guest, host, or platform. `data.object` reflects the post-cancel snapshot (status will be `cancelled`); top-level fields capture cancellation metadata.
+	// Data Payload for `reservation.cancelled`. A reservation was cancelled by the guest, host, or platform. `data.object` reflects the post-cancel snapshot (status will be `cancelled`, `statusDetail` how it ended); top-level fields capture cancellation metadata. A reported no-show or a cancel for an invalid card arrives with `cancelledIn: "channel"` and `object.statusDetail` `no_show` / `cancelled_invalid_card`.
 	Data ReservationCancelledPayload `json:"data"`
 
 	// Event The event name. This field is `event`, not `type`.
@@ -23368,7 +23907,7 @@ type ReservationCancelledEvent struct {
 // ReservationCancelledEventEvent The event name. This field is `event`, not `type`.
 type ReservationCancelledEventEvent string
 
-// ReservationCancelledPayload Payload for `reservation.cancelled`. A reservation was cancelled by the guest, host, or platform. `data.object` reflects the post-cancel snapshot (status will be `cancelled`); top-level fields capture cancellation metadata.
+// ReservationCancelledPayload Payload for `reservation.cancelled`. A reservation was cancelled by the guest, host, or platform. `data.object` reflects the post-cancel snapshot (status will be `cancelled`, `statusDetail` how it ended); top-level fields capture cancellation metadata. A reported no-show or a cancel for an invalid card arrives with `cancelledIn: "channel"` and `object.statusDetail` `no_show` / `cancelled_invalid_card`.
 type ReservationCancelledPayload struct {
 	// CancelledAt When the cancellation was recorded.
 	//
@@ -23449,6 +23988,66 @@ type ReservationCapabilitiesManagedBy string
 
 // ReservationCapabilitiesVerifiedAgainst `sandbox` — run end to end on the vendor sandbox (Mews, Cloudbeds); `vendor_docs` — verified against the vendor's API documentation only. Null for direct bookings.
 type ReservationCapabilitiesVerifiedAgainst string
+
+// ReservationCardStatusChangedEvent defines model for ReservationCardStatusChangedEvent.
+type ReservationCardStatusChangedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `reservation.card.status_changed`. Booking.com changed its view of the guest's card on a booking (Smart Pay at Property). `data.object` is the reservation, filled out to the shape `GET /v1/reservations/{id}` returns; its `financials.cardStatus` is the new value.
+	Data ReservationCardStatusChangedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event ReservationCardStatusChangedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// ReservationCardStatusChangedEventEvent The event name. This field is `event`, not `type`.
+type ReservationCardStatusChangedEventEvent string
+
+// ReservationCardStatusChangedPayload Payload for `reservation.card.status_changed`. Booking.com changed its view of the guest's card on a booking (Smart Pay at Property). `data.object` is the reservation, filled out to the shape `GET /v1/reservations/{id}` returns; its `financials.cardStatus` is the new value.
+type ReservationCardStatusChangedPayload struct {
+	// CardStatus The new card status.
+	//
+	// Example: verified
+	CardStatus ReservationCardStatusChangedPayloadCardStatus `json:"cardStatus"`
+
+	// Object Lightweight reservation snapshot delivered as `data.object` on every reservation webhook event. Stable across `reservation.created`, `reservation.updated`, and `reservation.cancelled`. Fetch the full reservation via `GET /v1/reservations/{id}` if you need pricing, guest contact info, or audit history — those are deliberately omitted to keep deliveries small.
+	//
+	// **Stay terms are the one exception to that rule.** `cancellationPolicy`, `checkInTime` and `checkOutTime` ride on every delivery, because the decisions they drive — is a refund owed, when can housekeeping turn the unit over — are made at the moment the webhook lands, not on a follow-up fetch. They are operational parameters of the booking, not contact or payment data. Guest email, payment method and payment reference stay off the snapshot; see `GET /v1/reservations/{id}`.
+	//
+	// All three are `null` when the source channel did not supply them. They are never defaulted: a fabricated policy is worse than a missing one.
+	Object ReservationWebhookObject `json:"object"`
+
+	// PreviousAttributes The card status before: `{ "cardStatus": … }` (`null` the first time).
+	//
+	// Example: {"cardStatus":"verified"}
+	PreviousAttributes struct {
+		// CardStatus Example: verified
+		CardStatus *string `json:"cardStatus,omitempty"`
+	} `json:"previousAttributes"`
+
+	// Revision The reservation's `updatedAt` — order two deliveries about it without parsing the body.
+	Revision *time.Time `json:"revision,omitempty"`
+}
+
+// ReservationCardStatusChangedPayloadCardStatus The new card status.
+//
+// Example: verified
+type ReservationCardStatusChangedPayloadCardStatus string
 
 // ReservationCreateRequest Which fields a listing takes depends on whether it is managed in a PMS — see the operation description and `GET /v1/listings/{id}` → `capabilities.reservations`. A field the listing cannot take is refused by name (`422 unsupported_field`), never dropped. Send `listingId` for one unit, or `units` for several units in one booking.
 type ReservationCreateRequest struct {
@@ -23672,6 +24271,11 @@ type ReservationFinancials struct {
 	// Example: strict_14_with_grace_period
 	CancellationPolicy *string `json:"cancellationPolicy,omitempty"`
 
+	// CardStatus Booking.com bookings (Smart Pay at Property): Booking.com's view of the guest's card. `verified` — the card checked out; `check_failed` — Booking.com's first card check failed; `invalid` — the card was reported or found invalid; `pending_update` — the guest was asked for a new card and has not given one; `unknown` — Booking.com could not tell. `null` on every other channel, and on a Booking.com booking until Booking.com reports one. When it changes, `reservation.card.status_changed` fires.
+	//
+	// Example: verified
+	CardStatus *ReservationFinancialsCardStatus `json:"cardStatus,omitempty"`
+
 	// Currency ISO 4217 currency code.
 	//
 	// Example: USD
@@ -23711,6 +24315,11 @@ type ReservationFinancials struct {
 	// Example: 1250
 	TotalPrice *float32 `json:"totalPrice,omitempty"`
 }
+
+// ReservationFinancialsCardStatus Booking.com bookings (Smart Pay at Property): Booking.com's view of the guest's card. `verified` — the card checked out; `check_failed` — Booking.com's first card check failed; `invalid` — the card was reported or found invalid; `pending_update` — the guest was asked for a new card and has not given one; `unknown` — Booking.com could not tell. `null` on every other channel, and on a Booking.com booking until Booking.com reports one. When it changes, `reservation.card.status_changed` fires.
+//
+// Example: verified
+type ReservationFinancialsCardStatus string
 
 // ReservationGuestFinancials GUEST-side view of the stay — what the guest was actually charged. Same non-fabrication rule as `ReservationHostFinancials`: absent components are omitted, never zero-filled.
 type ReservationGuestFinancials struct {
@@ -24694,6 +25303,11 @@ type ReservationUpdateRequest struct {
 	//
 	// Example: 4119
 	ListingId *int `json:"listingId,omitempty"`
+
+	// Total Booking.com stay change only: the new total for the whole stay, in the booking's currency, on a Booking.com booking that has checked in (with or without `checkOut`, and nothing else). Refused by name (`422 unsupported_field`) on any other reservation.
+	//
+	// Example: 410
+	Total *float32 `json:"total,omitempty"`
 }
 
 // ReservationUpdateResponse defines model for ReservationUpdateResponse.
@@ -24716,9 +25330,51 @@ type ReservationUpdateResponse struct {
 	Pms *ReservationPmsOutcome `json:"pms,omitempty"`
 
 	// Status A move forces the reservation to a confirmed status — read it back rather than assuming it is unchanged.
-	Status    *string    `json:"status,omitempty"`
+	Status *string `json:"status,omitempty"`
+
+	// StayChange Present when the change was a Booking.com stay change (a checked-in Booking.com booking with `checkOut` and/or `total`): what Booking.com answered. Booking.com does not recount availability for a stay change, so Repull reprices and recounts the nights and pushes them to your channels (`released`).
+	StayChange *struct {
+		// Channel Example: booking
+		Channel *ReservationUpdateResponseStayChangeChannel `json:"channel,omitempty"`
+
+		// ChannelStatus `ok` (done) or `enqueued` (Booking.com applies it shortly).
+		//
+		// Example: ok
+		ChannelStatus *ReservationUpdateResponseStayChangeChannelStatus `json:"channelStatus,omitempty"`
+
+		// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
+		Released *struct {
+			// NotReleasedOn Channels that did not accept the update. Retry with `PUT /v1/availability/{listingId}`.
+			//
+			// Example: []
+			NotReleasedOn *[]string `json:"notReleasedOn,omitempty"`
+
+			// ReleasedOn Your other channels the nights were reopened on.
+			//
+			// Example: ["airbnb","vrbo"]
+			ReleasedOn *[]string `json:"releasedOn,omitempty"`
+		} `json:"released,omitempty"`
+
+		// Ruid `ruid` is Booking.com's id for the call — quote it to Booking.com support.
+		//
+		// Example: UmFuZG9tSVYkc2RlIyh9Yb
+		Ruid *string `json:"ruid,omitempty"`
+
+		// Total The new total sent to Booking.com.
+		//
+		// Example: 410
+		Total *float32 `json:"total,omitempty"`
+	} `json:"stayChange,omitempty"`
 	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
 }
+
+// ReservationUpdateResponseStayChangeChannel Example: booking
+type ReservationUpdateResponseStayChangeChannel string
+
+// ReservationUpdateResponseStayChangeChannelStatus `ok` (done) or `enqueued` (Booking.com applies it shortly).
+//
+// Example: ok
+type ReservationUpdateResponseStayChangeChannelStatus string
 
 // ReservationUpdatedEvent defines model for ReservationUpdatedEvent.
 type ReservationUpdatedEvent struct {
@@ -24895,6 +25551,11 @@ type ReservationWebhookObject struct {
 	//
 	// Example: confirmed
 	Status string `json:"status"`
+
+	// StatusDetail On a `cancelled` reservation: how it ended, as `Reservation.statusDetail` — including `no_show` (a reported no-show) and `cancelled_invalid_card` (cancelled because the card was invalid). Absent otherwise.
+	//
+	// Example: no_show
+	StatusDetail *string `json:"statusDetail,omitempty"`
 
 	// Uid Channel-side confirmation code (Airbnb HM-prefixed, Booking.com numeric, etc.). Stable across the lifetime of the reservation.
 	//
@@ -27006,7 +27667,17 @@ type UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStay
 // UpdateAirbnbListingCancellation200JSONResponseBody defines parameters for UpdateAirbnbListingCancellation.
 type UpdateAirbnbListingCancellation200JSONResponseBody struct {
 	Data *struct {
-		Applied      *[]string `json:"applied,omitempty"`
+		// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+		//
+		// Example: 900001
+		AirbnbPropertyId *string   `json:"airbnbPropertyId,omitempty"`
+		Applied          *[]string `json:"applied,omitempty"`
+
+		// AppliedTo Which of the fields you sent were written to the Airbnb property — they now apply to every room of it — and which to this listing only. `property` is `[]` for a listing that is not grouped into a property.
+		AppliedTo *struct {
+			Listing  []string `json:"listing"`
+			Property []string `json:"property"`
+		} `json:"appliedTo,omitempty"`
 		Cancellation *struct {
 			// LongStayPolicy Airbnb's long-term-stay policy id (28+ nights).
 			LongStayPolicy *string `json:"longStayPolicy,omitempty"`
@@ -27137,7 +27808,18 @@ type UpdateAirbnbHouseRulesJSONBody struct {
 
 // UpdateAirbnbHouseRules200JSONResponseBody defines parameters for UpdateAirbnbHouseRules.
 type UpdateAirbnbHouseRules200JSONResponseBody struct {
-	AirbnbListingId      *string                `json:"airbnbListingId,omitempty"`
+	AirbnbListingId *string `json:"airbnbListingId,omitempty"`
+
+	// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
+	//
+	// Example: 900001
+	AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
+	// AppliedTo Which of the fields you sent were written to the Airbnb property — they now apply to every room of it — and which to this listing only. `property` is `[]` for a listing that is not grouped into a property.
+	AppliedTo *struct {
+		Listing  []string `json:"listing"`
+		Property []string `json:"property"`
+	} `json:"appliedTo,omitempty"`
 	BlockedFields        *[]string              `json:"blockedFields,omitempty"`
 	ListingId            *string                `json:"listingId,omitempty"`
 	Locale               *string                `json:"locale,omitempty"`
@@ -33385,6 +34067,141 @@ type DeclineReservationRequest200JSONResponseBodyDeclineReason string
 // DeclineReservationRequest200JSONResponseBodyStatus defines parameters for DeclineReservationRequest.
 type DeclineReservationRequest200JSONResponseBodyStatus string
 
+// ReportGuestMisconductJSONBody defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconductJSONBody struct {
+	// AllowRebooking `false`: stop this guest booking your property again.
+	AllowRebooking bool `json:"allowRebooking"`
+
+	// CategoryId A category `id` from `GET /v1/reservations/guest-misconduct-categories`.
+	//
+	// Example: 3
+	CategoryId string `json:"categoryId"`
+
+	// Damage For the property-damage category: the damage, as the category's `additionalFields` describe it.
+	Damage *struct {
+		// Cost The cost of the damage, in the property's currency.
+		//
+		// Example: 120.5
+		Cost float32 `json:"cost"`
+
+		// TypeId The damage type, a value from the category's `additionalFields`.
+		//
+		// Example: 2
+		TypeId int `json:"typeId"`
+
+		// Unavailable `true` when the damage made the property unavailable to the next guests.
+		Unavailable *bool `json:"unavailable,omitempty"`
+	} `json:"damage,omitempty"`
+
+	// Details What happened, in your words (Booking.com's limit: 240 characters).
+	//
+	// Example: Broke the coffee table and left the balcony door open during a storm.
+	Details string `json:"details"`
+
+	// Escalate `true`: ask Booking.com to follow the report up with you. `false`: only record it.
+	Escalate bool `json:"escalate"`
+
+	// SubcategoryId One of the category's `subcategories[].id`, when it has them.
+	//
+	// Example: 12
+	SubcategoryId *string `json:"subcategoryId,omitempty"`
+}
+
+// ReportGuestMisconductParams defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconductParams struct {
+	// IdempotencyKey Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.
+	//
+	// - Same key while the first request is still in flight → `409 idempotency_key_in_use`.
+	// - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request.
+	// - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+
+	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+	XAccountId *string `json:"X-Account-Id,omitempty"`
+}
+
+// ReportGuestMisconduct200JSONResponseBodyAction defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconduct200JSONResponseBodyAction string
+
+// ReportGuestMisconduct200JSONResponseBodyChannel defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconduct200JSONResponseBodyChannel string
+
+// ReportGuestMisconduct200JSONResponseBodyChannelStatus defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconduct200JSONResponseBodyChannelStatus string
+
+// ReportGuestMisconduct200JSONResponseBodyStatus defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconduct200JSONResponseBodyStatus string
+
+// ReportInvalidCardJSONBody defines parameters for ReportInvalidCard.
+type ReportInvalidCardJSONBody struct {
+	// Cancel `true`: cancel the booking because the card is invalid, instead of only reporting it.
+	Cancel *bool `json:"cancel,omitempty"`
+}
+
+// ReportInvalidCardParams defines parameters for ReportInvalidCard.
+type ReportInvalidCardParams struct {
+	// IdempotencyKey Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.
+	//
+	// - Same key while the first request is still in flight → `409 idempotency_key_in_use`.
+	// - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request.
+	// - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+
+	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+	XAccountId *string `json:"X-Account-Id,omitempty"`
+}
+
+// ReportInvalidCard200JSONResponseBodyAction defines parameters for ReportInvalidCard.
+type ReportInvalidCard200JSONResponseBodyAction string
+
+// ReportInvalidCard200JSONResponseBodyChannel defines parameters for ReportInvalidCard.
+type ReportInvalidCard200JSONResponseBodyChannel string
+
+// ReportInvalidCard200JSONResponseBodyChannelStatus defines parameters for ReportInvalidCard.
+type ReportInvalidCard200JSONResponseBodyChannelStatus string
+
+// ReportInvalidCard200JSONResponseBodyStatus defines parameters for ReportInvalidCard.
+type ReportInvalidCard200JSONResponseBodyStatus string
+
+// ReportNoShowJSONBody defines parameters for ReportNoShow.
+type ReportNoShowJSONBody struct {
+	// Rooms Booking.com: report only these rooms of a multi-room booking (Booking.com room reservation ids). Leave it out for the whole reservation.
+	//
+	// Example: ["4312338472001"]
+	Rooms *[]string `json:"rooms,omitempty"`
+
+	// WaiveFees Booking.com: waive the no-show fee for the guest.
+	WaiveFees *bool `json:"waiveFees,omitempty"`
+}
+
+// ReportNoShowParams defines parameters for ReportNoShow.
+type ReportNoShowParams struct {
+	// IdempotencyKey Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.
+	//
+	// - Same key while the first request is still in flight → `409 idempotency_key_in_use`.
+	// - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request.
+	// - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+
+	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+	XAccountId *string `json:"X-Account-Id,omitempty"`
+}
+
+// ReportNoShow200JSONResponseBodyAction defines parameters for ReportNoShow.
+type ReportNoShow200JSONResponseBodyAction string
+
+// ReportNoShow200JSONResponseBodyChannel defines parameters for ReportNoShow.
+type ReportNoShow200JSONResponseBodyChannel string
+
+// ReportNoShow200JSONResponseBodyChannelStatus defines parameters for ReportNoShow.
+type ReportNoShow200JSONResponseBodyChannelStatus string
+
+// ReportNoShow200JSONResponseBodyStatus defines parameters for ReportNoShow.
+type ReportNoShow200JSONResponseBodyStatus string
+
+// ReportNoShow202JSONResponseBodyStatus defines parameters for ReportNoShow.
+type ReportNoShow202JSONResponseBodyStatus string
+
 // ListReviewsParams defines parameters for ListReviews.
 type ListReviewsParams struct {
 	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:79730216`, `booking:17627428`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
@@ -34224,6 +35041,15 @@ type ConfirmReservationJSONRequestBody ConfirmReservationJSONBody
 
 // DeclineReservationRequestJSONRequestBody defines body for DeclineReservationRequest for application/json ContentType.
 type DeclineReservationRequestJSONRequestBody DeclineReservationRequestJSONBody
+
+// ReportGuestMisconductJSONRequestBody defines body for ReportGuestMisconduct for application/json ContentType.
+type ReportGuestMisconductJSONRequestBody ReportGuestMisconductJSONBody
+
+// ReportInvalidCardJSONRequestBody defines body for ReportInvalidCard for application/json ContentType.
+type ReportInvalidCardJSONRequestBody ReportInvalidCardJSONBody
+
+// ReportNoShowJSONRequestBody defines body for ReportNoShow for application/json ContentType.
+type ReportNoShowJSONRequestBody ReportNoShowJSONBody
 
 // SubmitGuestReviewJSONRequestBody defines body for SubmitGuestReview for application/json ContentType.
 type SubmitGuestReviewJSONRequestBody = AirbnbHostReviewSubmit
@@ -36289,6 +37115,22 @@ func (a *UpdateAirbnbHouseRules200JSONResponseBody) UnmarshalJSON(b []byte) erro
 		delete(object, "airbnbListingId")
 	}
 
+	if raw, found := object["airbnbPropertyId"]; found {
+		err = json.Unmarshal(raw, &a.AirbnbPropertyId)
+		if err != nil {
+			return fmt.Errorf("error reading 'airbnbPropertyId': %w", err)
+		}
+		delete(object, "airbnbPropertyId")
+	}
+
+	if raw, found := object["appliedTo"]; found {
+		err = json.Unmarshal(raw, &a.AppliedTo)
+		if err != nil {
+			return fmt.Errorf("error reading 'appliedTo': %w", err)
+		}
+		delete(object, "appliedTo")
+	}
+
 	if raw, found := object["blockedFields"]; found {
 		err = json.Unmarshal(raw, &a.BlockedFields)
 		if err != nil {
@@ -36344,6 +37186,20 @@ func (a UpdateAirbnbHouseRules200JSONResponseBody) MarshalJSON() ([]byte, error)
 		object["airbnbListingId"], err = json.Marshal(a.AirbnbListingId)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'airbnbListingId': %w", err)
+		}
+	}
+
+	if a.AirbnbPropertyId != nil {
+		object["airbnbPropertyId"], err = json.Marshal(a.AirbnbPropertyId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'airbnbPropertyId': %w", err)
+		}
+	}
+
+	if a.AppliedTo != nil {
+		object["appliedTo"], err = json.Marshal(a.AppliedTo)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'appliedTo': %w", err)
 		}
 	}
 
@@ -39747,6 +40603,40 @@ func (t *WebhookEvent) MergeReservationRequestUpdatedEvent(v ReservationRequestU
 	return err
 }
 
+// AsReservationCardStatusChangedEvent returns the union data inside the WebhookEvent as a ReservationCardStatusChangedEvent
+func (t WebhookEvent) AsReservationCardStatusChangedEvent() (ReservationCardStatusChangedEvent, error) {
+	var body ReservationCardStatusChangedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromReservationCardStatusChangedEvent overwrites any union data inside the WebhookEvent as the provided ReservationCardStatusChangedEvent
+func (t *WebhookEvent) FromReservationCardStatusChangedEvent(v ReservationCardStatusChangedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"reservation.card.status_changed"}`))
+	t.union = b
+	return err
+}
+
+// MergeReservationCardStatusChangedEvent performs a merge with any union data inside the WebhookEvent, using the provided ReservationCardStatusChangedEvent
+func (t *WebhookEvent) MergeReservationCardStatusChangedEvent(v ReservationCardStatusChangedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"reservation.card.status_changed"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsBookingUnacknowledgedEvent returns the union data inside the WebhookEvent as a BookingUnacknowledgedEvent
 func (t WebhookEvent) AsBookingUnacknowledgedEvent() (BookingUnacknowledgedEvent, error) {
 	var body BookingUnacknowledgedEvent
@@ -40949,6 +41839,8 @@ func (t WebhookEvent) ValueByDiscriminator() (interface{}, error) {
 		return t.AsReservationAlterationRespondedEvent()
 	case "reservation.cancelled":
 		return t.AsReservationCancelledEvent()
+	case "reservation.card.status_changed":
+		return t.AsReservationCardStatusChangedEvent()
 	case "reservation.created":
 		return t.AsReservationCreatedEvent()
 	case "reservation.message.reaction":
