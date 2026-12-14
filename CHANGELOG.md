@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.80 — 2026-12-14
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.79 — 2026-12-13
 
 - Regenerated from the live spec (automated spec refresh).
