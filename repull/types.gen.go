@@ -15248,7 +15248,7 @@ type AirbnbAlteration struct {
 
 // AirbnbAlterationCreateRequest A proposed change to an existing Airbnb reservation. `confirmation_code` names the reservation; at least one of `check_in`, `check_out`, `number_of_guests`, `total_price` or `listing_id` must be sent with it, because an alteration that changes nothing is not something Airbnb can act on (it is refused with `422 invalid_params`).
 //
-// Unknown fields are refused rather than silently dropped. The older connector-native spellings (`start_date`, `end_date`, `total_price_override`, and an Airbnb guest-details object in place of `number_of_guests`) are still accepted for existing integrations; send the canonical names above in new code, and never a canonical field and its older spelling with different values.
+// Unknown fields are refused rather than silently dropped. The older connector-native spellings (`start_date`, `end_date`, `total_price_override`) are still accepted for existing integrations; send the canonical names above in new code, and never a canonical field and its older spelling with different values.
 type AirbnbAlterationCreateRequest struct {
 	// AirbnbListingId The transfer target as the **Airbnb** listing id, for callers who hold that instead of the Repull id. Prefer `listing_id`. Sending both is allowed only when they name the same listing.
 	//
@@ -15269,6 +15269,31 @@ type AirbnbAlterationCreateRequest struct {
 	//
 	// Example: HMEXAMPLE1
 	ConfirmationCode string `json:"confirmation_code"`
+
+	// GuestDetails The new guest count broken down by type, for a change that involves children, infants or pets. `number_of_guests` is required inside it and must equal the top-level `number_of_guests` when both are sent. **Children need ages:** Airbnb refuses an alteration that sends `number_of_children` without `child_ages` (`422 airbnb_rejected`), so send one age per child.
+	GuestDetails *struct {
+		// ChildAges Age of each child, 0-17. One entry per child: its length must equal `number_of_children`, else `422 invalid_params` on `guest_details.child_ages`.
+		//
+		// Example: [4,11]
+		ChildAges *[]int `json:"child_ages,omitempty"`
+
+		// NumberOfAdults Example: 2
+		NumberOfAdults *int `json:"number_of_adults,omitempty"`
+
+		// NumberOfChildren Example: 2
+		NumberOfChildren *int `json:"number_of_children,omitempty"`
+
+		// NumberOfGuests Total guests.
+		//
+		// Example: 4
+		NumberOfGuests int `json:"number_of_guests"`
+
+		// NumberOfInfants Example: 0
+		NumberOfInfants *int `json:"number_of_infants,omitempty"`
+
+		// NumberOfPets Example: 0
+		NumberOfPets *int `json:"number_of_pets,omitempty"`
+	} `json:"guest_details,omitempty"`
 
 	// ListingId Move the reservation to this listing — a **listing transfer**. This is the **Repull** listing id (the `id` from `GET /v1/properties`), the same id every other Airbnb channel route takes; Repull verifies you own it, that it is active and connected to Airbnb, and translates it to the Airbnb listing id before sending it. Airbnb decides whether to honour the move.
 	//
