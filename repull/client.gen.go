@@ -8939,7 +8939,7 @@ type ClientInterface interface {
 
 	// CreateWebhookWithBody Create webhook subscription
 	//
-	// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
+	// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8948,7 +8948,7 @@ type ClientInterface interface {
 
 	// CreateWebhook Create webhook subscription
 	//
-	// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
+	// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8996,7 +8996,7 @@ type ClientInterface interface {
 
 	// UpdateWebhookWithBody Update webhook subscription
 	//
-	// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+	// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -9005,7 +9005,7 @@ type ClientInterface interface {
 
 	// UpdateWebhook Update webhook subscription
 	//
-	// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+	// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -9080,6 +9080,8 @@ type ClientInterface interface {
 	// ListWorkspaces List workspaces
 	//
 	// Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
+	//
+	// **Deactivated workspaces are hidden by default** (changed 2026-12-15; before then every workspace was listed). Pass `?active=false` to list only deactivated workspaces, or `?active=all` to list both. A lookup by `externalRef` without `active` still finds a deactivated workspace. The filter applies before paging, so `pagination.total` and `nextCursor` count only the workspaces that match.
 	//
 	// Corresponds with GET /v1/workspaces (the `ListWorkspaces` operationId).
 	ListWorkspaces(ctx context.Context, params *ListWorkspacesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -24577,7 +24579,7 @@ func (c *Client) ListWebhooks(ctx context.Context, reqEditors ...RequestEditorFn
 
 // CreateWebhookWithBody Create webhook subscription
 //
-// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
+// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24596,7 +24598,7 @@ func (c *Client) CreateWebhookWithBody(ctx context.Context, contentType string, 
 
 // CreateWebhook Create webhook subscription
 //
-// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
+// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -24704,7 +24706,7 @@ func (c *Client) GetWebhook(ctx context.Context, id openapi_types.UUID, reqEdito
 
 // UpdateWebhookWithBody Update webhook subscription
 //
-// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24723,7 +24725,7 @@ func (c *Client) UpdateWebhookWithBody(ctx context.Context, id openapi_types.UUI
 
 // UpdateWebhook Update webhook subscription
 //
-// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -24878,6 +24880,8 @@ func (c *Client) TestFireWebhook(ctx context.Context, id openapi_types.UUID, eve
 // ListWorkspaces List workspaces
 //
 // Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
+//
+// **Deactivated workspaces are hidden by default** (changed 2026-12-15; before then every workspace was listed). Pass `?active=false` to list only deactivated workspaces, or `?active=all` to list both. A lookup by `externalRef` without `active` still finds a deactivated workspace. The filter applies before paging, so `pagination.total` and `nextCursor` count only the workspaces that match.
 //
 // Corresponds with GET /v1/workspaces (the `ListWorkspaces` operationId).
 func (c *Client) ListWorkspaces(ctx context.Context, params *ListWorkspacesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -52295,6 +52299,18 @@ func NewListWorkspacesRequest(server string, params *ListWorkspacesParams) (*htt
 
 		}
 
+		if params.Active != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "active", *params.Active, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -61750,7 +61766,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWebhookWithBodyWithResponse Create webhook subscription
 	//
-	// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
+	// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -61759,7 +61775,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateWebhookWithResponse Create webhook subscription
 	//
-	// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
+	// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -61813,7 +61829,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateWebhookWithBodyWithResponse Update webhook subscription
 	//
-	// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+	// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -61822,7 +61838,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateWebhookWithResponse Update webhook subscription
 	//
-	// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+	// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -61907,6 +61923,8 @@ type ClientWithResponsesInterface interface {
 	// ListWorkspacesWithResponse List workspaces
 	//
 	// Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
+	//
+	// **Deactivated workspaces are hidden by default** (changed 2026-12-15; before then every workspace was listed). Pass `?active=false` to list only deactivated workspaces, or `?active=all` to list both. A lookup by `externalRef` without `active` still finds a deactivated workspace. The filter applies before paging, so `pagination.total` and `nextCursor` count only the workspaces that match.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -126459,7 +126477,7 @@ func (c *ClientWithResponses) ListWebhooksWithResponse(ctx context.Context, reqE
 
 // CreateWebhookWithBodyWithResponse Create webhook subscription
 //
-// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
+// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -126474,7 +126492,7 @@ func (c *ClientWithResponses) CreateWebhookWithBodyWithResponse(ctx context.Cont
 
 // CreateWebhookWithResponse Create webhook subscription
 //
-// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production.
+// Register a new endpoint. Returns the plaintext signing secret ONCE — capture it from the response and store it securely. After this call the secret is masked everywhere; mint a new one with `POST /v1/webhooks/{id}/rotate-secret` if you lose it. See `GET /v1/webhooks/event-types` for the full list of subscribable events. Events about an inactive listing (reservations, messages, alterations, reviews, payments, calendar and listing events) are not delivered. The data keeps syncing while the listing is inactive, but its events are never sent — including after you reactivate it; webhooks resume for events that happen from reactivation on. Account-level events are always delivered. With sub-workspaces, `workspaceIds` limits the endpoint to chosen workspaces — e.g. one endpoint for a staging sub-workspace and another for production. Endpoints belong to your main workspace: every sub-workspace's events are delivered to them, so create them with your own workspace's key and no `X-Workspace-Id`. A call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`) whose `fix` names the `workspaceIds` value to send instead.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -126564,7 +126582,7 @@ func (c *ClientWithResponses) GetWebhookWithResponse(ctx context.Context, id ope
 
 // UpdateWebhookWithBodyWithResponse Update webhook subscription
 //
-// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -126579,7 +126597,7 @@ func (c *ClientWithResponses) UpdateWebhookWithBodyWithResponse(ctx context.Cont
 
 // UpdateWebhookWithResponse Update webhook subscription
 //
-// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`.
+// Update url, description, events, workspaceIds, or status (active|paused). Re-enabling clears `consecutiveFailures` and `disabledAt`. Endpoints are managed on your main workspace: a call with `X-Workspace-Id` is answered `422 invalid_params` (`field: X-Workspace-Id`). An endpoint saved inside a sub-workspace before this rule receives nothing; delete it with the same `X-Workspace-Id` and create it on your main workspace with `workspaceIds`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -126712,6 +126730,8 @@ func (c *ClientWithResponses) TestFireWebhookWithResponse(ctx context.Context, i
 // ListWorkspacesWithResponse List workspaces
 //
 // Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
+//
+// **Deactivated workspaces are hidden by default** (changed 2026-12-15; before then every workspace was listed). Pass `?active=false` to list only deactivated workspaces, or `?active=all` to list both. A lookup by `externalRef` without `active` still finds a deactivated workspace. The filter applies before paging, so `pagination.total` and `nextCursor` count only the workspaces that match.
 //
 // Returns a wrapper object for the known response body format(s).
 //

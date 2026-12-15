@@ -15265,6 +15265,27 @@ func (e ListWebhookDeliveriesParamsStatus) Valid() bool {
 	}
 }
 
+// Defines values for ListWorkspacesParamsActive.
+const (
+	ListWorkspacesParamsActiveAll   ListWorkspacesParamsActive = "all"
+	ListWorkspacesParamsActiveFalse ListWorkspacesParamsActive = "false"
+	ListWorkspacesParamsActiveTrue  ListWorkspacesParamsActive = "true"
+)
+
+// Valid indicates whether the value is a known member of the ListWorkspacesParamsActive enum.
+func (e ListWorkspacesParamsActive) Valid() bool {
+	switch e {
+	case ListWorkspacesParamsActiveAll:
+		return true
+	case ListWorkspacesParamsActiveFalse:
+		return true
+	case ListWorkspacesParamsActiveTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DeactivateWorkspace200JSONResponseBodyDataActive.
 const (
 	DeactivateWorkspace200JSONResponseBodyDataActiveFalse DeactivateWorkspace200JSONResponseBodyDataActive = false
@@ -35871,9 +35892,15 @@ type ListWorkspacesParams struct {
 	// Cursor `pagination.nextCursor` from the previous page.
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
-	// ExternalRef Only the workspace you tagged with this `externalRef` (your own id for the customer).
+	// ExternalRef Only the workspace you tagged with this `externalRef` (your own id for the customer). Without `active`, this finds the workspace even when it is deactivated; pass `active` to filter the lookup too.
 	ExternalRef *string `form:"externalRef,omitempty" json:"externalRef,omitempty"`
+
+	// Active `true` (default) lists active workspaces only, `false` only deactivated ones, `all` both. The default changed on 2026-12-15: before then deactivated workspaces were always listed. Any other value returns 422 `invalid_params` with `field: active`.
+	Active *ListWorkspacesParamsActive `form:"active,omitempty" json:"active,omitempty"`
 }
+
+// ListWorkspacesParamsActive defines parameters for ListWorkspaces.
+type ListWorkspacesParamsActive string
 
 // DeactivateWorkspace200JSONResponseBodyDataActive defines parameters for DeactivateWorkspace.
 type DeactivateWorkspace200JSONResponseBodyDataActive bool
