@@ -19177,8 +19177,17 @@ type BookingRoomsRatesResponse struct {
 			// OccupancyPricing The occupancy rules this rate plan holds on Booking.com — what `PUT /v1/channels/booking/availability` with `type: "derived-pricing"` writes, in the same terms (`percentage: -10` is 10% less). Empty when the rate plan has none; `null` when `source` is `mirror`. The price for a party of `persons` is the nightly price plus `additional` (or changed by `percentage`), on every night.
 			OccupancyPricing *[]BookingOccupancyRule `json:"occupancyPricing,omitempty"`
 
-			// Policy Cancellation policy name.
-			Policy   *string `json:"policy,omitempty"`
+			// Policy The cancellation policy. Read live (`source: booking`): its name from Booking.com's cancellation code, the same names `GET /v1/listings/{id}/rate-plans` uses — `free_cancellation`, `flexible`, `moderate`, `strict`, `super_strict_30`, `super_strict_60`, `non_refundable` — or `null` for a code outside those (see `policyCode`). Booking.com's own label for the policy is not used: it does not follow the policy (a flexible policy can be labelled "Non Refundable"). From the Extranet (`source: extranet`): the policy name as the Extranet shows it.
+			//
+			// Example: flexible
+			Policy *string `json:"policy,omitempty"`
+
+			// PolicyCode Booking.com cancellation-policy code (36 = free until 1 day before arrival, 1 = non-refundable, …) — the `cancellationPolicy.bookingPolicyCode` on rate plans. Null when `source` is `mirror` or `extranet`.
+			//
+			// Example: 36
+			PolicyCode *int `json:"policyCode,omitempty"`
+
+			// PolicyId Booking.com policy id — the `cancellationPolicy.bookingPolicyId` on rate plans.
 			PolicyId *string `json:"policyId,omitempty"`
 
 			// PricingType Pricing model: `Standard`, `RLO`, `OBP`, or `LOS`.
@@ -19194,11 +19203,11 @@ type BookingRoomsRatesResponse struct {
 		RoomName *string `json:"roomName,omitempty"`
 	} `json:"rooms,omitempty"`
 
-	// Source Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them. `extranet` — the property is connected with the Booking.com Extranet login: rooms and rate plans, with each rate plan's `policy` and `policyId`, as last read off the Extranet (once a day, see `readAt`); `maxPersons` and `pricingType` are `null`.
+	// Source Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `policyCode`, `pricingType` and `isChildRate` come back `null` because only the live feed states them. `extranet` — the property is connected with the Booking.com Extranet login: rooms and rate plans, with each rate plan's `policy` and `policyId`, as last read off the Extranet (once a day, see `readAt`); `maxPersons`, `policyCode` and `pricingType` are `null`.
 	Source *BookingRoomsRatesResponseSource `json:"source,omitempty"`
 }
 
-// BookingRoomsRatesResponseSource Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `pricingType` and `isChildRate` come back `null` because only the live feed states them. `extranet` — the property is connected with the Booking.com Extranet login: rooms and rate plans, with each rate plan's `policy` and `policyId`, as last read off the Extranet (once a day, see `readAt`); `maxPersons` and `pricingType` are `null`.
+// BookingRoomsRatesResponseSource Where the rooms came from. `booking` — read live from Booking.com just now. `mirror` — Booking.com returned nothing usable, so these are the rooms and rate plans recorded at the last import; the ids are Booking.com's own and are safe to write against, but they can be stale and `maxPersons`, `policy`, `policyId`, `policyCode`, `pricingType` and `isChildRate` come back `null` because only the live feed states them. `extranet` — the property is connected with the Booking.com Extranet login: rooms and rate plans, with each rate plan's `policy` and `policyId`, as last read off the Extranet (once a day, see `readAt`); `maxPersons`, `policyCode` and `pricingType` are `null`.
 type BookingRoomsRatesResponseSource string
 
 // BookingUnacknowledgedEvent defines model for BookingUnacknowledgedEvent.
