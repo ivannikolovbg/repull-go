@@ -1465,6 +1465,109 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/channels/airbnb/offers (the `CreateAirbnbOffer` operationId).
 	CreateAirbnbOffer(ctx context.Context, params *CreateAirbnbOfferParams, body CreateAirbnbOfferJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetAirbnbProperty Get an Airbnb multi-unit property
+	//
+	// One Airbnb multi-unit property, read live from Airbnb: its rooms (with their Repull listing ids), `status`, the room limit (`unitLimit`, 30 or 5 for a French B&B) and `unitsUsed`, the settings every room shares (`attributes`), the shared texts (`descriptions`) and `spaces`. Photos: `GET /v1/channels/airbnb/properties/{id}/photos`.
+	//
+	// A property is in this workspace when it was created here or when one of the workspace's listings is grouped into it; any other id is `404 not_found`.
+	//
+	// Corresponds with GET /v1/channels/airbnb/properties/{id} (the `GetAirbnbProperty` operationId).
+	GetAirbnbProperty(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAirbnbPropertyWithBody Update an Airbnb multi-unit property
+	//
+	// Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.
+	//
+	// A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.
+	//
+	// **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.
+	//
+	// **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.
+	//
+	// Needs a Full access Airbnb connection.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/properties/{id} (the `UpdateAirbnbProperty` operationId).
+	UpdateAirbnbPropertyWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAirbnbProperty Update an Airbnb multi-unit property
+	//
+	// Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.
+	//
+	// A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.
+	//
+	// **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.
+	//
+	// **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.
+	//
+	// Needs a Full access Airbnb connection.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/properties/{id} (the `UpdateAirbnbProperty` operationId).
+	UpdateAirbnbProperty(ctx context.Context, id string, body UpdateAirbnbPropertyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAirbnbPropertyPhoto Delete an Airbnb property photo
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Remove one photo (`?photo_id=`, or `{"photo_id": "…"}` in the body). Returns every photo left. Needs Full access.
+	//
+	// Corresponds with DELETE /v1/channels/airbnb/properties/{id}/photos (the `DeleteAirbnbPropertyPhoto` operationId).
+	DeleteAirbnbPropertyPhoto(ctx context.Context, id string, params *DeleteAirbnbPropertyPhotoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAirbnbPropertyPhotos List an Airbnb property's photos
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set. The `overview` collection comes first; its first photo is the property's cover.
+	//
+	// Corresponds with GET /v1/channels/airbnb/properties/{id}/photos (the `ListAirbnbPropertyPhotos` operationId).
+	ListAirbnbPropertyPhotos(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAirbnbPropertyPhotoWithBody Update an Airbnb property photo
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/channels/airbnb/properties/{id}/photos (the `UpdateAirbnbPropertyPhoto` operationId).
+	UpdateAirbnbPropertyPhotoWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAirbnbPropertyPhoto Update an Airbnb property photo
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/channels/airbnb/properties/{id}/photos (the `UpdateAirbnbPropertyPhoto` operationId).
+	UpdateAirbnbPropertyPhoto(ctx context.Context, id string, body UpdateAirbnbPropertyPhotoJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddAirbnbPropertyPhotosWithBody Add photos to an Airbnb property
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/channels/airbnb/properties/{id}/photos (the `AddAirbnbPropertyPhotos` operationId).
+	AddAirbnbPropertyPhotosWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddAirbnbPropertyPhotos Add photos to an Airbnb property
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/channels/airbnb/properties/{id}/photos (the `AddAirbnbPropertyPhotos` operationId).
+	AddAirbnbPropertyPhotos(ctx context.Context, id string, body AddAirbnbPropertyPhotosJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListAirbnbReservations List Airbnb reservations
 	//
 	// Cursor-paginated list of reservations sourced directly from Airbnb. Use this when you need Airbnb-specific fields (guest payout split, cancellation policy snapshot) that the unified `/v1/reservations` endpoint flattens away.
@@ -1670,6 +1773,62 @@ type ClientInterface interface {
 	//
 	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	RespondAirbnbReview(ctx context.Context, id string, body RespondAirbnbReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AirbnbSetupWithBody Airbnb multi-unit property setup actions
+	//
+	// Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.
+	//
+	// Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).
+	//
+	// ## Building a property
+	//
+	// - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201.
+	// - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically.
+	// - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook.
+	// - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`).
+	// - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published.
+	// - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.
+	//
+	// ## Limits
+	//
+	// A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.
+	//
+	// ## Instant Book
+	//
+	// Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/channels/airbnb/setup (the `AirbnbSetup` operationId).
+	AirbnbSetupWithBody(ctx context.Context, params *AirbnbSetupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AirbnbSetup Airbnb multi-unit property setup actions
+	//
+	// Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.
+	//
+	// Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).
+	//
+	// ## Building a property
+	//
+	// - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201.
+	// - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically.
+	// - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook.
+	// - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`).
+	// - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published.
+	// - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.
+	//
+	// ## Limits
+	//
+	// A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.
+	//
+	// ## Instant Book
+	//
+	// Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/channels/airbnb/setup (the `AirbnbSetup` operationId).
+	AirbnbSetup(ctx context.Context, params *AirbnbSetupParams, body AirbnbSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListAirbnbTransactions List Airbnb transactions (settlement ledger)
 	//
@@ -6571,7 +6730,7 @@ type ClientInterface interface {
 
 	// ListHotels List hotels
 	//
-	// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+	// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb multi-unit properties (id `airbnb:<propertyId>`, with `name`, `status` and `hostId`; a property with no rooms yet is listed too). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
 	//
 	// Corresponds with GET /v1/hotels (the `ListHotels` operationId).
 	ListHotels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -11146,6 +11305,199 @@ func (c *Client) CreateAirbnbOffer(ctx context.Context, params *CreateAirbnbOffe
 	return c.Client.Do(req)
 }
 
+// GetAirbnbProperty Get an Airbnb multi-unit property
+//
+// One Airbnb multi-unit property, read live from Airbnb: its rooms (with their Repull listing ids), `status`, the room limit (`unitLimit`, 30 or 5 for a French B&B) and `unitsUsed`, the settings every room shares (`attributes`), the shared texts (`descriptions`) and `spaces`. Photos: `GET /v1/channels/airbnb/properties/{id}/photos`.
+//
+// A property is in this workspace when it was created here or when one of the workspace's listings is grouped into it; any other id is `404 not_found`.
+//
+// Corresponds with GET /v1/channels/airbnb/properties/{id} (the `GetAirbnbProperty` operationId).
+func (c *Client) GetAirbnbProperty(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAirbnbPropertyRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAirbnbPropertyWithBody Update an Airbnb multi-unit property
+//
+// Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.
+//
+// A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.
+//
+// **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.
+//
+// **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.
+//
+// Needs a Full access Airbnb connection.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/properties/{id} (the `UpdateAirbnbProperty` operationId).
+func (c *Client) UpdateAirbnbPropertyWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAirbnbPropertyRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAirbnbProperty Update an Airbnb multi-unit property
+//
+// Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.
+//
+// A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.
+//
+// **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.
+//
+// **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.
+//
+// Needs a Full access Airbnb connection.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/properties/{id} (the `UpdateAirbnbProperty` operationId).
+func (c *Client) UpdateAirbnbProperty(ctx context.Context, id string, body UpdateAirbnbPropertyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAirbnbPropertyRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAirbnbPropertyPhoto Delete an Airbnb property photo
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Remove one photo (`?photo_id=`, or `{"photo_id": "…"}` in the body). Returns every photo left. Needs Full access.
+//
+// Corresponds with DELETE /v1/channels/airbnb/properties/{id}/photos (the `DeleteAirbnbPropertyPhoto` operationId).
+func (c *Client) DeleteAirbnbPropertyPhoto(ctx context.Context, id string, params *DeleteAirbnbPropertyPhotoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAirbnbPropertyPhotoRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAirbnbPropertyPhotos List an Airbnb property's photos
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set. The `overview` collection comes first; its first photo is the property's cover.
+//
+// Corresponds with GET /v1/channels/airbnb/properties/{id}/photos (the `ListAirbnbPropertyPhotos` operationId).
+func (c *Client) ListAirbnbPropertyPhotos(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAirbnbPropertyPhotosRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAirbnbPropertyPhotoWithBody Update an Airbnb property photo
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/channels/airbnb/properties/{id}/photos (the `UpdateAirbnbPropertyPhoto` operationId).
+func (c *Client) UpdateAirbnbPropertyPhotoWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAirbnbPropertyPhotoRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAirbnbPropertyPhoto Update an Airbnb property photo
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/channels/airbnb/properties/{id}/photos (the `UpdateAirbnbPropertyPhoto` operationId).
+func (c *Client) UpdateAirbnbPropertyPhoto(ctx context.Context, id string, body UpdateAirbnbPropertyPhotoJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAirbnbPropertyPhotoRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddAirbnbPropertyPhotosWithBody Add photos to an Airbnb property
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/channels/airbnb/properties/{id}/photos (the `AddAirbnbPropertyPhotos` operationId).
+func (c *Client) AddAirbnbPropertyPhotosWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddAirbnbPropertyPhotosRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AddAirbnbPropertyPhotos Add photos to an Airbnb property
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/channels/airbnb/properties/{id}/photos (the `AddAirbnbPropertyPhotos` operationId).
+func (c *Client) AddAirbnbPropertyPhotos(ctx context.Context, id string, body AddAirbnbPropertyPhotosJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddAirbnbPropertyPhotosRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListAirbnbReservations List Airbnb reservations
 //
 // Cursor-paginated list of reservations sourced directly from Airbnb. Use this when you need Airbnb-specific fields (guest payout split, cancellation policy snapshot) that the unified `/v1/reservations` endpoint flattens away.
@@ -11483,6 +11835,82 @@ func (c *Client) RespondAirbnbReviewWithBody(ctx context.Context, id string, con
 // Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) RespondAirbnbReview(ctx context.Context, id string, body RespondAirbnbReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRespondAirbnbReviewRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AirbnbSetupWithBody Airbnb multi-unit property setup actions
+//
+// Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.
+//
+// Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).
+//
+// ## Building a property
+//
+// - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201.
+// - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically.
+// - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook.
+// - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`).
+// - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published.
+// - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.
+//
+// ## Limits
+//
+// A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.
+//
+// ## Instant Book
+//
+// Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/channels/airbnb/setup (the `AirbnbSetup` operationId).
+func (c *Client) AirbnbSetupWithBody(ctx context.Context, params *AirbnbSetupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAirbnbSetupRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AirbnbSetup Airbnb multi-unit property setup actions
+//
+// Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.
+//
+// Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).
+//
+// ## Building a property
+//
+// - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201.
+// - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically.
+// - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook.
+// - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`).
+// - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published.
+// - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.
+//
+// ## Limits
+//
+// A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.
+//
+// ## Instant Book
+//
+// Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/channels/airbnb/setup (the `AirbnbSetup` operationId).
+func (c *Client) AirbnbSetup(ctx context.Context, params *AirbnbSetupParams, body AirbnbSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAirbnbSetupRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -20329,7 +20757,7 @@ func (c *Client) GetWebhooksHealth(ctx context.Context, reqEditors ...RequestEdi
 
 // ListHotels List hotels
 //
-// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb multi-unit properties (id `airbnb:<propertyId>`, with `name`, `status` and `hostId`; a property with no rooms yet is listed too). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
 //
 // Corresponds with GET /v1/hotels (the `ListHotels` operationId).
 func (c *Client) ListHotels(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -27267,6 +27695,276 @@ func NewCreateAirbnbOfferRequestWithBody(server string, params *CreateAirbnbOffe
 	return req, nil
 }
 
+// NewGetAirbnbPropertyRequest constructs an http.Request for the GetAirbnbProperty method
+func NewGetAirbnbPropertyRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/properties/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAirbnbPropertyRequest calls the generic UpdateAirbnbProperty builder with application/json body
+func NewUpdateAirbnbPropertyRequest(server string, id string, body UpdateAirbnbPropertyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAirbnbPropertyRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateAirbnbPropertyRequestWithBody constructs an http.Request for the UpdateAirbnbProperty method, with any body, and a specified content type
+func NewUpdateAirbnbPropertyRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/properties/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAirbnbPropertyPhotoRequest constructs an http.Request for the DeleteAirbnbPropertyPhoto method
+func NewDeleteAirbnbPropertyPhotoRequest(server string, id string, params *DeleteAirbnbPropertyPhotoParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/properties/%s/photos", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PhotoId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "photo_id", *params.PhotoId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAirbnbPropertyPhotosRequest constructs an http.Request for the ListAirbnbPropertyPhotos method
+func NewListAirbnbPropertyPhotosRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/properties/%s/photos", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAirbnbPropertyPhotoRequest calls the generic UpdateAirbnbPropertyPhoto builder with application/json body
+func NewUpdateAirbnbPropertyPhotoRequest(server string, id string, body UpdateAirbnbPropertyPhotoJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAirbnbPropertyPhotoRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateAirbnbPropertyPhotoRequestWithBody constructs an http.Request for the UpdateAirbnbPropertyPhoto method, with any body, and a specified content type
+func NewUpdateAirbnbPropertyPhotoRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/properties/%s/photos", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAddAirbnbPropertyPhotosRequest calls the generic AddAirbnbPropertyPhotos builder with application/json body
+func NewAddAirbnbPropertyPhotosRequest(server string, id string, body AddAirbnbPropertyPhotosJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddAirbnbPropertyPhotosRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewAddAirbnbPropertyPhotosRequestWithBody constructs an http.Request for the AddAirbnbPropertyPhotos method, with any body, and a specified content type
+func NewAddAirbnbPropertyPhotosRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/properties/%s/photos", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListAirbnbReservationsRequest constructs an http.Request for the ListAirbnbReservations method
 func NewListAirbnbReservationsRequest(server string, params *ListAirbnbReservationsParams) (*http.Request, error) {
 	var err error
@@ -27929,6 +28627,61 @@ func NewRespondAirbnbReviewRequestWithBody(server string, id string, contentType
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAirbnbSetupRequest calls the generic AirbnbSetup builder with application/json body
+func NewAirbnbSetupRequest(server string, params *AirbnbSetupParams, body AirbnbSetupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAirbnbSetupRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewAirbnbSetupRequestWithBody constructs an http.Request for the AirbnbSetup method, with any body, and a specified content type
+func NewAirbnbSetupRequestWithBody(server string, params *AirbnbSetupParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/setup")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", *params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Idempotency-Key", headerParam0)
+		}
+
+	}
 
 	return req, nil
 }
@@ -52582,6 +53335,115 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/channels/airbnb/offers (the `CreateAirbnbOffer` operationId).
 	CreateAirbnbOfferWithResponse(ctx context.Context, params *CreateAirbnbOfferParams, body CreateAirbnbOfferJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAirbnbOfferClientResponse, error)
 
+	// GetAirbnbPropertyWithResponse Get an Airbnb multi-unit property
+	//
+	// One Airbnb multi-unit property, read live from Airbnb: its rooms (with their Repull listing ids), `status`, the room limit (`unitLimit`, 30 or 5 for a French B&B) and `unitsUsed`, the settings every room shares (`attributes`), the shared texts (`descriptions`) and `spaces`. Photos: `GET /v1/channels/airbnb/properties/{id}/photos`.
+	//
+	// A property is in this workspace when it was created here or when one of the workspace's listings is grouped into it; any other id is `404 not_found`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/channels/airbnb/properties/{id} (the `GetAirbnbProperty` operationId).
+	GetAirbnbPropertyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbPropertyClientResponse, error)
+
+	// UpdateAirbnbPropertyWithBodyWithResponse Update an Airbnb multi-unit property
+	//
+	// Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.
+	//
+	// A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.
+	//
+	// **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.
+	//
+	// **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.
+	//
+	// Needs a Full access Airbnb connection.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/properties/{id} (the `UpdateAirbnbProperty` operationId).
+	UpdateAirbnbPropertyWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbPropertyClientResponse, error)
+
+	// UpdateAirbnbPropertyWithResponse Update an Airbnb multi-unit property
+	//
+	// Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.
+	//
+	// A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.
+	//
+	// **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.
+	//
+	// **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.
+	//
+	// Needs a Full access Airbnb connection.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/properties/{id} (the `UpdateAirbnbProperty` operationId).
+	UpdateAirbnbPropertyWithResponse(ctx context.Context, id string, body UpdateAirbnbPropertyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbPropertyClientResponse, error)
+
+	// DeleteAirbnbPropertyPhotoWithResponse Delete an Airbnb property photo
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Remove one photo (`?photo_id=`, or `{"photo_id": "…"}` in the body). Returns every photo left. Needs Full access.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/channels/airbnb/properties/{id}/photos (the `DeleteAirbnbPropertyPhoto` operationId).
+	DeleteAirbnbPropertyPhotoWithResponse(ctx context.Context, id string, params *DeleteAirbnbPropertyPhotoParams, reqEditors ...RequestEditorFn) (*DeleteAirbnbPropertyPhotoClientResponse, error)
+
+	// ListAirbnbPropertyPhotosWithResponse List an Airbnb property's photos
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set. The `overview` collection comes first; its first photo is the property's cover.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/channels/airbnb/properties/{id}/photos (the `ListAirbnbPropertyPhotos` operationId).
+	ListAirbnbPropertyPhotosWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*ListAirbnbPropertyPhotosClientResponse, error)
+
+	// UpdateAirbnbPropertyPhotoWithBodyWithResponse Update an Airbnb property photo
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/channels/airbnb/properties/{id}/photos (the `UpdateAirbnbPropertyPhoto` operationId).
+	UpdateAirbnbPropertyPhotoWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbPropertyPhotoClientResponse, error)
+
+	// UpdateAirbnbPropertyPhotoWithResponse Update an Airbnb property photo
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/channels/airbnb/properties/{id}/photos (the `UpdateAirbnbPropertyPhoto` operationId).
+	UpdateAirbnbPropertyPhotoWithResponse(ctx context.Context, id string, body UpdateAirbnbPropertyPhotoJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbPropertyPhotoClientResponse, error)
+
+	// AddAirbnbPropertyPhotosWithBodyWithResponse Add photos to an Airbnb property
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/channels/airbnb/properties/{id}/photos (the `AddAirbnbPropertyPhotos` operationId).
+	AddAirbnbPropertyPhotosWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddAirbnbPropertyPhotosClientResponse, error)
+
+	// AddAirbnbPropertyPhotosWithResponse Add photos to an Airbnb property
+	//
+	// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+	//
+	// Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/channels/airbnb/properties/{id}/photos (the `AddAirbnbPropertyPhotos` operationId).
+	AddAirbnbPropertyPhotosWithResponse(ctx context.Context, id string, body AddAirbnbPropertyPhotosJSONRequestBody, reqEditors ...RequestEditorFn) (*AddAirbnbPropertyPhotosClientResponse, error)
+
 	// ListAirbnbReservationsWithResponse List Airbnb reservations
 	//
 	// Cursor-paginated list of reservations sourced directly from Airbnb. Use this when you need Airbnb-specific fields (guest payout split, cancellation policy snapshot) that the unified `/v1/reservations` endpoint flattens away.
@@ -52799,6 +53661,62 @@ type ClientWithResponsesInterface interface {
 	//
 	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	RespondAirbnbReviewWithResponse(ctx context.Context, id string, body RespondAirbnbReviewJSONRequestBody, reqEditors ...RequestEditorFn) (*RespondAirbnbReviewClientResponse, error)
+
+	// AirbnbSetupWithBodyWithResponse Airbnb multi-unit property setup actions
+	//
+	// Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.
+	//
+	// Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).
+	//
+	// ## Building a property
+	//
+	// - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201.
+	// - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically.
+	// - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook.
+	// - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`).
+	// - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published.
+	// - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.
+	//
+	// ## Limits
+	//
+	// A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.
+	//
+	// ## Instant Book
+	//
+	// Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/channels/airbnb/setup (the `AirbnbSetup` operationId).
+	AirbnbSetupWithBodyWithResponse(ctx context.Context, params *AirbnbSetupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AirbnbSetupClientResponse, error)
+
+	// AirbnbSetupWithResponse Airbnb multi-unit property setup actions
+	//
+	// Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.
+	//
+	// Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).
+	//
+	// ## Building a property
+	//
+	// - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201.
+	// - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically.
+	// - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook.
+	// - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`).
+	// - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published.
+	// - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.
+	//
+	// ## Limits
+	//
+	// A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.
+	//
+	// ## Instant Book
+	//
+	// Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/channels/airbnb/setup (the `AirbnbSetup` operationId).
+	AirbnbSetupWithResponse(ctx context.Context, params *AirbnbSetupParams, body AirbnbSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*AirbnbSetupClientResponse, error)
 
 	// ListAirbnbTransactionsWithResponse List Airbnb transactions (settlement ledger)
 	//
@@ -57968,7 +58886,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListHotelsWithResponse List hotels
 	//
-	// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+	// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb multi-unit properties (id `airbnb:<propertyId>`, with `name`, `status` and `hostId`; a property with no rooms yet is listed too). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -66187,6 +67105,1095 @@ func (r CreateAirbnbOfferClientResponse) ContentType() string {
 	return ""
 }
 
+type GetAirbnbPropertyClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Attributes The settings every room of the property shares.
+		Attributes *struct {
+			Cancellation *struct {
+				EligibleLongStayPolicies *[]string `json:"eligibleLongStayPolicies,omitempty"`
+
+				// EligibleShortStayPolicies The short-stay policies this property may use.
+				EligibleShortStayPolicies *[]string `json:"eligibleShortStayPolicies,omitempty"`
+
+				// LongStayPolicy Example: CANCEL_LONG_TERM_FAIR
+				LongStayPolicy *string `json:"longStayPolicy,omitempty"`
+				NonRefundable  *struct {
+					DiscountPercent *int  `json:"discountPercent,omitempty"`
+					Enabled         *bool `json:"enabled,omitempty"`
+				} `json:"nonRefundable,omitempty"`
+				ShortStayPolicy *GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+
+				// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+				ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
+			} `json:"cancellation,omitempty"`
+			CheckIn *struct {
+				End   *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End   `json:"end,omitempty"`
+				Start *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start `json:"start,omitempty"`
+			} `json:"checkIn,omitempty"`
+			CheckOut *struct {
+				Time *GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time `json:"time,omitempty"`
+			} `json:"checkOut,omitempty"`
+			HouseRules *struct {
+				AllowsCommercialPhotography *bool `json:"allowsCommercialPhotography,omitempty"`
+				AllowsEvents                *bool `json:"allowsEvents,omitempty"`
+				AllowsPets                  *bool `json:"allowsPets,omitempty"`
+				LockUp                      *bool `json:"lockUp,omitempty"`
+				PetCapacity                 *int  `json:"petCapacity,omitempty"`
+			} `json:"houseRules,omitempty"`
+			InstantBook *struct {
+				Enabled       *bool                                                                   `json:"enabled,omitempty"`
+				GuestCategory *GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory `json:"guestCategory,omitempty"`
+			} `json:"instantBook,omitempty"`
+			Location *struct {
+				Address *struct {
+					Apt         *string `json:"apt,omitempty"`
+					City        *string `json:"city,omitempty"`
+					CountryCode *string `json:"countryCode,omitempty"`
+					PostalCode  *string `json:"postalCode,omitempty"`
+					State       *string `json:"state,omitempty"`
+					Street      *string `json:"street,omitempty"`
+				} `json:"address,omitempty"`
+				Lat               *float32 `json:"lat,omitempty"`
+				Lng               *float32 `json:"lng,omitempty"`
+				ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+			} `json:"location,omitempty"`
+		} `json:"attributes,omitempty"`
+		CoverPhotoUrl *string `json:"coverPhotoUrl,omitempty"`
+
+		// Descriptions The property's shared texts (one copy, not per language). A room's own name, summary, space, access, interaction and notes override them for that room.
+		Descriptions *struct {
+			Access               *string `json:"access,omitempty"`
+			Directions           *string `json:"directions,omitempty"`
+			HouseManual          *string `json:"houseManual,omitempty"`
+			Interaction          *string `json:"interaction,omitempty"`
+			Name                 *string `json:"name,omitempty"`
+			NeighborhoodOverview *string `json:"neighborhoodOverview,omitempty"`
+			Notes                *string `json:"notes,omitempty"`
+			Space                *string `json:"space,omitempty"`
+			Summary              *string `json:"summary,omitempty"`
+			Transit              *string `json:"transit,omitempty"`
+		} `json:"descriptions,omitempty"`
+
+		// HostId Example: 22756813
+		HostId *string `json:"hostId,omitempty"`
+
+		// HotelId Example: airbnb:1516536547027629608
+		HotelId *string `json:"hotelId,omitempty"`
+		Name    *string `json:"name,omitempty"`
+
+		// PropertyId Example: 1516536547027629608
+		PropertyId *string `json:"propertyId,omitempty"`
+		Rooms      *[]struct {
+			AirbnbListingId *string `json:"airbnbListingId,omitempty"`
+
+			// CreatedInProperty True for a room created inside the property (it cannot be unlinked).
+			CreatedInProperty *bool `json:"createdInProperty,omitempty"`
+
+			// ListingId The Repull listing id; null for a room not imported into this workspace.
+			ListingId *string `json:"listingId,omitempty"`
+			Name      *string `json:"name,omitempty"`
+		} `json:"rooms,omitempty"`
+		Spaces *[]struct {
+			Name   *string `json:"name,omitempty"`
+			Photos *[]struct {
+				PhotoId *string `json:"photoId,omitempty"`
+				Url     *string `json:"url,omitempty"`
+			} `json:"photos,omitempty"`
+			SpaceId *string `json:"spaceId,omitempty"`
+
+			// Type Example: POOL
+			Type *string `json:"type,omitempty"`
+		} `json:"spaces,omitempty"`
+
+		// Status `in_progress` until activated (not visible to guests); `published` once a room is published.
+		Status *GetAirbnbProperty200JSONResponseBodyStatus `json:"status,omitempty"`
+
+		// Type Example: BNB
+		Type *string `json:"type,omitempty"`
+
+		// UnitLimit Rooms Airbnb allows: 30, or 5 for a B&B in France.
+		//
+		// Example: 30
+		UnitLimit *int `json:"unitLimit,omitempty"`
+
+		// UnitsUsed Rooms in the property now (Airbnb's live count).
+		//
+		// Example: 3
+		UnitsUsed *int `json:"unitsUsed,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAirbnbPropertyClientResponse) GetJSON200() *struct {
+	// Attributes The settings every room of the property shares.
+	Attributes *struct {
+		Cancellation *struct {
+			EligibleLongStayPolicies *[]string `json:"eligibleLongStayPolicies,omitempty"`
+
+			// EligibleShortStayPolicies The short-stay policies this property may use.
+			EligibleShortStayPolicies *[]string `json:"eligibleShortStayPolicies,omitempty"`
+
+			// LongStayPolicy Example: CANCEL_LONG_TERM_FAIR
+			LongStayPolicy *string `json:"longStayPolicy,omitempty"`
+			NonRefundable  *struct {
+				DiscountPercent *int  `json:"discountPercent,omitempty"`
+				Enabled         *bool `json:"enabled,omitempty"`
+			} `json:"nonRefundable,omitempty"`
+			ShortStayPolicy *GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+
+			// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+			ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
+		} `json:"cancellation,omitempty"`
+		CheckIn *struct {
+			End   *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End   `json:"end,omitempty"`
+			Start *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start `json:"start,omitempty"`
+		} `json:"checkIn,omitempty"`
+		CheckOut *struct {
+			Time *GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time `json:"time,omitempty"`
+		} `json:"checkOut,omitempty"`
+		HouseRules *struct {
+			AllowsCommercialPhotography *bool `json:"allowsCommercialPhotography,omitempty"`
+			AllowsEvents                *bool `json:"allowsEvents,omitempty"`
+			AllowsPets                  *bool `json:"allowsPets,omitempty"`
+			LockUp                      *bool `json:"lockUp,omitempty"`
+			PetCapacity                 *int  `json:"petCapacity,omitempty"`
+		} `json:"houseRules,omitempty"`
+		InstantBook *struct {
+			Enabled       *bool                                                                   `json:"enabled,omitempty"`
+			GuestCategory *GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory `json:"guestCategory,omitempty"`
+		} `json:"instantBook,omitempty"`
+		Location *struct {
+			Address *struct {
+				Apt         *string `json:"apt,omitempty"`
+				City        *string `json:"city,omitempty"`
+				CountryCode *string `json:"countryCode,omitempty"`
+				PostalCode  *string `json:"postalCode,omitempty"`
+				State       *string `json:"state,omitempty"`
+				Street      *string `json:"street,omitempty"`
+			} `json:"address,omitempty"`
+			Lat               *float32 `json:"lat,omitempty"`
+			Lng               *float32 `json:"lng,omitempty"`
+			ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+		} `json:"location,omitempty"`
+	} `json:"attributes,omitempty"`
+	CoverPhotoUrl *string `json:"coverPhotoUrl,omitempty"`
+
+	// Descriptions The property's shared texts (one copy, not per language). A room's own name, summary, space, access, interaction and notes override them for that room.
+	Descriptions *struct {
+		Access               *string `json:"access,omitempty"`
+		Directions           *string `json:"directions,omitempty"`
+		HouseManual          *string `json:"houseManual,omitempty"`
+		Interaction          *string `json:"interaction,omitempty"`
+		Name                 *string `json:"name,omitempty"`
+		NeighborhoodOverview *string `json:"neighborhoodOverview,omitempty"`
+		Notes                *string `json:"notes,omitempty"`
+		Space                *string `json:"space,omitempty"`
+		Summary              *string `json:"summary,omitempty"`
+		Transit              *string `json:"transit,omitempty"`
+	} `json:"descriptions,omitempty"`
+
+	// HostId Example: 22756813
+	HostId *string `json:"hostId,omitempty"`
+
+	// HotelId Example: airbnb:1516536547027629608
+	HotelId *string `json:"hotelId,omitempty"`
+	Name    *string `json:"name,omitempty"`
+
+	// PropertyId Example: 1516536547027629608
+	PropertyId *string `json:"propertyId,omitempty"`
+	Rooms      *[]struct {
+		AirbnbListingId *string `json:"airbnbListingId,omitempty"`
+
+		// CreatedInProperty True for a room created inside the property (it cannot be unlinked).
+		CreatedInProperty *bool `json:"createdInProperty,omitempty"`
+
+		// ListingId The Repull listing id; null for a room not imported into this workspace.
+		ListingId *string `json:"listingId,omitempty"`
+		Name      *string `json:"name,omitempty"`
+	} `json:"rooms,omitempty"`
+	Spaces *[]struct {
+		Name   *string `json:"name,omitempty"`
+		Photos *[]struct {
+			PhotoId *string `json:"photoId,omitempty"`
+			Url     *string `json:"url,omitempty"`
+		} `json:"photos,omitempty"`
+		SpaceId *string `json:"spaceId,omitempty"`
+
+		// Type Example: POOL
+		Type *string `json:"type,omitempty"`
+	} `json:"spaces,omitempty"`
+
+	// Status `in_progress` until activated (not visible to guests); `published` once a room is published.
+	Status *GetAirbnbProperty200JSONResponseBodyStatus `json:"status,omitempty"`
+
+	// Type Example: BNB
+	Type *string `json:"type,omitempty"`
+
+	// UnitLimit Rooms Airbnb allows: 30, or 5 for a B&B in France.
+	//
+	// Example: 30
+	UnitLimit *int `json:"unitLimit,omitempty"`
+
+	// UnitsUsed Rooms in the property now (Airbnb's live count).
+	//
+	// Example: 3
+	UnitsUsed *int `json:"unitsUsed,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAirbnbPropertyClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAirbnbPropertyClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAirbnbPropertyClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetAirbnbPropertyClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetAirbnbPropertyClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAirbnbPropertyClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAirbnbPropertyClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAirbnbPropertyClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAirbnbPropertyClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAirbnbPropertyClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		AppliedTo *struct {
+			Listing  *[]string `json:"listing,omitempty"`
+			Property *[]string `json:"property,omitempty"`
+		} `json:"appliedTo,omitempty"`
+		Property *struct {
+			// Attributes The settings every room of the property shares.
+			Attributes *struct {
+				Cancellation *struct {
+					EligibleLongStayPolicies *[]string `json:"eligibleLongStayPolicies,omitempty"`
+
+					// EligibleShortStayPolicies The short-stay policies this property may use.
+					EligibleShortStayPolicies *[]string `json:"eligibleShortStayPolicies,omitempty"`
+
+					// LongStayPolicy Example: CANCEL_LONG_TERM_FAIR
+					LongStayPolicy *string `json:"longStayPolicy,omitempty"`
+					NonRefundable  *struct {
+						DiscountPercent *int  `json:"discountPercent,omitempty"`
+						Enabled         *bool `json:"enabled,omitempty"`
+					} `json:"nonRefundable,omitempty"`
+					ShortStayPolicy *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+
+					// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+					ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
+				} `json:"cancellation,omitempty"`
+				CheckIn *struct {
+					End   *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End   `json:"end,omitempty"`
+					Start *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start `json:"start,omitempty"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					Time *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time `json:"time,omitempty"`
+				} `json:"checkOut,omitempty"`
+				HouseRules *struct {
+					AllowsCommercialPhotography *bool `json:"allowsCommercialPhotography,omitempty"`
+					AllowsEvents                *bool `json:"allowsEvents,omitempty"`
+					AllowsPets                  *bool `json:"allowsPets,omitempty"`
+					LockUp                      *bool `json:"lockUp,omitempty"`
+					PetCapacity                 *int  `json:"petCapacity,omitempty"`
+				} `json:"houseRules,omitempty"`
+				InstantBook *struct {
+					Enabled       *bool                                                                              `json:"enabled,omitempty"`
+					GuestCategory *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory `json:"guestCategory,omitempty"`
+				} `json:"instantBook,omitempty"`
+				Location *struct {
+					Address *struct {
+						Apt         *string `json:"apt,omitempty"`
+						City        *string `json:"city,omitempty"`
+						CountryCode *string `json:"countryCode,omitempty"`
+						PostalCode  *string `json:"postalCode,omitempty"`
+						State       *string `json:"state,omitempty"`
+						Street      *string `json:"street,omitempty"`
+					} `json:"address,omitempty"`
+					Lat               *float32 `json:"lat,omitempty"`
+					Lng               *float32 `json:"lng,omitempty"`
+					ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+				} `json:"location,omitempty"`
+			} `json:"attributes,omitempty"`
+			CoverPhotoUrl *string `json:"coverPhotoUrl,omitempty"`
+
+			// Descriptions The property's shared texts (one copy, not per language). A room's own name, summary, space, access, interaction and notes override them for that room.
+			Descriptions *struct {
+				Access               *string `json:"access,omitempty"`
+				Directions           *string `json:"directions,omitempty"`
+				HouseManual          *string `json:"houseManual,omitempty"`
+				Interaction          *string `json:"interaction,omitempty"`
+				Name                 *string `json:"name,omitempty"`
+				NeighborhoodOverview *string `json:"neighborhoodOverview,omitempty"`
+				Notes                *string `json:"notes,omitempty"`
+				Space                *string `json:"space,omitempty"`
+				Summary              *string `json:"summary,omitempty"`
+				Transit              *string `json:"transit,omitempty"`
+			} `json:"descriptions,omitempty"`
+
+			// HostId Example: 22756813
+			HostId *string `json:"hostId,omitempty"`
+
+			// HotelId Example: airbnb:1516536547027629608
+			HotelId *string `json:"hotelId,omitempty"`
+			Name    *string `json:"name,omitempty"`
+
+			// PropertyId Example: 1516536547027629608
+			PropertyId *string `json:"propertyId,omitempty"`
+			Rooms      *[]struct {
+				AirbnbListingId *string `json:"airbnbListingId,omitempty"`
+
+				// CreatedInProperty True for a room created inside the property (it cannot be unlinked).
+				CreatedInProperty *bool `json:"createdInProperty,omitempty"`
+
+				// ListingId The Repull listing id; null for a room not imported into this workspace.
+				ListingId *string `json:"listingId,omitempty"`
+				Name      *string `json:"name,omitempty"`
+			} `json:"rooms,omitempty"`
+			Spaces *[]struct {
+				Name   *string `json:"name,omitempty"`
+				Photos *[]struct {
+					PhotoId *string `json:"photoId,omitempty"`
+					Url     *string `json:"url,omitempty"`
+				} `json:"photos,omitempty"`
+				SpaceId *string `json:"spaceId,omitempty"`
+
+				// Type Example: POOL
+				Type *string `json:"type,omitempty"`
+			} `json:"spaces,omitempty"`
+
+			// Status `in_progress` until activated (not visible to guests); `published` once a room is published.
+			Status *UpdateAirbnbProperty200JSONResponseBodyPropertyStatus `json:"status,omitempty"`
+
+			// Type Example: BNB
+			Type *string `json:"type,omitempty"`
+
+			// UnitLimit Rooms Airbnb allows: 30, or 5 for a B&B in France.
+			//
+			// Example: 30
+			UnitLimit *int `json:"unitLimit,omitempty"`
+
+			// UnitsUsed Rooms in the property now (Airbnb's live count).
+			//
+			// Example: 3
+			UnitsUsed *int `json:"unitsUsed,omitempty"`
+		} `json:"property,omitempty"`
+		PropertyId *string `json:"propertyId,omitempty"`
+		Warnings   *[]struct {
+			Code    *string `json:"code,omitempty"`
+			Message *string `json:"message,omitempty"`
+		} `json:"warnings,omitempty"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAirbnbPropertyClientResponse) GetJSON200() *struct {
+	AppliedTo *struct {
+		Listing  *[]string `json:"listing,omitempty"`
+		Property *[]string `json:"property,omitempty"`
+	} `json:"appliedTo,omitempty"`
+	Property *struct {
+		// Attributes The settings every room of the property shares.
+		Attributes *struct {
+			Cancellation *struct {
+				EligibleLongStayPolicies *[]string `json:"eligibleLongStayPolicies,omitempty"`
+
+				// EligibleShortStayPolicies The short-stay policies this property may use.
+				EligibleShortStayPolicies *[]string `json:"eligibleShortStayPolicies,omitempty"`
+
+				// LongStayPolicy Example: CANCEL_LONG_TERM_FAIR
+				LongStayPolicy *string `json:"longStayPolicy,omitempty"`
+				NonRefundable  *struct {
+					DiscountPercent *int  `json:"discountPercent,omitempty"`
+					Enabled         *bool `json:"enabled,omitempty"`
+				} `json:"nonRefundable,omitempty"`
+				ShortStayPolicy *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+
+				// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+				ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
+			} `json:"cancellation,omitempty"`
+			CheckIn *struct {
+				End   *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End   `json:"end,omitempty"`
+				Start *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start `json:"start,omitempty"`
+			} `json:"checkIn,omitempty"`
+			CheckOut *struct {
+				Time *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time `json:"time,omitempty"`
+			} `json:"checkOut,omitempty"`
+			HouseRules *struct {
+				AllowsCommercialPhotography *bool `json:"allowsCommercialPhotography,omitempty"`
+				AllowsEvents                *bool `json:"allowsEvents,omitempty"`
+				AllowsPets                  *bool `json:"allowsPets,omitempty"`
+				LockUp                      *bool `json:"lockUp,omitempty"`
+				PetCapacity                 *int  `json:"petCapacity,omitempty"`
+			} `json:"houseRules,omitempty"`
+			InstantBook *struct {
+				Enabled       *bool                                                                              `json:"enabled,omitempty"`
+				GuestCategory *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory `json:"guestCategory,omitempty"`
+			} `json:"instantBook,omitempty"`
+			Location *struct {
+				Address *struct {
+					Apt         *string `json:"apt,omitempty"`
+					City        *string `json:"city,omitempty"`
+					CountryCode *string `json:"countryCode,omitempty"`
+					PostalCode  *string `json:"postalCode,omitempty"`
+					State       *string `json:"state,omitempty"`
+					Street      *string `json:"street,omitempty"`
+				} `json:"address,omitempty"`
+				Lat               *float32 `json:"lat,omitempty"`
+				Lng               *float32 `json:"lng,omitempty"`
+				ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+			} `json:"location,omitempty"`
+		} `json:"attributes,omitempty"`
+		CoverPhotoUrl *string `json:"coverPhotoUrl,omitempty"`
+
+		// Descriptions The property's shared texts (one copy, not per language). A room's own name, summary, space, access, interaction and notes override them for that room.
+		Descriptions *struct {
+			Access               *string `json:"access,omitempty"`
+			Directions           *string `json:"directions,omitempty"`
+			HouseManual          *string `json:"houseManual,omitempty"`
+			Interaction          *string `json:"interaction,omitempty"`
+			Name                 *string `json:"name,omitempty"`
+			NeighborhoodOverview *string `json:"neighborhoodOverview,omitempty"`
+			Notes                *string `json:"notes,omitempty"`
+			Space                *string `json:"space,omitempty"`
+			Summary              *string `json:"summary,omitempty"`
+			Transit              *string `json:"transit,omitempty"`
+		} `json:"descriptions,omitempty"`
+
+		// HostId Example: 22756813
+		HostId *string `json:"hostId,omitempty"`
+
+		// HotelId Example: airbnb:1516536547027629608
+		HotelId *string `json:"hotelId,omitempty"`
+		Name    *string `json:"name,omitempty"`
+
+		// PropertyId Example: 1516536547027629608
+		PropertyId *string `json:"propertyId,omitempty"`
+		Rooms      *[]struct {
+			AirbnbListingId *string `json:"airbnbListingId,omitempty"`
+
+			// CreatedInProperty True for a room created inside the property (it cannot be unlinked).
+			CreatedInProperty *bool `json:"createdInProperty,omitempty"`
+
+			// ListingId The Repull listing id; null for a room not imported into this workspace.
+			ListingId *string `json:"listingId,omitempty"`
+			Name      *string `json:"name,omitempty"`
+		} `json:"rooms,omitempty"`
+		Spaces *[]struct {
+			Name   *string `json:"name,omitempty"`
+			Photos *[]struct {
+				PhotoId *string `json:"photoId,omitempty"`
+				Url     *string `json:"url,omitempty"`
+			} `json:"photos,omitempty"`
+			SpaceId *string `json:"spaceId,omitempty"`
+
+			// Type Example: POOL
+			Type *string `json:"type,omitempty"`
+		} `json:"spaces,omitempty"`
+
+		// Status `in_progress` until activated (not visible to guests); `published` once a room is published.
+		Status *UpdateAirbnbProperty200JSONResponseBodyPropertyStatus `json:"status,omitempty"`
+
+		// Type Example: BNB
+		Type *string `json:"type,omitempty"`
+
+		// UnitLimit Rooms Airbnb allows: 30, or 5 for a B&B in France.
+		//
+		// Example: 30
+		UnitLimit *int `json:"unitLimit,omitempty"`
+
+		// UnitsUsed Rooms in the property now (Airbnb's live count).
+		//
+		// Example: 3
+		UnitsUsed *int `json:"unitsUsed,omitempty"`
+	} `json:"property,omitempty"`
+	PropertyId *string `json:"propertyId,omitempty"`
+	Warnings   *[]struct {
+		Code    *string `json:"code,omitempty"`
+		Message *string `json:"message,omitempty"`
+	} `json:"warnings,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateAirbnbPropertyClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateAirbnbPropertyClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAirbnbPropertyClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAirbnbPropertyClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAirbnbPropertyClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateAirbnbPropertyClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r UpdateAirbnbPropertyClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAirbnbPropertyClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAirbnbPropertyClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAirbnbPropertyClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAirbnbPropertyClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAirbnbPropertyPhotoClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Photos *[]struct {
+			Caption *string `json:"caption,omitempty"`
+
+			// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+			Collection *DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+			// PhotoId Example: 2347154218
+			PhotoId *string `json:"photoId,omitempty"`
+
+			// Position 1-based position inside its collection.
+			Position *int    `json:"position,omitempty"`
+			Url      *string `json:"url,omitempty"`
+		} `json:"photos,omitempty"`
+		PropertyId *string `json:"propertyId,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteAirbnbPropertyPhotoClientResponse) GetJSON200() *struct {
+	Photos *[]struct {
+		Caption *string `json:"caption,omitempty"`
+
+		// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+		Collection *DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+		// PhotoId Example: 2347154218
+		PhotoId *string `json:"photoId,omitempty"`
+
+		// Position 1-based position inside its collection.
+		Position *int    `json:"position,omitempty"`
+		Url      *string `json:"url,omitempty"`
+	} `json:"photos,omitempty"`
+	PropertyId *string `json:"propertyId,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteAirbnbPropertyPhotoClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAirbnbPropertyPhotoClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAirbnbPropertyPhotoClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteAirbnbPropertyPhotoClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DeleteAirbnbPropertyPhotoClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r DeleteAirbnbPropertyPhotoClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAirbnbPropertyPhotoClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAirbnbPropertyPhotoClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAirbnbPropertyPhotoClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAirbnbPropertyPhotoClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAirbnbPropertyPhotosClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Photos *[]struct {
+			Caption *string `json:"caption,omitempty"`
+
+			// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+			Collection *ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+			// PhotoId Example: 2347154218
+			PhotoId *string `json:"photoId,omitempty"`
+
+			// Position 1-based position inside its collection.
+			Position *int    `json:"position,omitempty"`
+			Url      *string `json:"url,omitempty"`
+		} `json:"photos,omitempty"`
+		PropertyId *string `json:"propertyId,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAirbnbPropertyPhotosClientResponse) GetJSON200() *struct {
+	Photos *[]struct {
+		Caption *string `json:"caption,omitempty"`
+
+		// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+		Collection *ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+		// PhotoId Example: 2347154218
+		PhotoId *string `json:"photoId,omitempty"`
+
+		// Position 1-based position inside its collection.
+		Position *int    `json:"position,omitempty"`
+		Url      *string `json:"url,omitempty"`
+	} `json:"photos,omitempty"`
+	PropertyId *string `json:"propertyId,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListAirbnbPropertyPhotosClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListAirbnbPropertyPhotosClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAirbnbPropertyPhotosClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListAirbnbPropertyPhotosClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r ListAirbnbPropertyPhotosClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAirbnbPropertyPhotosClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAirbnbPropertyPhotosClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAirbnbPropertyPhotosClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAirbnbPropertyPhotosClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAirbnbPropertyPhotoClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Photos *[]struct {
+			Caption *string `json:"caption,omitempty"`
+
+			// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+			Collection *UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+			// PhotoId Example: 2347154218
+			PhotoId *string `json:"photoId,omitempty"`
+
+			// Position 1-based position inside its collection.
+			Position *int    `json:"position,omitempty"`
+			Url      *string `json:"url,omitempty"`
+		} `json:"photos,omitempty"`
+		PropertyId *string `json:"propertyId,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAirbnbPropertyPhotoClientResponse) GetJSON200() *struct {
+	Photos *[]struct {
+		Caption *string `json:"caption,omitempty"`
+
+		// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+		Collection *UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+		// PhotoId Example: 2347154218
+		PhotoId *string `json:"photoId,omitempty"`
+
+		// Position 1-based position inside its collection.
+		Position *int    `json:"position,omitempty"`
+		Url      *string `json:"url,omitempty"`
+	} `json:"photos,omitempty"`
+	PropertyId *string `json:"propertyId,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateAirbnbPropertyPhotoClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAirbnbPropertyPhotoClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAirbnbPropertyPhotoClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAirbnbPropertyPhotoClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateAirbnbPropertyPhotoClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r UpdateAirbnbPropertyPhotoClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAirbnbPropertyPhotoClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAirbnbPropertyPhotoClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAirbnbPropertyPhotoClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAirbnbPropertyPhotoClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddAirbnbPropertyPhotosClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *struct {
+		Photos *[]struct {
+			Caption *string `json:"caption,omitempty"`
+
+			// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+			Collection *AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+			// PhotoId Example: 2347154218
+			PhotoId *string `json:"photoId,omitempty"`
+
+			// Position 1-based position inside its collection.
+			Position *int    `json:"position,omitempty"`
+			Url      *string `json:"url,omitempty"`
+		} `json:"photos,omitempty"`
+		PropertyId *string `json:"propertyId,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r AddAirbnbPropertyPhotosClientResponse) GetJSON201() *struct {
+	Photos *[]struct {
+		Caption *string `json:"caption,omitempty"`
+
+		// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+		Collection *AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+		// PhotoId Example: 2347154218
+		PhotoId *string `json:"photoId,omitempty"`
+
+		// Position 1-based position inside its collection.
+		Position *int    `json:"position,omitempty"`
+		Url      *string `json:"url,omitempty"`
+	} `json:"photos,omitempty"`
+	PropertyId *string `json:"propertyId,omitempty"`
+} {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AddAirbnbPropertyPhotosClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AddAirbnbPropertyPhotosClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AddAirbnbPropertyPhotosClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r AddAirbnbPropertyPhotosClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r AddAirbnbPropertyPhotosClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r AddAirbnbPropertyPhotosClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r AddAirbnbPropertyPhotosClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AddAirbnbPropertyPhotosClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddAirbnbPropertyPhotosClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddAirbnbPropertyPhotosClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListAirbnbReservationsClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -66920,6 +68927,110 @@ func (r RespondAirbnbReviewClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r RespondAirbnbReviewClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AirbnbSetupClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *map[string]interface{}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON201() *map[string]interface{} {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r AirbnbSetupClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r AirbnbSetupClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AirbnbSetupClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AirbnbSetupClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AirbnbSetupClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -98616,6 +100727,11 @@ type ListHotelsClientResponse struct {
 		Data *[]struct {
 			City *string `json:"city,omitempty"`
 
+			// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise.
+			//
+			// Example: 22756813
+			HostId *string `json:"hostId,omitempty"`
+
 			// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 			//
 			// Example: 30910
@@ -98628,6 +100744,11 @@ type ListHotelsClientResponse struct {
 
 			// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 			Source *ListHotels200JSONResponseBodyDataSource `json:"source,omitempty"`
+
+			// Status Airbnb properties: `in_progress` (being set up, not visible to guests), `activated`, or `published` (a room is published). Null for PMS and Booking.com hotels.
+			//
+			// Example: published
+			Status *string `json:"status,omitempty"`
 
 			// UnitCount Rooms across all room types.
 			UnitCount *int `json:"unitCount,omitempty"`
@@ -98647,6 +100768,11 @@ func (r ListHotelsClientResponse) GetJSON200() *struct {
 	Data *[]struct {
 		City *string `json:"city,omitempty"`
 
+		// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise.
+		//
+		// Example: 22756813
+		HostId *string `json:"hostId,omitempty"`
+
 		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 		//
 		// Example: 30910
@@ -98659,6 +100785,11 @@ func (r ListHotelsClientResponse) GetJSON200() *struct {
 
 		// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 		Source *ListHotels200JSONResponseBodyDataSource `json:"source,omitempty"`
+
+		// Status Airbnb properties: `in_progress` (being set up, not visible to guests), `activated`, or `published` (a room is published). Null for PMS and Booking.com hotels.
+		//
+		// Example: published
+		Status *string `json:"status,omitempty"`
 
 		// UnitCount Rooms across all room types.
 		UnitCount *int `json:"unitCount,omitempty"`
@@ -98713,6 +100844,9 @@ type GetHotelClientResponse struct {
 	JSON200 *struct {
 		City *string `json:"city,omitempty"`
 
+		// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise. Full detail (rooms, limit, shared settings): `GET /v1/channels/airbnb/properties/{id}`.
+		HostId *string `json:"hostId,omitempty"`
+
 		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 		//
 		// Example: 30910
@@ -98734,6 +100868,11 @@ type GetHotelClientResponse struct {
 		// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 		Source *GetHotel200JSONResponseBodySource `json:"source,omitempty"`
 
+		// Status Airbnb properties: `in_progress`, `activated` or `published`. Null for PMS and Booking.com hotels.
+		//
+		// Example: in_progress
+		Status *string `json:"status,omitempty"`
+
 		// UnitCount Rooms across all room types.
 		UnitCount *int `json:"unitCount,omitempty"`
 	}
@@ -98748,6 +100887,9 @@ type GetHotelClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetHotelClientResponse) GetJSON200() *struct {
 	City *string `json:"city,omitempty"`
+
+	// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise. Full detail (rooms, limit, shared settings): `GET /v1/channels/airbnb/properties/{id}`.
+	HostId *string `json:"hostId,omitempty"`
 
 	// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 	//
@@ -98769,6 +100911,11 @@ func (r GetHotelClientResponse) GetJSON200() *struct {
 
 	// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 	Source *GetHotel200JSONResponseBodySource `json:"source,omitempty"`
+
+	// Status Airbnb properties: `in_progress`, `activated` or `published`. Null for PMS and Booking.com hotels.
+	//
+	// Example: in_progress
+	Status *string `json:"status,omitempty"`
 
 	// UnitCount Rooms across all room types.
 	UnitCount *int `json:"unitCount,omitempty"`
@@ -111255,6 +113402,169 @@ func (c *ClientWithResponses) CreateAirbnbOfferWithResponse(ctx context.Context,
 	return ParseCreateAirbnbOfferClientResponse(rsp)
 }
 
+// GetAirbnbPropertyWithResponse Get an Airbnb multi-unit property
+//
+// One Airbnb multi-unit property, read live from Airbnb: its rooms (with their Repull listing ids), `status`, the room limit (`unitLimit`, 30 or 5 for a French B&B) and `unitsUsed`, the settings every room shares (`attributes`), the shared texts (`descriptions`) and `spaces`. Photos: `GET /v1/channels/airbnb/properties/{id}/photos`.
+//
+// A property is in this workspace when it was created here or when one of the workspace's listings is grouped into it; any other id is `404 not_found`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/channels/airbnb/properties/{id} (the `GetAirbnbProperty` operationId).
+func (c *ClientWithResponses) GetAirbnbPropertyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbPropertyClientResponse, error) {
+	rsp, err := c.GetAirbnbProperty(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAirbnbPropertyClientResponse(rsp)
+}
+
+// UpdateAirbnbPropertyWithBodyWithResponse Update an Airbnb multi-unit property
+//
+// Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.
+//
+// A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.
+//
+// **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.
+//
+// **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.
+//
+// Needs a Full access Airbnb connection.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/properties/{id} (the `UpdateAirbnbProperty` operationId).
+func (c *ClientWithResponses) UpdateAirbnbPropertyWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbPropertyClientResponse, error) {
+	rsp, err := c.UpdateAirbnbPropertyWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAirbnbPropertyClientResponse(rsp)
+}
+
+// UpdateAirbnbPropertyWithResponse Update an Airbnb multi-unit property
+//
+// Partial update: only the fields you send change, and every room of the property takes the change. Fields: `name`, `checkIn`, `checkOut`, `instantBook`, `cancellation` (the same shapes as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`), `houseRules`, `location`, `descriptions` and `spaces` (the whole list as it should be). The response carries `appliedTo.property` and the property read back.
+//
+// A cancellation policy the property may not use is `422 invalid_params` with `valid_values` (see `attributes.cancellation.eligibleShortStayPolicies`); nothing is written.
+//
+// **Room amenities are refused** (`422 room_amenity_on_property`): Airbnb stores amenities sent to a property as the building's. Set a room's amenities on the listing.
+//
+// **Instant Book:** a property with rooms connected through an API can stay on Instant Book even when you turn it off, unless the connection is allowed Request to Book by Airbnb. Repull reads it back and adds `instant_book_required_for_api_rooms` to `warnings` when Airbnb kept it on.
+//
+// Needs a Full access Airbnb connection.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/properties/{id} (the `UpdateAirbnbProperty` operationId).
+func (c *ClientWithResponses) UpdateAirbnbPropertyWithResponse(ctx context.Context, id string, body UpdateAirbnbPropertyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbPropertyClientResponse, error) {
+	rsp, err := c.UpdateAirbnbProperty(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAirbnbPropertyClientResponse(rsp)
+}
+
+// DeleteAirbnbPropertyPhotoWithResponse Delete an Airbnb property photo
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Remove one photo (`?photo_id=`, or `{"photo_id": "…"}` in the body). Returns every photo left. Needs Full access.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/channels/airbnb/properties/{id}/photos (the `DeleteAirbnbPropertyPhoto` operationId).
+func (c *ClientWithResponses) DeleteAirbnbPropertyPhotoWithResponse(ctx context.Context, id string, params *DeleteAirbnbPropertyPhotoParams, reqEditors ...RequestEditorFn) (*DeleteAirbnbPropertyPhotoClientResponse, error) {
+	rsp, err := c.DeleteAirbnbPropertyPhoto(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAirbnbPropertyPhotoClientResponse(rsp)
+}
+
+// ListAirbnbPropertyPhotosWithResponse List an Airbnb property's photos
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set. The `overview` collection comes first; its first photo is the property's cover.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/channels/airbnb/properties/{id}/photos (the `ListAirbnbPropertyPhotos` operationId).
+func (c *ClientWithResponses) ListAirbnbPropertyPhotosWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*ListAirbnbPropertyPhotosClientResponse, error) {
+	rsp, err := c.ListAirbnbPropertyPhotos(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAirbnbPropertyPhotosClientResponse(rsp)
+}
+
+// UpdateAirbnbPropertyPhotoWithBodyWithResponse Update an Airbnb property photo
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/channels/airbnb/properties/{id}/photos (the `UpdateAirbnbPropertyPhoto` operationId).
+func (c *ClientWithResponses) UpdateAirbnbPropertyPhotoWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbPropertyPhotoClientResponse, error) {
+	rsp, err := c.UpdateAirbnbPropertyPhotoWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAirbnbPropertyPhotoClientResponse(rsp)
+}
+
+// UpdateAirbnbPropertyPhotoWithResponse Update an Airbnb property photo
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Change one photo's `caption`, `collection` or `position` (1 = first; position 1 of `overview` is the cover). Returns every photo afterwards. Needs Full access.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/channels/airbnb/properties/{id}/photos (the `UpdateAirbnbPropertyPhoto` operationId).
+func (c *ClientWithResponses) UpdateAirbnbPropertyPhotoWithResponse(ctx context.Context, id string, body UpdateAirbnbPropertyPhotoJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbPropertyPhotoClientResponse, error) {
+	rsp, err := c.UpdateAirbnbPropertyPhoto(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAirbnbPropertyPhotoClientResponse(rsp)
+}
+
+// AddAirbnbPropertyPhotosWithBodyWithResponse Add photos to an Airbnb property
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/channels/airbnb/properties/{id}/photos (the `AddAirbnbPropertyPhotos` operationId).
+func (c *ClientWithResponses) AddAirbnbPropertyPhotosWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddAirbnbPropertyPhotosClientResponse, error) {
+	rsp, err := c.AddAirbnbPropertyPhotosWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddAirbnbPropertyPhotosClientResponse(rsp)
+}
+
+// AddAirbnbPropertyPhotosWithResponse Add photos to an Airbnb property
+//
+// The photos of the PROPERTY (the building, its shared spaces) — not of a room. Room photos stay on each listing (`/v1/channels/airbnb/listings/{id}/photos`), and a room needs its own photos even when the property has a full set.
+//
+// Add photos by public `https://` url (Airbnb fetches them). Each goes to the end of its `collection` (`additional` unless you name `overview`). Up to 20 per request. Returns every photo of the property afterwards. Needs Full access.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/channels/airbnb/properties/{id}/photos (the `AddAirbnbPropertyPhotos` operationId).
+func (c *ClientWithResponses) AddAirbnbPropertyPhotosWithResponse(ctx context.Context, id string, body AddAirbnbPropertyPhotosJSONRequestBody, reqEditors ...RequestEditorFn) (*AddAirbnbPropertyPhotosClientResponse, error) {
+	rsp, err := c.AddAirbnbPropertyPhotos(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddAirbnbPropertyPhotosClientResponse(rsp)
+}
+
 // ListAirbnbReservationsWithResponse List Airbnb reservations
 //
 // Cursor-paginated list of reservations sourced directly from Airbnb. Use this when you need Airbnb-specific fields (guest payout split, cancellation policy snapshot) that the unified `/v1/reservations` endpoint flattens away.
@@ -111558,6 +113868,74 @@ func (c *ClientWithResponses) RespondAirbnbReviewWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseRespondAirbnbReviewClientResponse(rsp)
+}
+
+// AirbnbSetupWithBodyWithResponse Airbnb multi-unit property setup actions
+//
+// Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.
+//
+// Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).
+//
+// ## Building a property
+//
+// - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201.
+// - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically.
+// - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook.
+// - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`).
+// - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published.
+// - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.
+//
+// ## Limits
+//
+// A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.
+//
+// ## Instant Book
+//
+// Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/channels/airbnb/setup (the `AirbnbSetup` operationId).
+func (c *ClientWithResponses) AirbnbSetupWithBodyWithResponse(ctx context.Context, params *AirbnbSetupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AirbnbSetupClientResponse, error) {
+	rsp, err := c.AirbnbSetupWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAirbnbSetupClientResponse(rsp)
+}
+
+// AirbnbSetupWithResponse Airbnb multi-unit property setup actions
+//
+// Build and manage an Airbnb **multi-unit property**: one building (a B&B, a serviced-apartment block) whose bookable rooms are listings. The property owns the settings every room shares — address, check-in/out, house rules (pets, events, commercial photography, lock-up), Instant Book, the cancellation policy, directions and the house manual — and its own photos and spaces. Each room keeps its name, texts, photos, amenities, price, calendar and units. A property is listed in `GET /v1/hotels` as `airbnb:<propertyId>`; `GET /v1/channels/airbnb/properties/{id}` shows it in full.
+//
+// Select the step with `action`. Every action needs a **Full access** Airbnb connection (`403 forbidden` otherwise; nothing is changed).
+//
+// ## Building a property
+//
+// - `create-property` — create a property (`type`: `BNB` or `SERVICED_APARTMENT`; optional `name`). When the workspace has several Airbnb accounts, send `host_id`. Send `listing_id` to copy that Airbnb listing's address, check-in/out, pets/events rules and cancellation policy to the new property (`seeded` names what was copied). The property starts `in_progress`, not visible to guests. Send an `Idempotency-Key`: a retry with the same key returns the same property instead of creating a second one. Returns 201.
+// - `add-room` — create a Repull listing on Airbnb as a NEW room inside the property (`property_id`, `listing_id`). The room takes the property's shared settings, so the listing needs no address of its own. Returns 201 with `pricingReadyAfter`: Airbnb can refuse prices for a new room for up to 24 hours; prices it refused are sent again after that, automatically.
+// - `link-listing` — move an EXISTING Airbnb listing into the property (`property_id`, `listing_id`). **Linking replaces the listing's shared settings with the property's**, and its name and summary become the room's; send `replace_settings: true` to accept that (`422 confirmation_required` otherwise). `replacedFromProperty` names what the property now sets. Repull pulls the room again; each change arrives as a `listing.updated` webhook.
+// - `unlink-listing` — take a linked listing out of the property (`property_id`, `listing_id`). Airbnb restores only its title, not the settings linking replaced. A room created inside the property cannot be unlinked (`409 airbnb_room_cannot_unlink`).
+// - `activate` — activate the property (`property_id`). **One-way.** The property turns `published` by itself once one of its rooms is published.
+// - `delete-property` — delete the property AND every room in it (`property_id`, plus `confirm` equal to the property id). Refused with `409 property_has_upcoming_reservations` while any room has an upcoming stay. Cannot be undone.
+//
+// ## Limits
+//
+// A property holds at most **30 rooms**, or **5** for a B&B in France. `add-room` and `link-listing` check Airbnb's live count first and answer `409 airbnb_property_full`. Property ids are 19 digits: always send and store them as **strings**.
+//
+// ## Instant Book
+//
+// Instant Book is the property's setting. A property with rooms connected through an API can stay on Instant Book even when asked to turn it off, unless the connection is allowed Request to Book by Airbnb; Repull reads it back and says so in `warnings` (`instant_book_required_for_api_rooms`).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/channels/airbnb/setup (the `AirbnbSetup` operationId).
+func (c *ClientWithResponses) AirbnbSetupWithResponse(ctx context.Context, params *AirbnbSetupParams, body AirbnbSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*AirbnbSetupClientResponse, error) {
+	rsp, err := c.AirbnbSetup(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAirbnbSetupClientResponse(rsp)
 }
 
 // ListAirbnbTransactionsWithResponse List Airbnb transactions (settlement ledger)
@@ -119091,7 +121469,7 @@ func (c *ClientWithResponses) GetWebhooksHealthWithResponse(ctx context.Context,
 
 // ListHotelsWithResponse List hotels
 //
-// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb properties (listings Airbnb grouped by host and address, id `airbnb:<propertyId>`). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
+// Your workspace's hotels: hotels from a hotel PMS (Cloudbeds, Mews), Booking.com properties with several room types or rooms, and Airbnb multi-unit properties (id `airbnb:<propertyId>`, with `name`, `status` and `hostId`; a property with no rooms yet is listed too). Each room type is a listing — `GET /v1/hotels/{id}` lists them with their room counts. A hotel itself is never booked: availability, prices and reservations live on its room types. See the Hotels & multi-unit guide.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -126789,6 +129167,706 @@ func ParseCreateAirbnbOfferClientResponse(rsp *http.Response) (*CreateAirbnbOffe
 	return response, nil
 }
 
+// ParseGetAirbnbPropertyClientResponse parses an HTTP response from a GetAirbnbPropertyWithResponse call
+func ParseGetAirbnbPropertyClientResponse(rsp *http.Response) (*GetAirbnbPropertyClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAirbnbPropertyClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Attributes The settings every room of the property shares.
+			Attributes *struct {
+				Cancellation *struct {
+					EligibleLongStayPolicies *[]string `json:"eligibleLongStayPolicies,omitempty"`
+
+					// EligibleShortStayPolicies The short-stay policies this property may use.
+					EligibleShortStayPolicies *[]string `json:"eligibleShortStayPolicies,omitempty"`
+
+					// LongStayPolicy Example: CANCEL_LONG_TERM_FAIR
+					LongStayPolicy *string `json:"longStayPolicy,omitempty"`
+					NonRefundable  *struct {
+						DiscountPercent *int  `json:"discountPercent,omitempty"`
+						Enabled         *bool `json:"enabled,omitempty"`
+					} `json:"nonRefundable,omitempty"`
+					ShortStayPolicy *GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+
+					// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+					ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
+				} `json:"cancellation,omitempty"`
+				CheckIn *struct {
+					End   *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End   `json:"end,omitempty"`
+					Start *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start `json:"start,omitempty"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					Time *GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time `json:"time,omitempty"`
+				} `json:"checkOut,omitempty"`
+				HouseRules *struct {
+					AllowsCommercialPhotography *bool `json:"allowsCommercialPhotography,omitempty"`
+					AllowsEvents                *bool `json:"allowsEvents,omitempty"`
+					AllowsPets                  *bool `json:"allowsPets,omitempty"`
+					LockUp                      *bool `json:"lockUp,omitempty"`
+					PetCapacity                 *int  `json:"petCapacity,omitempty"`
+				} `json:"houseRules,omitempty"`
+				InstantBook *struct {
+					Enabled       *bool                                                                   `json:"enabled,omitempty"`
+					GuestCategory *GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory `json:"guestCategory,omitempty"`
+				} `json:"instantBook,omitempty"`
+				Location *struct {
+					Address *struct {
+						Apt         *string `json:"apt,omitempty"`
+						City        *string `json:"city,omitempty"`
+						CountryCode *string `json:"countryCode,omitempty"`
+						PostalCode  *string `json:"postalCode,omitempty"`
+						State       *string `json:"state,omitempty"`
+						Street      *string `json:"street,omitempty"`
+					} `json:"address,omitempty"`
+					Lat               *float32 `json:"lat,omitempty"`
+					Lng               *float32 `json:"lng,omitempty"`
+					ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+				} `json:"location,omitempty"`
+			} `json:"attributes,omitempty"`
+			CoverPhotoUrl *string `json:"coverPhotoUrl,omitempty"`
+
+			// Descriptions The property's shared texts (one copy, not per language). A room's own name, summary, space, access, interaction and notes override them for that room.
+			Descriptions *struct {
+				Access               *string `json:"access,omitempty"`
+				Directions           *string `json:"directions,omitempty"`
+				HouseManual          *string `json:"houseManual,omitempty"`
+				Interaction          *string `json:"interaction,omitempty"`
+				Name                 *string `json:"name,omitempty"`
+				NeighborhoodOverview *string `json:"neighborhoodOverview,omitempty"`
+				Notes                *string `json:"notes,omitempty"`
+				Space                *string `json:"space,omitempty"`
+				Summary              *string `json:"summary,omitempty"`
+				Transit              *string `json:"transit,omitempty"`
+			} `json:"descriptions,omitempty"`
+
+			// HostId Example: 22756813
+			HostId *string `json:"hostId,omitempty"`
+
+			// HotelId Example: airbnb:1516536547027629608
+			HotelId *string `json:"hotelId,omitempty"`
+			Name    *string `json:"name,omitempty"`
+
+			// PropertyId Example: 1516536547027629608
+			PropertyId *string `json:"propertyId,omitempty"`
+			Rooms      *[]struct {
+				AirbnbListingId *string `json:"airbnbListingId,omitempty"`
+
+				// CreatedInProperty True for a room created inside the property (it cannot be unlinked).
+				CreatedInProperty *bool `json:"createdInProperty,omitempty"`
+
+				// ListingId The Repull listing id; null for a room not imported into this workspace.
+				ListingId *string `json:"listingId,omitempty"`
+				Name      *string `json:"name,omitempty"`
+			} `json:"rooms,omitempty"`
+			Spaces *[]struct {
+				Name   *string `json:"name,omitempty"`
+				Photos *[]struct {
+					PhotoId *string `json:"photoId,omitempty"`
+					Url     *string `json:"url,omitempty"`
+				} `json:"photos,omitempty"`
+				SpaceId *string `json:"spaceId,omitempty"`
+
+				// Type Example: POOL
+				Type *string `json:"type,omitempty"`
+			} `json:"spaces,omitempty"`
+
+			// Status `in_progress` until activated (not visible to guests); `published` once a room is published.
+			Status *GetAirbnbProperty200JSONResponseBodyStatus `json:"status,omitempty"`
+
+			// Type Example: BNB
+			Type *string `json:"type,omitempty"`
+
+			// UnitLimit Rooms Airbnb allows: 30, or 5 for a B&B in France.
+			//
+			// Example: 30
+			UnitLimit *int `json:"unitLimit,omitempty"`
+
+			// UnitsUsed Rooms in the property now (Airbnb's live count).
+			//
+			// Example: 3
+			UnitsUsed *int `json:"unitsUsed,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAirbnbPropertyClientResponse parses an HTTP response from a UpdateAirbnbPropertyWithResponse call
+func ParseUpdateAirbnbPropertyClientResponse(rsp *http.Response) (*UpdateAirbnbPropertyClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAirbnbPropertyClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			AppliedTo *struct {
+				Listing  *[]string `json:"listing,omitempty"`
+				Property *[]string `json:"property,omitempty"`
+			} `json:"appliedTo,omitempty"`
+			Property *struct {
+				// Attributes The settings every room of the property shares.
+				Attributes *struct {
+					Cancellation *struct {
+						EligibleLongStayPolicies *[]string `json:"eligibleLongStayPolicies,omitempty"`
+
+						// EligibleShortStayPolicies The short-stay policies this property may use.
+						EligibleShortStayPolicies *[]string `json:"eligibleShortStayPolicies,omitempty"`
+
+						// LongStayPolicy Example: CANCEL_LONG_TERM_FAIR
+						LongStayPolicy *string `json:"longStayPolicy,omitempty"`
+						NonRefundable  *struct {
+							DiscountPercent *int  `json:"discountPercent,omitempty"`
+							Enabled         *bool `json:"enabled,omitempty"`
+						} `json:"nonRefundable,omitempty"`
+						ShortStayPolicy *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+
+						// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+						ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
+					} `json:"cancellation,omitempty"`
+					CheckIn *struct {
+						End   *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End   `json:"end,omitempty"`
+						Start *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start `json:"start,omitempty"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						Time *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time `json:"time,omitempty"`
+					} `json:"checkOut,omitempty"`
+					HouseRules *struct {
+						AllowsCommercialPhotography *bool `json:"allowsCommercialPhotography,omitempty"`
+						AllowsEvents                *bool `json:"allowsEvents,omitempty"`
+						AllowsPets                  *bool `json:"allowsPets,omitempty"`
+						LockUp                      *bool `json:"lockUp,omitempty"`
+						PetCapacity                 *int  `json:"petCapacity,omitempty"`
+					} `json:"houseRules,omitempty"`
+					InstantBook *struct {
+						Enabled       *bool                                                                              `json:"enabled,omitempty"`
+						GuestCategory *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory `json:"guestCategory,omitempty"`
+					} `json:"instantBook,omitempty"`
+					Location *struct {
+						Address *struct {
+							Apt         *string `json:"apt,omitempty"`
+							City        *string `json:"city,omitempty"`
+							CountryCode *string `json:"countryCode,omitempty"`
+							PostalCode  *string `json:"postalCode,omitempty"`
+							State       *string `json:"state,omitempty"`
+							Street      *string `json:"street,omitempty"`
+						} `json:"address,omitempty"`
+						Lat               *float32 `json:"lat,omitempty"`
+						Lng               *float32 `json:"lng,omitempty"`
+						ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+					} `json:"location,omitempty"`
+				} `json:"attributes,omitempty"`
+				CoverPhotoUrl *string `json:"coverPhotoUrl,omitempty"`
+
+				// Descriptions The property's shared texts (one copy, not per language). A room's own name, summary, space, access, interaction and notes override them for that room.
+				Descriptions *struct {
+					Access               *string `json:"access,omitempty"`
+					Directions           *string `json:"directions,omitempty"`
+					HouseManual          *string `json:"houseManual,omitempty"`
+					Interaction          *string `json:"interaction,omitempty"`
+					Name                 *string `json:"name,omitempty"`
+					NeighborhoodOverview *string `json:"neighborhoodOverview,omitempty"`
+					Notes                *string `json:"notes,omitempty"`
+					Space                *string `json:"space,omitempty"`
+					Summary              *string `json:"summary,omitempty"`
+					Transit              *string `json:"transit,omitempty"`
+				} `json:"descriptions,omitempty"`
+
+				// HostId Example: 22756813
+				HostId *string `json:"hostId,omitempty"`
+
+				// HotelId Example: airbnb:1516536547027629608
+				HotelId *string `json:"hotelId,omitempty"`
+				Name    *string `json:"name,omitempty"`
+
+				// PropertyId Example: 1516536547027629608
+				PropertyId *string `json:"propertyId,omitempty"`
+				Rooms      *[]struct {
+					AirbnbListingId *string `json:"airbnbListingId,omitempty"`
+
+					// CreatedInProperty True for a room created inside the property (it cannot be unlinked).
+					CreatedInProperty *bool `json:"createdInProperty,omitempty"`
+
+					// ListingId The Repull listing id; null for a room not imported into this workspace.
+					ListingId *string `json:"listingId,omitempty"`
+					Name      *string `json:"name,omitempty"`
+				} `json:"rooms,omitempty"`
+				Spaces *[]struct {
+					Name   *string `json:"name,omitempty"`
+					Photos *[]struct {
+						PhotoId *string `json:"photoId,omitempty"`
+						Url     *string `json:"url,omitempty"`
+					} `json:"photos,omitempty"`
+					SpaceId *string `json:"spaceId,omitempty"`
+
+					// Type Example: POOL
+					Type *string `json:"type,omitempty"`
+				} `json:"spaces,omitempty"`
+
+				// Status `in_progress` until activated (not visible to guests); `published` once a room is published.
+				Status *UpdateAirbnbProperty200JSONResponseBodyPropertyStatus `json:"status,omitempty"`
+
+				// Type Example: BNB
+				Type *string `json:"type,omitempty"`
+
+				// UnitLimit Rooms Airbnb allows: 30, or 5 for a B&B in France.
+				//
+				// Example: 30
+				UnitLimit *int `json:"unitLimit,omitempty"`
+
+				// UnitsUsed Rooms in the property now (Airbnb's live count).
+				//
+				// Example: 3
+				UnitsUsed *int `json:"unitsUsed,omitempty"`
+			} `json:"property,omitempty"`
+			PropertyId *string `json:"propertyId,omitempty"`
+			Warnings   *[]struct {
+				Code    *string `json:"code,omitempty"`
+				Message *string `json:"message,omitempty"`
+			} `json:"warnings,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAirbnbPropertyPhotoClientResponse parses an HTTP response from a DeleteAirbnbPropertyPhotoWithResponse call
+func ParseDeleteAirbnbPropertyPhotoClientResponse(rsp *http.Response) (*DeleteAirbnbPropertyPhotoClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAirbnbPropertyPhotoClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Photos *[]struct {
+				Caption *string `json:"caption,omitempty"`
+
+				// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+				Collection *DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+				// PhotoId Example: 2347154218
+				PhotoId *string `json:"photoId,omitempty"`
+
+				// Position 1-based position inside its collection.
+				Position *int    `json:"position,omitempty"`
+				Url      *string `json:"url,omitempty"`
+			} `json:"photos,omitempty"`
+			PropertyId *string `json:"propertyId,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAirbnbPropertyPhotosClientResponse parses an HTTP response from a ListAirbnbPropertyPhotosWithResponse call
+func ParseListAirbnbPropertyPhotosClientResponse(rsp *http.Response) (*ListAirbnbPropertyPhotosClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAirbnbPropertyPhotosClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Photos *[]struct {
+				Caption *string `json:"caption,omitempty"`
+
+				// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+				Collection *ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+				// PhotoId Example: 2347154218
+				PhotoId *string `json:"photoId,omitempty"`
+
+				// Position 1-based position inside its collection.
+				Position *int    `json:"position,omitempty"`
+				Url      *string `json:"url,omitempty"`
+			} `json:"photos,omitempty"`
+			PropertyId *string `json:"propertyId,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAirbnbPropertyPhotoClientResponse parses an HTTP response from a UpdateAirbnbPropertyPhotoWithResponse call
+func ParseUpdateAirbnbPropertyPhotoClientResponse(rsp *http.Response) (*UpdateAirbnbPropertyPhotoClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAirbnbPropertyPhotoClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Photos *[]struct {
+				Caption *string `json:"caption,omitempty"`
+
+				// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+				Collection *UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+				// PhotoId Example: 2347154218
+				PhotoId *string `json:"photoId,omitempty"`
+
+				// Position 1-based position inside its collection.
+				Position *int    `json:"position,omitempty"`
+				Url      *string `json:"url,omitempty"`
+			} `json:"photos,omitempty"`
+			PropertyId *string `json:"propertyId,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddAirbnbPropertyPhotosClientResponse parses an HTTP response from a AddAirbnbPropertyPhotosWithResponse call
+func ParseAddAirbnbPropertyPhotosClientResponse(rsp *http.Response) (*AddAirbnbPropertyPhotosClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddAirbnbPropertyPhotosClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest struct {
+			Photos *[]struct {
+				Caption *string `json:"caption,omitempty"`
+
+				// Collection `overview`: the property page's main gallery — its first photo is the cover. `additional`: further photos.
+				Collection *AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection `json:"collection,omitempty"`
+
+				// PhotoId Example: 2347154218
+				PhotoId *string `json:"photoId,omitempty"`
+
+				// Position 1-based position inside its collection.
+				Position *int    `json:"position,omitempty"`
+				Url      *string `json:"url,omitempty"`
+			} `json:"photos,omitempty"`
+			PropertyId *string `json:"propertyId,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListAirbnbReservationsClientResponse parses an HTTP response from a ListAirbnbReservationsWithResponse call
 func ParseListAirbnbReservationsClientResponse(rsp *http.Response) (*ListAirbnbReservationsClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -127350,6 +130428,95 @@ func ParseRespondAirbnbReviewClientResponse(rsp *http.Response) (*RespondAirbnbR
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAirbnbSetupClientResponse parses an HTTP response from a AirbnbSetupWithResponse call
+func ParseAirbnbSetupClientResponse(rsp *http.Response) (*AirbnbSetupClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AirbnbSetupClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
 		var dest AirbnbUpstreamError
@@ -149503,6 +152670,11 @@ func ParseListHotelsClientResponse(rsp *http.Response) (*ListHotelsClientRespons
 			Data *[]struct {
 				City *string `json:"city,omitempty"`
 
+				// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise.
+				//
+				// Example: 22756813
+				HostId *string `json:"hostId,omitempty"`
+
 				// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 				//
 				// Example: 30910
@@ -149515,6 +152687,11 @@ func ParseListHotelsClientResponse(rsp *http.Response) (*ListHotelsClientRespons
 
 				// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 				Source *ListHotels200JSONResponseBodyDataSource `json:"source,omitempty"`
+
+				// Status Airbnb properties: `in_progress` (being set up, not visible to guests), `activated`, or `published` (a room is published). Null for PMS and Booking.com hotels.
+				//
+				// Example: published
+				Status *string `json:"status,omitempty"`
 
 				// UnitCount Rooms across all room types.
 				UnitCount *int `json:"unitCount,omitempty"`
@@ -149560,6 +152737,9 @@ func ParseGetHotelClientResponse(rsp *http.Response) (*GetHotelClientResponse, e
 		var dest struct {
 			City *string `json:"city,omitempty"`
 
+			// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise. Full detail (rooms, limit, shared settings): `GET /v1/channels/airbnb/properties/{id}`.
+			HostId *string `json:"hostId,omitempty"`
+
 			// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 			//
 			// Example: 30910
@@ -149580,6 +152760,11 @@ func ParseGetHotelClientResponse(rsp *http.Response) (*GetHotelClientResponse, e
 
 			// Source `pms`: a hotel PMS (Cloudbeds, Mews) owns rooms and room counts. `booking`: a Booking.com property; room counts are the room count on Booking.com. `airbnb`: listings Airbnb grouped into one property (B&B and serviced apartments sharing a host and an address); the property's shared settings (check-in/out, house rules, Instant Book, cancellation, location) are the same for every room.
 			Source *GetHotel200JSONResponseBodySource `json:"source,omitempty"`
+
+			// Status Airbnb properties: `in_progress`, `activated` or `published`. Null for PMS and Booking.com hotels.
+			//
+			// Example: in_progress
+			Status *string `json:"status,omitempty"`
 
 			// UnitCount Rooms across all room types.
 			UnitCount *int `json:"unitCount,omitempty"`

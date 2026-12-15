@@ -7153,6 +7153,453 @@ func (e CreateAirbnbOffer201JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy.
+const (
+	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyFirm        GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "firm"
+	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyFlexible    GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "flexible"
+	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyLessThannil GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "<nil>"
+	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyModerate    GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "moderate"
+	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyStrict      GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "strict"
+	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicySuperStrict GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "super_strict"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy enum.
+func (e GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy) Valid() bool {
+	switch e {
+	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyFirm:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyFlexible:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyLessThannil:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyModerate:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyStrict:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicySuperStrict:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1.
+const (
+	GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1FLEXIBLE GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1 enum.
+func (e GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1) Valid() bool {
+	switch e {
+	case GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1.
+const (
+	GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1FLEXIBLE GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1 enum.
+func (e GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1) Valid() bool {
+	switch e {
+	case GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1.
+const (
+	GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1FLEXIBLE GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1 enum.
+func (e GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1) Valid() bool {
+	switch e {
+	case GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory.
+const (
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryEveryone              GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "everyone"
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryExperiencedGuestsOnly GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "experienced_guests_only"
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryLessThannil           GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "<nil>"
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryOff                   GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "off"
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryRecommendedGuestsOnly GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "recommended_guests_only"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory enum.
+func (e GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory) Valid() bool {
+	switch e {
+	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryEveryone:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryExperiencedGuestsOnly:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryLessThannil:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryOff:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryRecommendedGuestsOnly:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbProperty200JSONResponseBodyStatus.
+const (
+	GetAirbnbProperty200JSONResponseBodyStatusActivated   GetAirbnbProperty200JSONResponseBodyStatus = "activated"
+	GetAirbnbProperty200JSONResponseBodyStatusDeleted     GetAirbnbProperty200JSONResponseBodyStatus = "deleted"
+	GetAirbnbProperty200JSONResponseBodyStatusInProgress  GetAirbnbProperty200JSONResponseBodyStatus = "in_progress"
+	GetAirbnbProperty200JSONResponseBodyStatusLessThannil GetAirbnbProperty200JSONResponseBodyStatus = "<nil>"
+	GetAirbnbProperty200JSONResponseBodyStatusPublished   GetAirbnbProperty200JSONResponseBodyStatus = "published"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbProperty200JSONResponseBodyStatus enum.
+func (e GetAirbnbProperty200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetAirbnbProperty200JSONResponseBodyStatusActivated:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyStatusDeleted:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyStatusInProgress:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyStatusLessThannil:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyStatusPublished:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy.
+const (
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFirm        UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "firm"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFlexible    UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "flexible"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyModerate    UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "moderate"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyStrict      UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "strict"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicySuperStrict UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "super_strict"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy enum.
+func (e UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy) Valid() bool {
+	switch e {
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFirm:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFlexible:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyModerate:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyStrict:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicySuperStrict:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbPropertyJSONBodyCheckInEnd1.
+const (
+	UpdateAirbnbPropertyJSONBodyCheckInEnd1FLEXIBLE UpdateAirbnbPropertyJSONBodyCheckInEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbPropertyJSONBodyCheckInEnd1 enum.
+func (e UpdateAirbnbPropertyJSONBodyCheckInEnd1) Valid() bool {
+	switch e {
+	case UpdateAirbnbPropertyJSONBodyCheckInEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbPropertyJSONBodyCheckInStart1.
+const (
+	UpdateAirbnbPropertyJSONBodyCheckInStart1FLEXIBLE UpdateAirbnbPropertyJSONBodyCheckInStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbPropertyJSONBodyCheckInStart1 enum.
+func (e UpdateAirbnbPropertyJSONBodyCheckInStart1) Valid() bool {
+	switch e {
+	case UpdateAirbnbPropertyJSONBodyCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory.
+const (
+	UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryEveryone              UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory = "everyone"
+	UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryExperiencedGuestsOnly UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory = "experienced_guests_only"
+	UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryOff                   UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory = "off"
+	UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryRecommendedGuestsOnly UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory = "recommended_guests_only"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory enum.
+func (e UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory) Valid() bool {
+	switch e {
+	case UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryEveryone:
+		return true
+	case UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryExperiencedGuestsOnly:
+		return true
+	case UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryOff:
+		return true
+	case UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryRecommendedGuestsOnly:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy.
+const (
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyFirm        UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "firm"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyFlexible    UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "flexible"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyLessThannil UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "<nil>"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyModerate    UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "moderate"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyStrict      UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "strict"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicySuperStrict UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "super_strict"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy enum.
+func (e UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy) Valid() bool {
+	switch e {
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyFirm:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyFlexible:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyLessThannil:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyModerate:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyStrict:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicySuperStrict:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1.
+const (
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1FLEXIBLE UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1 enum.
+func (e UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1) Valid() bool {
+	switch e {
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1.
+const (
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1FLEXIBLE UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1 enum.
+func (e UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1) Valid() bool {
+	switch e {
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1.
+const (
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1FLEXIBLE UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1 enum.
+func (e UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1) Valid() bool {
+	switch e {
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory.
+const (
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryEveryone              UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "everyone"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryExperiencedGuestsOnly UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "experienced_guests_only"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryLessThannil           UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "<nil>"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryOff                   UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "off"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryRecommendedGuestsOnly UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "recommended_guests_only"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory enum.
+func (e UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory) Valid() bool {
+	switch e {
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryEveryone:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryExperiencedGuestsOnly:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryLessThannil:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryOff:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryRecommendedGuestsOnly:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbProperty200JSONResponseBodyPropertyStatus.
+const (
+	UpdateAirbnbProperty200JSONResponseBodyPropertyStatusActivated   UpdateAirbnbProperty200JSONResponseBodyPropertyStatus = "activated"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyStatusDeleted     UpdateAirbnbProperty200JSONResponseBodyPropertyStatus = "deleted"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyStatusInProgress  UpdateAirbnbProperty200JSONResponseBodyPropertyStatus = "in_progress"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyStatusLessThannil UpdateAirbnbProperty200JSONResponseBodyPropertyStatus = "<nil>"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyStatusPublished   UpdateAirbnbProperty200JSONResponseBodyPropertyStatus = "published"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbProperty200JSONResponseBodyPropertyStatus enum.
+func (e UpdateAirbnbProperty200JSONResponseBodyPropertyStatus) Valid() bool {
+	switch e {
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyStatusActivated:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyStatusDeleted:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyStatusInProgress:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyStatusLessThannil:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyStatusPublished:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection.
+const (
+	DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollectionAdditional DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection = "additional"
+	DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollectionOverview   DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection = "overview"
+)
+
+// Valid indicates whether the value is a known member of the DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection enum.
+func (e DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection) Valid() bool {
+	switch e {
+	case DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollectionAdditional:
+		return true
+	case DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollectionOverview:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection.
+const (
+	ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollectionAdditional ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection = "additional"
+	ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollectionOverview   ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection = "overview"
+)
+
+// Valid indicates whether the value is a known member of the ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection enum.
+func (e ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection) Valid() bool {
+	switch e {
+	case ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollectionAdditional:
+		return true
+	case ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollectionOverview:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbPropertyPhotoJSONBodyCollection.
+const (
+	UpdateAirbnbPropertyPhotoJSONBodyCollectionAdditional UpdateAirbnbPropertyPhotoJSONBodyCollection = "additional"
+	UpdateAirbnbPropertyPhotoJSONBodyCollectionOverview   UpdateAirbnbPropertyPhotoJSONBodyCollection = "overview"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbPropertyPhotoJSONBodyCollection enum.
+func (e UpdateAirbnbPropertyPhotoJSONBodyCollection) Valid() bool {
+	switch e {
+	case UpdateAirbnbPropertyPhotoJSONBodyCollectionAdditional:
+		return true
+	case UpdateAirbnbPropertyPhotoJSONBodyCollectionOverview:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection.
+const (
+	UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollectionAdditional UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection = "additional"
+	UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollectionOverview   UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection = "overview"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection enum.
+func (e UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection) Valid() bool {
+	switch e {
+	case UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollectionAdditional:
+		return true
+	case UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollectionOverview:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AddAirbnbPropertyPhotosJSONBodyPhotosCollection.
+const (
+	AddAirbnbPropertyPhotosJSONBodyPhotosCollectionAdditional AddAirbnbPropertyPhotosJSONBodyPhotosCollection = "additional"
+	AddAirbnbPropertyPhotosJSONBodyPhotosCollectionOverview   AddAirbnbPropertyPhotosJSONBodyPhotosCollection = "overview"
+)
+
+// Valid indicates whether the value is a known member of the AddAirbnbPropertyPhotosJSONBodyPhotosCollection enum.
+func (e AddAirbnbPropertyPhotosJSONBodyPhotosCollection) Valid() bool {
+	switch e {
+	case AddAirbnbPropertyPhotosJSONBodyPhotosCollectionAdditional:
+		return true
+	case AddAirbnbPropertyPhotosJSONBodyPhotosCollectionOverview:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection.
+const (
+	AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollectionAdditional AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection = "additional"
+	AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollectionOverview   AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection = "overview"
+)
+
+// Valid indicates whether the value is a known member of the AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection enum.
+func (e AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection) Valid() bool {
+	switch e {
+	case AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollectionAdditional:
+		return true
+	case AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollectionOverview:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListAirbnbReservationsParamsStatus.
 const (
 	ListAirbnbReservationsParamsStatusAccepted           ListAirbnbReservationsParamsStatus = "accepted"
@@ -7282,6 +7729,54 @@ func (e RefreshAirbnbResolutionsJSONBodyStatus) Valid() bool {
 	case CLOSED:
 		return true
 	case OPEN:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSetupJSONBodyAction.
+const (
+	AirbnbSetupJSONBodyActionActivate       AirbnbSetupJSONBodyAction = "activate"
+	AirbnbSetupJSONBodyActionAddRoom        AirbnbSetupJSONBodyAction = "add-room"
+	AirbnbSetupJSONBodyActionCreateProperty AirbnbSetupJSONBodyAction = "create-property"
+	AirbnbSetupJSONBodyActionDeleteProperty AirbnbSetupJSONBodyAction = "delete-property"
+	AirbnbSetupJSONBodyActionLinkListing    AirbnbSetupJSONBodyAction = "link-listing"
+	AirbnbSetupJSONBodyActionUnlinkListing  AirbnbSetupJSONBodyAction = "unlink-listing"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSetupJSONBodyAction enum.
+func (e AirbnbSetupJSONBodyAction) Valid() bool {
+	switch e {
+	case AirbnbSetupJSONBodyActionActivate:
+		return true
+	case AirbnbSetupJSONBodyActionAddRoom:
+		return true
+	case AirbnbSetupJSONBodyActionCreateProperty:
+		return true
+	case AirbnbSetupJSONBodyActionDeleteProperty:
+		return true
+	case AirbnbSetupJSONBodyActionLinkListing:
+		return true
+	case AirbnbSetupJSONBodyActionUnlinkListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSetupJSONBodyType.
+const (
+	BNB               AirbnbSetupJSONBodyType = "BNB"
+	SERVICEDAPARTMENT AirbnbSetupJSONBodyType = "SERVICED_APARTMENT"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSetupJSONBodyType enum.
+func (e AirbnbSetupJSONBodyType) Valid() bool {
+	switch e {
+	case BNB:
+		return true
+	case SERVICEDAPARTMENT:
 		return true
 	default:
 		return false
@@ -21305,10 +21800,15 @@ type ListingPricingStrategyInputCompPositionTarget string
 // ListingPricingStrategyInputMode defines model for ListingPricingStrategyInput.Mode.
 type ListingPricingStrategyInputMode string
 
-// ListingPublishAirbnbRequest Pass either `airbnbConnectionId` (update an already-mapped listing) or `hostId` (create a brand-new Airbnb listing under that host).
+// ListingPublishAirbnbRequest Pass either `airbnbConnectionId` (update an already-mapped listing) or `hostId` (create a brand-new Airbnb listing under that host). Add `airbnbPropertyId` to create it as a room inside an Airbnb multi-unit property.
 type ListingPublishAirbnbRequest struct {
 	// AirbnbConnectionId Existing Airbnb connection row id
 	AirbnbConnectionId *string `json:"airbnbConnectionId,omitempty"`
+
+	// AirbnbPropertyId Create the listing as a ROOM inside this Airbnb multi-unit property (a string: property ids are 19 digits). The property's account is used, so `hostId` may be left out. The room takes the property's address, check-in/out, house rules, Instant Book and cancellation: they are not pushed, and `propertyOwnedLeftOut` names any the listing had. A new room can refuse prices for up to 24 hours (`pricingReadyAfter`); Repull sends them again after that. Cannot be combined with `airbnbConnectionId`. Errors: `409 airbnb_property_full`, `422 airbnb_host_mismatch`. See https://repull.dev/docs/channels/airbnb/properties
+	//
+	// Example: 1516536547027629608
+	AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
 
 	// Force Re-push every section, ignoring dirty-fields tracking
 	Force *bool `json:"force,omitempty"`
@@ -21319,8 +21819,16 @@ type ListingPublishAirbnbRequest struct {
 
 // ListingPublishAirbnbResponse defines model for ListingPublishAirbnbResponse.
 type ListingPublishAirbnbResponse struct {
-	Channel   *ListingPublishAirbnbResponseChannel `json:"channel,omitempty"`
-	ListingId *string                              `json:"listingId,omitempty"`
+	// AirbnbPropertyId Only when the request sent `airbnbPropertyId`: the Airbnb multi-unit property the new room was created in.
+	AirbnbPropertyId *string                              `json:"airbnbPropertyId,omitempty"`
+	Channel          *ListingPublishAirbnbResponseChannel `json:"channel,omitempty"`
+	ListingId        *string                              `json:"listingId,omitempty"`
+
+	// PricingReadyAfter Only for a room created in a property: from when Airbnb takes prices for it (24 hours after creation). Prices it refused before then are sent again automatically; `result.warnings` carries `pricing_deferred` when that happened.
+	PricingReadyAfter *time.Time `json:"pricingReadyAfter,omitempty"`
+
+	// PropertyOwnedLeftOut Only for a room created in a property: settings the listing had that belong to the property (e.g. `checkIn`, `cancellation`, `houseManual`) and were not pushed. Set them with `PUT /v1/channels/airbnb/properties/{id}`.
+	PropertyOwnedLeftOut *[]string `json:"propertyOwnedLeftOut,omitempty"`
 
 	// Result A publish is not one call to Airbnb: it is up to eight independent ones (details, description, amenities, rooms, policies, photos, pricing, checkout_tasks), each of which can fail on its own. A PARTIAL publish is normal — what succeeded stays applied; there is no rollback.
 	//
@@ -28242,6 +28750,233 @@ type CreateAirbnbOffer201JSONResponseBodyOfferType string
 // CreateAirbnbOffer201JSONResponseBodyStatus defines parameters for CreateAirbnbOffer.
 type CreateAirbnbOffer201JSONResponseBodyStatus string
 
+// GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy string
+
+// GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0 defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0 = int
+
+// GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1 defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1 string
+
+// GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End struct {
+	union json.RawMessage
+}
+
+// GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0 defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0 = int
+
+// GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1 defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1 string
+
+// GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start struct {
+	union json.RawMessage
+}
+
+// GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0 defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0 = int
+
+// GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1 defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1 string
+
+// GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time struct {
+	union json.RawMessage
+}
+
+// GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory string
+
+// GetAirbnbProperty200JSONResponseBodyStatus defines parameters for GetAirbnbProperty.
+type GetAirbnbProperty200JSONResponseBodyStatus string
+
+// UpdateAirbnbPropertyJSONBody defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBody struct {
+	Cancellation *struct {
+		LongStayPolicy *string `json:"longStayPolicy,omitempty"`
+		NonRefundable  *struct {
+			DiscountPercent *int  `json:"discountPercent,omitempty"`
+			Enabled         *bool `json:"enabled,omitempty"`
+		} `json:"nonRefundable,omitempty"`
+		ShortStayPolicy *UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+	} `json:"cancellation,omitempty"`
+	CheckIn *struct {
+		End   *UpdateAirbnbPropertyJSONBody_CheckIn_End   `json:"end,omitempty"`
+		Start *UpdateAirbnbPropertyJSONBody_CheckIn_Start `json:"start,omitempty"`
+	} `json:"checkIn,omitempty"`
+	CheckOut *struct {
+		Time *int `json:"time,omitempty"`
+	} `json:"checkOut,omitempty"`
+
+	// Descriptions The property's shared texts (one copy, not per language). A room's own name, summary, space, access, interaction and notes override them for that room.
+	Descriptions *struct {
+		Access               *string `json:"access,omitempty"`
+		Directions           *string `json:"directions,omitempty"`
+		HouseManual          *string `json:"houseManual,omitempty"`
+		Interaction          *string `json:"interaction,omitempty"`
+		Name                 *string `json:"name,omitempty"`
+		NeighborhoodOverview *string `json:"neighborhoodOverview,omitempty"`
+		Notes                *string `json:"notes,omitempty"`
+		Space                *string `json:"space,omitempty"`
+		Summary              *string `json:"summary,omitempty"`
+		Transit              *string `json:"transit,omitempty"`
+	} `json:"descriptions,omitempty"`
+	HouseRules *struct {
+		AllowsCommercialPhotography *bool `json:"allowsCommercialPhotography,omitempty"`
+		AllowsEvents                *bool `json:"allowsEvents,omitempty"`
+		AllowsPets                  *bool `json:"allowsPets,omitempty"`
+		LockUp                      *bool `json:"lockUp,omitempty"`
+		PetCapacity                 *int  `json:"petCapacity,omitempty"`
+	} `json:"houseRules,omitempty"`
+	InstantBook *struct {
+		Enabled                 *bool                                                 `json:"enabled,omitempty"`
+		GuestCategory           *UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory `json:"guestCategory,omitempty"`
+		RequiresGoodTrackRecord *bool                                                 `json:"requiresGoodTrackRecord,omitempty"`
+	} `json:"instantBook,omitempty"`
+	Location *struct {
+		Address *struct {
+			Apt         *string `json:"apt,omitempty"`
+			City        *string `json:"city,omitempty"`
+			CountryCode *string `json:"countryCode,omitempty"`
+			PostalCode  *string `json:"postalCode,omitempty"`
+			State       *string `json:"state,omitempty"`
+			Street      *string `json:"street,omitempty"`
+		} `json:"address,omitempty"`
+		Lat               *float32 `json:"lat,omitempty"`
+		Lng               *float32 `json:"lng,omitempty"`
+		ShowExactLocation *bool    `json:"showExactLocation,omitempty"`
+	} `json:"location,omitempty"`
+	Name *string `json:"name,omitempty"`
+
+	// Spaces The whole list of shared spaces as it should be afterwards. Keep a space by sending its `spaceId`.
+	Spaces *[]struct {
+		Name   *string `json:"name,omitempty"`
+		Photos *[]struct {
+			PhotoId *string `json:"photoId,omitempty"`
+			Url     *string `json:"url,omitempty"`
+		} `json:"photos,omitempty"`
+		SpaceId *string `json:"spaceId,omitempty"`
+		Type    string  `json:"type"`
+	} `json:"spaces,omitempty"`
+}
+
+// UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy string
+
+// UpdateAirbnbPropertyJSONBodyCheckInEnd0 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBodyCheckInEnd0 = int
+
+// UpdateAirbnbPropertyJSONBodyCheckInEnd1 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBodyCheckInEnd1 string
+
+// UpdateAirbnbPropertyJSONBody_CheckIn_End defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBody_CheckIn_End struct {
+	union json.RawMessage
+}
+
+// UpdateAirbnbPropertyJSONBodyCheckInStart0 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBodyCheckInStart0 = int
+
+// UpdateAirbnbPropertyJSONBodyCheckInStart1 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBodyCheckInStart1 string
+
+// UpdateAirbnbPropertyJSONBody_CheckIn_Start defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBody_CheckIn_Start struct {
+	union json.RawMessage
+}
+
+// UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory string
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy string
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0 = int
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1 string
+
+// UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End struct {
+	union json.RawMessage
+}
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0 = int
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1 string
+
+// UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start struct {
+	union json.RawMessage
+}
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0 = int
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1 defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1 string
+
+// UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time struct {
+	union json.RawMessage
+}
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory string
+
+// UpdateAirbnbProperty200JSONResponseBodyPropertyStatus defines parameters for UpdateAirbnbProperty.
+type UpdateAirbnbProperty200JSONResponseBodyPropertyStatus string
+
+// DeleteAirbnbPropertyPhotoParams defines parameters for DeleteAirbnbPropertyPhoto.
+type DeleteAirbnbPropertyPhotoParams struct {
+	// PhotoId `photoId` from `GET /photos`.
+	PhotoId *string `form:"photo_id,omitempty" json:"photo_id,omitempty"`
+}
+
+// DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection defines parameters for DeleteAirbnbPropertyPhoto.
+type DeleteAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection string
+
+// ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection defines parameters for ListAirbnbPropertyPhotos.
+type ListAirbnbPropertyPhotos200JSONResponseBodyPhotosCollection string
+
+// UpdateAirbnbPropertyPhotoJSONBody defines parameters for UpdateAirbnbPropertyPhoto.
+type UpdateAirbnbPropertyPhotoJSONBody struct {
+	Caption    *string                                      `json:"caption,omitempty"`
+	Collection *UpdateAirbnbPropertyPhotoJSONBodyCollection `json:"collection,omitempty"`
+
+	// PhotoId `photoId` from `GET /photos`.
+	PhotoId  string `json:"photo_id"`
+	Position *int   `json:"position,omitempty"`
+}
+
+// UpdateAirbnbPropertyPhotoJSONBodyCollection defines parameters for UpdateAirbnbPropertyPhoto.
+type UpdateAirbnbPropertyPhotoJSONBodyCollection string
+
+// UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection defines parameters for UpdateAirbnbPropertyPhoto.
+type UpdateAirbnbPropertyPhoto200JSONResponseBodyPhotosCollection string
+
+// AddAirbnbPropertyPhotosJSONBody defines parameters for AddAirbnbPropertyPhotos.
+type AddAirbnbPropertyPhotosJSONBody struct {
+	Photos []struct {
+		Caption    *string                                          `json:"caption,omitempty"`
+		Collection *AddAirbnbPropertyPhotosJSONBodyPhotosCollection `json:"collection,omitempty"`
+
+		// Url A public https:// image url.
+		Url string `json:"url"`
+	} `json:"photos"`
+}
+
+// AddAirbnbPropertyPhotosJSONBodyPhotosCollection defines parameters for AddAirbnbPropertyPhotos.
+type AddAirbnbPropertyPhotosJSONBodyPhotosCollection string
+
+// AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection defines parameters for AddAirbnbPropertyPhotos.
+type AddAirbnbPropertyPhotos201JSONResponseBodyPhotosCollection string
+
 // ListAirbnbReservationsParams defines parameters for ListAirbnbReservations.
 type ListAirbnbReservationsParams struct {
 	// AccountId Scope the response to ONE connected Airbnb account. The value is the Airbnb host id — the same `accounts[].externalAccountId` that `GET /v1/connect/airbnb` returns and `DELETE /v1/connect/airbnb?accountId=` accepts.
@@ -28379,6 +29114,52 @@ type RespondAirbnbReviewJSONBody struct {
 	// Response Public response text. Capped at 1000 characters.
 	Response string `json:"response"`
 }
+
+// AirbnbSetupJSONBody defines parameters for AirbnbSetup.
+type AirbnbSetupJSONBody struct {
+	Action AirbnbSetupJSONBodyAction `json:"action"`
+
+	// Confirm `delete-property`: must equal `property_id`.
+	Confirm *string `json:"confirm,omitempty"`
+
+	// HostId `create-property`: the Airbnb account that will own the property. Required only when the workspace has several Airbnb accounts connected.
+	HostId *string `json:"host_id,omitempty"`
+
+	// ListingId A Repull listing id. `add-room`: the listing to create as a room. `link-listing` / `unlink-listing`: the Airbnb listing to move in or out. `create-property`: optional, the listing to copy the shared settings from.
+	//
+	// Example: 41821
+	ListingId *int `json:"listing_id,omitempty"`
+
+	// Name `create-property`: the property name guests see.
+	Name *string `json:"name,omitempty"`
+
+	// PropertyId The Airbnb property id (a string — 19 digits). Required for every action except `create-property`.
+	//
+	// Example: 1516536547027629608
+	PropertyId *string `json:"property_id,omitempty"`
+
+	// ReplaceSettings `link-listing`: must be `true` — you accept that the property's check-in/out, house rules, Instant Book, cancellation and address replace the listing's.
+	ReplaceSettings *bool `json:"replace_settings,omitempty"`
+
+	// Type `create-property`: the kind of building. `BNB` for a bed & breakfast, `SERVICED_APARTMENT` for a serviced-apartment building.
+	Type *AirbnbSetupJSONBodyType `json:"type,omitempty"`
+}
+
+// AirbnbSetupParams defines parameters for AirbnbSetup.
+type AirbnbSetupParams struct {
+	// IdempotencyKey Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.
+	//
+	// - Same key while the first request is still in flight → `409 idempotency_key_in_use`.
+	// - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request.
+	// - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// AirbnbSetupJSONBodyAction defines parameters for AirbnbSetup.
+type AirbnbSetupJSONBodyAction string
+
+// AirbnbSetupJSONBodyType defines parameters for AirbnbSetup.
+type AirbnbSetupJSONBodyType string
 
 // ListAirbnbTransactionsParams defines parameters for ListAirbnbTransactions.
 type ListAirbnbTransactionsParams struct {
@@ -34565,6 +35346,15 @@ type UpdateAirbnbMessageJSONRequestBody UpdateAirbnbMessageJSONBody
 // CreateAirbnbOfferJSONRequestBody defines body for CreateAirbnbOffer for application/json ContentType.
 type CreateAirbnbOfferJSONRequestBody CreateAirbnbOfferJSONBody
 
+// UpdateAirbnbPropertyJSONRequestBody defines body for UpdateAirbnbProperty for application/json ContentType.
+type UpdateAirbnbPropertyJSONRequestBody UpdateAirbnbPropertyJSONBody
+
+// UpdateAirbnbPropertyPhotoJSONRequestBody defines body for UpdateAirbnbPropertyPhoto for application/json ContentType.
+type UpdateAirbnbPropertyPhotoJSONRequestBody UpdateAirbnbPropertyPhotoJSONBody
+
+// AddAirbnbPropertyPhotosJSONRequestBody defines body for AddAirbnbPropertyPhotos for application/json ContentType.
+type AddAirbnbPropertyPhotosJSONRequestBody AddAirbnbPropertyPhotosJSONBody
+
 // AirbnbReservationActionJSONRequestBody defines body for AirbnbReservationAction for application/json ContentType.
 type AirbnbReservationActionJSONRequestBody AirbnbReservationActionJSONBody
 
@@ -34578,6 +35368,9 @@ type EditAirbnbReviewJSONRequestBody = AirbnbHostReviewSubmit
 //
 // Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type RespondAirbnbReviewJSONRequestBody RespondAirbnbReviewJSONBody
+
+// AirbnbSetupJSONRequestBody defines body for AirbnbSetup for application/json ContentType.
+type AirbnbSetupJSONRequestBody AirbnbSetupJSONBody
 
 // SyncAirbnbTransactionsJSONRequestBody defines body for SyncAirbnbTransactions for application/json ContentType.
 type SyncAirbnbTransactionsJSONRequestBody SyncAirbnbTransactionsJSONBody
@@ -42725,6 +43518,502 @@ func (t SendAirbnbMessage201JSONResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (t *SendAirbnbMessage201JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0 returns the union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End as a GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End) AsGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0() (GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0, error) {
+	var body GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0 overwrites any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End as the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End) FromGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0(v GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0 performs a merge with any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End, using the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End) MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0(v GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1 returns the union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End as a GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End) AsGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1() (GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1, error) {
+	var body GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1 overwrites any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End as the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End) FromGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1(v GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1 performs a merge with any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End, using the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End) MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1(v GetAirbnbProperty200JSONResponseBodyAttributesCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0 returns the union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start as a GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start) AsGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0() (GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0, error) {
+	var body GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0 overwrites any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start as the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start) FromGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0(v GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0 performs a merge with any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start, using the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start) MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0(v GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1 returns the union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start as a GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start) AsGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1() (GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1, error) {
+	var body GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1 overwrites any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start as the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start) FromGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1(v GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1 performs a merge with any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start, using the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start) MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1(v GetAirbnbProperty200JSONResponseBodyAttributesCheckInStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0 returns the union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time as a GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time) AsGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0() (GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0, error) {
+	var body GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0 overwrites any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time as the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time) FromGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0(v GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0 performs a merge with any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time, using the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time) MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0(v GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1 returns the union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time as a GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time) AsGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1() (GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1, error) {
+	var body GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1 overwrites any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time as the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time) FromGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1(v GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1 performs a merge with any union data inside the GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time, using the provided GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time) MergeGetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1(v GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetAirbnbProperty200JSONResponseBody_Attributes_CheckOut_Time) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateAirbnbPropertyJSONBodyCheckInEnd0 returns the union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_End as a UpdateAirbnbPropertyJSONBodyCheckInEnd0
+func (t UpdateAirbnbPropertyJSONBody_CheckIn_End) AsUpdateAirbnbPropertyJSONBodyCheckInEnd0() (UpdateAirbnbPropertyJSONBodyCheckInEnd0, error) {
+	var body UpdateAirbnbPropertyJSONBodyCheckInEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbPropertyJSONBodyCheckInEnd0 overwrites any union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_End as the provided UpdateAirbnbPropertyJSONBodyCheckInEnd0
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_End) FromUpdateAirbnbPropertyJSONBodyCheckInEnd0(v UpdateAirbnbPropertyJSONBodyCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbPropertyJSONBodyCheckInEnd0 performs a merge with any union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_End, using the provided UpdateAirbnbPropertyJSONBodyCheckInEnd0
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_End) MergeUpdateAirbnbPropertyJSONBodyCheckInEnd0(v UpdateAirbnbPropertyJSONBodyCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAirbnbPropertyJSONBodyCheckInEnd1 returns the union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_End as a UpdateAirbnbPropertyJSONBodyCheckInEnd1
+func (t UpdateAirbnbPropertyJSONBody_CheckIn_End) AsUpdateAirbnbPropertyJSONBodyCheckInEnd1() (UpdateAirbnbPropertyJSONBodyCheckInEnd1, error) {
+	var body UpdateAirbnbPropertyJSONBodyCheckInEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbPropertyJSONBodyCheckInEnd1 overwrites any union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_End as the provided UpdateAirbnbPropertyJSONBodyCheckInEnd1
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_End) FromUpdateAirbnbPropertyJSONBodyCheckInEnd1(v UpdateAirbnbPropertyJSONBodyCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbPropertyJSONBodyCheckInEnd1 performs a merge with any union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_End, using the provided UpdateAirbnbPropertyJSONBodyCheckInEnd1
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_End) MergeUpdateAirbnbPropertyJSONBodyCheckInEnd1(v UpdateAirbnbPropertyJSONBodyCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAirbnbPropertyJSONBody_CheckIn_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateAirbnbPropertyJSONBodyCheckInStart0 returns the union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_Start as a UpdateAirbnbPropertyJSONBodyCheckInStart0
+func (t UpdateAirbnbPropertyJSONBody_CheckIn_Start) AsUpdateAirbnbPropertyJSONBodyCheckInStart0() (UpdateAirbnbPropertyJSONBodyCheckInStart0, error) {
+	var body UpdateAirbnbPropertyJSONBodyCheckInStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbPropertyJSONBodyCheckInStart0 overwrites any union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_Start as the provided UpdateAirbnbPropertyJSONBodyCheckInStart0
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_Start) FromUpdateAirbnbPropertyJSONBodyCheckInStart0(v UpdateAirbnbPropertyJSONBodyCheckInStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbPropertyJSONBodyCheckInStart0 performs a merge with any union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_Start, using the provided UpdateAirbnbPropertyJSONBodyCheckInStart0
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_Start) MergeUpdateAirbnbPropertyJSONBodyCheckInStart0(v UpdateAirbnbPropertyJSONBodyCheckInStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAirbnbPropertyJSONBodyCheckInStart1 returns the union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_Start as a UpdateAirbnbPropertyJSONBodyCheckInStart1
+func (t UpdateAirbnbPropertyJSONBody_CheckIn_Start) AsUpdateAirbnbPropertyJSONBodyCheckInStart1() (UpdateAirbnbPropertyJSONBodyCheckInStart1, error) {
+	var body UpdateAirbnbPropertyJSONBodyCheckInStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbPropertyJSONBodyCheckInStart1 overwrites any union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_Start as the provided UpdateAirbnbPropertyJSONBodyCheckInStart1
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_Start) FromUpdateAirbnbPropertyJSONBodyCheckInStart1(v UpdateAirbnbPropertyJSONBodyCheckInStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbPropertyJSONBodyCheckInStart1 performs a merge with any union data inside the UpdateAirbnbPropertyJSONBody_CheckIn_Start, using the provided UpdateAirbnbPropertyJSONBodyCheckInStart1
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_Start) MergeUpdateAirbnbPropertyJSONBodyCheckInStart1(v UpdateAirbnbPropertyJSONBodyCheckInStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAirbnbPropertyJSONBody_CheckIn_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAirbnbPropertyJSONBody_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0 returns the union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End as a UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End) AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0() (UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0, error) {
+	var body UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0 overwrites any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End as the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End) FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0 performs a merge with any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End, using the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End) MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1 returns the union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End as a UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End) AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1() (UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1, error) {
+	var body UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1 overwrites any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End as the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End) FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1 performs a merge with any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End, using the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End) MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0 returns the union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start as a UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start) AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0() (UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0, error) {
+	var body UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0 overwrites any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start as the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start) FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0 performs a merge with any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start, using the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start) MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1 returns the union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start as a UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start) AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1() (UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1, error) {
+	var body UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1 overwrites any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start as the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start) FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1 performs a merge with any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start, using the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start) MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckInStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0 returns the union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time as a UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time) AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0() (UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0, error) {
+	var body UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0 overwrites any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time as the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time) FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0 performs a merge with any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time, using the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time) MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1 returns the union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time as a UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time) AsUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1() (UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1, error) {
+	var body UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1 overwrites any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time as the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time) FromUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1 performs a merge with any union data inside the UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time, using the provided UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time) MergeUpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1(v UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAirbnbProperty200JSONResponseBody_Property_Attributes_CheckOut_Time) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
