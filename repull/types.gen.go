@@ -25335,7 +25335,7 @@ type RatePlanCreateRequestType string
 type RatePlanListResponse struct {
 	Data *[]RatePlan `json:"data,omitempty"`
 
-	// SyncError A channel that could not be read (the others are listed).
+	// SyncError A channel that could not be read (the others are listed); null when every channel answered.
 	SyncError *string `json:"syncError,omitempty"`
 }
 
