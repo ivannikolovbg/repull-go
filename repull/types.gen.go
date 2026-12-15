@@ -4290,16 +4290,19 @@ func (e PromotionStatus) Valid() bool {
 
 // Defines values for PromotionBulkRequestAction.
 const (
-	Add    PromotionBulkRequestAction = "add"
-	Remove PromotionBulkRequestAction = "remove"
+	PromotionBulkRequestActionAdd    PromotionBulkRequestAction = "add"
+	PromotionBulkRequestActionRemove PromotionBulkRequestAction = "remove"
+	PromotionBulkRequestActionUpdate PromotionBulkRequestAction = "update"
 )
 
 // Valid indicates whether the value is a known member of the PromotionBulkRequestAction enum.
 func (e PromotionBulkRequestAction) Valid() bool {
 	switch e {
-	case Add:
+	case PromotionBulkRequestActionAdd:
 		return true
-	case Remove:
+	case PromotionBulkRequestActionRemove:
+		return true
+	case PromotionBulkRequestActionUpdate:
 		return true
 	default:
 		return false
@@ -5203,6 +5206,30 @@ func (e ReservationPaymentCollectionCollectedBy) Valid() bool {
 	case ReservationPaymentCollectionCollectedByChannel:
 		return true
 	case ReservationPaymentCollectionCollectedByProperty:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReservationPromotionLinePromotionType.
+const (
+	ReservationPromotionLinePromotionTypeCustom         ReservationPromotionLinePromotionType = "custom"
+	ReservationPromotionLinePromotionTypeMobile         ReservationPromotionLinePromotionType = "mobile"
+	ReservationPromotionLinePromotionTypeNewListing     ReservationPromotionLinePromotionType = "new_listing"
+	ReservationPromotionLinePromotionTypeTopRatedGuests ReservationPromotionLinePromotionType = "top_rated_guests"
+)
+
+// Valid indicates whether the value is a known member of the ReservationPromotionLinePromotionType enum.
+func (e ReservationPromotionLinePromotionType) Valid() bool {
+	switch e {
+	case ReservationPromotionLinePromotionTypeCustom:
+		return true
+	case ReservationPromotionLinePromotionTypeMobile:
+		return true
+	case ReservationPromotionLinePromotionTypeNewListing:
+		return true
+	case ReservationPromotionLinePromotionTypeTopRatedGuests:
 		return true
 	default:
 		return false
@@ -13873,6 +13900,27 @@ func (e SetListingMarkupJSONBodyChannel) Valid() bool {
 	case SetListingMarkupJSONBodyChannelExpedia:
 		return true
 	case SetListingMarkupJSONBodyChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListListingPromotionsParamsStatus.
+const (
+	ListListingPromotionsParamsStatusAll      ListListingPromotionsParamsStatus = "all"
+	ListListingPromotionsParamsStatusDisabled ListListingPromotionsParamsStatus = "disabled"
+	ListListingPromotionsParamsStatusEnabled  ListListingPromotionsParamsStatus = "enabled"
+)
+
+// Valid indicates whether the value is a known member of the ListListingPromotionsParamsStatus enum.
+func (e ListListingPromotionsParamsStatus) Valid() bool {
+	switch e {
+	case ListListingPromotionsParamsStatusAll:
+		return true
+	case ListListingPromotionsParamsStatusDisabled:
+		return true
+	case ListListingPromotionsParamsStatusEnabled:
 		return true
 	default:
 		return false
@@ -23820,6 +23868,16 @@ type Promotion struct {
 		RatePlans *[]string `json:"ratePlans,omitempty"`
 		Rooms     *[]string `json:"rooms,omitempty"`
 	} `json:"appliesTo,omitempty"`
+
+	// BlackoutDates Airbnb top-rated guests and mobile-only discounts only: the dates the discount skips, sorted. Change them with `PATCH` and `blackoutDates: { add, remove }`.
+	BlackoutDates *[]openapi_types.Date `json:"blackoutDates,omitempty"`
+
+	// BlackoutQuota With `blackoutDates`: Airbnb’s quota of 30 dates per calendar year, for this year and the next two.
+	BlackoutQuota *[]struct {
+		Available *int `json:"available,omitempty"`
+		Used      *int `json:"used,omitempty"`
+		Year      *int `json:"year,omitempty"`
+	} `json:"blackoutQuota,omitempty"`
 	Channel *PromotionChannel `json:"channel,omitempty"`
 
 	// ChannelPropertyId Airbnb listing id, or the Booking.com property (hotel id) the promotion belongs to.
@@ -23866,7 +23924,7 @@ type Promotion struct {
 			Currency *string  `json:"currency,omitempty"`
 		} `json:"lastAppliedAmount,omitempty"`
 
-		// LastAppliedAt Airbnb Custom promotion: when it was last applied to a booking.
+		// LastAppliedAt Airbnb: when the latest booking (last 180 days) that names this promotion was made.
 		LastAppliedAt *time.Time `json:"lastAppliedAt,omitempty"`
 		Revenue       *struct {
 			Amount   *float32 `json:"amount,omitempty"`
@@ -23891,14 +23949,24 @@ type PromotionManagedKey string
 // PromotionStatus `eligible`: the listing qualifies but is not enrolled (Airbnb new listing promotion). `inactive`: switched off; Booking.com keeps deactivated promotions.
 type PromotionStatus string
 
-// PromotionBulkRequest defines model for PromotionBulkRequest.
-type PromotionBulkRequest struct {
-	Action     PromotionBulkRequestAction `json:"action"`
-	ListingIds []int                      `json:"listingIds"`
-	Promotion  PromotionInput             `json:"promotion"`
+// PromotionBlackoutDatesChange Airbnb top-rated guests and mobile-only discounts: blackout dates to add and remove, YYYY-MM-DD. Send alone. 30 per calendar year; from today, up to 2 years ahead.
+type PromotionBlackoutDatesChange struct {
+	Add    *[]openapi_types.Date `json:"add,omitempty"`
+	Remove *[]openapi_types.Date `json:"remove,omitempty"`
 }
 
-// PromotionBulkRequestAction defines model for PromotionBulkRequest.Action.
+// PromotionBulkRequest defines model for PromotionBulkRequest.
+type PromotionBulkRequest struct {
+	// Action `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only).
+	Action PromotionBulkRequestAction `json:"action"`
+
+	// BlackoutDates Airbnb top-rated guests and mobile-only discounts: blackout dates to add and remove, YYYY-MM-DD. Send alone. 30 per calendar year; from today, up to 2 years ahead.
+	BlackoutDates *PromotionBlackoutDatesChange `json:"blackoutDates,omitempty"`
+	ListingIds    []int                         `json:"listingIds"`
+	Promotion     PromotionInput                `json:"promotion"`
+}
+
+// PromotionBulkRequestAction `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only).
 type PromotionBulkRequestAction string
 
 // PromotionBulkResponse defines model for PromotionBulkResponse.
@@ -24066,8 +24134,10 @@ type PromotionRules struct {
 	// Audience `public`, `subscribers` (members only, at least 10%), `app`, `all` (app and mobile web), or a country id from the catalog (e.g. `united_kingdom_pos`).
 	Audience *string `json:"audience,omitempty"`
 
-	// BlackoutDates Airbnb — not yet available.
-	BlackoutDates      *[]openapi_types.Date `json:"blackoutDates,omitempty"`
+	// BlackoutDates Airbnb top-rated guests and mobile-only discounts, as read (prefer the promotion’s top-level `blackoutDates`). Not taken on create — set them with `PATCH` and `blackoutDates: { add, remove }`.
+	BlackoutDates *[]openapi_types.Date `json:"blackoutDates,omitempty"`
+
+	// BlackoutDatesQuota Airbnb’s own quota answer. Prefer the promotion’s `blackoutQuota`, per year.
 	BlackoutDatesQuota *struct {
 		Available *int `json:"available,omitempty"`
 		Used      *int `json:"used,omitempty"`
@@ -24108,6 +24178,9 @@ type PromotionType string
 
 // PromotionUpdateRequest defines model for PromotionUpdateRequest.
 type PromotionUpdateRequest struct {
+	// BlackoutDates Airbnb top-rated guests and mobile-only discounts: blackout dates to add and remove, YYYY-MM-DD. Send alone. 30 per calendar year; from today, up to 2 years ahead.
+	BlackoutDates *PromotionBlackoutDatesChange `json:"blackoutDates,omitempty"`
+
 	// ConfirmShared Required when the promotion also covers other listings’ rooms — the change applies to them too.
 	ConfirmShared   *bool   `json:"confirmShared,omitempty"`
 	DiscountPercent *int    `json:"discountPercent,omitempty"`
@@ -25311,6 +25384,9 @@ type ReservationHostFinancials struct {
 	// HostFees Fees the channel charged the HOST — host service fee / commission (with `vat` split out where the channel provides it), platform fee, payment processing fee.
 	HostFees *[]ReservationMoneyLine `json:"hostFees,omitempty"`
 
+	// Promotions Each channel promotion applied to the stay, by its id (Airbnb bookings made since December 2026). Informational: the same money is already in `discounts`.
+	Promotions *[]ReservationPromotionLine `json:"promotions,omitempty"`
+
 	// Revenue Expected host payout for the stay, in `currency`.
 	//
 	// Example: 566.72
@@ -25813,6 +25889,9 @@ type ReservationMoneyLine struct {
 	// Example: Cleaning Fee
 	Name *string `json:"name,omitempty"`
 
+	// PromotionId Discount lines only: the channel’s id of the promotion behind it, when the channel names it (Airbnb) — the promotion’s `externalId` in `GET /v1/listings/{id}/promotions`.
+	PromotionId *string `json:"promotionId,omitempty"`
+
 	// PromotionType Discount lines only: the listing promotion that produced the discount, named as in `GET /v1/listings/{id}/promotions` (Airbnb reports each applied promotion as its own line). `custom` is an Airbnb Custom promotion.
 	PromotionType *ReservationMoneyLinePromotionType `json:"promotionType,omitempty"`
 
@@ -25947,6 +26026,30 @@ type ReservationPromotion struct {
 	// Example: Early Bird 20%
 	Name *string `json:"name"`
 }
+
+// ReservationPromotionLine One channel promotion applied to the stay (Airbnb). `promotionId` is the promotion’s `externalId` in `GET /v1/listings/{id}/promotions`, so a booking can be traced to the exact promotion.
+type ReservationPromotionLine struct {
+	// Amount Discount it gave, a positive amount in the reservation `currency`.
+	//
+	// Example: 45.6
+	Amount float32 `json:"amount"`
+
+	// PromotionId The channel’s promotion id. Omitted when the channel did not send one.
+	//
+	// Example: 1725584553616326207
+	PromotionId *string `json:"promotionId,omitempty"`
+
+	// PromotionType The promotion type as `GET /v1/listings/{id}/promotions` names it.
+	PromotionType *ReservationPromotionLinePromotionType `json:"promotionType,omitempty"`
+
+	// Type The channel’s promotion type, verbatim.
+	//
+	// Example: HIGH_RATED_GUEST_DISCOUNT
+	Type *string `json:"type,omitempty"`
+}
+
+// ReservationPromotionLinePromotionType The promotion type as `GET /v1/listings/{id}/promotions` names it.
+type ReservationPromotionLinePromotionType string
 
 // ReservationQuoteRequest defines model for ReservationQuoteRequest.
 type ReservationQuoteRequest struct {
@@ -34792,7 +34895,13 @@ type GetListingPricingHistoryParams struct {
 type ListListingPromotionsParams struct {
 	// Refresh Re-read Airbnb and Booking.com before answering.
 	Refresh *bool `form:"refresh,omitempty" json:"refresh,omitempty"`
+
+	// Status `enabled` (default): every promotion except Airbnb promotions you disabled (Booking.com deactivated ones are listed as before, with `status: inactive`). `disabled`: only the switched-off ones — Airbnb promotions a `DELETE` disabled (read from Airbnb, including ones disabled before Repull saw them), and deactivated Booking.com promotions. `all`: both.
+	Status *ListListingPromotionsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 }
+
+// ListListingPromotionsParamsStatus defines parameters for ListListingPromotions.
+type ListListingPromotionsParamsStatus string
 
 // PublishListingToAirbnbParams defines parameters for PublishListingToAirbnb.
 type PublishListingToAirbnbParams struct {
