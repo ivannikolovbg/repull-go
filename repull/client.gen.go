@@ -722,6 +722,84 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/content-reviews (the `GetAirbnbContentReviews` operationId).
 	GetAirbnbContentReviews(ctx context.Context, id string, params *GetAirbnbContentReviewsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetAirbnbListingContract Get Airbnb listing contract
+	//
+	// The rental agreement guests read and download on Airbnb before they book: the reasons, one file per language with Airbnb's status, the reasons this listing can use, and the uploads Airbnb is still checking. Read live from Airbnb. Works on any connection.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+	//
+	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// Corresponds with GET /v1/channels/airbnb/listings/{id}/contracts (the `GetAirbnbListingContract` operationId).
+	GetAirbnbListingContract(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetAirbnbListingContractReasonsWithBody Set Airbnb listing contract reasons
+	//
+	// Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts (the `SetAirbnbListingContractReasons` operationId).
+	SetAirbnbListingContractReasonsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetAirbnbListingContractReasons Set Airbnb listing contract reasons
+	//
+	// Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts (the `SetAirbnbListingContractReasons` operationId).
+	SetAirbnbListingContractReasons(ctx context.Context, id string, body SetAirbnbListingContractReasonsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAirbnbListingContract Delete Airbnb listing contract file
+	//
+	// Remove one language's file. Deleting the last file deletes the whole contract (`contractDeleted: true`), reasons included. Sends `listing.contract.status_changed` with `status: "deleted"`. Needs Full access.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts#delete-a-language.
+	//
+	// Corresponds with DELETE /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `DeleteAirbnbListingContract` operationId).
+	DeleteAirbnbListingContract(ctx context.Context, id string, locale string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UploadAirbnbListingContractWithBody Upload Airbnb listing contract file
+	//
+	// Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: "in_review"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.
+	//
+	// - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.
+	// - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).
+	// - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).
+	// - The file must be a blank template: no guest names or other personal information.
+	//
+	// Needs Full access. Send an `Idempotency-Key` to retry safely.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `UploadAirbnbListingContract` operationId).
+	UploadAirbnbListingContractWithBody(ctx context.Context, id string, locale string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UploadAirbnbListingContract Upload Airbnb listing contract file
+	//
+	// Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: "in_review"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.
+	//
+	// - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.
+	// - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).
+	// - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).
+	// - The file must be a blank template: no guest names or other personal information.
+	//
+	// Needs Full access. Send an `Idempotency-Key` to retry safely.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `UploadAirbnbListingContract` operationId).
+	UploadAirbnbListingContract(ctx context.Context, id string, locale string, body UploadAirbnbListingContractJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListAirbnbListingDescriptions List Airbnb descriptions
 	//
 	// List an Airbnb listing's per-locale content (name, summary, house rules, etc). **Pure DB read** from `listings_airbnb_descriptions`. Filter to one locale with `?locale=en` (the legacy `?country=` param is accepted as a soft alias). Returns `404` when the listing has no Airbnb connection in this workspace.
@@ -10057,6 +10135,144 @@ func (c *Client) GetAirbnbCheckoutGuide(ctx context.Context, id string, reqEdito
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/content-reviews (the `GetAirbnbContentReviews` operationId).
 func (c *Client) GetAirbnbContentReviews(ctx context.Context, id string, params *GetAirbnbContentReviewsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAirbnbContentReviewsRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAirbnbListingContract Get Airbnb listing contract
+//
+// The rental agreement guests read and download on Airbnb before they book: the reasons, one file per language with Airbnb's status, the reasons this listing can use, and the uploads Airbnb is still checking. Read live from Airbnb. Works on any connection.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+//
+// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// Corresponds with GET /v1/channels/airbnb/listings/{id}/contracts (the `GetAirbnbListingContract` operationId).
+func (c *Client) GetAirbnbListingContract(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAirbnbListingContractRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetAirbnbListingContractReasonsWithBody Set Airbnb listing contract reasons
+//
+// Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts (the `SetAirbnbListingContractReasons` operationId).
+func (c *Client) SetAirbnbListingContractReasonsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAirbnbListingContractReasonsRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetAirbnbListingContractReasons Set Airbnb listing contract reasons
+//
+// Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts (the `SetAirbnbListingContractReasons` operationId).
+func (c *Client) SetAirbnbListingContractReasons(ctx context.Context, id string, body SetAirbnbListingContractReasonsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAirbnbListingContractReasonsRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAirbnbListingContract Delete Airbnb listing contract file
+//
+// Remove one language's file. Deleting the last file deletes the whole contract (`contractDeleted: true`), reasons included. Sends `listing.contract.status_changed` with `status: "deleted"`. Needs Full access.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts#delete-a-language.
+//
+// Corresponds with DELETE /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `DeleteAirbnbListingContract` operationId).
+func (c *Client) DeleteAirbnbListingContract(ctx context.Context, id string, locale string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAirbnbListingContractRequest(c.Server, id, locale)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UploadAirbnbListingContractWithBody Upload Airbnb listing contract file
+//
+// Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: "in_review"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.
+//
+// - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.
+// - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).
+// - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).
+// - The file must be a blank template: no guest names or other personal information.
+//
+// Needs Full access. Send an `Idempotency-Key` to retry safely.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `UploadAirbnbListingContract` operationId).
+func (c *Client) UploadAirbnbListingContractWithBody(ctx context.Context, id string, locale string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadAirbnbListingContractRequestWithBody(c.Server, id, locale, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UploadAirbnbListingContract Upload Airbnb listing contract file
+//
+// Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: "in_review"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.
+//
+// - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.
+// - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).
+// - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).
+// - The file must be a blank template: no guest names or other personal information.
+//
+// Needs Full access. Send an `Idempotency-Key` to retry safely.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `UploadAirbnbListingContract` operationId).
+func (c *Client) UploadAirbnbListingContract(ctx context.Context, id string, locale string, body UploadAirbnbListingContractJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadAirbnbListingContractRequest(c.Server, id, locale, body)
 	if err != nil {
 		return nil, err
 	}
@@ -26017,6 +26233,182 @@ func NewGetAirbnbContentReviewsRequest(server string, id string, params *GetAirb
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewGetAirbnbListingContractRequest constructs an http.Request for the GetAirbnbListingContract method
+func NewGetAirbnbListingContractRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/contracts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetAirbnbListingContractReasonsRequest calls the generic SetAirbnbListingContractReasons builder with application/json body
+func NewSetAirbnbListingContractReasonsRequest(server string, id string, body SetAirbnbListingContractReasonsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetAirbnbListingContractReasonsRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewSetAirbnbListingContractReasonsRequestWithBody constructs an http.Request for the SetAirbnbListingContractReasons method, with any body, and a specified content type
+func NewSetAirbnbListingContractReasonsRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/contracts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAirbnbListingContractRequest constructs an http.Request for the DeleteAirbnbListingContract method
+func NewDeleteAirbnbListingContractRequest(server string, id string, locale string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "locale", locale, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/contracts/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUploadAirbnbListingContractRequest calls the generic UploadAirbnbListingContract builder with application/json body
+func NewUploadAirbnbListingContractRequest(server string, id string, locale string, body UploadAirbnbListingContractJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUploadAirbnbListingContractRequestWithBody(server, id, locale, "application/json", bodyReader)
+}
+
+// NewUploadAirbnbListingContractRequestWithBody constructs an http.Request for the UploadAirbnbListingContract method, with any body, and a specified content type
+func NewUploadAirbnbListingContractRequestWithBody(server string, id string, locale string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "locale", locale, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/contracts/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -52667,6 +53059,88 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/content-reviews (the `GetAirbnbContentReviews` operationId).
 	GetAirbnbContentReviewsWithResponse(ctx context.Context, id string, params *GetAirbnbContentReviewsParams, reqEditors ...RequestEditorFn) (*GetAirbnbContentReviewsClientResponse, error)
 
+	// GetAirbnbListingContractWithResponse Get Airbnb listing contract
+	//
+	// The rental agreement guests read and download on Airbnb before they book: the reasons, one file per language with Airbnb's status, the reasons this listing can use, and the uploads Airbnb is still checking. Read live from Airbnb. Works on any connection.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+	//
+	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/channels/airbnb/listings/{id}/contracts (the `GetAirbnbListingContract` operationId).
+	GetAirbnbListingContractWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbListingContractClientResponse, error)
+
+	// SetAirbnbListingContractReasonsWithBodyWithResponse Set Airbnb listing contract reasons
+	//
+	// Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts (the `SetAirbnbListingContractReasons` operationId).
+	SetAirbnbListingContractReasonsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetAirbnbListingContractReasonsClientResponse, error)
+
+	// SetAirbnbListingContractReasonsWithResponse Set Airbnb listing contract reasons
+	//
+	// Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts (the `SetAirbnbListingContractReasons` operationId).
+	SetAirbnbListingContractReasonsWithResponse(ctx context.Context, id string, body SetAirbnbListingContractReasonsJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAirbnbListingContractReasonsClientResponse, error)
+
+	// DeleteAirbnbListingContractWithResponse Delete Airbnb listing contract file
+	//
+	// Remove one language's file. Deleting the last file deletes the whole contract (`contractDeleted: true`), reasons included. Sends `listing.contract.status_changed` with `status: "deleted"`. Needs Full access.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts#delete-a-language.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `DeleteAirbnbListingContract` operationId).
+	DeleteAirbnbListingContractWithResponse(ctx context.Context, id string, locale string, reqEditors ...RequestEditorFn) (*DeleteAirbnbListingContractClientResponse, error)
+
+	// UploadAirbnbListingContractWithBodyWithResponse Upload Airbnb listing contract file
+	//
+	// Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: "in_review"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.
+	//
+	// - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.
+	// - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).
+	// - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).
+	// - The file must be a blank template: no guest names or other personal information.
+	//
+	// Needs Full access. Send an `Idempotency-Key` to retry safely.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `UploadAirbnbListingContract` operationId).
+	UploadAirbnbListingContractWithBodyWithResponse(ctx context.Context, id string, locale string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadAirbnbListingContractClientResponse, error)
+
+	// UploadAirbnbListingContractWithResponse Upload Airbnb listing contract file
+	//
+	// Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: "in_review"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.
+	//
+	// - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.
+	// - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).
+	// - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).
+	// - The file must be a blank template: no guest names or other personal information.
+	//
+	// Needs Full access. Send an `Idempotency-Key` to retry safely.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `UploadAirbnbListingContract` operationId).
+	UploadAirbnbListingContractWithResponse(ctx context.Context, id string, locale string, body UploadAirbnbListingContractJSONRequestBody, reqEditors ...RequestEditorFn) (*UploadAirbnbListingContractClientResponse, error)
+
 	// ListAirbnbListingDescriptionsWithResponse List Airbnb descriptions
 	//
 	// List an Airbnb listing's per-locale content (name, summary, house rules, etc). **Pure DB read** from `listings_airbnb_descriptions`. Filter to one locale with `?locale=en` (the legacy `?country=` param is accepted as a soft alias). Returns `404` when the listing has no Airbnb connection in this workspace.
@@ -64263,6 +64737,640 @@ func (r GetAirbnbContentReviewsClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetAirbnbContentReviewsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAirbnbListingContractClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data struct {
+			// AirbnbListingId Example: 1287102331028457223
+			AirbnbListingId string `json:"airbnbListingId"`
+
+			// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
+			//
+			// Example: ["required_by_law_or_hoa","optional_amenities","monthly_stays"]
+			AvailableReasonTypes []string `json:"availableReasonTypes"`
+			Files                []struct {
+				// Locale Example: en
+				Locale string `json:"locale"`
+
+				// OriginalFileName Example: rental-agreement.pdf
+				OriginalFileName *string `json:"originalFileName"`
+
+				// ServingUri Where guests download the file.
+				ServingUri *string `json:"servingUri"`
+
+				// Status Airbnb's status of the file, lower-cased: `active` once it passed Airbnb's check, otherwise still in review (`pending`). A file that failed the check is not listed. Handle unknown values.
+				//
+				// Example: active
+				Status string `json:"status"`
+			} `json:"files"`
+
+			// HasContract The listing has a contract on Airbnb (reasons or at least one file).
+			HasContract bool `json:"hasContract"`
+
+			// ListingId Example: 6250
+			ListingId string `json:"listingId"`
+
+			// PendingUploads Files uploaded through Repull that Airbnb is still checking.
+			PendingUploads []struct {
+				// Locale Example: fr
+				Locale             string                                                             `json:"locale"`
+				NextCheckAt        *time.Time                                                         `json:"nextCheckAt"`
+				OriginalFileName   string                                                             `json:"originalFileName"`
+				ReplacesActiveFile bool                                                               `json:"replacesActiveFile"`
+				StartedAt          time.Time                                                          `json:"startedAt"`
+				State              GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState `json:"state"`
+
+				// UploadId Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+				UploadId string `json:"uploadId"`
+			} `json:"pendingUploads"`
+			Reasons []struct {
+				Details *string `json:"details"`
+
+				// Type Example: required_by_law_or_hoa
+				Type string `json:"type"`
+			} `json:"reasons"`
+		} `json:"data"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAirbnbListingContractClientResponse) GetJSON200() *struct {
+	Data struct {
+		// AirbnbListingId Example: 1287102331028457223
+		AirbnbListingId string `json:"airbnbListingId"`
+
+		// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
+		//
+		// Example: ["required_by_law_or_hoa","optional_amenities","monthly_stays"]
+		AvailableReasonTypes []string `json:"availableReasonTypes"`
+		Files                []struct {
+			// Locale Example: en
+			Locale string `json:"locale"`
+
+			// OriginalFileName Example: rental-agreement.pdf
+			OriginalFileName *string `json:"originalFileName"`
+
+			// ServingUri Where guests download the file.
+			ServingUri *string `json:"servingUri"`
+
+			// Status Airbnb's status of the file, lower-cased: `active` once it passed Airbnb's check, otherwise still in review (`pending`). A file that failed the check is not listed. Handle unknown values.
+			//
+			// Example: active
+			Status string `json:"status"`
+		} `json:"files"`
+
+		// HasContract The listing has a contract on Airbnb (reasons or at least one file).
+		HasContract bool `json:"hasContract"`
+
+		// ListingId Example: 6250
+		ListingId string `json:"listingId"`
+
+		// PendingUploads Files uploaded through Repull that Airbnb is still checking.
+		PendingUploads []struct {
+			// Locale Example: fr
+			Locale             string                                                             `json:"locale"`
+			NextCheckAt        *time.Time                                                         `json:"nextCheckAt"`
+			OriginalFileName   string                                                             `json:"originalFileName"`
+			ReplacesActiveFile bool                                                               `json:"replacesActiveFile"`
+			StartedAt          time.Time                                                          `json:"startedAt"`
+			State              GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState `json:"state"`
+
+			// UploadId Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+			UploadId string `json:"uploadId"`
+		} `json:"pendingUploads"`
+		Reasons []struct {
+			Details *string `json:"details"`
+
+			// Type Example: required_by_law_or_hoa
+			Type string `json:"type"`
+		} `json:"reasons"`
+	} `json:"data"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAirbnbListingContractClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAirbnbListingContractClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAirbnbListingContractClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetAirbnbListingContractClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetAirbnbListingContractClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetAirbnbListingContractClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAirbnbListingContractClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAirbnbListingContractClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAirbnbListingContractClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAirbnbListingContractClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetAirbnbListingContractReasonsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data struct {
+			// AirbnbListingId Example: 1287102331028457223
+			AirbnbListingId string `json:"airbnbListingId"`
+
+			// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
+			//
+			// Example: ["required_by_law_or_hoa","optional_amenities","monthly_stays"]
+			AvailableReasonTypes []string `json:"availableReasonTypes"`
+			Files                []struct {
+				// Locale Example: en
+				Locale string `json:"locale"`
+
+				// OriginalFileName Example: rental-agreement.pdf
+				OriginalFileName *string `json:"originalFileName"`
+
+				// ServingUri Where guests download the file.
+				ServingUri *string `json:"servingUri"`
+
+				// Status Airbnb's status of the file, lower-cased: `active` once it passed Airbnb's check, otherwise still in review (`pending`). A file that failed the check is not listed. Handle unknown values.
+				//
+				// Example: active
+				Status string `json:"status"`
+			} `json:"files"`
+
+			// HasContract The listing has a contract on Airbnb (reasons or at least one file).
+			HasContract bool `json:"hasContract"`
+
+			// ListingId Example: 6250
+			ListingId string `json:"listingId"`
+
+			// PendingUploads Files uploaded through Repull that Airbnb is still checking.
+			PendingUploads []struct {
+				// Locale Example: fr
+				Locale             string                                                                    `json:"locale"`
+				NextCheckAt        *time.Time                                                                `json:"nextCheckAt"`
+				OriginalFileName   string                                                                    `json:"originalFileName"`
+				ReplacesActiveFile bool                                                                      `json:"replacesActiveFile"`
+				StartedAt          time.Time                                                                 `json:"startedAt"`
+				State              SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState `json:"state"`
+
+				// UploadId Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+				UploadId string `json:"uploadId"`
+			} `json:"pendingUploads"`
+			Reasons []struct {
+				Details *string `json:"details"`
+
+				// Type Example: required_by_law_or_hoa
+				Type string `json:"type"`
+			} `json:"reasons"`
+		} `json:"data"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetAirbnbListingContractReasonsClientResponse) GetJSON200() *struct {
+	Data struct {
+		// AirbnbListingId Example: 1287102331028457223
+		AirbnbListingId string `json:"airbnbListingId"`
+
+		// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
+		//
+		// Example: ["required_by_law_or_hoa","optional_amenities","monthly_stays"]
+		AvailableReasonTypes []string `json:"availableReasonTypes"`
+		Files                []struct {
+			// Locale Example: en
+			Locale string `json:"locale"`
+
+			// OriginalFileName Example: rental-agreement.pdf
+			OriginalFileName *string `json:"originalFileName"`
+
+			// ServingUri Where guests download the file.
+			ServingUri *string `json:"servingUri"`
+
+			// Status Airbnb's status of the file, lower-cased: `active` once it passed Airbnb's check, otherwise still in review (`pending`). A file that failed the check is not listed. Handle unknown values.
+			//
+			// Example: active
+			Status string `json:"status"`
+		} `json:"files"`
+
+		// HasContract The listing has a contract on Airbnb (reasons or at least one file).
+		HasContract bool `json:"hasContract"`
+
+		// ListingId Example: 6250
+		ListingId string `json:"listingId"`
+
+		// PendingUploads Files uploaded through Repull that Airbnb is still checking.
+		PendingUploads []struct {
+			// Locale Example: fr
+			Locale             string                                                                    `json:"locale"`
+			NextCheckAt        *time.Time                                                                `json:"nextCheckAt"`
+			OriginalFileName   string                                                                    `json:"originalFileName"`
+			ReplacesActiveFile bool                                                                      `json:"replacesActiveFile"`
+			StartedAt          time.Time                                                                 `json:"startedAt"`
+			State              SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState `json:"state"`
+
+			// UploadId Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+			UploadId string `json:"uploadId"`
+		} `json:"pendingUploads"`
+		Reasons []struct {
+			Details *string `json:"details"`
+
+			// Type Example: required_by_law_or_hoa
+			Type string `json:"type"`
+		} `json:"reasons"`
+	} `json:"data"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SetAirbnbListingContractReasonsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SetAirbnbListingContractReasonsClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SetAirbnbListingContractReasonsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SetAirbnbListingContractReasonsClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r SetAirbnbListingContractReasonsClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r SetAirbnbListingContractReasonsClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r SetAirbnbListingContractReasonsClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r SetAirbnbListingContractReasonsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetAirbnbListingContractReasonsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetAirbnbListingContractReasonsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetAirbnbListingContractReasonsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAirbnbListingContractClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data struct {
+			// ContractDeleted This was the last file: the listing has no contract any more.
+			ContractDeleted bool                                                      `json:"contractDeleted"`
+			Deleted         DeleteAirbnbListingContract200JSONResponseBodyDataDeleted `json:"deleted"`
+			Locale          string                                                    `json:"locale"`
+		} `json:"data"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteAirbnbListingContractClientResponse) GetJSON200() *struct {
+	Data struct {
+		// ContractDeleted This was the last file: the listing has no contract any more.
+		ContractDeleted bool                                                      `json:"contractDeleted"`
+		Deleted         DeleteAirbnbListingContract200JSONResponseBodyDataDeleted `json:"deleted"`
+		Locale          string                                                    `json:"locale"`
+	} `json:"data"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteAirbnbListingContractClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAirbnbListingContractClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAirbnbListingContractClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteAirbnbListingContractClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DeleteAirbnbListingContractClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DeleteAirbnbListingContractClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r DeleteAirbnbListingContractClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAirbnbListingContractClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAirbnbListingContractClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAirbnbListingContractClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAirbnbListingContractClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UploadAirbnbListingContractClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		Data struct {
+			// AirbnbStatus Airbnb's status of the new file right after the upload.
+			//
+			// Example: pending
+			AirbnbStatus *string `json:"airbnbStatus"`
+
+			// Locale Example: en
+			Locale   string `json:"locale"`
+			NextStep string `json:"nextStep"`
+
+			// OriginalFileName The name guests see: `fileName`, else the last part of the URL. Always ends in `.pdf`.
+			//
+			// Example: agreement.pdf
+			OriginalFileName string `json:"originalFileName"`
+
+			// ReasonsApplied The `reasons` sent were set on the contract.
+			ReasonsApplied bool `json:"reasonsApplied"`
+
+			// ReplacesActiveFile The language already had an active file. It stays live until the new one passes the check, then is replaced.
+			ReplacesActiveFile bool                                                    `json:"replacesActiveFile"`
+			State              UploadAirbnbListingContract202JSONResponseBodyDataState `json:"state"`
+
+			// UploadId Names this upload on `listing.contract.status_changed` and in `pendingUploads`.
+			//
+			// Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+			UploadId string `json:"uploadId"`
+		} `json:"data"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON202() *struct {
+	Data struct {
+		// AirbnbStatus Airbnb's status of the new file right after the upload.
+		//
+		// Example: pending
+		AirbnbStatus *string `json:"airbnbStatus"`
+
+		// Locale Example: en
+		Locale   string `json:"locale"`
+		NextStep string `json:"nextStep"`
+
+		// OriginalFileName The name guests see: `fileName`, else the last part of the URL. Always ends in `.pdf`.
+		//
+		// Example: agreement.pdf
+		OriginalFileName string `json:"originalFileName"`
+
+		// ReasonsApplied The `reasons` sent were set on the contract.
+		ReasonsApplied bool `json:"reasonsApplied"`
+
+		// ReplacesActiveFile The language already had an active file. It stays live until the new one passes the check, then is replaced.
+		ReplacesActiveFile bool                                                    `json:"replacesActiveFile"`
+		State              UploadAirbnbListingContract202JSONResponseBodyDataState `json:"state"`
+
+		// UploadId Names this upload on `listing.contract.status_changed` and in `pendingUploads`.
+		//
+		// Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+		UploadId string `json:"uploadId"`
+	} `json:"data"`
+} {
+	return r.JSON202
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r UploadAirbnbListingContractClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r UploadAirbnbListingContractClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UploadAirbnbListingContractClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UploadAirbnbListingContractClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UploadAirbnbListingContractClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -112924,6 +114032,124 @@ func (c *ClientWithResponses) GetAirbnbContentReviewsWithResponse(ctx context.Co
 	return ParseGetAirbnbContentReviewsClientResponse(rsp)
 }
 
+// GetAirbnbListingContractWithResponse Get Airbnb listing contract
+//
+// The rental agreement guests read and download on Airbnb before they book: the reasons, one file per language with Airbnb's status, the reasons this listing can use, and the uploads Airbnb is still checking. Read live from Airbnb. Works on any connection.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+//
+// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/channels/airbnb/listings/{id}/contracts (the `GetAirbnbListingContract` operationId).
+func (c *ClientWithResponses) GetAirbnbListingContractWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbListingContractClientResponse, error) {
+	rsp, err := c.GetAirbnbListingContract(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAirbnbListingContractClientResponse(rsp)
+}
+
+// SetAirbnbListingContractReasonsWithBodyWithResponse Set Airbnb listing contract reasons
+//
+// Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts (the `SetAirbnbListingContractReasons` operationId).
+func (c *ClientWithResponses) SetAirbnbListingContractReasonsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetAirbnbListingContractReasonsClientResponse, error) {
+	rsp, err := c.SetAirbnbListingContractReasonsWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAirbnbListingContractReasonsClientResponse(rsp)
+}
+
+// SetAirbnbListingContractReasonsWithResponse Set Airbnb listing contract reasons
+//
+// Replace the reasons for the listing's contract (why the host needs guests to read it). Needs Full access. The first file's upload sets the reasons too; use this to change them later.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts#reasons.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts (the `SetAirbnbListingContractReasons` operationId).
+func (c *ClientWithResponses) SetAirbnbListingContractReasonsWithResponse(ctx context.Context, id string, body SetAirbnbListingContractReasonsJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAirbnbListingContractReasonsClientResponse, error) {
+	rsp, err := c.SetAirbnbListingContractReasons(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAirbnbListingContractReasonsClientResponse(rsp)
+}
+
+// DeleteAirbnbListingContractWithResponse Delete Airbnb listing contract file
+//
+// Remove one language's file. Deleting the last file deletes the whole contract (`contractDeleted: true`), reasons included. Sends `listing.contract.status_changed` with `status: "deleted"`. Needs Full access.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts#delete-a-language.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `DeleteAirbnbListingContract` operationId).
+func (c *ClientWithResponses) DeleteAirbnbListingContractWithResponse(ctx context.Context, id string, locale string, reqEditors ...RequestEditorFn) (*DeleteAirbnbListingContractClientResponse, error) {
+	rsp, err := c.DeleteAirbnbListingContract(ctx, id, locale, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAirbnbListingContractClientResponse(rsp)
+}
+
+// UploadAirbnbListingContractWithBodyWithResponse Upload Airbnb listing contract file
+//
+// Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: "in_review"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.
+//
+// - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.
+// - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).
+// - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).
+// - The file must be a blank template: no guest names or other personal information.
+//
+// Needs Full access. Send an `Idempotency-Key` to retry safely.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `UploadAirbnbListingContract` operationId).
+func (c *ClientWithResponses) UploadAirbnbListingContractWithBodyWithResponse(ctx context.Context, id string, locale string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadAirbnbListingContractClientResponse, error) {
+	rsp, err := c.UploadAirbnbListingContractWithBody(ctx, id, locale, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUploadAirbnbListingContractClientResponse(rsp)
+}
+
+// UploadAirbnbListingContractWithResponse Upload Airbnb listing contract file
+//
+// Upload the rental agreement for one language. Repull downloads the PDF from `fileUrl` (public `https://`, 10 MB max, PDF only — read from the file itself), uploads it to Airbnb and answers `202` with `state: "in_review"`: Airbnb checks every file (about a minute) before guests see it. Repull follows the check and sends `listing.contract.status_changed` with `active`, `failed` or `check_timed_out`.
+//
+// - **The listing's first file needs `reasons`.** Without them the request is refused before anything is sent to Airbnb.
+// - **Another language** adds a file; reasons are optional (when sent, they replace the contract's reasons).
+// - **The same language again** replaces the file: the current one stays live until the new one passes the check (`replacesActiveFile: true`).
+// - The file must be a blank template: no guest names or other personal information.
+//
+// Needs Full access. Send an `Idempotency-Key` to retry safely.
+//
+// Guide: https://repull.dev/docs/channels/airbnb/contracts.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/contracts/{locale} (the `UploadAirbnbListingContract` operationId).
+func (c *ClientWithResponses) UploadAirbnbListingContractWithResponse(ctx context.Context, id string, locale string, body UploadAirbnbListingContractJSONRequestBody, reqEditors ...RequestEditorFn) (*UploadAirbnbListingContractClientResponse, error) {
+	rsp, err := c.UploadAirbnbListingContract(ctx, id, locale, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUploadAirbnbListingContractClientResponse(rsp)
+}
+
 // ListAirbnbListingDescriptionsWithResponse List Airbnb descriptions
 //
 // List an Airbnb listing's per-locale content (name, summary, house rules, etc). **Pure DB read** from `listings_airbnb_descriptions`. Filter to one locale with `?locale=en` (the legacy `?country=` param is accepted as a soft alias). Returns `404` when the listing has no Airbnb connection in this workspace.
@@ -127490,6 +128716,443 @@ func ParseGetAirbnbContentReviewsClientResponse(rsp *http.Response) (*GetAirbnbC
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAirbnbListingContractClientResponse parses an HTTP response from a GetAirbnbListingContractWithResponse call
+func ParseGetAirbnbListingContractClientResponse(rsp *http.Response) (*GetAirbnbListingContractClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAirbnbListingContractClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data struct {
+				// AirbnbListingId Example: 1287102331028457223
+				AirbnbListingId string `json:"airbnbListingId"`
+
+				// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
+				//
+				// Example: ["required_by_law_or_hoa","optional_amenities","monthly_stays"]
+				AvailableReasonTypes []string `json:"availableReasonTypes"`
+				Files                []struct {
+					// Locale Example: en
+					Locale string `json:"locale"`
+
+					// OriginalFileName Example: rental-agreement.pdf
+					OriginalFileName *string `json:"originalFileName"`
+
+					// ServingUri Where guests download the file.
+					ServingUri *string `json:"servingUri"`
+
+					// Status Airbnb's status of the file, lower-cased: `active` once it passed Airbnb's check, otherwise still in review (`pending`). A file that failed the check is not listed. Handle unknown values.
+					//
+					// Example: active
+					Status string `json:"status"`
+				} `json:"files"`
+
+				// HasContract The listing has a contract on Airbnb (reasons or at least one file).
+				HasContract bool `json:"hasContract"`
+
+				// ListingId Example: 6250
+				ListingId string `json:"listingId"`
+
+				// PendingUploads Files uploaded through Repull that Airbnb is still checking.
+				PendingUploads []struct {
+					// Locale Example: fr
+					Locale             string                                                             `json:"locale"`
+					NextCheckAt        *time.Time                                                         `json:"nextCheckAt"`
+					OriginalFileName   string                                                             `json:"originalFileName"`
+					ReplacesActiveFile bool                                                               `json:"replacesActiveFile"`
+					StartedAt          time.Time                                                          `json:"startedAt"`
+					State              GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState `json:"state"`
+
+					// UploadId Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+					UploadId string `json:"uploadId"`
+				} `json:"pendingUploads"`
+				Reasons []struct {
+					Details *string `json:"details"`
+
+					// Type Example: required_by_law_or_hoa
+					Type string `json:"type"`
+				} `json:"reasons"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetAirbnbListingContractReasonsClientResponse parses an HTTP response from a SetAirbnbListingContractReasonsWithResponse call
+func ParseSetAirbnbListingContractReasonsClientResponse(rsp *http.Response) (*SetAirbnbListingContractReasonsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetAirbnbListingContractReasonsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data struct {
+				// AirbnbListingId Example: 1287102331028457223
+				AirbnbListingId string `json:"airbnbListingId"`
+
+				// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
+				//
+				// Example: ["required_by_law_or_hoa","optional_amenities","monthly_stays"]
+				AvailableReasonTypes []string `json:"availableReasonTypes"`
+				Files                []struct {
+					// Locale Example: en
+					Locale string `json:"locale"`
+
+					// OriginalFileName Example: rental-agreement.pdf
+					OriginalFileName *string `json:"originalFileName"`
+
+					// ServingUri Where guests download the file.
+					ServingUri *string `json:"servingUri"`
+
+					// Status Airbnb's status of the file, lower-cased: `active` once it passed Airbnb's check, otherwise still in review (`pending`). A file that failed the check is not listed. Handle unknown values.
+					//
+					// Example: active
+					Status string `json:"status"`
+				} `json:"files"`
+
+				// HasContract The listing has a contract on Airbnb (reasons or at least one file).
+				HasContract bool `json:"hasContract"`
+
+				// ListingId Example: 6250
+				ListingId string `json:"listingId"`
+
+				// PendingUploads Files uploaded through Repull that Airbnb is still checking.
+				PendingUploads []struct {
+					// Locale Example: fr
+					Locale             string                                                                    `json:"locale"`
+					NextCheckAt        *time.Time                                                                `json:"nextCheckAt"`
+					OriginalFileName   string                                                                    `json:"originalFileName"`
+					ReplacesActiveFile bool                                                                      `json:"replacesActiveFile"`
+					StartedAt          time.Time                                                                 `json:"startedAt"`
+					State              SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState `json:"state"`
+
+					// UploadId Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+					UploadId string `json:"uploadId"`
+				} `json:"pendingUploads"`
+				Reasons []struct {
+					Details *string `json:"details"`
+
+					// Type Example: required_by_law_or_hoa
+					Type string `json:"type"`
+				} `json:"reasons"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAirbnbListingContractClientResponse parses an HTTP response from a DeleteAirbnbListingContractWithResponse call
+func ParseDeleteAirbnbListingContractClientResponse(rsp *http.Response) (*DeleteAirbnbListingContractClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAirbnbListingContractClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data struct {
+				// ContractDeleted This was the last file: the listing has no contract any more.
+				ContractDeleted bool                                                      `json:"contractDeleted"`
+				Deleted         DeleteAirbnbListingContract200JSONResponseBodyDataDeleted `json:"deleted"`
+				Locale          string                                                    `json:"locale"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUploadAirbnbListingContractClientResponse parses an HTTP response from a UploadAirbnbListingContractWithResponse call
+func ParseUploadAirbnbListingContractClientResponse(rsp *http.Response) (*UploadAirbnbListingContractClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UploadAirbnbListingContractClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			Data struct {
+				// AirbnbStatus Airbnb's status of the new file right after the upload.
+				//
+				// Example: pending
+				AirbnbStatus *string `json:"airbnbStatus"`
+
+				// Locale Example: en
+				Locale   string `json:"locale"`
+				NextStep string `json:"nextStep"`
+
+				// OriginalFileName The name guests see: `fileName`, else the last part of the URL. Always ends in `.pdf`.
+				//
+				// Example: agreement.pdf
+				OriginalFileName string `json:"originalFileName"`
+
+				// ReasonsApplied The `reasons` sent were set on the contract.
+				ReasonsApplied bool `json:"reasonsApplied"`
+
+				// ReplacesActiveFile The language already had an active file. It stays live until the new one passes the check, then is replaced.
+				ReplacesActiveFile bool                                                    `json:"replacesActiveFile"`
+				State              UploadAirbnbListingContract202JSONResponseBodyDataState `json:"state"`
+
+				// UploadId Names this upload on `listing.contract.status_changed` and in `pendingUploads`.
+				//
+				// Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+				UploadId string `json:"uploadId"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError

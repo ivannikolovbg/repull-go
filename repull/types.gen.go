@@ -3121,6 +3121,45 @@ func (e ListingContentUpdateResponsePmsErrorsCode) Valid() bool {
 	}
 }
 
+// Defines values for ListingContractStatusChangedEventEvent.
+const (
+	ListingContractStatusChangedEventEventListingContractStatusChanged ListingContractStatusChangedEventEvent = "listing.contract.status_changed"
+)
+
+// Valid indicates whether the value is a known member of the ListingContractStatusChangedEventEvent enum.
+func (e ListingContractStatusChangedEventEvent) Valid() bool {
+	switch e {
+	case ListingContractStatusChangedEventEventListingContractStatusChanged:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingContractStatusChangedPayloadStatus.
+const (
+	ListingContractStatusChangedPayloadStatusActive        ListingContractStatusChangedPayloadStatus = "active"
+	ListingContractStatusChangedPayloadStatusCheckTimedOut ListingContractStatusChangedPayloadStatus = "check_timed_out"
+	ListingContractStatusChangedPayloadStatusDeleted       ListingContractStatusChangedPayloadStatus = "deleted"
+	ListingContractStatusChangedPayloadStatusFailed        ListingContractStatusChangedPayloadStatus = "failed"
+)
+
+// Valid indicates whether the value is a known member of the ListingContractStatusChangedPayloadStatus enum.
+func (e ListingContractStatusChangedPayloadStatus) Valid() bool {
+	switch e {
+	case ListingContractStatusChangedPayloadStatusActive:
+		return true
+	case ListingContractStatusChangedPayloadStatusCheckTimedOut:
+		return true
+	case ListingContractStatusChangedPayloadStatusDeleted:
+		return true
+	case ListingContractStatusChangedPayloadStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListingCreateRequestCancellationPolicy.
 const (
 	ListingCreateRequestCancellationPolicyFlexible    ListingCreateRequestCancellationPolicy = "flexible"
@@ -5977,6 +6016,7 @@ const (
 	WebhookEventTypeInquiryCreated                    WebhookEventType = "inquiry.created"
 	WebhookEventTypeInquiryUpdated                    WebhookEventType = "inquiry.updated"
 	WebhookEventTypeListingContentReviewStatusChanged WebhookEventType = "listing.content_review.status_changed"
+	WebhookEventTypeListingContractStatusChanged      WebhookEventType = "listing.contract.status_changed"
 	WebhookEventTypeListingCreated                    WebhookEventType = "listing.created"
 	WebhookEventTypeListingDeleted                    WebhookEventType = "listing.deleted"
 	WebhookEventTypeListingIcalFeedChanged            WebhookEventType = "listing.ical_feed_changed"
@@ -6048,6 +6088,8 @@ func (e WebhookEventType) Valid() bool {
 	case WebhookEventTypeInquiryUpdated:
 		return true
 	case WebhookEventTypeListingContentReviewStatusChanged:
+		return true
+	case WebhookEventTypeListingContractStatusChanged:
 		return true
 	case WebhookEventTypeListingCreated:
 		return true
@@ -6733,6 +6775,126 @@ func (e GetAirbnbContentReviews200JSONResponseBodyDataReadFrom) Valid() bool {
 	case GetAirbnbContentReviews200JSONResponseBodyDataReadFromLive:
 		return true
 	case GetAirbnbContentReviews200JSONResponseBodyDataReadFromStored:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState.
+const (
+	GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsStateInReview  GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState = "in_review"
+	GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsStateUploading GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState = "uploading"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState enum.
+func (e GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState) Valid() bool {
+	switch e {
+	case GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsStateInReview:
+		return true
+	case GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsStateUploading:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetAirbnbListingContractReasonsJSONBodyReasonsType.
+const (
+	SetAirbnbListingContractReasonsJSONBodyReasonsTypeLuxe               SetAirbnbListingContractReasonsJSONBodyReasonsType = "luxe"
+	SetAirbnbListingContractReasonsJSONBodyReasonsTypeMonthlyStays       SetAirbnbListingContractReasonsJSONBodyReasonsType = "monthly_stays"
+	SetAirbnbListingContractReasonsJSONBodyReasonsTypeOptionalAmenities  SetAirbnbListingContractReasonsJSONBodyReasonsType = "optional_amenities"
+	SetAirbnbListingContractReasonsJSONBodyReasonsTypeOther              SetAirbnbListingContractReasonsJSONBodyReasonsType = "other"
+	SetAirbnbListingContractReasonsJSONBodyReasonsTypeRequiredByLawOrHoa SetAirbnbListingContractReasonsJSONBodyReasonsType = "required_by_law_or_hoa"
+)
+
+// Valid indicates whether the value is a known member of the SetAirbnbListingContractReasonsJSONBodyReasonsType enum.
+func (e SetAirbnbListingContractReasonsJSONBodyReasonsType) Valid() bool {
+	switch e {
+	case SetAirbnbListingContractReasonsJSONBodyReasonsTypeLuxe:
+		return true
+	case SetAirbnbListingContractReasonsJSONBodyReasonsTypeMonthlyStays:
+		return true
+	case SetAirbnbListingContractReasonsJSONBodyReasonsTypeOptionalAmenities:
+		return true
+	case SetAirbnbListingContractReasonsJSONBodyReasonsTypeOther:
+		return true
+	case SetAirbnbListingContractReasonsJSONBodyReasonsTypeRequiredByLawOrHoa:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState.
+const (
+	SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsStateInReview  SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState = "in_review"
+	SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsStateUploading SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState = "uploading"
+)
+
+// Valid indicates whether the value is a known member of the SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState enum.
+func (e SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState) Valid() bool {
+	switch e {
+	case SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsStateInReview:
+		return true
+	case SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsStateUploading:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteAirbnbListingContract200JSONResponseBodyDataDeleted.
+const (
+	DeleteAirbnbListingContract200JSONResponseBodyDataDeletedTrue DeleteAirbnbListingContract200JSONResponseBodyDataDeleted = true
+)
+
+// Valid indicates whether the value is a known member of the DeleteAirbnbListingContract200JSONResponseBodyDataDeleted enum.
+func (e DeleteAirbnbListingContract200JSONResponseBodyDataDeleted) Valid() bool {
+	switch e {
+	case DeleteAirbnbListingContract200JSONResponseBodyDataDeletedTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UploadAirbnbListingContractJSONBodyReasonsType.
+const (
+	UploadAirbnbListingContractJSONBodyReasonsTypeLuxe               UploadAirbnbListingContractJSONBodyReasonsType = "luxe"
+	UploadAirbnbListingContractJSONBodyReasonsTypeMonthlyStays       UploadAirbnbListingContractJSONBodyReasonsType = "monthly_stays"
+	UploadAirbnbListingContractJSONBodyReasonsTypeOptionalAmenities  UploadAirbnbListingContractJSONBodyReasonsType = "optional_amenities"
+	UploadAirbnbListingContractJSONBodyReasonsTypeOther              UploadAirbnbListingContractJSONBodyReasonsType = "other"
+	UploadAirbnbListingContractJSONBodyReasonsTypeRequiredByLawOrHoa UploadAirbnbListingContractJSONBodyReasonsType = "required_by_law_or_hoa"
+)
+
+// Valid indicates whether the value is a known member of the UploadAirbnbListingContractJSONBodyReasonsType enum.
+func (e UploadAirbnbListingContractJSONBodyReasonsType) Valid() bool {
+	switch e {
+	case UploadAirbnbListingContractJSONBodyReasonsTypeLuxe:
+		return true
+	case UploadAirbnbListingContractJSONBodyReasonsTypeMonthlyStays:
+		return true
+	case UploadAirbnbListingContractJSONBodyReasonsTypeOptionalAmenities:
+		return true
+	case UploadAirbnbListingContractJSONBodyReasonsTypeOther:
+		return true
+	case UploadAirbnbListingContractJSONBodyReasonsTypeRequiredByLawOrHoa:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UploadAirbnbListingContract202JSONResponseBodyDataState.
+const (
+	UploadAirbnbListingContract202JSONResponseBodyDataStateInReview UploadAirbnbListingContract202JSONResponseBodyDataState = "in_review"
+)
+
+// Valid indicates whether the value is a known member of the UploadAirbnbListingContract202JSONResponseBodyDataState enum.
+func (e UploadAirbnbListingContract202JSONResponseBodyDataState) Valid() bool {
+	switch e {
+	case UploadAirbnbListingContract202JSONResponseBodyDataStateInReview:
 		return true
 	default:
 		return false
@@ -21232,6 +21394,78 @@ type ListingContentUpdateResponse struct {
 // ListingContentUpdateResponsePmsErrorsCode defines model for ListingContentUpdateResponse.Pms.Errors.Code.
 type ListingContentUpdateResponsePmsErrorsCode string
 
+// ListingContractStatusChangedEvent A rental agreement file on an Airbnb listing became active, failed Airbnb's check, timed out, or was deleted.
+type ListingContractStatusChangedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `listing.contract.status_changed`: a rental agreement file on an Airbnb listing passed Airbnb's check (`active`), failed it (`failed`), was still being checked at Repull's last check 48 minutes after the upload (`check_timed_out`), or a language was deleted (`deleted`). One event per file per outcome, for every workspace that has the listing. Guide: https://repull.dev/docs/channels/airbnb/contracts.
+	Data ListingContractStatusChangedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event ListingContractStatusChangedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// ListingContractStatusChangedEventEvent The event name. This field is `event`, not `type`.
+type ListingContractStatusChangedEventEvent string
+
+// ListingContractStatusChangedPayload Payload for `listing.contract.status_changed`: a rental agreement file on an Airbnb listing passed Airbnb's check (`active`), failed it (`failed`), was still being checked at Repull's last check 48 minutes after the upload (`check_timed_out`), or a language was deleted (`deleted`). One event per file per outcome, for every workspace that has the listing. Guide: https://repull.dev/docs/channels/airbnb/contracts.
+type ListingContractStatusChangedPayload struct {
+	// ContractDeleted On `deleted`: this was the last file, so the listing has no contract any more.
+	ContractDeleted bool `json:"contractDeleted"`
+
+	// Locale The language of the file.
+	//
+	// Example: en
+	Locale string `json:"locale"`
+
+	// Object The listing, in the shape `GET /v1/listings/{id}` returns. Hydrated at delivery, so a receiver gets the listing rather than a reason to fetch one.
+	Object ListingWebhookObject `json:"object"`
+
+	// OriginalFileName Example: agreement.pdf
+	OriginalFileName *string `json:"originalFileName"`
+
+	// PreviousStatus `in_review` for an upload; the file's status before a delete.
+	//
+	// Example: in_review
+	PreviousStatus *string `json:"previousStatus"`
+
+	// Reason Why, on `failed` and `check_timed_out`.
+	Reason *string `json:"reason"`
+
+	// ReplacedActiveFile On `active`: the new file replaced the language's previous file.
+	ReplacedActiveFile bool `json:"replacedActiveFile"`
+
+	// ServingUri Where guests download the file (on `active`).
+	ServingUri *string `json:"servingUri"`
+
+	// Status `active`: guests see the file. `failed`: Airbnb did not approve it — upload a corrected file. `check_timed_out`: Airbnb had not finished 48 minutes after the upload; read `GET …/contracts` later. `deleted`: the language was removed.
+	Status          ListingContractStatusChangedPayloadStatus `json:"status"`
+	StatusChangedAt time.Time                                 `json:"statusChangedAt"`
+
+	// UploadId The `uploadId` the upload answered with; `null` on `deleted`.
+	//
+	// Example: ctu_6f1c2a9d4b7e8a0c3d5f1e2b
+	UploadId *string `json:"uploadId"`
+}
+
+// ListingContractStatusChangedPayloadStatus `active`: guests see the file. `failed`: Airbnb did not approve it — upload a corrected file. `check_timed_out`: Airbnb had not finished 48 minutes after the upload; read `GET …/contracts` later. `deleted`: the language was removed.
+type ListingContractStatusChangedPayloadStatus string
+
 // ListingCreateRequest Inputs for `POST /v1/listings`.
 //
 // **Address requirements — read this before you build the payload.** Publishing to Airbnb runs a create preflight that refuses the listing outright if the address is incomplete, and the refusal only surfaces later, at publish time. Airbnb requires `street` and `city` for every country. For a **US** property it additionally requires `state` and `postalCode`. Crucially, **omitting `countryCode` makes the listing behave as US**, so a listing created without a country needs `state` and `postalCode` too. Send `countryCode` explicitly for a non-US property. `lat`/`lng` alone are not enough — Airbnb rejects coordinates that are not backed by a full postal address. Use `GET /v1/listings/{id}/publish-status` to see which parts are still missing before you attempt a publish.
@@ -28457,6 +28691,65 @@ type GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource string
 // GetAirbnbContentReviews200JSONResponseBodyDataReadFrom defines parameters for GetAirbnbContentReviews.
 type GetAirbnbContentReviews200JSONResponseBodyDataReadFrom string
 
+// GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState defines parameters for GetAirbnbListingContract.
+type GetAirbnbListingContract200JSONResponseBodyDataPendingUploadsState string
+
+// SetAirbnbListingContractReasonsJSONBody defines parameters for SetAirbnbListingContractReasons.
+type SetAirbnbListingContractReasonsJSONBody struct {
+	Reasons []struct {
+		// Details Why, in a sentence. Shown to Airbnb, not to guests.
+		//
+		// Example: The HOA requires a signed rental agreement.
+		Details *string `json:"details,omitempty"`
+
+		// Type `required_by_law_or_hoa` — a law, the HOA or the building requires it. `optional_amenities` — for amenities guests may choose (a boat, a hot tub). `monthly_stays` — for stays of a month or more. `luxe` — Airbnb Luxe listings. `other` — only in Australia, Brazil and Germany. `availableReasonTypes` on `GET …/contracts` lists the ones this listing can use.
+		//
+		// Example: required_by_law_or_hoa
+		Type SetAirbnbListingContractReasonsJSONBodyReasonsType `json:"type"`
+	} `json:"reasons"`
+}
+
+// SetAirbnbListingContractReasonsJSONBodyReasonsType defines parameters for SetAirbnbListingContractReasons.
+type SetAirbnbListingContractReasonsJSONBodyReasonsType string
+
+// SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState defines parameters for SetAirbnbListingContractReasons.
+type SetAirbnbListingContractReasons200JSONResponseBodyDataPendingUploadsState string
+
+// DeleteAirbnbListingContract200JSONResponseBodyDataDeleted defines parameters for DeleteAirbnbListingContract.
+type DeleteAirbnbListingContract200JSONResponseBodyDataDeleted bool
+
+// UploadAirbnbListingContractJSONBody defines parameters for UploadAirbnbListingContract.
+type UploadAirbnbListingContractJSONBody struct {
+	// FileName The name guests see. Defaults to the last part of the URL.
+	//
+	// Example: Rental agreement.pdf
+	FileName *string `json:"fileName,omitempty"`
+
+	// FileUrl A public `https://` link to the PDF. A signed S3/GCS/Supabase URL valid for a few minutes works.
+	//
+	// Example: https://example.com/agreement.pdf
+	FileUrl string `json:"fileUrl"`
+
+	// Reasons Required on the listing's first file. Optional later.
+	Reasons *[]struct {
+		// Details Why, in a sentence. Shown to Airbnb, not to guests.
+		//
+		// Example: The HOA requires a signed rental agreement.
+		Details *string `json:"details,omitempty"`
+
+		// Type `required_by_law_or_hoa` — a law, the HOA or the building requires it. `optional_amenities` — for amenities guests may choose (a boat, a hot tub). `monthly_stays` — for stays of a month or more. `luxe` — Airbnb Luxe listings. `other` — only in Australia, Brazil and Germany. `availableReasonTypes` on `GET …/contracts` lists the ones this listing can use.
+		//
+		// Example: required_by_law_or_hoa
+		Type UploadAirbnbListingContractJSONBodyReasonsType `json:"type"`
+	} `json:"reasons,omitempty"`
+}
+
+// UploadAirbnbListingContractJSONBodyReasonsType defines parameters for UploadAirbnbListingContract.
+type UploadAirbnbListingContractJSONBodyReasonsType string
+
+// UploadAirbnbListingContract202JSONResponseBodyDataState defines parameters for UploadAirbnbListingContract.
+type UploadAirbnbListingContract202JSONResponseBodyDataState string
+
 // ListAirbnbListingDescriptionsParams defines parameters for ListAirbnbListingDescriptions.
 type ListAirbnbListingDescriptionsParams struct {
 	// Locale Filter to a single locale (prefix match, case-insensitive).
@@ -35509,6 +35802,12 @@ type UpdateAirbnbListingCancellationJSONRequestBody UpdateAirbnbListingCancellat
 // UpdateAirbnbCheckinGuideJSONRequestBody defines body for UpdateAirbnbCheckinGuide for application/json ContentType.
 type UpdateAirbnbCheckinGuideJSONRequestBody UpdateAirbnbCheckinGuideJSONBody
 
+// SetAirbnbListingContractReasonsJSONRequestBody defines body for SetAirbnbListingContractReasons for application/json ContentType.
+type SetAirbnbListingContractReasonsJSONRequestBody SetAirbnbListingContractReasonsJSONBody
+
+// UploadAirbnbListingContractJSONRequestBody defines body for UploadAirbnbListingContract for application/json ContentType.
+type UploadAirbnbListingContractJSONRequestBody UploadAirbnbListingContractJSONBody
+
 // UpdateAirbnbListingDescriptionJSONRequestBody defines body for UpdateAirbnbListingDescription for application/json ContentType.
 type UpdateAirbnbListingDescriptionJSONRequestBody = AirbnbDescriptionWriteRequest
 
@@ -42200,6 +42499,40 @@ func (t *WebhookEvent) MergeListingContentReviewStatusChangedEvent(v ListingCont
 	return err
 }
 
+// AsListingContractStatusChangedEvent returns the union data inside the WebhookEvent as a ListingContractStatusChangedEvent
+func (t WebhookEvent) AsListingContractStatusChangedEvent() (ListingContractStatusChangedEvent, error) {
+	var body ListingContractStatusChangedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromListingContractStatusChangedEvent overwrites any union data inside the WebhookEvent as the provided ListingContractStatusChangedEvent
+func (t *WebhookEvent) FromListingContractStatusChangedEvent(v ListingContractStatusChangedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"listing.contract.status_changed"}`))
+	t.union = b
+	return err
+}
+
+// MergeListingContractStatusChangedEvent performs a merge with any union data inside the WebhookEvent, using the provided ListingContractStatusChangedEvent
+func (t *WebhookEvent) MergeListingContractStatusChangedEvent(v ListingContractStatusChangedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"listing.contract.status_changed"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsAccountCreatedEvent returns the union data inside the WebhookEvent as a AccountCreatedEvent
 func (t WebhookEvent) AsAccountCreatedEvent() (AccountCreatedEvent, error) {
 	var body AccountCreatedEvent
@@ -42966,6 +43299,8 @@ func (t WebhookEvent) ValueByDiscriminator() (interface{}, error) {
 		return t.AsInquiryUpdatedEvent()
 	case "listing.content_review.status_changed":
 		return t.AsListingContentReviewStatusChangedEvent()
+	case "listing.contract.status_changed":
+		return t.AsListingContractStatusChangedEvent()
 	case "listing.created":
 		return t.AsListingCreatedEvent()
 	case "listing.deleted":
