@@ -2533,7 +2533,7 @@ type ClientInterface interface {
 	//
 	// **A newly created property is NOT sellable.** Booking.com opens it only when its readiness check passes, and the check names what is missing — a main photo still processing, no availability, a licence the region requires. The response always reports `status: "being_built"` and `sellable: false`, never a guess, with the reasons in `warnings`. Resolve them, then `advance`.
 	//
-	// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: activate a rate plan on the property in the Extranet, then add the room again.
+	// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: create a rate plan with `POST /v1/listings/{id}/rate-plans` (or reactivate one with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `{"active": true}`), then add the room again. More rate plans (non-refundable, breakfast, a derived discount) are created the same way.
 	//
 	// **Room names are Booking.com's.** Travellers see one of Booking.com's standard names ("Two-Bedroom Apartment"), chosen from the listing's bedrooms. The listing's own name is kept as the operator-side reference, never shown to guests.
 	//
@@ -2598,7 +2598,7 @@ type ClientInterface interface {
 	//
 	// **A newly created property is NOT sellable.** Booking.com opens it only when its readiness check passes, and the check names what is missing — a main photo still processing, no availability, a licence the region requires. The response always reports `status: "being_built"` and `sellable: false`, never a guess, with the reasons in `warnings`. Resolve them, then `advance`.
 	//
-	// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: activate a rate plan on the property in the Extranet, then add the room again.
+	// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: create a rate plan with `POST /v1/listings/{id}/rate-plans` (or reactivate one with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `{"active": true}`), then add the room again. More rate plans (non-refundable, breakfast, a derived discount) are created the same way.
 	//
 	// **Room names are Booking.com's.** Travellers see one of Booking.com's standard names ("Two-Bedroom Apartment"), chosen from the listing's bedrooms. The listing's own name is kept as the operator-side reference, never shown to guests.
 	//
@@ -7442,6 +7442,83 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/listings/{id}/pricing/history (the `GetListingPricingHistory` operationId).
 	GetListingPricingHistory(ctx context.Context, id int, params *GetListingPricingHistoryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetLengthOfStayDiscounts Get length-of-stay discounts
+	//
+	// The listing's length-of-stay discount tiers (for example 5% off 3+ nights, 10% off 7+, 20% off 28+), and for each channel whether the listing is connected and which tiers it takes.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Corresponds with GET /v1/listings/{id}/pricing/length-of-stay (the `GetLengthOfStayDiscounts` operationId).
+	GetLengthOfStayDiscounts(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetLengthOfStayDiscountsWithBody Set length-of-stay discounts
+	//
+	// Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.
+	//
+	// - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights).
+	// - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept.
+	// - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.
+	//
+	// Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.
+	//
+	// `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
+	SetLengthOfStayDiscountsWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetLengthOfStayDiscounts Set length-of-stay discounts
+	//
+	// Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.
+	//
+	// - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights).
+	// - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept.
+	// - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.
+	//
+	// Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.
+	//
+	// `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
+	SetLengthOfStayDiscounts(ctx context.Context, id int, body SetLengthOfStayDiscountsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetLengthOfStayPricesWithBody Set length-of-stay prices (beta)
+	//
+	// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
+	//
+	// - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written.
+	// - **Airbnb**: listings on Airbnb's length-of-stay records.
+	// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
+	//
+	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+	//
+	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay/prices (the `SetLengthOfStayPrices` operationId).
+	SetLengthOfStayPricesWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetLengthOfStayPrices Set length-of-stay prices (beta)
+	//
+	// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
+	//
+	// - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written.
+	// - **Airbnb**: listings on Airbnb's length-of-stay records.
+	// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
+	//
+	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+	//
+	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay/prices (the `SetLengthOfStayPrices` operationId).
+	SetLengthOfStayPrices(ctx context.Context, id int, body SetLengthOfStayPricesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetListingPricingStrategy Get pricing strategy
 	//
 	// Returns the strategy that constrains how the Atlas pricing model behaves for this listing. If no strategy row exists yet, returns sane defaults flagged with `isDefault: true`.
@@ -7872,6 +7949,96 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/listings/{id}/pull/vrbo (the `PullListingFromVrbo` operationId).
 	PullListingFromVrbo(ctx context.Context, id string, body PullListingFromVrboJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListListingRatePlans List a listing's rate plans
+	//
+	// The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).
+	//
+	// The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.
+	//
+	// Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
+	//
+	// Corresponds with GET /v1/listings/{id}/rate-plans (the `ListListingRatePlans` operationId).
+	ListListingRatePlans(ctx context.Context, id int, params *ListListingRatePlansParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateListingRatePlanWithBody Create a rate plan
+	//
+	// Creates a rate plan on the listing's Booking.com property or Expedia room type. Read `GET /v1/listings/{id}/rate-plans/catalog` first.
+	//
+	// **Booking.com:** `type: standalone` or `derived`. A derived plan follows its parent's price with `adjustPercent` (-10 = 10% cheaper) and, by default, its restrictions and closed dates; it can't derive from another derived plan. Set `mealPlan` and `cancellationPolicy` (a property holds at most 7 cancellation policies). The plan is linked to the rooms of `listingIds` (default: this listing) and is sold there right away. The calendar keeps pricing the plan it already priced: a new plan never takes over the listing calendar.
+	//
+	// **Expedia:** the fields of `POST /v1/channels/expedia/listings/{id}/rates` (`name`, `baseRate`, …).
+	//
+	// Refusals: `409 rate_plan_name_taken`, `422 rate_plan_limit` (200 active plans), `422 cancellation_policy_limit`, `422 parent_not_found`, `422 parent_is_derived`, `422 listings_not_same_property`, `422 not_available_on_extranet`, `422 rate_plans_not_supported` (Airbnb, Vrbo). `502 rate_plan_partial`: the plan was created but a room link failed — the plan is in `ratePlan`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/listings/{id}/rate-plans (the `CreateListingRatePlan` operationId).
+	CreateListingRatePlanWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateListingRatePlan Create a rate plan
+	//
+	// Creates a rate plan on the listing's Booking.com property or Expedia room type. Read `GET /v1/listings/{id}/rate-plans/catalog` first.
+	//
+	// **Booking.com:** `type: standalone` or `derived`. A derived plan follows its parent's price with `adjustPercent` (-10 = 10% cheaper) and, by default, its restrictions and closed dates; it can't derive from another derived plan. Set `mealPlan` and `cancellationPolicy` (a property holds at most 7 cancellation policies). The plan is linked to the rooms of `listingIds` (default: this listing) and is sold there right away. The calendar keeps pricing the plan it already priced: a new plan never takes over the listing calendar.
+	//
+	// **Expedia:** the fields of `POST /v1/channels/expedia/listings/{id}/rates` (`name`, `baseRate`, …).
+	//
+	// Refusals: `409 rate_plan_name_taken`, `422 rate_plan_limit` (200 active plans), `422 cancellation_policy_limit`, `422 parent_not_found`, `422 parent_is_derived`, `422 listings_not_same_property`, `422 not_available_on_extranet`, `422 rate_plans_not_supported` (Airbnb, Vrbo). `502 rate_plan_partial`: the plan was created but a room link failed — the plan is in `ratePlan`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/listings/{id}/rate-plans (the `CreateListingRatePlan` operationId).
+	CreateListingRatePlan(ctx context.Context, id int, body CreateListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetListingRatePlanCatalog Rate plan catalog
+	//
+	// Per channel the listing is on (Booking.com, Expedia): what can be created, the meal plans and cancellation policies a plan can take (`onProperty`: the Booking.com property already holds that policy), the limits (200 active rate plans and 7 cancellation policies per Booking.com property) and the calendar plan.
+	//
+	// Corresponds with GET /v1/listings/{id}/rate-plans/catalog (the `GetListingRatePlanCatalog` operationId).
+	GetListingRatePlanCatalog(ctx context.Context, id int, params *GetListingRatePlanCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeactivateListingRatePlan Deactivate a rate plan
+	//
+	// Deactivates the plan: the channel stops selling it and keeps it, inactive (list it with `status=inactive`; reactivate with `PATCH {"active": true}`). Returns the plan with `active: false`.
+	//
+	// Refused with `409 rate_plan_has_reservations` while upcoming bookings (not yet checked out) were made on the plan — they are listed in `reservations` — and with `409 calendar_plan_protected` for the plan the listing calendar prices.
+	//
+	// Corresponds with DELETE /v1/listings/{id}/rate-plans/{ratePlanId} (the `DeactivateListingRatePlan` operationId).
+	DeactivateListingRatePlan(ctx context.Context, id int, ratePlanId string, params *DeactivateListingRatePlanParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetListingRatePlan Get a rate plan
+	//
+	// One rate plan of the listing, read live from the channel.
+	//
+	// Corresponds with GET /v1/listings/{id}/rate-plans/{ratePlanId} (the `GetListingRatePlan` operationId).
+	GetListingRatePlan(ctx context.Context, id int, ratePlanId string, params *GetListingRatePlanParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingRatePlanWithBody Update a rate plan
+	//
+	// Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again).
+	//
+	// The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.
+	//
+	// **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/listings/{id}/rate-plans/{ratePlanId} (the `UpdateListingRatePlan` operationId).
+	UpdateListingRatePlanWithBody(ctx context.Context, id int, ratePlanId string, params *UpdateListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingRatePlan Update a rate plan
+	//
+	// Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again).
+	//
+	// The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.
+	//
+	// **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/listings/{id}/rate-plans/{ratePlanId} (the `UpdateListingRatePlan` operationId).
+	UpdateListingRatePlan(ctx context.Context, id int, ratePlanId string, params *UpdateListingRatePlanParams, body UpdateListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetListingSegments Atlas DNA segment intelligence for a listing
 	//
@@ -13103,7 +13270,7 @@ func (c *Client) ReplyBookingReview(ctx context.Context, body ReplyBookingReview
 //
 // **A newly created property is NOT sellable.** Booking.com opens it only when its readiness check passes, and the check names what is missing — a main photo still processing, no availability, a licence the region requires. The response always reports `status: "being_built"` and `sellable: false`, never a guess, with the reasons in `warnings`. Resolve them, then `advance`.
 //
-// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: activate a rate plan on the property in the Extranet, then add the room again.
+// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: create a rate plan with `POST /v1/listings/{id}/rate-plans` (or reactivate one with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `{"active": true}`), then add the room again. More rate plans (non-refundable, breakfast, a derived discount) are created the same way.
 //
 // **Room names are Booking.com's.** Travellers see one of Booking.com's standard names ("Two-Bedroom Apartment"), chosen from the listing's bedrooms. The listing's own name is kept as the operator-side reference, never shown to guests.
 //
@@ -13178,7 +13345,7 @@ func (c *Client) BookingSetupWithBody(ctx context.Context, contentType string, b
 //
 // **A newly created property is NOT sellable.** Booking.com opens it only when its readiness check passes, and the check names what is missing — a main photo still processing, no availability, a licence the region requires. The response always reports `status: "being_built"` and `sellable: false`, never a guess, with the reasons in `warnings`. Resolve them, then `advance`.
 //
-// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: activate a rate plan on the property in the Extranet, then add the room again.
+// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: create a rate plan with `POST /v1/listings/{id}/rate-plans` (or reactivate one with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `{"active": true}`), then add the room again. More rate plans (non-refundable, breakfast, a derived discount) are created the same way.
 //
 // **Room names are Booking.com's.** Travellers see one of Booking.com's standard names ("Two-Bedroom Apartment"), chosen from the listing's bedrooms. The listing's own name is kept as the operator-side reference, never shown to guests.
 //
@@ -22088,6 +22255,133 @@ func (c *Client) GetListingPricingHistory(ctx context.Context, id int, params *G
 	return c.Client.Do(req)
 }
 
+// GetLengthOfStayDiscounts Get length-of-stay discounts
+//
+// The listing's length-of-stay discount tiers (for example 5% off 3+ nights, 10% off 7+, 20% off 28+), and for each channel whether the listing is connected and which tiers it takes.
+//
+// Returns `403 listing_inactive` when the listing is inactive.
+//
+// Corresponds with GET /v1/listings/{id}/pricing/length-of-stay (the `GetLengthOfStayDiscounts` operationId).
+func (c *Client) GetLengthOfStayDiscounts(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetLengthOfStayDiscountsRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetLengthOfStayDiscountsWithBody Set length-of-stay discounts
+//
+// Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.
+//
+// - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights).
+// - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept.
+// - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.
+//
+// Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.
+//
+// `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
+func (c *Client) SetLengthOfStayDiscountsWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetLengthOfStayDiscountsRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetLengthOfStayDiscounts Set length-of-stay discounts
+//
+// Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.
+//
+// - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights).
+// - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept.
+// - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.
+//
+// Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.
+//
+// `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
+func (c *Client) SetLengthOfStayDiscounts(ctx context.Context, id int, body SetLengthOfStayDiscountsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetLengthOfStayDiscountsRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetLengthOfStayPricesWithBody Set length-of-stay prices (beta)
+//
+// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
+//
+// - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written.
+// - **Airbnb**: listings on Airbnb's length-of-stay records.
+// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
+//
+// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+//
+// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay/prices (the `SetLengthOfStayPrices` operationId).
+func (c *Client) SetLengthOfStayPricesWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetLengthOfStayPricesRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SetLengthOfStayPrices Set length-of-stay prices (beta)
+//
+// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
+//
+// - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written.
+// - **Airbnb**: listings on Airbnb's length-of-stay records.
+// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
+//
+// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+//
+// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay/prices (the `SetLengthOfStayPrices` operationId).
+func (c *Client) SetLengthOfStayPrices(ctx context.Context, id int, body SetLengthOfStayPricesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetLengthOfStayPricesRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetListingPricingStrategy Get pricing strategy
 //
 // Returns the strategy that constrains how the Atlas pricing model behaves for this listing. If no strategy row exists yet, returns sane defaults flagged with `isDefault: true`.
@@ -22799,6 +23093,176 @@ func (c *Client) PullListingFromVrboWithBody(ctx context.Context, id string, con
 // Corresponds with POST /v1/listings/{id}/pull/vrbo (the `PullListingFromVrbo` operationId).
 func (c *Client) PullListingFromVrbo(ctx context.Context, id string, body PullListingFromVrboJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPullListingFromVrboRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListListingRatePlans List a listing's rate plans
+//
+// The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).
+//
+// The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.
+//
+// Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
+//
+// Corresponds with GET /v1/listings/{id}/rate-plans (the `ListListingRatePlans` operationId).
+func (c *Client) ListListingRatePlans(ctx context.Context, id int, params *ListListingRatePlansParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListListingRatePlansRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateListingRatePlanWithBody Create a rate plan
+//
+// Creates a rate plan on the listing's Booking.com property or Expedia room type. Read `GET /v1/listings/{id}/rate-plans/catalog` first.
+//
+// **Booking.com:** `type: standalone` or `derived`. A derived plan follows its parent's price with `adjustPercent` (-10 = 10% cheaper) and, by default, its restrictions and closed dates; it can't derive from another derived plan. Set `mealPlan` and `cancellationPolicy` (a property holds at most 7 cancellation policies). The plan is linked to the rooms of `listingIds` (default: this listing) and is sold there right away. The calendar keeps pricing the plan it already priced: a new plan never takes over the listing calendar.
+//
+// **Expedia:** the fields of `POST /v1/channels/expedia/listings/{id}/rates` (`name`, `baseRate`, …).
+//
+// Refusals: `409 rate_plan_name_taken`, `422 rate_plan_limit` (200 active plans), `422 cancellation_policy_limit`, `422 parent_not_found`, `422 parent_is_derived`, `422 listings_not_same_property`, `422 not_available_on_extranet`, `422 rate_plans_not_supported` (Airbnb, Vrbo). `502 rate_plan_partial`: the plan was created but a room link failed — the plan is in `ratePlan`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/listings/{id}/rate-plans (the `CreateListingRatePlan` operationId).
+func (c *Client) CreateListingRatePlanWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateListingRatePlanRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateListingRatePlan Create a rate plan
+//
+// Creates a rate plan on the listing's Booking.com property or Expedia room type. Read `GET /v1/listings/{id}/rate-plans/catalog` first.
+//
+// **Booking.com:** `type: standalone` or `derived`. A derived plan follows its parent's price with `adjustPercent` (-10 = 10% cheaper) and, by default, its restrictions and closed dates; it can't derive from another derived plan. Set `mealPlan` and `cancellationPolicy` (a property holds at most 7 cancellation policies). The plan is linked to the rooms of `listingIds` (default: this listing) and is sold there right away. The calendar keeps pricing the plan it already priced: a new plan never takes over the listing calendar.
+//
+// **Expedia:** the fields of `POST /v1/channels/expedia/listings/{id}/rates` (`name`, `baseRate`, …).
+//
+// Refusals: `409 rate_plan_name_taken`, `422 rate_plan_limit` (200 active plans), `422 cancellation_policy_limit`, `422 parent_not_found`, `422 parent_is_derived`, `422 listings_not_same_property`, `422 not_available_on_extranet`, `422 rate_plans_not_supported` (Airbnb, Vrbo). `502 rate_plan_partial`: the plan was created but a room link failed — the plan is in `ratePlan`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/listings/{id}/rate-plans (the `CreateListingRatePlan` operationId).
+func (c *Client) CreateListingRatePlan(ctx context.Context, id int, body CreateListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateListingRatePlanRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetListingRatePlanCatalog Rate plan catalog
+//
+// Per channel the listing is on (Booking.com, Expedia): what can be created, the meal plans and cancellation policies a plan can take (`onProperty`: the Booking.com property already holds that policy), the limits (200 active rate plans and 7 cancellation policies per Booking.com property) and the calendar plan.
+//
+// Corresponds with GET /v1/listings/{id}/rate-plans/catalog (the `GetListingRatePlanCatalog` operationId).
+func (c *Client) GetListingRatePlanCatalog(ctx context.Context, id int, params *GetListingRatePlanCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetListingRatePlanCatalogRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeactivateListingRatePlan Deactivate a rate plan
+//
+// Deactivates the plan: the channel stops selling it and keeps it, inactive (list it with `status=inactive`; reactivate with `PATCH {"active": true}`). Returns the plan with `active: false`.
+//
+// Refused with `409 rate_plan_has_reservations` while upcoming bookings (not yet checked out) were made on the plan — they are listed in `reservations` — and with `409 calendar_plan_protected` for the plan the listing calendar prices.
+//
+// Corresponds with DELETE /v1/listings/{id}/rate-plans/{ratePlanId} (the `DeactivateListingRatePlan` operationId).
+func (c *Client) DeactivateListingRatePlan(ctx context.Context, id int, ratePlanId string, params *DeactivateListingRatePlanParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeactivateListingRatePlanRequest(c.Server, id, ratePlanId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetListingRatePlan Get a rate plan
+//
+// One rate plan of the listing, read live from the channel.
+//
+// Corresponds with GET /v1/listings/{id}/rate-plans/{ratePlanId} (the `GetListingRatePlan` operationId).
+func (c *Client) GetListingRatePlan(ctx context.Context, id int, ratePlanId string, params *GetListingRatePlanParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetListingRatePlanRequest(c.Server, id, ratePlanId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingRatePlanWithBody Update a rate plan
+//
+// Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again).
+//
+// The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.
+//
+// **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/listings/{id}/rate-plans/{ratePlanId} (the `UpdateListingRatePlan` operationId).
+func (c *Client) UpdateListingRatePlanWithBody(ctx context.Context, id int, ratePlanId string, params *UpdateListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingRatePlanRequestWithBody(c.Server, id, ratePlanId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingRatePlan Update a rate plan
+//
+// Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again).
+//
+// The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.
+//
+// **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/listings/{id}/rate-plans/{ratePlanId} (the `UpdateListingRatePlan` operationId).
+func (c *Client) UpdateListingRatePlan(ctx context.Context, id int, ratePlanId string, params *UpdateListingRatePlanParams, body UpdateListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingRatePlanRequest(c.Server, id, ratePlanId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -47288,6 +47752,134 @@ func NewGetListingPricingHistoryRequest(server string, id int, params *GetListin
 	return req, nil
 }
 
+// NewGetLengthOfStayDiscountsRequest constructs an http.Request for the GetLengthOfStayDiscounts method
+func NewGetLengthOfStayDiscountsRequest(server string, id int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/pricing/length-of-stay", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetLengthOfStayDiscountsRequest calls the generic SetLengthOfStayDiscounts builder with application/json body
+func NewSetLengthOfStayDiscountsRequest(server string, id int, body SetLengthOfStayDiscountsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetLengthOfStayDiscountsRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewSetLengthOfStayDiscountsRequestWithBody constructs an http.Request for the SetLengthOfStayDiscounts method, with any body, and a specified content type
+func NewSetLengthOfStayDiscountsRequestWithBody(server string, id int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/pricing/length-of-stay", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSetLengthOfStayPricesRequest calls the generic SetLengthOfStayPrices builder with application/json body
+func NewSetLengthOfStayPricesRequest(server string, id int, body SetLengthOfStayPricesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetLengthOfStayPricesRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewSetLengthOfStayPricesRequestWithBody constructs an http.Request for the SetLengthOfStayPrices method, with any body, and a specified content type
+func NewSetLengthOfStayPricesRequestWithBody(server string, id int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/pricing/length-of-stay/prices", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetListingPricingStrategyRequest constructs an http.Request for the GetListingPricingStrategy method
 func NewGetListingPricingStrategyRequest(server string, id int) (*http.Request, error) {
 	var err error
@@ -48215,6 +48807,416 @@ func NewPullListingFromVrboRequestWithBody(server string, id string, contentType
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListListingRatePlansRequest constructs an http.Request for the ListListingRatePlans method
+func NewListListingRatePlansRequest(server string, id int, params *ListListingRatePlansParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/rate-plans", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PropertyId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "propertyId", *params.PropertyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateListingRatePlanRequest calls the generic CreateListingRatePlan builder with application/json body
+func NewCreateListingRatePlanRequest(server string, id int, body CreateListingRatePlanJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateListingRatePlanRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewCreateListingRatePlanRequestWithBody constructs an http.Request for the CreateListingRatePlan method, with any body, and a specified content type
+func NewCreateListingRatePlanRequestWithBody(server string, id int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/rate-plans", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetListingRatePlanCatalogRequest constructs an http.Request for the GetListingRatePlanCatalog method
+func NewGetListingRatePlanCatalogRequest(server string, id int, params *GetListingRatePlanCatalogParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/rate-plans/catalog", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PropertyId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "propertyId", *params.PropertyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeactivateListingRatePlanRequest constructs an http.Request for the DeactivateListingRatePlan method
+func NewDeactivateListingRatePlanRequest(server string, id int, ratePlanId string, params *DeactivateListingRatePlanParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ratePlanId", ratePlanId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/rate-plans/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PropertyId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "propertyId", *params.PropertyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetListingRatePlanRequest constructs an http.Request for the GetListingRatePlan method
+func NewGetListingRatePlanRequest(server string, id int, ratePlanId string, params *GetListingRatePlanParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ratePlanId", ratePlanId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/rate-plans/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PropertyId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "propertyId", *params.PropertyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateListingRatePlanRequest calls the generic UpdateListingRatePlan builder with application/json body
+func NewUpdateListingRatePlanRequest(server string, id int, ratePlanId string, params *UpdateListingRatePlanParams, body UpdateListingRatePlanJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateListingRatePlanRequestWithBody(server, id, ratePlanId, params, "application/json", bodyReader)
+}
+
+// NewUpdateListingRatePlanRequestWithBody constructs an http.Request for the UpdateListingRatePlan method, with any body, and a specified content type
+func NewUpdateListingRatePlanRequestWithBody(server string, id int, ratePlanId string, params *UpdateListingRatePlanParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "ratePlanId", ratePlanId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/rate-plans/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.PropertyId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "propertyId", *params.PropertyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -54990,7 +55992,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **A newly created property is NOT sellable.** Booking.com opens it only when its readiness check passes, and the check names what is missing — a main photo still processing, no availability, a licence the region requires. The response always reports `status: "being_built"` and `sellable: false`, never a guess, with the reasons in `warnings`. Resolve them, then `advance`.
 	//
-	// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: activate a rate plan on the property in the Extranet, then add the room again.
+	// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: create a rate plan with `POST /v1/listings/{id}/rate-plans` (or reactivate one with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `{"active": true}`), then add the room again. More rate plans (non-refundable, breakfast, a derived discount) are created the same way.
 	//
 	// **Room names are Booking.com's.** Travellers see one of Booking.com's standard names ("Two-Bedroom Apartment"), chosen from the listing's bedrooms. The listing's own name is kept as the operator-side reference, never shown to guests.
 	//
@@ -55055,7 +56057,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **A newly created property is NOT sellable.** Booking.com opens it only when its readiness check passes, and the check names what is missing — a main photo still processing, no availability, a licence the region requires. The response always reports `status: "being_built"` and `sellable: false`, never a guess, with the reasons in `warnings`. Resolve them, then `advance`.
 	//
-	// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: activate a rate plan on the property in the Extranet, then add the room again.
+	// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: create a rate plan with `POST /v1/listings/{id}/rate-plans` (or reactivate one with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `{"active": true}`), then add the room again. More rate plans (non-refundable, breakfast, a derived discount) are created the same way.
 	//
 	// **Room names are Booking.com's.** Travellers see one of Booking.com's standard names ("Two-Bedroom Apartment"), chosen from the listing's bedrooms. The listing's own name is kept as the operator-side reference, never shown to guests.
 	//
@@ -60179,6 +61181,85 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/listings/{id}/pricing/history (the `GetListingPricingHistory` operationId).
 	GetListingPricingHistoryWithResponse(ctx context.Context, id int, params *GetListingPricingHistoryParams, reqEditors ...RequestEditorFn) (*GetListingPricingHistoryClientResponse, error)
 
+	// GetLengthOfStayDiscountsWithResponse Get length-of-stay discounts
+	//
+	// The listing's length-of-stay discount tiers (for example 5% off 3+ nights, 10% off 7+, 20% off 28+), and for each channel whether the listing is connected and which tiers it takes.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/listings/{id}/pricing/length-of-stay (the `GetLengthOfStayDiscounts` operationId).
+	GetLengthOfStayDiscountsWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*GetLengthOfStayDiscountsClientResponse, error)
+
+	// SetLengthOfStayDiscountsWithBodyWithResponse Set length-of-stay discounts
+	//
+	// Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.
+	//
+	// - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights).
+	// - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept.
+	// - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.
+	//
+	// Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.
+	//
+	// `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
+	SetLengthOfStayDiscountsWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetLengthOfStayDiscountsClientResponse, error)
+
+	// SetLengthOfStayDiscountsWithResponse Set length-of-stay discounts
+	//
+	// Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.
+	//
+	// - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights).
+	// - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept.
+	// - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.
+	//
+	// Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.
+	//
+	// `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
+	SetLengthOfStayDiscountsWithResponse(ctx context.Context, id int, body SetLengthOfStayDiscountsJSONRequestBody, reqEditors ...RequestEditorFn) (*SetLengthOfStayDiscountsClientResponse, error)
+
+	// SetLengthOfStayPricesWithBodyWithResponse Set length-of-stay prices (beta)
+	//
+	// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
+	//
+	// - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written.
+	// - **Airbnb**: listings on Airbnb's length-of-stay records.
+	// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
+	//
+	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+	//
+	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay/prices (the `SetLengthOfStayPrices` operationId).
+	SetLengthOfStayPricesWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetLengthOfStayPricesClientResponse, error)
+
+	// SetLengthOfStayPricesWithResponse Set length-of-stay prices (beta)
+	//
+	// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
+	//
+	// - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written.
+	// - **Airbnb**: listings on Airbnb's length-of-stay records.
+	// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
+	//
+	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+	//
+	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay/prices (the `SetLengthOfStayPrices` operationId).
+	SetLengthOfStayPricesWithResponse(ctx context.Context, id int, body SetLengthOfStayPricesJSONRequestBody, reqEditors ...RequestEditorFn) (*SetLengthOfStayPricesClientResponse, error)
+
 	// GetListingPricingStrategyWithResponse Get pricing strategy
 	//
 	// Returns the strategy that constrains how the Atlas pricing model behaves for this listing. If no strategy row exists yet, returns sane defaults flagged with `isDefault: true`.
@@ -60627,6 +61708,104 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/listings/{id}/pull/vrbo (the `PullListingFromVrbo` operationId).
 	PullListingFromVrboWithResponse(ctx context.Context, id string, body PullListingFromVrboJSONRequestBody, reqEditors ...RequestEditorFn) (*PullListingFromVrboClientResponse, error)
+
+	// ListListingRatePlansWithResponse List a listing's rate plans
+	//
+	// The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).
+	//
+	// The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.
+	//
+	// Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/listings/{id}/rate-plans (the `ListListingRatePlans` operationId).
+	ListListingRatePlansWithResponse(ctx context.Context, id int, params *ListListingRatePlansParams, reqEditors ...RequestEditorFn) (*ListListingRatePlansClientResponse, error)
+
+	// CreateListingRatePlanWithBodyWithResponse Create a rate plan
+	//
+	// Creates a rate plan on the listing's Booking.com property or Expedia room type. Read `GET /v1/listings/{id}/rate-plans/catalog` first.
+	//
+	// **Booking.com:** `type: standalone` or `derived`. A derived plan follows its parent's price with `adjustPercent` (-10 = 10% cheaper) and, by default, its restrictions and closed dates; it can't derive from another derived plan. Set `mealPlan` and `cancellationPolicy` (a property holds at most 7 cancellation policies). The plan is linked to the rooms of `listingIds` (default: this listing) and is sold there right away. The calendar keeps pricing the plan it already priced: a new plan never takes over the listing calendar.
+	//
+	// **Expedia:** the fields of `POST /v1/channels/expedia/listings/{id}/rates` (`name`, `baseRate`, …).
+	//
+	// Refusals: `409 rate_plan_name_taken`, `422 rate_plan_limit` (200 active plans), `422 cancellation_policy_limit`, `422 parent_not_found`, `422 parent_is_derived`, `422 listings_not_same_property`, `422 not_available_on_extranet`, `422 rate_plans_not_supported` (Airbnb, Vrbo). `502 rate_plan_partial`: the plan was created but a room link failed — the plan is in `ratePlan`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/listings/{id}/rate-plans (the `CreateListingRatePlan` operationId).
+	CreateListingRatePlanWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateListingRatePlanClientResponse, error)
+
+	// CreateListingRatePlanWithResponse Create a rate plan
+	//
+	// Creates a rate plan on the listing's Booking.com property or Expedia room type. Read `GET /v1/listings/{id}/rate-plans/catalog` first.
+	//
+	// **Booking.com:** `type: standalone` or `derived`. A derived plan follows its parent's price with `adjustPercent` (-10 = 10% cheaper) and, by default, its restrictions and closed dates; it can't derive from another derived plan. Set `mealPlan` and `cancellationPolicy` (a property holds at most 7 cancellation policies). The plan is linked to the rooms of `listingIds` (default: this listing) and is sold there right away. The calendar keeps pricing the plan it already priced: a new plan never takes over the listing calendar.
+	//
+	// **Expedia:** the fields of `POST /v1/channels/expedia/listings/{id}/rates` (`name`, `baseRate`, …).
+	//
+	// Refusals: `409 rate_plan_name_taken`, `422 rate_plan_limit` (200 active plans), `422 cancellation_policy_limit`, `422 parent_not_found`, `422 parent_is_derived`, `422 listings_not_same_property`, `422 not_available_on_extranet`, `422 rate_plans_not_supported` (Airbnb, Vrbo). `502 rate_plan_partial`: the plan was created but a room link failed — the plan is in `ratePlan`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/listings/{id}/rate-plans (the `CreateListingRatePlan` operationId).
+	CreateListingRatePlanWithResponse(ctx context.Context, id int, body CreateListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateListingRatePlanClientResponse, error)
+
+	// GetListingRatePlanCatalogWithResponse Rate plan catalog
+	//
+	// Per channel the listing is on (Booking.com, Expedia): what can be created, the meal plans and cancellation policies a plan can take (`onProperty`: the Booking.com property already holds that policy), the limits (200 active rate plans and 7 cancellation policies per Booking.com property) and the calendar plan.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/listings/{id}/rate-plans/catalog (the `GetListingRatePlanCatalog` operationId).
+	GetListingRatePlanCatalogWithResponse(ctx context.Context, id int, params *GetListingRatePlanCatalogParams, reqEditors ...RequestEditorFn) (*GetListingRatePlanCatalogClientResponse, error)
+
+	// DeactivateListingRatePlanWithResponse Deactivate a rate plan
+	//
+	// Deactivates the plan: the channel stops selling it and keeps it, inactive (list it with `status=inactive`; reactivate with `PATCH {"active": true}`). Returns the plan with `active: false`.
+	//
+	// Refused with `409 rate_plan_has_reservations` while upcoming bookings (not yet checked out) were made on the plan — they are listed in `reservations` — and with `409 calendar_plan_protected` for the plan the listing calendar prices.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/listings/{id}/rate-plans/{ratePlanId} (the `DeactivateListingRatePlan` operationId).
+	DeactivateListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *DeactivateListingRatePlanParams, reqEditors ...RequestEditorFn) (*DeactivateListingRatePlanClientResponse, error)
+
+	// GetListingRatePlanWithResponse Get a rate plan
+	//
+	// One rate plan of the listing, read live from the channel.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/listings/{id}/rate-plans/{ratePlanId} (the `GetListingRatePlan` operationId).
+	GetListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *GetListingRatePlanParams, reqEditors ...RequestEditorFn) (*GetListingRatePlanClientResponse, error)
+
+	// UpdateListingRatePlanWithBodyWithResponse Update a rate plan
+	//
+	// Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again).
+	//
+	// The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.
+	//
+	// **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/listings/{id}/rate-plans/{ratePlanId} (the `UpdateListingRatePlan` operationId).
+	UpdateListingRatePlanWithBodyWithResponse(ctx context.Context, id int, ratePlanId string, params *UpdateListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingRatePlanClientResponse, error)
+
+	// UpdateListingRatePlanWithResponse Update a rate plan
+	//
+	// Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again).
+	//
+	// The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.
+	//
+	// **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/listings/{id}/rate-plans/{ratePlanId} (the `UpdateListingRatePlan` operationId).
+	UpdateListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *UpdateListingRatePlanParams, body UpdateListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingRatePlanClientResponse, error)
 
 	// GetListingSegmentsWithResponse Atlas DNA segment intelligence for a listing
 	//
@@ -105159,6 +106338,428 @@ func (r GetListingPricingHistoryClientResponse) ContentType() string {
 	return ""
 }
 
+type GetLengthOfStayDiscountsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			Channels *[]struct {
+				Channel   *GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel `json:"channel,omitempty"`
+				Connected *bool                                                           `json:"connected,omitempty"`
+
+				// MaxMinNights Booking.com: the longest tier it takes (30).
+				MaxMinNights *int `json:"maxMinNights,omitempty"`
+
+				// SupportedMinNights `any`, or the only tiers the channel has (Vrbo: 7 and 28).
+				SupportedMinNights *GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights `json:"supportedMinNights,omitempty"`
+			} `json:"channels,omitempty"`
+			Discounts *[]struct {
+				// MinNights Stays of this many nights or more get the discount.
+				//
+				// Example: 7
+				MinNights int `json:"minNights"`
+
+				// Percent Percent off the nightly price.
+				//
+				// Example: 10
+				Percent int `json:"percent"`
+			} `json:"discounts,omitempty"`
+
+			// ListingId Example: 30084
+			ListingId *string `json:"listingId,omitempty"`
+
+			// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
+			Managed *bool `json:"managed,omitempty"`
+		} `json:"data,omitempty"`
+	}
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetLengthOfStayDiscountsClientResponse) GetJSON200() *struct {
+	Data *struct {
+		Channels *[]struct {
+			Channel   *GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel `json:"channel,omitempty"`
+			Connected *bool                                                           `json:"connected,omitempty"`
+
+			// MaxMinNights Booking.com: the longest tier it takes (30).
+			MaxMinNights *int `json:"maxMinNights,omitempty"`
+
+			// SupportedMinNights `any`, or the only tiers the channel has (Vrbo: 7 and 28).
+			SupportedMinNights *GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights `json:"supportedMinNights,omitempty"`
+		} `json:"channels,omitempty"`
+		Discounts *[]struct {
+			// MinNights Stays of this many nights or more get the discount.
+			//
+			// Example: 7
+			MinNights int `json:"minNights"`
+
+			// Percent Percent off the nightly price.
+			//
+			// Example: 10
+			Percent int `json:"percent"`
+		} `json:"discounts,omitempty"`
+
+		// ListingId Example: 30084
+		ListingId *string `json:"listingId,omitempty"`
+
+		// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
+		Managed *bool `json:"managed,omitempty"`
+	} `json:"data,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetLengthOfStayDiscountsClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetLengthOfStayDiscountsClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetLengthOfStayDiscountsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetLengthOfStayDiscountsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetLengthOfStayDiscountsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetLengthOfStayDiscountsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetLengthOfStayDiscountsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			Channels *[]struct {
+				Channel   *SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel `json:"channel,omitempty"`
+				Connected *bool                                                           `json:"connected,omitempty"`
+
+				// MaxMinNights Booking.com: the longest tier it takes (30).
+				MaxMinNights *int `json:"maxMinNights,omitempty"`
+
+				// SupportedMinNights `any`, or the only tiers the channel has (Vrbo: 7 and 28).
+				SupportedMinNights *SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights `json:"supportedMinNights,omitempty"`
+			} `json:"channels,omitempty"`
+			Discounts *[]struct {
+				// MinNights Stays of this many nights or more get the discount.
+				//
+				// Example: 7
+				MinNights int `json:"minNights"`
+
+				// Percent Percent off the nightly price.
+				//
+				// Example: 10
+				Percent int `json:"percent"`
+			} `json:"discounts,omitempty"`
+
+			// ListingId Example: 30084
+			ListingId *string `json:"listingId,omitempty"`
+
+			// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
+			Managed *bool `json:"managed,omitempty"`
+			Results *[]struct {
+				Channel           *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel `json:"channel,omitempty"`
+				ChannelListingIds *[]string                                                      `json:"channelListingIds,omitempty"`
+
+				// Discounts The tiers this channel has after the write.
+				Discounts *[]struct {
+					// MinNights Stays of this many nights or more get the discount.
+					//
+					// Example: 7
+					MinNights int `json:"minNights"`
+
+					// Percent Percent off the nightly price.
+					//
+					// Example: 10
+					Percent int `json:"percent"`
+				} `json:"discounts,omitempty"`
+				Error *struct {
+					Code       *string `json:"code,omitempty"`
+					Message    *string `json:"message,omitempty"`
+					RetryAfter *int    `json:"retryAfter,omitempty"`
+				} `json:"error,omitempty"`
+
+				// Promotions Booking.com: one promotion per tier on the listing's room. They appear in `GET /v1/listings/{id}/promotions` with a `managedKey` and can only be changed here.
+				Promotions *[]struct {
+					Action *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction `json:"action,omitempty"`
+					Error  *string                                                                 `json:"error,omitempty"`
+
+					// ExternalId Booking.com's promotion id.
+					ExternalId *string `json:"externalId,omitempty"`
+					MinNights  *int    `json:"minNights,omitempty"`
+					Percent    *int    `json:"percent,omitempty"`
+
+					// PromotionId The id in `GET /v1/listings/{id}/promotions`.
+					PromotionId *int `json:"promotionId,omitempty"`
+				} `json:"promotions,omitempty"`
+
+				// Status `accepted`: the channel has the tiers (Airbnb is read back to confirm). `failed`: see `error`; the other channels are not undone.
+				Status *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus `json:"status,omitempty"`
+			} `json:"results,omitempty"`
+		} `json:"data,omitempty"`
+	}
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetLengthOfStayDiscountsClientResponse) GetJSON200() *struct {
+	Data *struct {
+		Channels *[]struct {
+			Channel   *SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel `json:"channel,omitempty"`
+			Connected *bool                                                           `json:"connected,omitempty"`
+
+			// MaxMinNights Booking.com: the longest tier it takes (30).
+			MaxMinNights *int `json:"maxMinNights,omitempty"`
+
+			// SupportedMinNights `any`, or the only tiers the channel has (Vrbo: 7 and 28).
+			SupportedMinNights *SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights `json:"supportedMinNights,omitempty"`
+		} `json:"channels,omitempty"`
+		Discounts *[]struct {
+			// MinNights Stays of this many nights or more get the discount.
+			//
+			// Example: 7
+			MinNights int `json:"minNights"`
+
+			// Percent Percent off the nightly price.
+			//
+			// Example: 10
+			Percent int `json:"percent"`
+		} `json:"discounts,omitempty"`
+
+		// ListingId Example: 30084
+		ListingId *string `json:"listingId,omitempty"`
+
+		// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
+		Managed *bool `json:"managed,omitempty"`
+		Results *[]struct {
+			Channel           *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel `json:"channel,omitempty"`
+			ChannelListingIds *[]string                                                      `json:"channelListingIds,omitempty"`
+
+			// Discounts The tiers this channel has after the write.
+			Discounts *[]struct {
+				// MinNights Stays of this many nights or more get the discount.
+				//
+				// Example: 7
+				MinNights int `json:"minNights"`
+
+				// Percent Percent off the nightly price.
+				//
+				// Example: 10
+				Percent int `json:"percent"`
+			} `json:"discounts,omitempty"`
+			Error *struct {
+				Code       *string `json:"code,omitempty"`
+				Message    *string `json:"message,omitempty"`
+				RetryAfter *int    `json:"retryAfter,omitempty"`
+			} `json:"error,omitempty"`
+
+			// Promotions Booking.com: one promotion per tier on the listing's room. They appear in `GET /v1/listings/{id}/promotions` with a `managedKey` and can only be changed here.
+			Promotions *[]struct {
+				Action *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction `json:"action,omitempty"`
+				Error  *string                                                                 `json:"error,omitempty"`
+
+				// ExternalId Booking.com's promotion id.
+				ExternalId *string `json:"externalId,omitempty"`
+				MinNights  *int    `json:"minNights,omitempty"`
+				Percent    *int    `json:"percent,omitempty"`
+
+				// PromotionId The id in `GET /v1/listings/{id}/promotions`.
+				PromotionId *int `json:"promotionId,omitempty"`
+			} `json:"promotions,omitempty"`
+
+			// Status `accepted`: the channel has the tiers (Airbnb is read back to confirm). `failed`: see `error`; the other channels are not undone.
+			Status *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus `json:"status,omitempty"`
+		} `json:"results,omitempty"`
+	} `json:"data,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SetLengthOfStayDiscountsClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SetLengthOfStayDiscountsClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SetLengthOfStayDiscountsClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r SetLengthOfStayDiscountsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetLengthOfStayDiscountsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetLengthOfStayDiscountsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetLengthOfStayDiscountsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetLengthOfStayPricesClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			Applied   *SetLengthOfStayPrices200JSONResponseBodyDataApplied `json:"applied,omitempty"`
+			Currency  *string                                              `json:"currency,omitempty"`
+			ListingId *int                                                 `json:"listingId,omitempty"`
+			Results   *[]struct {
+				Applied *SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied `json:"applied,omitempty"`
+				Channel *SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel `json:"channel,omitempty"`
+				Error   *struct {
+					Code    *string `json:"code,omitempty"`
+					Message *string `json:"message,omitempty"`
+				} `json:"error,omitempty"`
+				RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
+
+				// Records Airbnb: records sent (one per check-in date and party size).
+				Records *int                                                       `json:"records,omitempty"`
+				Status  *SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus `json:"status,omitempty"`
+			} `json:"results,omitempty"`
+		} `json:"data,omitempty"`
+	}
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SetLengthOfStayPricesClientResponse) GetJSON200() *struct {
+	Data *struct {
+		Applied   *SetLengthOfStayPrices200JSONResponseBodyDataApplied `json:"applied,omitempty"`
+		Currency  *string                                              `json:"currency,omitempty"`
+		ListingId *int                                                 `json:"listingId,omitempty"`
+		Results   *[]struct {
+			Applied *SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied `json:"applied,omitempty"`
+			Channel *SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel `json:"channel,omitempty"`
+			Error   *struct {
+				Code    *string `json:"code,omitempty"`
+				Message *string `json:"message,omitempty"`
+			} `json:"error,omitempty"`
+			RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
+
+			// Records Airbnb: records sent (one per check-in date and party size).
+			Records *int                                                       `json:"records,omitempty"`
+			Status  *SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus `json:"status,omitempty"`
+		} `json:"results,omitempty"`
+	} `json:"data,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r SetLengthOfStayPricesClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SetLengthOfStayPricesClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SetLengthOfStayPricesClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SetLengthOfStayPricesClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r SetLengthOfStayPricesClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SetLengthOfStayPricesClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetLengthOfStayPricesClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetLengthOfStayPricesClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetListingPricingStrategyClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -106975,6 +108576,483 @@ func (r PullListingFromVrboClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PullListingFromVrboClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListListingRatePlansClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RatePlanListResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListListingRatePlansClientResponse) GetJSON200() *RatePlanListResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListListingRatePlansClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListListingRatePlansClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListListingRatePlansClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListListingRatePlansClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListListingRatePlansClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r ListListingRatePlansClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListListingRatePlansClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListListingRatePlansClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListListingRatePlansClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateListingRatePlanClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *RatePlanResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateListingRatePlanClientResponse) GetJSON201() *RatePlanResponse {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r CreateListingRatePlanClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateListingRatePlanClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateListingRatePlanClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateListingRatePlanClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateListingRatePlanClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateListingRatePlanClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateListingRatePlanClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateListingRatePlanClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateListingRatePlanClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateListingRatePlanClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetListingRatePlanCatalogClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RatePlanCatalogResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetListingRatePlanCatalogClientResponse) GetJSON200() *RatePlanCatalogResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetListingRatePlanCatalogClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetListingRatePlanCatalogClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetListingRatePlanCatalogClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetListingRatePlanCatalogClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetListingRatePlanCatalogClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r GetListingRatePlanCatalogClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetListingRatePlanCatalogClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetListingRatePlanCatalogClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetListingRatePlanCatalogClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeactivateListingRatePlanClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RatePlanResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeactivateListingRatePlanClientResponse) GetJSON200() *RatePlanResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeactivateListingRatePlanClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeactivateListingRatePlanClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeactivateListingRatePlanClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeactivateListingRatePlanClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeactivateListingRatePlanClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeactivateListingRatePlanClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r DeactivateListingRatePlanClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeactivateListingRatePlanClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeactivateListingRatePlanClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeactivateListingRatePlanClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetListingRatePlanClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RatePlanResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetListingRatePlanClientResponse) GetJSON200() *RatePlanResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetListingRatePlanClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetListingRatePlanClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetListingRatePlanClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetListingRatePlanClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetListingRatePlanClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r GetListingRatePlanClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetListingRatePlanClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetListingRatePlanClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetListingRatePlanClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateListingRatePlanClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RatePlanResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateListingRatePlanClientResponse) GetJSON200() *RatePlanResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateListingRatePlanClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateListingRatePlanClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateListingRatePlanClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateListingRatePlanClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateListingRatePlanClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateListingRatePlanClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateListingRatePlanClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateListingRatePlanClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateListingRatePlanClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateListingRatePlanClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -116656,7 +118734,7 @@ func (c *ClientWithResponses) ReplyBookingReviewWithResponse(ctx context.Context
 //
 // **A newly created property is NOT sellable.** Booking.com opens it only when its readiness check passes, and the check names what is missing — a main photo still processing, no availability, a licence the region requires. The response always reports `status: "being_built"` and `sellable: false`, never a guess, with the reasons in `warnings`. Resolve them, then `advance`.
 //
-// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: activate a rate plan on the property in the Extranet, then add the room again.
+// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: create a rate plan with `POST /v1/listings/{id}/rate-plans` (or reactivate one with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `{"active": true}`), then add the room again. More rate plans (non-refundable, breakfast, a derived discount) are created the same way.
 //
 // **Room names are Booking.com's.** Travellers see one of Booking.com's standard names ("Two-Bedroom Apartment"), chosen from the listing's bedrooms. The listing's own name is kept as the operator-side reference, never shown to guests.
 //
@@ -116727,7 +118805,7 @@ func (c *ClientWithResponses) BookingSetupWithBodyWithResponse(ctx context.Conte
 //
 // **A newly created property is NOT sellable.** Booking.com opens it only when its readiness check passes, and the check names what is missing — a main photo still processing, no availability, a licence the region requires. The response always reports `status: "being_built"` and `sellable: false`, never a guess, with the reasons in `warnings`. Resolve them, then `advance`.
 //
-// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: activate a rate plan on the property in the Extranet, then add the room again.
+// **A room with no ACTIVE rate plan is invisible.** Booking only renders rooms that have at least one active product linkage (room × rate plan). A room can be created successfully, return a `roomId`, and never appear on the property page. If `rateId` comes back `null` from `create-property` or `add-room`, that is exactly what happened: create a rate plan with `POST /v1/listings/{id}/rate-plans` (or reactivate one with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `{"active": true}`), then add the room again. More rate plans (non-refundable, breakfast, a derived discount) are created the same way.
 //
 // **Room names are Booking.com's.** Travellers see one of Booking.com's standard names ("Two-Bedroom Apartment"), chosen from the listing's bedrooms. The listing's own name is kept as the operator-side reference, never shown to guests.
 //
@@ -124292,6 +126370,115 @@ func (c *ClientWithResponses) GetListingPricingHistoryWithResponse(ctx context.C
 	return ParseGetListingPricingHistoryClientResponse(rsp)
 }
 
+// GetLengthOfStayDiscountsWithResponse Get length-of-stay discounts
+//
+// The listing's length-of-stay discount tiers (for example 5% off 3+ nights, 10% off 7+, 20% off 28+), and for each channel whether the listing is connected and which tiers it takes.
+//
+// Returns `403 listing_inactive` when the listing is inactive.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/listings/{id}/pricing/length-of-stay (the `GetLengthOfStayDiscounts` operationId).
+func (c *ClientWithResponses) GetLengthOfStayDiscountsWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*GetLengthOfStayDiscountsClientResponse, error) {
+	rsp, err := c.GetLengthOfStayDiscounts(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetLengthOfStayDiscountsClientResponse(rsp)
+}
+
+// SetLengthOfStayDiscountsWithBodyWithResponse Set length-of-stay discounts
+//
+// Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.
+//
+// - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights).
+// - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept.
+// - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.
+//
+// Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.
+//
+// `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
+func (c *ClientWithResponses) SetLengthOfStayDiscountsWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetLengthOfStayDiscountsClientResponse, error) {
+	rsp, err := c.SetLengthOfStayDiscountsWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetLengthOfStayDiscountsClientResponse(rsp)
+}
+
+// SetLengthOfStayDiscountsWithResponse Set length-of-stay discounts
+//
+// Sets the listing's length-of-stay discounts once for Airbnb, Booking.com and Vrbo. The request replaces the whole set; `[]` removes every tier.
+//
+// - **Booking.com**: one promotion per tier on the listing's room (tiers up to 30 nights).
+// - **Airbnb**: one length-of-stay discount per tier. Other length-of-stay discounts on the listing are removed; last-minute and early-bird discounts are kept.
+// - **Vrbo**: only the weekly (7 nights) and monthly (28 nights) discounts.
+//
+// Every channel in `channels` (default: every connected channel) is checked first. If one can't take the whole set, the answer is a 422 and nothing is changed on any channel. After that, `results` says what each channel did.
+//
+// `weeklyDiscount` and `monthlyDiscount` on `PATCH /v1/listings/{id}` stay matched to the 7- and 28-night tiers, both ways, and `GET /v1/quotes` applies the best tier a stay reaches. A later publish sends the same tiers.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
+func (c *ClientWithResponses) SetLengthOfStayDiscountsWithResponse(ctx context.Context, id int, body SetLengthOfStayDiscountsJSONRequestBody, reqEditors ...RequestEditorFn) (*SetLengthOfStayDiscountsClientResponse, error) {
+	rsp, err := c.SetLengthOfStayDiscounts(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetLengthOfStayDiscountsClientResponse(rsp)
+}
+
+// SetLengthOfStayPricesWithBodyWithResponse Set length-of-stay prices (beta)
+//
+// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
+//
+// - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written.
+// - **Airbnb**: listings on Airbnb's length-of-stay records.
+// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
+//
+// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+//
+// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay/prices (the `SetLengthOfStayPrices` operationId).
+func (c *ClientWithResponses) SetLengthOfStayPricesWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetLengthOfStayPricesClientResponse, error) {
+	rsp, err := c.SetLengthOfStayPricesWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetLengthOfStayPricesClientResponse(rsp)
+}
+
+// SetLengthOfStayPricesWithResponse Set length-of-stay prices (beta)
+//
+// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
+//
+// - **Booking.com**: room-rates already on length-of-stay pricing. Booking.com switches a room-rate to it (through its Connectivity Support; this clears the room-rate's prices). Repull never switches it. Without `ratePlanId`, every length-of-stay room-rate of the listing's room is written.
+// - **Airbnb**: listings on Airbnb's length-of-stay records.
+// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
+//
+// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+//
+// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay/prices (the `SetLengthOfStayPrices` operationId).
+func (c *ClientWithResponses) SetLengthOfStayPricesWithResponse(ctx context.Context, id int, body SetLengthOfStayPricesJSONRequestBody, reqEditors ...RequestEditorFn) (*SetLengthOfStayPricesClientResponse, error) {
+	rsp, err := c.SetLengthOfStayPrices(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetLengthOfStayPricesClientResponse(rsp)
+}
+
 // GetListingPricingStrategyWithResponse Get pricing strategy
 //
 // Returns the strategy that constrains how the Atlas pricing model behaves for this listing. If no strategy row exists yet, returns sane defaults flagged with `isDefault: true`.
@@ -124913,6 +127100,152 @@ func (c *ClientWithResponses) PullListingFromVrboWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParsePullListingFromVrboClientResponse(rsp)
+}
+
+// ListListingRatePlansWithResponse List a listing's rate plans
+//
+// The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).
+//
+// The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.
+//
+// Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/listings/{id}/rate-plans (the `ListListingRatePlans` operationId).
+func (c *ClientWithResponses) ListListingRatePlansWithResponse(ctx context.Context, id int, params *ListListingRatePlansParams, reqEditors ...RequestEditorFn) (*ListListingRatePlansClientResponse, error) {
+	rsp, err := c.ListListingRatePlans(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListListingRatePlansClientResponse(rsp)
+}
+
+// CreateListingRatePlanWithBodyWithResponse Create a rate plan
+//
+// Creates a rate plan on the listing's Booking.com property or Expedia room type. Read `GET /v1/listings/{id}/rate-plans/catalog` first.
+//
+// **Booking.com:** `type: standalone` or `derived`. A derived plan follows its parent's price with `adjustPercent` (-10 = 10% cheaper) and, by default, its restrictions and closed dates; it can't derive from another derived plan. Set `mealPlan` and `cancellationPolicy` (a property holds at most 7 cancellation policies). The plan is linked to the rooms of `listingIds` (default: this listing) and is sold there right away. The calendar keeps pricing the plan it already priced: a new plan never takes over the listing calendar.
+//
+// **Expedia:** the fields of `POST /v1/channels/expedia/listings/{id}/rates` (`name`, `baseRate`, …).
+//
+// Refusals: `409 rate_plan_name_taken`, `422 rate_plan_limit` (200 active plans), `422 cancellation_policy_limit`, `422 parent_not_found`, `422 parent_is_derived`, `422 listings_not_same_property`, `422 not_available_on_extranet`, `422 rate_plans_not_supported` (Airbnb, Vrbo). `502 rate_plan_partial`: the plan was created but a room link failed — the plan is in `ratePlan`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/listings/{id}/rate-plans (the `CreateListingRatePlan` operationId).
+func (c *ClientWithResponses) CreateListingRatePlanWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateListingRatePlanClientResponse, error) {
+	rsp, err := c.CreateListingRatePlanWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateListingRatePlanClientResponse(rsp)
+}
+
+// CreateListingRatePlanWithResponse Create a rate plan
+//
+// Creates a rate plan on the listing's Booking.com property or Expedia room type. Read `GET /v1/listings/{id}/rate-plans/catalog` first.
+//
+// **Booking.com:** `type: standalone` or `derived`. A derived plan follows its parent's price with `adjustPercent` (-10 = 10% cheaper) and, by default, its restrictions and closed dates; it can't derive from another derived plan. Set `mealPlan` and `cancellationPolicy` (a property holds at most 7 cancellation policies). The plan is linked to the rooms of `listingIds` (default: this listing) and is sold there right away. The calendar keeps pricing the plan it already priced: a new plan never takes over the listing calendar.
+//
+// **Expedia:** the fields of `POST /v1/channels/expedia/listings/{id}/rates` (`name`, `baseRate`, …).
+//
+// Refusals: `409 rate_plan_name_taken`, `422 rate_plan_limit` (200 active plans), `422 cancellation_policy_limit`, `422 parent_not_found`, `422 parent_is_derived`, `422 listings_not_same_property`, `422 not_available_on_extranet`, `422 rate_plans_not_supported` (Airbnb, Vrbo). `502 rate_plan_partial`: the plan was created but a room link failed — the plan is in `ratePlan`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/listings/{id}/rate-plans (the `CreateListingRatePlan` operationId).
+func (c *ClientWithResponses) CreateListingRatePlanWithResponse(ctx context.Context, id int, body CreateListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateListingRatePlanClientResponse, error) {
+	rsp, err := c.CreateListingRatePlan(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateListingRatePlanClientResponse(rsp)
+}
+
+// GetListingRatePlanCatalogWithResponse Rate plan catalog
+//
+// Per channel the listing is on (Booking.com, Expedia): what can be created, the meal plans and cancellation policies a plan can take (`onProperty`: the Booking.com property already holds that policy), the limits (200 active rate plans and 7 cancellation policies per Booking.com property) and the calendar plan.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/listings/{id}/rate-plans/catalog (the `GetListingRatePlanCatalog` operationId).
+func (c *ClientWithResponses) GetListingRatePlanCatalogWithResponse(ctx context.Context, id int, params *GetListingRatePlanCatalogParams, reqEditors ...RequestEditorFn) (*GetListingRatePlanCatalogClientResponse, error) {
+	rsp, err := c.GetListingRatePlanCatalog(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetListingRatePlanCatalogClientResponse(rsp)
+}
+
+// DeactivateListingRatePlanWithResponse Deactivate a rate plan
+//
+// Deactivates the plan: the channel stops selling it and keeps it, inactive (list it with `status=inactive`; reactivate with `PATCH {"active": true}`). Returns the plan with `active: false`.
+//
+// Refused with `409 rate_plan_has_reservations` while upcoming bookings (not yet checked out) were made on the plan — they are listed in `reservations` — and with `409 calendar_plan_protected` for the plan the listing calendar prices.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/listings/{id}/rate-plans/{ratePlanId} (the `DeactivateListingRatePlan` operationId).
+func (c *ClientWithResponses) DeactivateListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *DeactivateListingRatePlanParams, reqEditors ...RequestEditorFn) (*DeactivateListingRatePlanClientResponse, error) {
+	rsp, err := c.DeactivateListingRatePlan(ctx, id, ratePlanId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeactivateListingRatePlanClientResponse(rsp)
+}
+
+// GetListingRatePlanWithResponse Get a rate plan
+//
+// One rate plan of the listing, read live from the channel.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/listings/{id}/rate-plans/{ratePlanId} (the `GetListingRatePlan` operationId).
+func (c *ClientWithResponses) GetListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *GetListingRatePlanParams, reqEditors ...RequestEditorFn) (*GetListingRatePlanClientResponse, error) {
+	rsp, err := c.GetListingRatePlan(ctx, id, ratePlanId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetListingRatePlanClientResponse(rsp)
+}
+
+// UpdateListingRatePlanWithBodyWithResponse Update a rate plan
+//
+// Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again).
+//
+// The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.
+//
+// **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/listings/{id}/rate-plans/{ratePlanId} (the `UpdateListingRatePlan` operationId).
+func (c *ClientWithResponses) UpdateListingRatePlanWithBodyWithResponse(ctx context.Context, id int, ratePlanId string, params *UpdateListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingRatePlanClientResponse, error) {
+	rsp, err := c.UpdateListingRatePlanWithBody(ctx, id, ratePlanId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingRatePlanClientResponse(rsp)
+}
+
+// UpdateListingRatePlanWithResponse Update a rate plan
+//
+// Changes what you send. **Booking.com:** `name`; `derived` (merged into the current settings; a standalone plan other than the calendar plan becomes derived with `parentRatePlanId` and `adjustPercent`); `mealPlan` and `cancellationPolicy` (applied on every room the plan is sold on); `listingIds` (the full set of linked listings: new ones are linked, missing ones unlinked); `active` (`false` deactivates like DELETE, `true` reactivates and links the plan to its rooms again).
+//
+// The calendar plan can't be made derived, unlinked from its room or deactivated: `409 calendar_plan_protected`.
+//
+// **Expedia:** the fields of `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`, and `active`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/listings/{id}/rate-plans/{ratePlanId} (the `UpdateListingRatePlan` operationId).
+func (c *ClientWithResponses) UpdateListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *UpdateListingRatePlanParams, body UpdateListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingRatePlanClientResponse, error) {
+	rsp, err := c.UpdateListingRatePlan(ctx, id, ratePlanId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingRatePlanClientResponse(rsp)
 }
 
 // GetListingSegmentsWithResponse Atlas DNA segment intelligence for a listing
@@ -157208,6 +159541,265 @@ func ParseGetListingPricingHistoryClientResponse(rsp *http.Response) (*GetListin
 	return response, nil
 }
 
+// ParseGetLengthOfStayDiscountsClientResponse parses an HTTP response from a GetLengthOfStayDiscountsWithResponse call
+func ParseGetLengthOfStayDiscountsClientResponse(rsp *http.Response) (*GetLengthOfStayDiscountsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetLengthOfStayDiscountsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				Channels *[]struct {
+					Channel   *GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel `json:"channel,omitempty"`
+					Connected *bool                                                           `json:"connected,omitempty"`
+
+					// MaxMinNights Booking.com: the longest tier it takes (30).
+					MaxMinNights *int `json:"maxMinNights,omitempty"`
+
+					// SupportedMinNights `any`, or the only tiers the channel has (Vrbo: 7 and 28).
+					SupportedMinNights *GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights `json:"supportedMinNights,omitempty"`
+				} `json:"channels,omitempty"`
+				Discounts *[]struct {
+					// MinNights Stays of this many nights or more get the discount.
+					//
+					// Example: 7
+					MinNights int `json:"minNights"`
+
+					// Percent Percent off the nightly price.
+					//
+					// Example: 10
+					Percent int `json:"percent"`
+				} `json:"discounts,omitempty"`
+
+				// ListingId Example: 30084
+				ListingId *string `json:"listingId,omitempty"`
+
+				// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
+				Managed *bool `json:"managed,omitempty"`
+			} `json:"data,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetLengthOfStayDiscountsClientResponse parses an HTTP response from a SetLengthOfStayDiscountsWithResponse call
+func ParseSetLengthOfStayDiscountsClientResponse(rsp *http.Response) (*SetLengthOfStayDiscountsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetLengthOfStayDiscountsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				Channels *[]struct {
+					Channel   *SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel `json:"channel,omitempty"`
+					Connected *bool                                                           `json:"connected,omitempty"`
+
+					// MaxMinNights Booking.com: the longest tier it takes (30).
+					MaxMinNights *int `json:"maxMinNights,omitempty"`
+
+					// SupportedMinNights `any`, or the only tiers the channel has (Vrbo: 7 and 28).
+					SupportedMinNights *SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights `json:"supportedMinNights,omitempty"`
+				} `json:"channels,omitempty"`
+				Discounts *[]struct {
+					// MinNights Stays of this many nights or more get the discount.
+					//
+					// Example: 7
+					MinNights int `json:"minNights"`
+
+					// Percent Percent off the nightly price.
+					//
+					// Example: 10
+					Percent int `json:"percent"`
+				} `json:"discounts,omitempty"`
+
+				// ListingId Example: 30084
+				ListingId *string `json:"listingId,omitempty"`
+
+				// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
+				Managed *bool `json:"managed,omitempty"`
+				Results *[]struct {
+					Channel           *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel `json:"channel,omitempty"`
+					ChannelListingIds *[]string                                                      `json:"channelListingIds,omitempty"`
+
+					// Discounts The tiers this channel has after the write.
+					Discounts *[]struct {
+						// MinNights Stays of this many nights or more get the discount.
+						//
+						// Example: 7
+						MinNights int `json:"minNights"`
+
+						// Percent Percent off the nightly price.
+						//
+						// Example: 10
+						Percent int `json:"percent"`
+					} `json:"discounts,omitempty"`
+					Error *struct {
+						Code       *string `json:"code,omitempty"`
+						Message    *string `json:"message,omitempty"`
+						RetryAfter *int    `json:"retryAfter,omitempty"`
+					} `json:"error,omitempty"`
+
+					// Promotions Booking.com: one promotion per tier on the listing's room. They appear in `GET /v1/listings/{id}/promotions` with a `managedKey` and can only be changed here.
+					Promotions *[]struct {
+						Action *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction `json:"action,omitempty"`
+						Error  *string                                                                 `json:"error,omitempty"`
+
+						// ExternalId Booking.com's promotion id.
+						ExternalId *string `json:"externalId,omitempty"`
+						MinNights  *int    `json:"minNights,omitempty"`
+						Percent    *int    `json:"percent,omitempty"`
+
+						// PromotionId The id in `GET /v1/listings/{id}/promotions`.
+						PromotionId *int `json:"promotionId,omitempty"`
+					} `json:"promotions,omitempty"`
+
+					// Status `accepted`: the channel has the tiers (Airbnb is read back to confirm). `failed`: see `error`; the other channels are not undone.
+					Status *SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus `json:"status,omitempty"`
+				} `json:"results,omitempty"`
+			} `json:"data,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetLengthOfStayPricesClientResponse parses an HTTP response from a SetLengthOfStayPricesWithResponse call
+func ParseSetLengthOfStayPricesClientResponse(rsp *http.Response) (*SetLengthOfStayPricesClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetLengthOfStayPricesClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				Applied   *SetLengthOfStayPrices200JSONResponseBodyDataApplied `json:"applied,omitempty"`
+				Currency  *string                                              `json:"currency,omitempty"`
+				ListingId *int                                                 `json:"listingId,omitempty"`
+				Results   *[]struct {
+					Applied *SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied `json:"applied,omitempty"`
+					Channel *SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel `json:"channel,omitempty"`
+					Error   *struct {
+						Code    *string `json:"code,omitempty"`
+						Message *string `json:"message,omitempty"`
+					} `json:"error,omitempty"`
+					RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
+
+					// Records Airbnb: records sent (one per check-in date and party size).
+					Records *int                                                       `json:"records,omitempty"`
+					Status  *SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus `json:"status,omitempty"`
+				} `json:"results,omitempty"`
+			} `json:"data,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetListingPricingStrategyClientResponse parses an HTTP response from a GetListingPricingStrategyWithResponse call
 func ParseGetListingPricingStrategyClientResponse(rsp *http.Response) (*GetListingPricingStrategyClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -158640,6 +161232,402 @@ func ParsePullListingFromVrboClientResponse(rsp *http.Response) (*PullListingFro
 			headers.XRateLimitReset = &value
 		}
 		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseListListingRatePlansClientResponse parses an HTTP response from a ListListingRatePlansWithResponse call
+func ParseListListingRatePlansClientResponse(rsp *http.Response) (*ListListingRatePlansClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListListingRatePlansClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RatePlanListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateListingRatePlanClientResponse parses an HTTP response from a CreateListingRatePlanWithResponse call
+func ParseCreateListingRatePlanClientResponse(rsp *http.Response) (*CreateListingRatePlanClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateListingRatePlanClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest RatePlanResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetListingRatePlanCatalogClientResponse parses an HTTP response from a GetListingRatePlanCatalogWithResponse call
+func ParseGetListingRatePlanCatalogClientResponse(rsp *http.Response) (*GetListingRatePlanCatalogClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetListingRatePlanCatalogClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RatePlanCatalogResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeactivateListingRatePlanClientResponse parses an HTTP response from a DeactivateListingRatePlanWithResponse call
+func ParseDeactivateListingRatePlanClientResponse(rsp *http.Response) (*DeactivateListingRatePlanClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeactivateListingRatePlanClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RatePlanResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetListingRatePlanClientResponse parses an HTTP response from a GetListingRatePlanWithResponse call
+func ParseGetListingRatePlanClientResponse(rsp *http.Response) (*GetListingRatePlanClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetListingRatePlanClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RatePlanResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateListingRatePlanClientResponse parses an HTTP response from a UpdateListingRatePlanWithResponse call
+func ParseUpdateListingRatePlanClientResponse(rsp *http.Response) (*UpdateListingRatePlanClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateListingRatePlanClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RatePlanResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
 	}
 
 	return response, nil

@@ -528,19 +528,19 @@ func (e AirbnbCalendarOperationBusySubtype) Valid() bool {
 
 // Defines values for AirbnbConnectionSyncCategory.
 const (
-	None                     AirbnbConnectionSyncCategory = "none"
-	SyncAll                  AirbnbConnectionSyncCategory = "sync_all"
-	SyncRatesAndAvailability AirbnbConnectionSyncCategory = "sync_rates_and_availability"
+	AirbnbConnectionSyncCategoryNone                     AirbnbConnectionSyncCategory = "none"
+	AirbnbConnectionSyncCategorySyncAll                  AirbnbConnectionSyncCategory = "sync_all"
+	AirbnbConnectionSyncCategorySyncRatesAndAvailability AirbnbConnectionSyncCategory = "sync_rates_and_availability"
 )
 
 // Valid indicates whether the value is a known member of the AirbnbConnectionSyncCategory enum.
 func (e AirbnbConnectionSyncCategory) Valid() bool {
 	switch e {
-	case None:
+	case AirbnbConnectionSyncCategoryNone:
 		return true
-	case SyncAll:
+	case AirbnbConnectionSyncCategorySyncAll:
 		return true
-	case SyncRatesAndAvailability:
+	case AirbnbConnectionSyncCategorySyncRatesAndAvailability:
 		return true
 	default:
 		return false
@@ -2878,6 +2878,57 @@ func (e KeptClosedNightReason) Valid() bool {
 	}
 }
 
+// Defines values for LengthOfStayCapabilitiesDiscountMinNightsAirbnb.
+const (
+	LengthOfStayCapabilitiesDiscountMinNightsAirbnbAny LengthOfStayCapabilitiesDiscountMinNightsAirbnb = "any"
+)
+
+// Valid indicates whether the value is a known member of the LengthOfStayCapabilitiesDiscountMinNightsAirbnb enum.
+func (e LengthOfStayCapabilitiesDiscountMinNightsAirbnb) Valid() bool {
+	switch e {
+	case LengthOfStayCapabilitiesDiscountMinNightsAirbnbAny:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LengthOfStayCapabilitiesPricesChannels.
+const (
+	LengthOfStayCapabilitiesPricesChannelsAirbnb  LengthOfStayCapabilitiesPricesChannels = "airbnb"
+	LengthOfStayCapabilitiesPricesChannelsBooking LengthOfStayCapabilitiesPricesChannels = "booking"
+)
+
+// Valid indicates whether the value is a known member of the LengthOfStayCapabilitiesPricesChannels enum.
+func (e LengthOfStayCapabilitiesPricesChannels) Valid() bool {
+	switch e {
+	case LengthOfStayCapabilitiesPricesChannelsAirbnb:
+		return true
+	case LengthOfStayCapabilitiesPricesChannelsBooking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingCapabilitiesRatePlansChannels.
+const (
+	ListingCapabilitiesRatePlansChannelsBooking ListingCapabilitiesRatePlansChannels = "booking"
+	ListingCapabilitiesRatePlansChannelsExpedia ListingCapabilitiesRatePlansChannels = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the ListingCapabilitiesRatePlansChannels enum.
+func (e ListingCapabilitiesRatePlansChannels) Valid() bool {
+	switch e {
+	case ListingCapabilitiesRatePlansChannelsBooking:
+		return true
+	case ListingCapabilitiesRatePlansChannelsExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListingHotelSource.
 const (
 	ListingHotelSourceAirbnb  ListingHotelSource = "airbnb"
@@ -4564,6 +4615,354 @@ func (e QuotePricingSource) Valid() bool {
 	}
 }
 
+// Defines values for RatePlanCancellationPolicyCode.
+const (
+	RatePlanCancellationPolicyCodeFlexible         RatePlanCancellationPolicyCode = "flexible"
+	RatePlanCancellationPolicyCodeFreeCancellation RatePlanCancellationPolicyCode = "free_cancellation"
+	RatePlanCancellationPolicyCodeLessThannil      RatePlanCancellationPolicyCode = "<nil>"
+	RatePlanCancellationPolicyCodeModerate         RatePlanCancellationPolicyCode = "moderate"
+	RatePlanCancellationPolicyCodeNonRefundable    RatePlanCancellationPolicyCode = "non_refundable"
+	RatePlanCancellationPolicyCodeStrict           RatePlanCancellationPolicyCode = "strict"
+	RatePlanCancellationPolicyCodeSuperStrict30    RatePlanCancellationPolicyCode = "super_strict_30"
+	RatePlanCancellationPolicyCodeSuperStrict60    RatePlanCancellationPolicyCode = "super_strict_60"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanCancellationPolicyCode enum.
+func (e RatePlanCancellationPolicyCode) Valid() bool {
+	switch e {
+	case RatePlanCancellationPolicyCodeFlexible:
+		return true
+	case RatePlanCancellationPolicyCodeFreeCancellation:
+		return true
+	case RatePlanCancellationPolicyCodeLessThannil:
+		return true
+	case RatePlanCancellationPolicyCodeModerate:
+		return true
+	case RatePlanCancellationPolicyCodeNonRefundable:
+		return true
+	case RatePlanCancellationPolicyCodeStrict:
+		return true
+	case RatePlanCancellationPolicyCodeSuperStrict30:
+		return true
+	case RatePlanCancellationPolicyCodeSuperStrict60:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanChannel.
+const (
+	RatePlanChannelBooking RatePlanChannel = "booking"
+	RatePlanChannelExpedia RatePlanChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanChannel enum.
+func (e RatePlanChannel) Valid() bool {
+	switch e {
+	case RatePlanChannelBooking:
+		return true
+	case RatePlanChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanManagedBy.
+const (
+	RatePlanManagedByApi     RatePlanManagedBy = "api"
+	RatePlanManagedByChannel RatePlanManagedBy = "channel"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanManagedBy enum.
+func (e RatePlanManagedBy) Valid() bool {
+	switch e {
+	case RatePlanManagedByApi:
+		return true
+	case RatePlanManagedByChannel:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanMealPlan.
+const (
+	RatePlanMealPlanAllInclusive      RatePlanMealPlan = "all_inclusive"
+	RatePlanMealPlanBreakfast         RatePlanMealPlan = "breakfast"
+	RatePlanMealPlanBreakfastAndLunch RatePlanMealPlan = "breakfast_and_lunch"
+	RatePlanMealPlanDinner            RatePlanMealPlan = "dinner"
+	RatePlanMealPlanFullBoard         RatePlanMealPlan = "full_board"
+	RatePlanMealPlanHalfBoard         RatePlanMealPlan = "half_board"
+	RatePlanMealPlanLessThannil       RatePlanMealPlan = "<nil>"
+	RatePlanMealPlanLunch             RatePlanMealPlan = "lunch"
+	RatePlanMealPlanLunchAndDinner    RatePlanMealPlan = "lunch_and_dinner"
+	RatePlanMealPlanNone              RatePlanMealPlan = "none"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanMealPlan enum.
+func (e RatePlanMealPlan) Valid() bool {
+	switch e {
+	case RatePlanMealPlanAllInclusive:
+		return true
+	case RatePlanMealPlanBreakfast:
+		return true
+	case RatePlanMealPlanBreakfastAndLunch:
+		return true
+	case RatePlanMealPlanDinner:
+		return true
+	case RatePlanMealPlanFullBoard:
+		return true
+	case RatePlanMealPlanHalfBoard:
+		return true
+	case RatePlanMealPlanLessThannil:
+		return true
+	case RatePlanMealPlanLunch:
+		return true
+	case RatePlanMealPlanLunchAndDinner:
+		return true
+	case RatePlanMealPlanNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanScope.
+const (
+	RatePlanScopeProperty RatePlanScope = "property"
+	RatePlanScopeRoomType RatePlanScope = "room_type"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanScope enum.
+func (e RatePlanScope) Valid() bool {
+	switch e {
+	case RatePlanScopeProperty:
+		return true
+	case RatePlanScopeRoomType:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanType.
+const (
+	RatePlanTypeDerived    RatePlanType = "derived"
+	RatePlanTypeStandalone RatePlanType = "standalone"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanType enum.
+func (e RatePlanType) Valid() bool {
+	switch e {
+	case RatePlanTypeDerived:
+		return true
+	case RatePlanTypeStandalone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanCatalogResponseDataChannelsChannel.
+const (
+	RatePlanCatalogResponseDataChannelsChannelBooking RatePlanCatalogResponseDataChannelsChannel = "booking"
+	RatePlanCatalogResponseDataChannelsChannelExpedia RatePlanCatalogResponseDataChannelsChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanCatalogResponseDataChannelsChannel enum.
+func (e RatePlanCatalogResponseDataChannelsChannel) Valid() bool {
+	switch e {
+	case RatePlanCatalogResponseDataChannelsChannelBooking:
+		return true
+	case RatePlanCatalogResponseDataChannelsChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanCreateRequestCancellationPolicy.
+const (
+	RatePlanCreateRequestCancellationPolicyFlexible         RatePlanCreateRequestCancellationPolicy = "flexible"
+	RatePlanCreateRequestCancellationPolicyFreeCancellation RatePlanCreateRequestCancellationPolicy = "free_cancellation"
+	RatePlanCreateRequestCancellationPolicyModerate         RatePlanCreateRequestCancellationPolicy = "moderate"
+	RatePlanCreateRequestCancellationPolicyNonRefundable    RatePlanCreateRequestCancellationPolicy = "non_refundable"
+	RatePlanCreateRequestCancellationPolicyStrict           RatePlanCreateRequestCancellationPolicy = "strict"
+	RatePlanCreateRequestCancellationPolicySuperStrict30    RatePlanCreateRequestCancellationPolicy = "super_strict_30"
+	RatePlanCreateRequestCancellationPolicySuperStrict60    RatePlanCreateRequestCancellationPolicy = "super_strict_60"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanCreateRequestCancellationPolicy enum.
+func (e RatePlanCreateRequestCancellationPolicy) Valid() bool {
+	switch e {
+	case RatePlanCreateRequestCancellationPolicyFlexible:
+		return true
+	case RatePlanCreateRequestCancellationPolicyFreeCancellation:
+		return true
+	case RatePlanCreateRequestCancellationPolicyModerate:
+		return true
+	case RatePlanCreateRequestCancellationPolicyNonRefundable:
+		return true
+	case RatePlanCreateRequestCancellationPolicyStrict:
+		return true
+	case RatePlanCreateRequestCancellationPolicySuperStrict30:
+		return true
+	case RatePlanCreateRequestCancellationPolicySuperStrict60:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanCreateRequestChannel.
+const (
+	RatePlanCreateRequestChannelBooking RatePlanCreateRequestChannel = "booking"
+	RatePlanCreateRequestChannelExpedia RatePlanCreateRequestChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanCreateRequestChannel enum.
+func (e RatePlanCreateRequestChannel) Valid() bool {
+	switch e {
+	case RatePlanCreateRequestChannelBooking:
+		return true
+	case RatePlanCreateRequestChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanCreateRequestMealPlan.
+const (
+	RatePlanCreateRequestMealPlanAllInclusive      RatePlanCreateRequestMealPlan = "all_inclusive"
+	RatePlanCreateRequestMealPlanBreakfast         RatePlanCreateRequestMealPlan = "breakfast"
+	RatePlanCreateRequestMealPlanBreakfastAndLunch RatePlanCreateRequestMealPlan = "breakfast_and_lunch"
+	RatePlanCreateRequestMealPlanDinner            RatePlanCreateRequestMealPlan = "dinner"
+	RatePlanCreateRequestMealPlanFullBoard         RatePlanCreateRequestMealPlan = "full_board"
+	RatePlanCreateRequestMealPlanHalfBoard         RatePlanCreateRequestMealPlan = "half_board"
+	RatePlanCreateRequestMealPlanLunch             RatePlanCreateRequestMealPlan = "lunch"
+	RatePlanCreateRequestMealPlanLunchAndDinner    RatePlanCreateRequestMealPlan = "lunch_and_dinner"
+	RatePlanCreateRequestMealPlanNone              RatePlanCreateRequestMealPlan = "none"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanCreateRequestMealPlan enum.
+func (e RatePlanCreateRequestMealPlan) Valid() bool {
+	switch e {
+	case RatePlanCreateRequestMealPlanAllInclusive:
+		return true
+	case RatePlanCreateRequestMealPlanBreakfast:
+		return true
+	case RatePlanCreateRequestMealPlanBreakfastAndLunch:
+		return true
+	case RatePlanCreateRequestMealPlanDinner:
+		return true
+	case RatePlanCreateRequestMealPlanFullBoard:
+		return true
+	case RatePlanCreateRequestMealPlanHalfBoard:
+		return true
+	case RatePlanCreateRequestMealPlanLunch:
+		return true
+	case RatePlanCreateRequestMealPlanLunchAndDinner:
+		return true
+	case RatePlanCreateRequestMealPlanNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanCreateRequestType.
+const (
+	RatePlanCreateRequestTypeDerived    RatePlanCreateRequestType = "derived"
+	RatePlanCreateRequestTypeStandalone RatePlanCreateRequestType = "standalone"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanCreateRequestType enum.
+func (e RatePlanCreateRequestType) Valid() bool {
+	switch e {
+	case RatePlanCreateRequestTypeDerived:
+		return true
+	case RatePlanCreateRequestTypeStandalone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanUpdateRequestCancellationPolicy.
+const (
+	RatePlanUpdateRequestCancellationPolicyFlexible         RatePlanUpdateRequestCancellationPolicy = "flexible"
+	RatePlanUpdateRequestCancellationPolicyFreeCancellation RatePlanUpdateRequestCancellationPolicy = "free_cancellation"
+	RatePlanUpdateRequestCancellationPolicyModerate         RatePlanUpdateRequestCancellationPolicy = "moderate"
+	RatePlanUpdateRequestCancellationPolicyNonRefundable    RatePlanUpdateRequestCancellationPolicy = "non_refundable"
+	RatePlanUpdateRequestCancellationPolicyStrict           RatePlanUpdateRequestCancellationPolicy = "strict"
+	RatePlanUpdateRequestCancellationPolicySuperStrict30    RatePlanUpdateRequestCancellationPolicy = "super_strict_30"
+	RatePlanUpdateRequestCancellationPolicySuperStrict60    RatePlanUpdateRequestCancellationPolicy = "super_strict_60"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanUpdateRequestCancellationPolicy enum.
+func (e RatePlanUpdateRequestCancellationPolicy) Valid() bool {
+	switch e {
+	case RatePlanUpdateRequestCancellationPolicyFlexible:
+		return true
+	case RatePlanUpdateRequestCancellationPolicyFreeCancellation:
+		return true
+	case RatePlanUpdateRequestCancellationPolicyModerate:
+		return true
+	case RatePlanUpdateRequestCancellationPolicyNonRefundable:
+		return true
+	case RatePlanUpdateRequestCancellationPolicyStrict:
+		return true
+	case RatePlanUpdateRequestCancellationPolicySuperStrict30:
+		return true
+	case RatePlanUpdateRequestCancellationPolicySuperStrict60:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanUpdateRequestMealPlan.
+const (
+	RatePlanUpdateRequestMealPlanAllInclusive      RatePlanUpdateRequestMealPlan = "all_inclusive"
+	RatePlanUpdateRequestMealPlanBreakfast         RatePlanUpdateRequestMealPlan = "breakfast"
+	RatePlanUpdateRequestMealPlanBreakfastAndLunch RatePlanUpdateRequestMealPlan = "breakfast_and_lunch"
+	RatePlanUpdateRequestMealPlanDinner            RatePlanUpdateRequestMealPlan = "dinner"
+	RatePlanUpdateRequestMealPlanFullBoard         RatePlanUpdateRequestMealPlan = "full_board"
+	RatePlanUpdateRequestMealPlanHalfBoard         RatePlanUpdateRequestMealPlan = "half_board"
+	RatePlanUpdateRequestMealPlanLunch             RatePlanUpdateRequestMealPlan = "lunch"
+	RatePlanUpdateRequestMealPlanLunchAndDinner    RatePlanUpdateRequestMealPlan = "lunch_and_dinner"
+	RatePlanUpdateRequestMealPlanNone              RatePlanUpdateRequestMealPlan = "none"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanUpdateRequestMealPlan enum.
+func (e RatePlanUpdateRequestMealPlan) Valid() bool {
+	switch e {
+	case RatePlanUpdateRequestMealPlanAllInclusive:
+		return true
+	case RatePlanUpdateRequestMealPlanBreakfast:
+		return true
+	case RatePlanUpdateRequestMealPlanBreakfastAndLunch:
+		return true
+	case RatePlanUpdateRequestMealPlanDinner:
+		return true
+	case RatePlanUpdateRequestMealPlanFullBoard:
+		return true
+	case RatePlanUpdateRequestMealPlanHalfBoard:
+		return true
+	case RatePlanUpdateRequestMealPlanLunch:
+		return true
+	case RatePlanUpdateRequestMealPlanLunchAndDinner:
+		return true
+	case RatePlanUpdateRequestMealPlanNone:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepullPingEventEvent.
 const (
 	RepullPingEventEventRepullPing RepullPingEventEvent = "repull.ping"
@@ -5028,16 +5427,16 @@ func (e ReservationMessageReactionEventEvent) Valid() bool {
 
 // Defines values for ReservationMessageReactionPayloadAction.
 const (
-	Added   ReservationMessageReactionPayloadAction = "added"
-	Removed ReservationMessageReactionPayloadAction = "removed"
+	ReservationMessageReactionPayloadActionAdded   ReservationMessageReactionPayloadAction = "added"
+	ReservationMessageReactionPayloadActionRemoved ReservationMessageReactionPayloadAction = "removed"
 )
 
 // Valid indicates whether the value is a known member of the ReservationMessageReactionPayloadAction enum.
 func (e ReservationMessageReactionPayloadAction) Valid() bool {
 	switch e {
-	case Added:
+	case ReservationMessageReactionPayloadActionAdded:
 		return true
-	case Removed:
+	case ReservationMessageReactionPayloadActionRemoved:
 		return true
 	default:
 		return false
@@ -13374,16 +13773,16 @@ func (e ListConversationsParamsPlatform) Valid() bool {
 
 // Defines values for ListConversationsParamsOrder.
 const (
-	Created ListConversationsParamsOrder = "created"
-	Recent  ListConversationsParamsOrder = "recent"
+	ListConversationsParamsOrderCreated ListConversationsParamsOrder = "created"
+	ListConversationsParamsOrderRecent  ListConversationsParamsOrder = "recent"
 )
 
 // Valid indicates whether the value is a known member of the ListConversationsParamsOrder enum.
 func (e ListConversationsParamsOrder) Valid() bool {
 	switch e {
-	case Created:
+	case ListConversationsParamsOrderCreated:
 		return true
-	case Recent:
+	case ListConversationsParamsOrderRecent:
 		return true
 	default:
 		return false
@@ -13906,6 +14305,252 @@ func (e SetListingMarkupJSONBodyChannel) Valid() bool {
 	}
 }
 
+// Defines values for GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel.
+const (
+	GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelAirbnb  GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel = "airbnb"
+	GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelBooking GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel = "booking"
+	GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelVrbo    GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel enum.
+func (e GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel) Valid() bool {
+	switch e {
+	case GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelAirbnb:
+		return true
+	case GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelBooking:
+		return true
+	case GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0.
+const (
+	GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0Any GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 = "any"
+)
+
+// Valid indicates whether the value is a known member of the GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 enum.
+func (e GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0) Valid() bool {
+	switch e {
+	case GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0Any:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayDiscountsJSONBodyChannels.
+const (
+	SetLengthOfStayDiscountsJSONBodyChannelsAirbnb  SetLengthOfStayDiscountsJSONBodyChannels = "airbnb"
+	SetLengthOfStayDiscountsJSONBodyChannelsBooking SetLengthOfStayDiscountsJSONBodyChannels = "booking"
+	SetLengthOfStayDiscountsJSONBodyChannelsVrbo    SetLengthOfStayDiscountsJSONBodyChannels = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayDiscountsJSONBodyChannels enum.
+func (e SetLengthOfStayDiscountsJSONBodyChannels) Valid() bool {
+	switch e {
+	case SetLengthOfStayDiscountsJSONBodyChannelsAirbnb:
+		return true
+	case SetLengthOfStayDiscountsJSONBodyChannelsBooking:
+		return true
+	case SetLengthOfStayDiscountsJSONBodyChannelsVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel.
+const (
+	SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelAirbnb  SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel = "airbnb"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelBooking SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel = "booking"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelVrbo    SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel enum.
+func (e SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel) Valid() bool {
+	switch e {
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelAirbnb:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelBooking:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0.
+const (
+	SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0Any SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 = "any"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 enum.
+func (e SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0) Valid() bool {
+	switch e {
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0Any:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel.
+const (
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannelAirbnb  SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel = "airbnb"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannelBooking SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel = "booking"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannelVrbo    SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel enum.
+func (e SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel) Valid() bool {
+	switch e {
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannelAirbnb:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannelBooking:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction.
+const (
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionCreated   SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction = "created"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionFailed    SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction = "failed"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionRemoved   SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction = "removed"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionUnchanged SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction = "unchanged"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionUpdated   SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction = "updated"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction enum.
+func (e SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction) Valid() bool {
+	switch e {
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionCreated:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionFailed:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionRemoved:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionUnchanged:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsActionUpdated:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus.
+const (
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatusAccepted SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus = "accepted"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatusFailed   SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus = "failed"
+	SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatusQueued   SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus = "queued"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus enum.
+func (e SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus) Valid() bool {
+	switch e {
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatusAccepted:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatusFailed:
+		return true
+	case SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatusQueued:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayPricesJSONBodyChannels.
+const (
+	SetLengthOfStayPricesJSONBodyChannelsAirbnb  SetLengthOfStayPricesJSONBodyChannels = "airbnb"
+	SetLengthOfStayPricesJSONBodyChannelsBooking SetLengthOfStayPricesJSONBodyChannels = "booking"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayPricesJSONBodyChannels enum.
+func (e SetLengthOfStayPricesJSONBodyChannels) Valid() bool {
+	switch e {
+	case SetLengthOfStayPricesJSONBodyChannelsAirbnb:
+		return true
+	case SetLengthOfStayPricesJSONBodyChannelsBooking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayPrices200JSONResponseBodyDataApplied.
+const (
+	SetLengthOfStayPrices200JSONResponseBodyDataAppliedUnverified SetLengthOfStayPrices200JSONResponseBodyDataApplied = "unverified"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayPrices200JSONResponseBodyDataApplied enum.
+func (e SetLengthOfStayPrices200JSONResponseBodyDataApplied) Valid() bool {
+	switch e {
+	case SetLengthOfStayPrices200JSONResponseBodyDataAppliedUnverified:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied.
+const (
+	SetLengthOfStayPrices200JSONResponseBodyDataResultsAppliedUnverified SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied = "unverified"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied enum.
+func (e SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied) Valid() bool {
+	switch e {
+	case SetLengthOfStayPrices200JSONResponseBodyDataResultsAppliedUnverified:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel.
+const (
+	SetLengthOfStayPrices200JSONResponseBodyDataResultsChannelAirbnb  SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel = "airbnb"
+	SetLengthOfStayPrices200JSONResponseBodyDataResultsChannelBooking SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel = "booking"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel enum.
+func (e SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel) Valid() bool {
+	switch e {
+	case SetLengthOfStayPrices200JSONResponseBodyDataResultsChannelAirbnb:
+		return true
+	case SetLengthOfStayPrices200JSONResponseBodyDataResultsChannelBooking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus.
+const (
+	SetLengthOfStayPrices200JSONResponseBodyDataResultsStatusAccepted SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus = "accepted"
+	SetLengthOfStayPrices200JSONResponseBodyDataResultsStatusFailed   SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus = "failed"
+)
+
+// Valid indicates whether the value is a known member of the SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus enum.
+func (e SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus) Valid() bool {
+	switch e {
+	case SetLengthOfStayPrices200JSONResponseBodyDataResultsStatusAccepted:
+		return true
+	case SetLengthOfStayPrices200JSONResponseBodyDataResultsStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListListingPromotionsParamsStatus.
 const (
 	ListListingPromotionsParamsStatusAll      ListListingPromotionsParamsStatus = "all"
@@ -14227,6 +14872,45 @@ const (
 func (e PullListingFromVrbo200JSONResponseBodyChannel) Valid() bool {
 	switch e {
 	case PullListingFromVrbo200JSONResponseBodyChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListListingRatePlansParamsChannel.
+const (
+	ListListingRatePlansParamsChannelBooking ListListingRatePlansParamsChannel = "booking"
+	ListListingRatePlansParamsChannelExpedia ListListingRatePlansParamsChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the ListListingRatePlansParamsChannel enum.
+func (e ListListingRatePlansParamsChannel) Valid() bool {
+	switch e {
+	case ListListingRatePlansParamsChannelBooking:
+		return true
+	case ListListingRatePlansParamsChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListListingRatePlansParamsStatus.
+const (
+	ListListingRatePlansParamsStatusActive   ListListingRatePlansParamsStatus = "active"
+	ListListingRatePlansParamsStatusAll      ListListingRatePlansParamsStatus = "all"
+	ListListingRatePlansParamsStatusInactive ListListingRatePlansParamsStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the ListListingRatePlansParamsStatus enum.
+func (e ListListingRatePlansParamsStatus) Valid() bool {
+	switch e {
+	case ListListingRatePlansParamsStatusActive:
+		return true
+	case ListListingRatePlansParamsStatusAll:
+		return true
+	case ListListingRatePlansParamsStatusInactive:
 		return true
 	default:
 		return false
@@ -20722,6 +21406,36 @@ type KeptClosedNight struct {
 // KeptClosedNightReason `reservation_holds_night`: a reservation sits on this night (its check-out day is not held).
 type KeptClosedNightReason string
 
+// LengthOfStayCapabilities Length-of-stay pricing for this listing. `discounts`: the channels `PUT /v1/listings/{id}/pricing/length-of-stay` writes to (the listing is connected there). `discountMinNights`: which tiers each channel takes — Airbnb any (2–90 nights), Booking.com up to 30 nights, Vrbo only 7 and 28. `prices`: whole-stay prices (`PUT /v1/listings/{id}/pricing/length-of-stay/prices`, beta) — `enabled` is false until your workspace is on the beta.
+type LengthOfStayCapabilities struct {
+	DiscountMinNights *struct {
+		Airbnb  *LengthOfStayCapabilitiesDiscountMinNightsAirbnb `json:"airbnb,omitempty"`
+		Booking *struct {
+			// Max Example: 30
+			Max *int `json:"max,omitempty"`
+		} `json:"booking,omitempty"`
+
+		// Vrbo Example: [7,28]
+		Vrbo *[]int `json:"vrbo,omitempty"`
+	} `json:"discountMinNights,omitempty"`
+	Discounts *struct {
+		Airbnb  *bool `json:"airbnb,omitempty"`
+		Booking *bool `json:"booking,omitempty"`
+		Vrbo    *bool `json:"vrbo,omitempty"`
+	} `json:"discounts,omitempty"`
+	Prices *struct {
+		Beta     *bool                                     `json:"beta,omitempty"`
+		Channels *[]LengthOfStayCapabilitiesPricesChannels `json:"channels,omitempty"`
+		Enabled  *bool                                     `json:"enabled,omitempty"`
+	} `json:"prices,omitempty"`
+}
+
+// LengthOfStayCapabilitiesDiscountMinNightsAirbnb defines model for LengthOfStayCapabilities.DiscountMinNights.Airbnb.
+type LengthOfStayCapabilitiesDiscountMinNightsAirbnb string
+
+// LengthOfStayCapabilitiesPricesChannels defines model for LengthOfStayCapabilities.Prices.Channels.
+type LengthOfStayCapabilitiesPricesChannels string
+
 // Listing A vacation rental listing in your Repull workspace.
 //
 // An **inactive** listing appears only in `GET /v1/listings`, and only when `?status=` asks for it. Such a row carries identity fields only — `id`, `name`, `status`, `inactiveReason`, `address.city`, `channels` — so the street, `content`, `details`, `createdAt` and `updatedAt` are absent until the listing is activated. `inactiveReason` is `plan_limit` (held back by the plan; activating needs a free slot or an upgrade), `unlisted_on_airbnb`, or `deactivated` (switched off by you). `GET /v1/listings/{id}` and every other listing endpoint answer `403 listing_inactive` for it. The one field you can add back is `thumbnailUrl`, by passing `?include=thumbnail` — enough to render an activate/deactivate picker with pictures from a single request.
@@ -20768,13 +21482,25 @@ type Listing struct {
 	// Amenities Amenity rows for the listing. **Only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the listing has no amenity rows.
 	Amenities *[]ListingAmenity `json:"amenities,omitempty"`
 
-	// Capabilities `GET /v1/listings/{id}` only. What the API can do with this listing: `reservations` (bookings, incl. several units in one booking), `inventory` (unit blocks and group holds). `pms` is present when a connected PMS manages it.
+	// Capabilities `GET /v1/listings/{id}` only. What the API can do with this listing: `reservations` (bookings, incl. several units in one booking), `inventory` (unit blocks and group holds), `ratePlans` (rate plans on its Booking.com / Expedia property). `pms` is present when a connected PMS manages it.
 	Capabilities *struct {
 		// Inventory Unit blocks and group holds for this listing (or any listing of a connection): the connector, the connection and its write policy (`reservations.api`) must all allow it. A `false` flag answers `422 pms_write_unsupported` (or `409 pms_writes_off` / `no_connection`, as `notes` says).
 		Inventory *InventoryCapabilities `json:"inventory,omitempty"`
 
 		// Pms What the API does through a connected PMS beyond reservation writes, read from the same connector table the router uses — a `false` flag is a `422 pms_write_unsupported` naming the PMS.
-		Pms *PmsCapabilities `json:"pms,omitempty"`
+		Pms     *PmsCapabilities `json:"pms,omitempty"`
+		Pricing *struct {
+			// LengthOfStay Length-of-stay pricing for this listing. `discounts`: the channels `PUT /v1/listings/{id}/pricing/length-of-stay` writes to (the listing is connected there). `discountMinNights`: which tiers each channel takes — Airbnb any (2–90 nights), Booking.com up to 30 nights, Vrbo only 7 and 28. `prices`: whole-stay prices (`PUT /v1/listings/{id}/pricing/length-of-stay/prices`, beta) — `enabled` is false until your workspace is on the beta.
+			LengthOfStay *LengthOfStayCapabilities `json:"lengthOfStay,omitempty"`
+		} `json:"pricing,omitempty"`
+
+		// RatePlans Rate plans (`/v1/listings/{id}/rate-plans`): the channels of this listing that have them. Airbnb and Vrbo have none.
+		RatePlans *struct {
+			Channels *[]ListingCapabilitiesRatePlansChannels `json:"channels,omitempty"`
+
+			// Create Plans can be created for this listing (it is on Booking.com or Expedia).
+			Create *bool `json:"create,omitempty"`
+		} `json:"ratePlans,omitempty"`
 
 		// Reservations Which reservation writes the API performs for this listing (or, on `GET /v1/connect/{provider}`, for any listing of that connection). Derived from the PMS connector, the connection, and its write policy — a flag is true only when all three allow it.
 		Reservations *ReservationCapabilities `json:"reservations,omitempty"`
@@ -20880,6 +21606,9 @@ type Listing struct {
 	} `json:"units,omitempty"`
 	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
 }
+
+// ListingCapabilitiesRatePlansChannels defines model for Listing.Capabilities.RatePlans.Channels.
+type ListingCapabilitiesRatePlansChannels string
 
 // ListingHotelSource defines model for Listing.Hotel.Source.
 type ListingHotelSource string
@@ -24438,6 +25167,210 @@ type Quote struct {
 
 // QuotePricingSource What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). A listing price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
 type QuotePricingSource string
+
+// RatePlan A Booking.com or Expedia rate plan.
+type RatePlan struct {
+	Active             *bool `json:"active,omitempty"`
+	CancellationPolicy *struct {
+		BookingPolicyCode *int                            `json:"bookingPolicyCode,omitempty"`
+		BookingPolicyId   *string                         `json:"bookingPolicyId,omitempty"`
+		Code              *RatePlanCancellationPolicyCode `json:"code,omitempty"`
+	} `json:"cancellationPolicy,omitempty"`
+	Channel *RatePlanChannel `json:"channel,omitempty"`
+
+	// ChannelRatePlanId The id on the channel (Booking.com: the `rateId` of availability writes).
+	//
+	// Example: 70596571
+	ChannelRatePlanId *string `json:"channelRatePlanId,omitempty"`
+	Derived           *struct {
+		// AdjustPercent Price change against the parent in percent (-10 = 10% cheaper).
+		//
+		// Example: -10
+		AdjustPercent             *float32 `json:"adjustPercent,omitempty"`
+		FollowsCancellationPolicy *bool    `json:"followsCancellationPolicy,omitempty"`
+		FollowsClosed             *bool    `json:"followsClosed,omitempty"`
+		FollowsRestrictions       *bool    `json:"followsRestrictions,omitempty"`
+
+		// ParentRatePlanId Example: booking:69393571
+		ParentRatePlanId *string `json:"parentRatePlanId,omitempty"`
+	} `json:"derived,omitempty"`
+
+	// Expedia Expedia only: the plan as Partner Central states it.
+	Expedia *map[string]interface{} `json:"expedia,omitempty"`
+
+	// Id Channel and channel id. The same value as `financials.ratePlan.id` on reservations.
+	//
+	// Example: booking:70596571
+	Id *string `json:"id,omitempty"`
+
+	// IsCalendarPlan The plan the listing calendar prices. It can't be deactivated, unlinked or made derived.
+	IsCalendarPlan *bool `json:"isCalendarPlan,omitempty"`
+
+	// ManagedBy `api`: created through the API. `channel`: made on the channel (Extranet, Partner Central) or the listing's own plan.
+	ManagedBy *RatePlanManagedBy `json:"managedBy,omitempty"`
+	MealPlan  *RatePlanMealPlan  `json:"mealPlan,omitempty"`
+	Name      *string            `json:"name,omitempty"`
+
+	// PropertyId Booking.com Hotel ID / Expedia property id.
+	PropertyId *string `json:"propertyId,omitempty"`
+	Rooms      *[]struct {
+		ListingId *string `json:"listingId,omitempty"`
+		RoomId    *string `json:"roomId,omitempty"`
+
+		// Sellable The channel sells this plan on this room now.
+		Sellable *bool `json:"sellable,omitempty"`
+	} `json:"rooms,omitempty"`
+
+	// Scope Booking.com plans belong to the property and are sold on the rooms in `rooms`; Expedia plans belong to one room type.
+	Scope    *RatePlanScope `json:"scope,omitempty"`
+	Type     *RatePlanType  `json:"type,omitempty"`
+	Warnings *[]string      `json:"warnings,omitempty"`
+}
+
+// RatePlanCancellationPolicyCode defines model for RatePlan.CancellationPolicy.Code.
+type RatePlanCancellationPolicyCode string
+
+// RatePlanChannel defines model for RatePlan.Channel.
+type RatePlanChannel string
+
+// RatePlanManagedBy `api`: created through the API. `channel`: made on the channel (Extranet, Partner Central) or the listing's own plan.
+type RatePlanManagedBy string
+
+// RatePlanMealPlan defines model for RatePlan.MealPlan.
+type RatePlanMealPlan string
+
+// RatePlanScope Booking.com plans belong to the property and are sold on the rooms in `rooms`; Expedia plans belong to one room type.
+type RatePlanScope string
+
+// RatePlanType defines model for RatePlan.Type.
+type RatePlanType string
+
+// RatePlanCatalogResponse defines model for RatePlanCatalogResponse.
+type RatePlanCatalogResponse struct {
+	Data *struct {
+		Channels *[]struct {
+			CalendarPlanId       *string `json:"calendarPlanId,omitempty"`
+			CancellationPolicies *[]struct {
+				BookingPolicyCode *int    `json:"bookingPolicyCode,omitempty"`
+				Code              *string `json:"code,omitempty"`
+				Description       *string `json:"description,omitempty"`
+				OnProperty        *bool   `json:"onProperty,omitempty"`
+			} `json:"cancellationPolicies,omitempty"`
+			Capabilities *map[string]bool                            `json:"capabilities,omitempty"`
+			Channel      *RatePlanCatalogResponseDataChannelsChannel `json:"channel,omitempty"`
+
+			// Fields Expedia: the plan fields a create / update takes.
+			Fields *[]string `json:"fields,omitempty"`
+			Limits *struct {
+				ActiveRatePlans          *int `json:"activeRatePlans,omitempty"`
+				ActiveRatePlansUsed      *int `json:"activeRatePlansUsed,omitempty"`
+				CancellationPolicies     *int `json:"cancellationPolicies,omitempty"`
+				CancellationPoliciesUsed *int `json:"cancellationPoliciesUsed,omitempty"`
+			} `json:"limits,omitempty"`
+			MealPlans *[]struct {
+				BookingMealPlanCode *int    `json:"bookingMealPlanCode,omitempty"`
+				Code                *string `json:"code,omitempty"`
+				Name                *string `json:"name,omitempty"`
+			} `json:"mealPlans,omitempty"`
+			Note       *string `json:"note,omitempty"`
+			PropertyId *string `json:"propertyId,omitempty"`
+		} `json:"channels,omitempty"`
+	} `json:"data,omitempty"`
+}
+
+// RatePlanCatalogResponseDataChannelsChannel defines model for RatePlanCatalogResponse.Data.Channels.Channel.
+type RatePlanCatalogResponseDataChannelsChannel string
+
+// RatePlanCreateRequest defines model for RatePlanCreateRequest.
+type RatePlanCreateRequest struct {
+	// BaseRate Expedia: the nightly rate.
+	BaseRate *float32 `json:"baseRate,omitempty"`
+
+	// CancellationPolicy Booking.com. Without it a plan uses its parent's (derived) or the calendar plan's policy.
+	CancellationPolicy *RatePlanCreateRequestCancellationPolicy `json:"cancellationPolicy,omitempty"`
+	Channel            RatePlanCreateRequestChannel             `json:"channel"`
+	Derived            *struct {
+		// AdjustPercent Price change against the parent in percent, not 0.
+		//
+		// Example: -10
+		AdjustPercent float32 `json:"adjustPercent"`
+
+		// FollowsCancellationPolicy Default: true without `cancellationPolicy`, false with one.
+		FollowsCancellationPolicy *bool `json:"followsCancellationPolicy,omitempty"`
+		FollowsClosed             *bool `json:"followsClosed,omitempty"`
+		FollowsRestrictions       *bool `json:"followsRestrictions,omitempty"`
+
+		// ParentRatePlanId An active standalone plan of the same property.
+		//
+		// Example: booking:69393571
+		ParentRatePlanId string `json:"parentRatePlanId"`
+	} `json:"derived,omitempty"`
+
+	// ListingIds Booking.com: listings (rooms of the same property) to sell the plan on. Default: this listing.
+	ListingIds *[]int                         `json:"listingIds,omitempty"`
+	MealPlan   *RatePlanCreateRequestMealPlan `json:"mealPlan,omitempty"`
+	Name       string                         `json:"name"`
+
+	// PropertyId Booking.com Hotel ID, when the listing is on several.
+	PropertyId *string `json:"propertyId,omitempty"`
+
+	// Type Booking.com. Default: `derived` when `derived` is sent, else `standalone`.
+	Type                 *RatePlanCreateRequestType `json:"type,omitempty"`
+	AdditionalProperties map[string]interface{}     `json:"-"`
+}
+
+// RatePlanCreateRequestCancellationPolicy Booking.com. Without it a plan uses its parent's (derived) or the calendar plan's policy.
+type RatePlanCreateRequestCancellationPolicy string
+
+// RatePlanCreateRequestChannel defines model for RatePlanCreateRequest.Channel.
+type RatePlanCreateRequestChannel string
+
+// RatePlanCreateRequestMealPlan defines model for RatePlanCreateRequest.MealPlan.
+type RatePlanCreateRequestMealPlan string
+
+// RatePlanCreateRequestType Booking.com. Default: `derived` when `derived` is sent, else `standalone`.
+type RatePlanCreateRequestType string
+
+// RatePlanListResponse defines model for RatePlanListResponse.
+type RatePlanListResponse struct {
+	Data *[]RatePlan `json:"data,omitempty"`
+
+	// SyncError A channel that could not be read (the others are listed).
+	SyncError *string `json:"syncError,omitempty"`
+}
+
+// RatePlanResponse defines model for RatePlanResponse.
+type RatePlanResponse struct {
+	// Data A Booking.com or Expedia rate plan.
+	Data *RatePlan `json:"data,omitempty"`
+}
+
+// RatePlanUpdateRequest defines model for RatePlanUpdateRequest.
+type RatePlanUpdateRequest struct {
+	// Active `false` deactivates, `true` reactivates.
+	Active             *bool                                    `json:"active,omitempty"`
+	CancellationPolicy *RatePlanUpdateRequestCancellationPolicy `json:"cancellationPolicy,omitempty"`
+	Derived            *struct {
+		AdjustPercent             *float32 `json:"adjustPercent,omitempty"`
+		FollowsCancellationPolicy *bool    `json:"followsCancellationPolicy,omitempty"`
+		FollowsClosed             *bool    `json:"followsClosed,omitempty"`
+		FollowsRestrictions       *bool    `json:"followsRestrictions,omitempty"`
+		ParentRatePlanId          *string  `json:"parentRatePlanId,omitempty"`
+	} `json:"derived,omitempty"`
+
+	// ListingIds The full set of listings to sell the plan on.
+	ListingIds           *[]int                         `json:"listingIds,omitempty"`
+	MealPlan             *RatePlanUpdateRequestMealPlan `json:"mealPlan,omitempty"`
+	Name                 *string                        `json:"name,omitempty"`
+	PropertyId           *string                        `json:"propertyId,omitempty"`
+	AdditionalProperties map[string]interface{}         `json:"-"`
+}
+
+// RatePlanUpdateRequestCancellationPolicy defines model for RatePlanUpdateRequest.CancellationPolicy.
+type RatePlanUpdateRequestCancellationPolicy string
+
+// RatePlanUpdateRequestMealPlan defines model for RatePlanUpdateRequest.MealPlan.
+type RatePlanUpdateRequestMealPlan string
 
 // RecordAccount The connected account a record belongs to — keyed exactly like the webhook `account` block and `connect.session.completed`, so one `provider:externalAccountId` key routes reads and events to the same user. `null` when it cannot be resolved (never guessed). Until 2027-02-12 the `?account=` filter and connection handles also accept the old Extranet / Vrbo login ids (e.g. `booking_extranet:88`); they are never sent.
 type RecordAccount struct {
@@ -34917,6 +35850,105 @@ type GetListingPricingHistoryParams struct {
 	Offset *Offset `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
+// GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel defines parameters for GetLengthOfStayDiscounts.
+type GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel string
+
+// GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 defines parameters for GetLengthOfStayDiscounts.
+type GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 string
+
+// GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 defines parameters for GetLengthOfStayDiscounts.
+type GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 = []int
+
+// GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights defines parameters for GetLengthOfStayDiscounts.
+type GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights struct {
+	union json.RawMessage
+}
+
+// SetLengthOfStayDiscountsJSONBody defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscountsJSONBody struct {
+	// Channels Default: every channel the listing is connected to.
+	Channels *[]SetLengthOfStayDiscountsJSONBodyChannels `json:"channels,omitempty"`
+
+	// Discounts At most 10 tiers, each `minNights` once. A longer stay can't get a smaller percent.
+	Discounts []struct {
+		// MinNights Stays of this many nights or more get the discount.
+		//
+		// Example: 7
+		MinNights int `json:"minNights"`
+
+		// Percent Percent off the nightly price.
+		//
+		// Example: 10
+		Percent int `json:"percent"`
+	} `json:"discounts"`
+}
+
+// SetLengthOfStayDiscountsJSONBodyChannels defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscountsJSONBodyChannels string
+
+// SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel string
+
+// SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 string
+
+// SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 = []int
+
+// SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights struct {
+	union json.RawMessage
+}
+
+// SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscounts200JSONResponseBodyDataResultsChannel string
+
+// SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction string
+
+// SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus defines parameters for SetLengthOfStayDiscounts.
+type SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus string
+
+// SetLengthOfStayPricesJSONBody defines parameters for SetLengthOfStayPrices.
+type SetLengthOfStayPricesJSONBody struct {
+	// Channels Default: every connected Airbnb / Booking.com channel.
+	Channels *[]SetLengthOfStayPricesJSONBodyChannels `json:"channels,omitempty"`
+
+	// RatePlanId Booking.com only: one rate plan, e.g. `booking:58016537`.
+	RatePlanId *string `json:"ratePlanId,omitempty"`
+	Rates      []struct {
+		CheckIn struct {
+			// End Inclusive; at most 366 check-in dates. Defaults to `start`.
+			End   *openapi_types.Date `json:"end,omitempty"`
+			Start openapi_types.Date  `json:"start"`
+		} `json:"checkIn"`
+
+		// Guests The party size these prices are for.
+		Guests int `json:"guests"`
+		Prices []struct {
+			Nights int `json:"nights"`
+
+			// Total The price of the whole stay, in the listing currency (up to 2 decimals). `0` closes that stay length.
+			Total float32 `json:"total"`
+		} `json:"prices"`
+	} `json:"rates"`
+}
+
+// SetLengthOfStayPricesJSONBodyChannels defines parameters for SetLengthOfStayPrices.
+type SetLengthOfStayPricesJSONBodyChannels string
+
+// SetLengthOfStayPrices200JSONResponseBodyDataApplied defines parameters for SetLengthOfStayPrices.
+type SetLengthOfStayPrices200JSONResponseBodyDataApplied string
+
+// SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied defines parameters for SetLengthOfStayPrices.
+type SetLengthOfStayPrices200JSONResponseBodyDataResultsApplied string
+
+// SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel defines parameters for SetLengthOfStayPrices.
+type SetLengthOfStayPrices200JSONResponseBodyDataResultsChannel string
+
+// SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus defines parameters for SetLengthOfStayPrices.
+type SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus string
+
 // ListListingPromotionsParams defines parameters for ListListingPromotions.
 type ListListingPromotionsParams struct {
 	// Refresh Re-read Airbnb and Booking.com before answering.
@@ -35076,6 +36108,48 @@ type PullListingFromVrboJSONBody struct {
 
 // PullListingFromVrbo200JSONResponseBodyChannel defines parameters for PullListingFromVrbo.
 type PullListingFromVrbo200JSONResponseBodyChannel string
+
+// ListListingRatePlansParams defines parameters for ListListingRatePlans.
+type ListListingRatePlansParams struct {
+	// Channel Only this channel's plans. Default: every channel the listing is on.
+	Channel *ListListingRatePlansParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+
+	// Status `active` (default), `inactive` (deactivated) or `all`.
+	Status *ListListingRatePlansParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// PropertyId Booking.com property (Hotel ID). Needed only when the listing has a room on several Booking.com properties.
+	PropertyId *string `form:"propertyId,omitempty" json:"propertyId,omitempty"`
+}
+
+// ListListingRatePlansParamsChannel defines parameters for ListListingRatePlans.
+type ListListingRatePlansParamsChannel string
+
+// ListListingRatePlansParamsStatus defines parameters for ListListingRatePlans.
+type ListListingRatePlansParamsStatus string
+
+// GetListingRatePlanCatalogParams defines parameters for GetListingRatePlanCatalog.
+type GetListingRatePlanCatalogParams struct {
+	// PropertyId Booking.com property (Hotel ID), when the listing is on several.
+	PropertyId *string `form:"propertyId,omitempty" json:"propertyId,omitempty"`
+}
+
+// DeactivateListingRatePlanParams defines parameters for DeactivateListingRatePlan.
+type DeactivateListingRatePlanParams struct {
+	// PropertyId Booking.com property (Hotel ID), when the listing is on several.
+	PropertyId *string `form:"propertyId,omitempty" json:"propertyId,omitempty"`
+}
+
+// GetListingRatePlanParams defines parameters for GetListingRatePlan.
+type GetListingRatePlanParams struct {
+	// PropertyId Booking.com property (Hotel ID), when the listing is on several.
+	PropertyId *string `form:"propertyId,omitempty" json:"propertyId,omitempty"`
+}
+
+// UpdateListingRatePlanParams defines parameters for UpdateListingRatePlan.
+type UpdateListingRatePlanParams struct {
+	// PropertyId Booking.com property (Hotel ID), when the listing is on several.
+	PropertyId *string `form:"propertyId,omitempty" json:"propertyId,omitempty"`
+}
 
 // GetListingSegmentsParams defines parameters for GetListingSegments.
 type GetListingSegmentsParams struct {
@@ -36467,6 +37541,12 @@ type CreateListingPhotoUploadUrlJSONRequestBody = ListingPhotoUploadUrlRequest
 // ApplyListingPricingJSONRequestBody defines body for ApplyListingPricing for application/json ContentType.
 type ApplyListingPricingJSONRequestBody = ListingPricingApplyRequest
 
+// SetLengthOfStayDiscountsJSONRequestBody defines body for SetLengthOfStayDiscounts for application/json ContentType.
+type SetLengthOfStayDiscountsJSONRequestBody SetLengthOfStayDiscountsJSONBody
+
+// SetLengthOfStayPricesJSONRequestBody defines body for SetLengthOfStayPrices for application/json ContentType.
+type SetLengthOfStayPricesJSONRequestBody SetLengthOfStayPricesJSONBody
+
 // UpdateListingPricingStrategyJSONRequestBody defines body for UpdateListingPricingStrategy for application/json ContentType.
 type UpdateListingPricingStrategyJSONRequestBody = ListingPricingStrategyInput
 
@@ -36496,6 +37576,12 @@ type PullListingFromAirbnbJSONRequestBody = ListingPullAirbnbRequest
 
 // PullListingFromVrboJSONRequestBody defines body for PullListingFromVrbo for application/json ContentType.
 type PullListingFromVrboJSONRequestBody PullListingFromVrboJSONBody
+
+// CreateListingRatePlanJSONRequestBody defines body for CreateListingRatePlan for application/json ContentType.
+type CreateListingRatePlanJSONRequestBody = RatePlanCreateRequest
+
+// UpdateListingRatePlanJSONRequestBody defines body for UpdateListingRatePlan for application/json ContentType.
+type UpdateListingRatePlanJSONRequestBody = RatePlanUpdateRequest
 
 // CheckMigrationCutoverJSONRequestBody defines body for CheckMigrationCutover for application/json ContentType.
 type CheckMigrationCutoverJSONRequestBody CheckMigrationCutoverJSONBody
@@ -38014,6 +39100,348 @@ func (a BookingReservationRoom) MarshalJSON() ([]byte, error) {
 		object["totalprice"], err = json.Marshal(a.Totalprice)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'totalprice': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for RatePlanCreateRequest. Returns the specified
+// element and whether it was found
+func (a RatePlanCreateRequest) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for RatePlanCreateRequest
+func (a *RatePlanCreateRequest) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for RatePlanCreateRequest to handle AdditionalProperties
+func (a *RatePlanCreateRequest) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["baseRate"]; found {
+		err = json.Unmarshal(raw, &a.BaseRate)
+		if err != nil {
+			return fmt.Errorf("error reading 'baseRate': %w", err)
+		}
+		delete(object, "baseRate")
+	}
+
+	if raw, found := object["cancellationPolicy"]; found {
+		err = json.Unmarshal(raw, &a.CancellationPolicy)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellationPolicy': %w", err)
+		}
+		delete(object, "cancellationPolicy")
+	}
+
+	if raw, found := object["channel"]; found {
+		err = json.Unmarshal(raw, &a.Channel)
+		if err != nil {
+			return fmt.Errorf("error reading 'channel': %w", err)
+		}
+		delete(object, "channel")
+	}
+
+	if raw, found := object["derived"]; found {
+		err = json.Unmarshal(raw, &a.Derived)
+		if err != nil {
+			return fmt.Errorf("error reading 'derived': %w", err)
+		}
+		delete(object, "derived")
+	}
+
+	if raw, found := object["listingIds"]; found {
+		err = json.Unmarshal(raw, &a.ListingIds)
+		if err != nil {
+			return fmt.Errorf("error reading 'listingIds': %w", err)
+		}
+		delete(object, "listingIds")
+	}
+
+	if raw, found := object["mealPlan"]; found {
+		err = json.Unmarshal(raw, &a.MealPlan)
+		if err != nil {
+			return fmt.Errorf("error reading 'mealPlan': %w", err)
+		}
+		delete(object, "mealPlan")
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["propertyId"]; found {
+		err = json.Unmarshal(raw, &a.PropertyId)
+		if err != nil {
+			return fmt.Errorf("error reading 'propertyId': %w", err)
+		}
+		delete(object, "propertyId")
+	}
+
+	if raw, found := object["type"]; found {
+		err = json.Unmarshal(raw, &a.Type)
+		if err != nil {
+			return fmt.Errorf("error reading 'type': %w", err)
+		}
+		delete(object, "type")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for RatePlanCreateRequest to handle AdditionalProperties
+func (a RatePlanCreateRequest) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.BaseRate != nil {
+		object["baseRate"], err = json.Marshal(a.BaseRate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'baseRate': %w", err)
+		}
+	}
+
+	if a.CancellationPolicy != nil {
+		object["cancellationPolicy"], err = json.Marshal(a.CancellationPolicy)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellationPolicy': %w", err)
+		}
+	}
+
+	object["channel"], err = json.Marshal(a.Channel)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'channel': %w", err)
+	}
+
+	if a.Derived != nil {
+		object["derived"], err = json.Marshal(a.Derived)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'derived': %w", err)
+		}
+	}
+
+	if a.ListingIds != nil {
+		object["listingIds"], err = json.Marshal(a.ListingIds)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'listingIds': %w", err)
+		}
+	}
+
+	if a.MealPlan != nil {
+		object["mealPlan"], err = json.Marshal(a.MealPlan)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'mealPlan': %w", err)
+		}
+	}
+
+	object["name"], err = json.Marshal(a.Name)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	if a.PropertyId != nil {
+		object["propertyId"], err = json.Marshal(a.PropertyId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'propertyId': %w", err)
+		}
+	}
+
+	if a.Type != nil {
+		object["type"], err = json.Marshal(a.Type)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'type': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for RatePlanUpdateRequest. Returns the specified
+// element and whether it was found
+func (a RatePlanUpdateRequest) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for RatePlanUpdateRequest
+func (a *RatePlanUpdateRequest) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for RatePlanUpdateRequest to handle AdditionalProperties
+func (a *RatePlanUpdateRequest) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["active"]; found {
+		err = json.Unmarshal(raw, &a.Active)
+		if err != nil {
+			return fmt.Errorf("error reading 'active': %w", err)
+		}
+		delete(object, "active")
+	}
+
+	if raw, found := object["cancellationPolicy"]; found {
+		err = json.Unmarshal(raw, &a.CancellationPolicy)
+		if err != nil {
+			return fmt.Errorf("error reading 'cancellationPolicy': %w", err)
+		}
+		delete(object, "cancellationPolicy")
+	}
+
+	if raw, found := object["derived"]; found {
+		err = json.Unmarshal(raw, &a.Derived)
+		if err != nil {
+			return fmt.Errorf("error reading 'derived': %w", err)
+		}
+		delete(object, "derived")
+	}
+
+	if raw, found := object["listingIds"]; found {
+		err = json.Unmarshal(raw, &a.ListingIds)
+		if err != nil {
+			return fmt.Errorf("error reading 'listingIds': %w", err)
+		}
+		delete(object, "listingIds")
+	}
+
+	if raw, found := object["mealPlan"]; found {
+		err = json.Unmarshal(raw, &a.MealPlan)
+		if err != nil {
+			return fmt.Errorf("error reading 'mealPlan': %w", err)
+		}
+		delete(object, "mealPlan")
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["propertyId"]; found {
+		err = json.Unmarshal(raw, &a.PropertyId)
+		if err != nil {
+			return fmt.Errorf("error reading 'propertyId': %w", err)
+		}
+		delete(object, "propertyId")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for RatePlanUpdateRequest to handle AdditionalProperties
+func (a RatePlanUpdateRequest) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Active != nil {
+		object["active"], err = json.Marshal(a.Active)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'active': %w", err)
+		}
+	}
+
+	if a.CancellationPolicy != nil {
+		object["cancellationPolicy"], err = json.Marshal(a.CancellationPolicy)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cancellationPolicy': %w", err)
+		}
+	}
+
+	if a.Derived != nil {
+		object["derived"], err = json.Marshal(a.Derived)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'derived': %w", err)
+		}
+	}
+
+	if a.ListingIds != nil {
+		object["listingIds"], err = json.Marshal(a.ListingIds)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'listingIds': %w", err)
+		}
+	}
+
+	if a.MealPlan != nil {
+		object["mealPlan"], err = json.Marshal(a.MealPlan)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'mealPlan': %w", err)
+		}
+	}
+
+	if a.Name != nil {
+		object["name"], err = json.Marshal(a.Name)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'name': %w", err)
+		}
+	}
+
+	if a.PropertyId != nil {
+		object["propertyId"], err = json.Marshal(a.PropertyId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'propertyId': %w", err)
 		}
 	}
 
@@ -48363,6 +49791,130 @@ func (t CreateVrboOffer201JSONResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CreateVrboOffer201JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 returns the union data inside the GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights as a GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0
+func (t GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) AsGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0() (GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0, error) {
+	var body GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 overwrites any union data inside the GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights as the provided GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0
+func (t *GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) FromGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0(v GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 performs a merge with any union data inside the GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights, using the provided GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0
+func (t *GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) MergeGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0(v GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 returns the union data inside the GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights as a GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1
+func (t GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) AsGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1() (GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1, error) {
+	var body GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 overwrites any union data inside the GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights as the provided GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1
+func (t *GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) FromGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1(v GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 performs a merge with any union data inside the GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights, using the provided GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1
+func (t *GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) MergeGetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1(v GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 returns the union data inside the SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights as a SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0
+func (t SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) AsSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0() (SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0, error) {
+	var body SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 overwrites any union data inside the SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights as the provided SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0
+func (t *SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) FromSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0(v SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0 performs a merge with any union data inside the SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights, using the provided SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0
+func (t *SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) MergeSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0(v SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 returns the union data inside the SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights as a SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1
+func (t SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) AsSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1() (SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1, error) {
+	var body SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 overwrites any union data inside the SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights as the provided SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1
+func (t *SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) FromSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1(v SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1 performs a merge with any union data inside the SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights, using the provided SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1
+func (t *SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) MergeSetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1(v SetLengthOfStayDiscounts200JSONResponseBodyDataChannelsSupportedMinNights1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SetLengthOfStayDiscounts200JSONResponseBody_Data_Channels_SupportedMinNights) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
