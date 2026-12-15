@@ -2953,6 +2953,42 @@ func (e ListingActiveResponseKind) Valid() bool {
 	}
 }
 
+// Defines values for ListingContentReviewStatusChangedEventEvent.
+const (
+	ListingContentReviewStatusChangedEventEventListingContentReviewStatusChanged ListingContentReviewStatusChangedEventEvent = "listing.content_review.status_changed"
+)
+
+// Valid indicates whether the value is a known member of the ListingContentReviewStatusChangedEventEvent enum.
+func (e ListingContentReviewStatusChangedEventEvent) Valid() bool {
+	switch e {
+	case ListingContentReviewStatusChangedEventEventListingContentReviewStatusChanged:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingContentReviewStatusChangedPayloadDetectedBy.
+const (
+	ListingContentReviewStatusChangedPayloadDetectedByAirbnbWebhook ListingContentReviewStatusChangedPayloadDetectedBy = "airbnb_webhook"
+	ListingContentReviewStatusChangedPayloadDetectedByLiveRead      ListingContentReviewStatusChangedPayloadDetectedBy = "live_read"
+	ListingContentReviewStatusChangedPayloadDetectedBySync          ListingContentReviewStatusChangedPayloadDetectedBy = "sync"
+)
+
+// Valid indicates whether the value is a known member of the ListingContentReviewStatusChangedPayloadDetectedBy enum.
+func (e ListingContentReviewStatusChangedPayloadDetectedBy) Valid() bool {
+	switch e {
+	case ListingContentReviewStatusChangedPayloadDetectedByAirbnbWebhook:
+		return true
+	case ListingContentReviewStatusChangedPayloadDetectedByLiveRead:
+		return true
+	case ListingContentReviewStatusChangedPayloadDetectedBySync:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListingContentUpdateRequestCheckoutTasksTaskType.
 const (
 	AdditionalRequests ListingContentUpdateRequestCheckoutTasksTaskType = "additional_requests"
@@ -5922,53 +5958,54 @@ func (e WebhookEventCatalogEntryDomain) Valid() bool {
 
 // Defines values for WebhookEventType.
 const (
-	WebhookEventTypeAccountCalendarAccessChanged     WebhookEventType = "account.calendar_access_changed"
-	WebhookEventTypeAccountCreated                   WebhookEventType = "account.created"
-	WebhookEventTypeAccountDisconnected              WebhookEventType = "account.disconnected"
-	WebhookEventTypeAccountImportCompleted           WebhookEventType = "account.import.completed"
-	WebhookEventTypeAccountImportFailed              WebhookEventType = "account.import.failed"
-	WebhookEventTypeAccountImportStarted             WebhookEventType = "account.import.started"
-	WebhookEventTypeAccountNotificationsMissing      WebhookEventType = "account.notifications_missing"
-	WebhookEventTypeAccountUnitsAdded                WebhookEventType = "account.units.added"
-	WebhookEventTypeAiOperationCompleted             WebhookEventType = "ai.operation.completed"
-	WebhookEventTypeAiOperationFailed                WebhookEventType = "ai.operation.failed"
-	WebhookEventTypeBookingUnacknowledged            WebhookEventType = "booking.unacknowledged"
-	WebhookEventTypeChannelDegraded                  WebhookEventType = "channel.degraded"
-	WebhookEventTypeChannelSyncFailed                WebhookEventType = "channel.sync.failed"
-	WebhookEventTypeConnectSessionAbandoned          WebhookEventType = "connect.session.abandoned"
-	WebhookEventTypeConnectSessionCompleted          WebhookEventType = "connect.session.completed"
-	WebhookEventTypeConversationMessageStatusChanged WebhookEventType = "conversation.message.status_changed"
-	WebhookEventTypeInquiryCreated                   WebhookEventType = "inquiry.created"
-	WebhookEventTypeInquiryUpdated                   WebhookEventType = "inquiry.updated"
-	WebhookEventTypeListingCreated                   WebhookEventType = "listing.created"
-	WebhookEventTypeListingDeleted                   WebhookEventType = "listing.deleted"
-	WebhookEventTypeListingIcalFeedChanged           WebhookEventType = "listing.ical_feed_changed"
-	WebhookEventTypeListingReactivated               WebhookEventType = "listing.reactivated"
-	WebhookEventTypeListingSuspended                 WebhookEventType = "listing.suspended"
-	WebhookEventTypeListingUpdated                   WebhookEventType = "listing.updated"
-	WebhookEventTypeMigrationCompleted               WebhookEventType = "migration.completed"
-	WebhookEventTypeMigrationFailed                  WebhookEventType = "migration.failed"
-	WebhookEventTypePaymentCompleted                 WebhookEventType = "payment.completed"
-	WebhookEventTypePaymentRefunded                  WebhookEventType = "payment.refunded"
-	WebhookEventTypePayoutCompleted                  WebhookEventType = "payout.completed"
-	WebhookEventTypeRepullPing                       WebhookEventType = "repull.ping"
-	WebhookEventTypeReservationAlterationCreated     WebhookEventType = "reservation.alteration.created"
-	WebhookEventTypeReservationAlterationResponded   WebhookEventType = "reservation.alteration.responded"
-	WebhookEventTypeReservationCancelled             WebhookEventType = "reservation.cancelled"
-	WebhookEventTypeReservationCardStatusChanged     WebhookEventType = "reservation.card.status_changed"
-	WebhookEventTypeReservationCreated               WebhookEventType = "reservation.created"
-	WebhookEventTypeReservationMessageReaction       WebhookEventType = "reservation.message.reaction"
-	WebhookEventTypeReservationMessageRead           WebhookEventType = "reservation.message.read"
-	WebhookEventTypeReservationMessageReceived       WebhookEventType = "reservation.message.received"
-	WebhookEventTypeReservationMessageSent           WebhookEventType = "reservation.message.sent"
-	WebhookEventTypeReservationMessageUpdated        WebhookEventType = "reservation.message.updated"
-	WebhookEventTypeReservationRequestCreated        WebhookEventType = "reservation.request.created"
-	WebhookEventTypeReservationRequestUpdated        WebhookEventType = "reservation.request.updated"
-	WebhookEventTypeReservationThreadAssigned        WebhookEventType = "reservation.thread.assigned"
-	WebhookEventTypeReservationUpdated               WebhookEventType = "reservation.updated"
-	WebhookEventTypeReviewCreated                    WebhookEventType = "review.created"
-	WebhookEventTypeReviewResponded                  WebhookEventType = "review.responded"
-	WebhookEventTypeUsageQuotaWarning                WebhookEventType = "usage.quota.warning"
+	WebhookEventTypeAccountCalendarAccessChanged      WebhookEventType = "account.calendar_access_changed"
+	WebhookEventTypeAccountCreated                    WebhookEventType = "account.created"
+	WebhookEventTypeAccountDisconnected               WebhookEventType = "account.disconnected"
+	WebhookEventTypeAccountImportCompleted            WebhookEventType = "account.import.completed"
+	WebhookEventTypeAccountImportFailed               WebhookEventType = "account.import.failed"
+	WebhookEventTypeAccountImportStarted              WebhookEventType = "account.import.started"
+	WebhookEventTypeAccountNotificationsMissing       WebhookEventType = "account.notifications_missing"
+	WebhookEventTypeAccountUnitsAdded                 WebhookEventType = "account.units.added"
+	WebhookEventTypeAiOperationCompleted              WebhookEventType = "ai.operation.completed"
+	WebhookEventTypeAiOperationFailed                 WebhookEventType = "ai.operation.failed"
+	WebhookEventTypeBookingUnacknowledged             WebhookEventType = "booking.unacknowledged"
+	WebhookEventTypeChannelDegraded                   WebhookEventType = "channel.degraded"
+	WebhookEventTypeChannelSyncFailed                 WebhookEventType = "channel.sync.failed"
+	WebhookEventTypeConnectSessionAbandoned           WebhookEventType = "connect.session.abandoned"
+	WebhookEventTypeConnectSessionCompleted           WebhookEventType = "connect.session.completed"
+	WebhookEventTypeConversationMessageStatusChanged  WebhookEventType = "conversation.message.status_changed"
+	WebhookEventTypeInquiryCreated                    WebhookEventType = "inquiry.created"
+	WebhookEventTypeInquiryUpdated                    WebhookEventType = "inquiry.updated"
+	WebhookEventTypeListingContentReviewStatusChanged WebhookEventType = "listing.content_review.status_changed"
+	WebhookEventTypeListingCreated                    WebhookEventType = "listing.created"
+	WebhookEventTypeListingDeleted                    WebhookEventType = "listing.deleted"
+	WebhookEventTypeListingIcalFeedChanged            WebhookEventType = "listing.ical_feed_changed"
+	WebhookEventTypeListingReactivated                WebhookEventType = "listing.reactivated"
+	WebhookEventTypeListingSuspended                  WebhookEventType = "listing.suspended"
+	WebhookEventTypeListingUpdated                    WebhookEventType = "listing.updated"
+	WebhookEventTypeMigrationCompleted                WebhookEventType = "migration.completed"
+	WebhookEventTypeMigrationFailed                   WebhookEventType = "migration.failed"
+	WebhookEventTypePaymentCompleted                  WebhookEventType = "payment.completed"
+	WebhookEventTypePaymentRefunded                   WebhookEventType = "payment.refunded"
+	WebhookEventTypePayoutCompleted                   WebhookEventType = "payout.completed"
+	WebhookEventTypeRepullPing                        WebhookEventType = "repull.ping"
+	WebhookEventTypeReservationAlterationCreated      WebhookEventType = "reservation.alteration.created"
+	WebhookEventTypeReservationAlterationResponded    WebhookEventType = "reservation.alteration.responded"
+	WebhookEventTypeReservationCancelled              WebhookEventType = "reservation.cancelled"
+	WebhookEventTypeReservationCardStatusChanged      WebhookEventType = "reservation.card.status_changed"
+	WebhookEventTypeReservationCreated                WebhookEventType = "reservation.created"
+	WebhookEventTypeReservationMessageReaction        WebhookEventType = "reservation.message.reaction"
+	WebhookEventTypeReservationMessageRead            WebhookEventType = "reservation.message.read"
+	WebhookEventTypeReservationMessageReceived        WebhookEventType = "reservation.message.received"
+	WebhookEventTypeReservationMessageSent            WebhookEventType = "reservation.message.sent"
+	WebhookEventTypeReservationMessageUpdated         WebhookEventType = "reservation.message.updated"
+	WebhookEventTypeReservationRequestCreated         WebhookEventType = "reservation.request.created"
+	WebhookEventTypeReservationRequestUpdated         WebhookEventType = "reservation.request.updated"
+	WebhookEventTypeReservationThreadAssigned         WebhookEventType = "reservation.thread.assigned"
+	WebhookEventTypeReservationUpdated                WebhookEventType = "reservation.updated"
+	WebhookEventTypeReviewCreated                     WebhookEventType = "review.created"
+	WebhookEventTypeReviewResponded                   WebhookEventType = "review.responded"
+	WebhookEventTypeUsageQuotaWarning                 WebhookEventType = "usage.quota.warning"
 )
 
 // Valid indicates whether the value is a known member of the WebhookEventType enum.
@@ -6009,6 +6046,8 @@ func (e WebhookEventType) Valid() bool {
 	case WebhookEventTypeInquiryCreated:
 		return true
 	case WebhookEventTypeInquiryUpdated:
+		return true
+	case WebhookEventTypeListingContentReviewStatusChanged:
 		return true
 	case WebhookEventTypeListingCreated:
 		return true
@@ -6637,6 +6676,63 @@ func (e UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortS
 	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyStrict:
 		return true
 	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicySuperStrict:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbContentReviewsParamsSource.
+const (
+	GetAirbnbContentReviewsParamsSourceLive   GetAirbnbContentReviewsParamsSource = "live"
+	GetAirbnbContentReviewsParamsSourceStored GetAirbnbContentReviewsParamsSource = "stored"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbContentReviewsParamsSource enum.
+func (e GetAirbnbContentReviewsParamsSource) Valid() bool {
+	switch e {
+	case GetAirbnbContentReviewsParamsSourceLive:
+		return true
+	case GetAirbnbContentReviewsParamsSourceStored:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource.
+const (
+	GetAirbnbContentReviews200JSONResponseBodyDataFieldsSourceAirbnbWebhook GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource = "airbnb_webhook"
+	GetAirbnbContentReviews200JSONResponseBodyDataFieldsSourceLiveRead      GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource = "live_read"
+	GetAirbnbContentReviews200JSONResponseBodyDataFieldsSourceSync          GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource = "sync"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource enum.
+func (e GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource) Valid() bool {
+	switch e {
+	case GetAirbnbContentReviews200JSONResponseBodyDataFieldsSourceAirbnbWebhook:
+		return true
+	case GetAirbnbContentReviews200JSONResponseBodyDataFieldsSourceLiveRead:
+		return true
+	case GetAirbnbContentReviews200JSONResponseBodyDataFieldsSourceSync:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbContentReviews200JSONResponseBodyDataReadFrom.
+const (
+	GetAirbnbContentReviews200JSONResponseBodyDataReadFromLive   GetAirbnbContentReviews200JSONResponseBodyDataReadFrom = "live"
+	GetAirbnbContentReviews200JSONResponseBodyDataReadFromStored GetAirbnbContentReviews200JSONResponseBodyDataReadFrom = "stored"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbContentReviews200JSONResponseBodyDataReadFrom enum.
+func (e GetAirbnbContentReviews200JSONResponseBodyDataReadFrom) Valid() bool {
+	switch e {
+	case GetAirbnbContentReviews200JSONResponseBodyDataReadFromLive:
+		return true
+	case GetAirbnbContentReviews200JSONResponseBodyDataReadFromStored:
 		return true
 	default:
 		return false
@@ -20760,6 +20856,84 @@ type ListingContentPhoto struct {
 	Width        *int    `json:"width,omitempty"`
 }
 
+// ListingContentReviewStatusChangedEvent Airbnb flagged, confirmed or cleared text in a listing's house rules or checkout requests. Show the host `issues[].annotations[].substring` and the fix from `GET /v1/channels/airbnb/listings/{id}/content-reviews`.
+type ListingContentReviewStatusChangedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `listing.content_review.status_changed`: Airbnb's review of the text a host writes for guests changed — text was flagged (`issues_found`), an issue was confirmed (`issues_confirmed`, may lead to enforcement) or the text is clear again. One event per field per change, for every workspace that has the listing. Guide: https://repull.dev/docs/channels/airbnb/content-review.
+	Data ListingContentReviewStatusChangedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event ListingContentReviewStatusChangedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// ListingContentReviewStatusChangedEventEvent The event name. This field is `event`, not `type`.
+type ListingContentReviewStatusChangedEventEvent string
+
+// ListingContentReviewStatusChangedPayload Payload for `listing.content_review.status_changed`: Airbnb's review of the text a host writes for guests changed — text was flagged (`issues_found`), an issue was confirmed (`issues_confirmed`, may lead to enforcement) or the text is clear again. One event per field per change, for every workspace that has the listing. Guide: https://repull.dev/docs/channels/airbnb/content-review.
+type ListingContentReviewStatusChangedPayload struct {
+	// DetectedBy `airbnb_webhook`: Airbnb notified a confirmed or resolved issue. `sync`: Repull's listing sync found the change (the only way `issues_found` is seen, Airbnb does not notify it). `live_read`: found by `GET …/content-reviews?source=live`.
+	DetectedBy ListingContentReviewStatusChangedPayloadDetectedBy `json:"detectedBy"`
+
+	// FieldType `requests_during_stay` (house rules) or `requests_before_checkout` (checkout additional requests). Handle unknown values.
+	//
+	// Example: requests_during_stay
+	FieldType string `json:"fieldType"`
+
+	// Issues Empty when `reviewStatus` is `clear`.
+	Issues []struct {
+		Annotations []struct {
+			// EndIndex Inclusive.
+			//
+			// Example: 44
+			EndIndex int `json:"endIndex"`
+
+			// StartIndex Example: 26
+			StartIndex int `json:"startIndex"`
+
+			// Substring Example: $5 fee for cleaning
+			Substring string `json:"substring"`
+		} `json:"annotations"`
+
+		// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`, or a newer type.
+		//
+		// Example: fees
+		IssueType string `json:"issueType"`
+	} `json:"issues"`
+
+	// Object The listing, in the shape `GET /v1/listings/{id}` returns. Hydrated at delivery, so a receiver gets the listing rather than a reason to fetch one.
+	Object ListingWebhookObject `json:"object"`
+
+	// PreviousReviewStatus The status before this change; `null` the first time Repull sees the field.
+	//
+	// Example: issues_found
+	PreviousReviewStatus *string `json:"previousReviewStatus"`
+
+	// ReviewStatus `clear`, `issues_found` or `issues_confirmed`. Handle unknown values.
+	//
+	// Example: issues_confirmed
+	ReviewStatus    string    `json:"reviewStatus"`
+	StatusChangedAt time.Time `json:"statusChangedAt"`
+}
+
+// ListingContentReviewStatusChangedPayloadDetectedBy `airbnb_webhook`: Airbnb notified a confirmed or resolved issue. `sync`: Repull's listing sync found the change (the only way `issues_found` is seen, Airbnb does not notify it). `live_read`: found by `GET …/content-reviews?source=live`.
+type ListingContentReviewStatusChangedPayloadDetectedBy string
+
 // ListingContentUpdateRequest Canonical PMS-owned listing content. Every field is optional — this is a partial update, only the fields you send are written; absent fields are left untouched. This is a LOCAL write only: it does NOT push to Airbnb/Booking.com. Distribution is a separate explicit publish step. `photos` are ingested by URL and attached to the listing in order (full-replace by default, or append via `photosMode`).
 type ListingContentUpdateRequest struct {
 	// Address Partial address. Only provided sub-fields are written; the ones you omit keep their current value, and an explicit `null` clears one.
@@ -28245,6 +28419,24 @@ type UpdateAirbnbCheckinGuideJSONBody struct {
 		Notes string `json:"notes"`
 	} `json:"steps"`
 }
+
+// GetAirbnbContentReviewsParams defines parameters for GetAirbnbContentReviews.
+type GetAirbnbContentReviewsParams struct {
+	// FieldTypes Comma-separated: `requests_during_stay`, `requests_before_checkout`. Both when left out.
+	FieldTypes *string `form:"fieldTypes,omitempty" json:"fieldTypes,omitempty"`
+
+	// Source `live` reads Airbnb now instead of the stored copy.
+	Source *GetAirbnbContentReviewsParamsSource `form:"source,omitempty" json:"source,omitempty"`
+}
+
+// GetAirbnbContentReviewsParamsSource defines parameters for GetAirbnbContentReviews.
+type GetAirbnbContentReviewsParamsSource string
+
+// GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource defines parameters for GetAirbnbContentReviews.
+type GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource string
+
+// GetAirbnbContentReviews200JSONResponseBodyDataReadFrom defines parameters for GetAirbnbContentReviews.
+type GetAirbnbContentReviews200JSONResponseBodyDataReadFrom string
 
 // ListAirbnbListingDescriptionsParams defines parameters for ListAirbnbListingDescriptions.
 type ListAirbnbListingDescriptionsParams struct {
@@ -41863,6 +42055,40 @@ func (t *WebhookEvent) MergeListingIcalFeedChangedEvent(v ListingIcalFeedChanged
 	return err
 }
 
+// AsListingContentReviewStatusChangedEvent returns the union data inside the WebhookEvent as a ListingContentReviewStatusChangedEvent
+func (t WebhookEvent) AsListingContentReviewStatusChangedEvent() (ListingContentReviewStatusChangedEvent, error) {
+	var body ListingContentReviewStatusChangedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromListingContentReviewStatusChangedEvent overwrites any union data inside the WebhookEvent as the provided ListingContentReviewStatusChangedEvent
+func (t *WebhookEvent) FromListingContentReviewStatusChangedEvent(v ListingContentReviewStatusChangedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"listing.content_review.status_changed"}`))
+	t.union = b
+	return err
+}
+
+// MergeListingContentReviewStatusChangedEvent performs a merge with any union data inside the WebhookEvent, using the provided ListingContentReviewStatusChangedEvent
+func (t *WebhookEvent) MergeListingContentReviewStatusChangedEvent(v ListingContentReviewStatusChangedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"listing.content_review.status_changed"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsAccountCreatedEvent returns the union data inside the WebhookEvent as a AccountCreatedEvent
 func (t WebhookEvent) AsAccountCreatedEvent() (AccountCreatedEvent, error) {
 	var body AccountCreatedEvent
@@ -42627,6 +42853,8 @@ func (t WebhookEvent) ValueByDiscriminator() (interface{}, error) {
 		return t.AsInquiryCreatedEvent()
 	case "inquiry.updated":
 		return t.AsInquiryUpdatedEvent()
+	case "listing.content_review.status_changed":
+		return t.AsListingContentReviewStatusChangedEvent()
 	case "listing.created":
 		return t.AsListingCreatedEvent()
 	case "listing.deleted":

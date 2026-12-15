@@ -702,10 +702,25 @@ type ClientInterface interface {
 	//
 	// Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
+	// `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
+	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/checkout-guide (the `GetAirbnbCheckoutGuide` operationId).
 	GetAirbnbCheckoutGuide(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAirbnbContentReviews Get Airbnb content review
+	//
+	// What Airbnb flagged in the text the host writes for guests — the house rules (`requests_during_stay`) and the checkout requests (`requests_before_checkout`) — with the exact flagged text, the issue type and how to fix it. A confirmed issue can lead to enforcement on the listing.
+	//
+	// By default this is **Repull's stored copy**, kept current by Airbnb's notifications and Repull's listing sync. `source=live` asks Airbnb now (and stores the answer). Works on Read only connections.
+	//
+	// `listing.content_review.status_changed` tells you when a review changes. Guide: https://repull.dev/docs/channels/airbnb/content-review.
+	//
+	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// Corresponds with GET /v1/channels/airbnb/listings/{id}/content-reviews (the `GetAirbnbContentReviews` operationId).
+	GetAirbnbContentReviews(ctx context.Context, id string, params *GetAirbnbContentReviewsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListAirbnbListingDescriptions List Airbnb descriptions
 	//
@@ -846,7 +861,7 @@ type ClientInterface interface {
 
 	// GetAirbnbHouseRules Get Airbnb house rules
 	//
-	// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+	// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -10012,11 +10027,36 @@ func (c *Client) UpdateAirbnbCheckinGuide(ctx context.Context, id string, body U
 //
 // Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
+// `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
+//
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/checkout-guide (the `GetAirbnbCheckoutGuide` operationId).
 func (c *Client) GetAirbnbCheckoutGuide(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAirbnbCheckoutGuideRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAirbnbContentReviews Get Airbnb content review
+//
+// What Airbnb flagged in the text the host writes for guests — the house rules (`requests_during_stay`) and the checkout requests (`requests_before_checkout`) — with the exact flagged text, the issue type and how to fix it. A confirmed issue can lead to enforcement on the listing.
+//
+// By default this is **Repull's stored copy**, kept current by Airbnb's notifications and Repull's listing sync. `source=live` asks Airbnb now (and stores the answer). Works on Read only connections.
+//
+// `listing.content_review.status_changed` tells you when a review changes. Guide: https://repull.dev/docs/channels/airbnb/content-review.
+//
+// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// Corresponds with GET /v1/channels/airbnb/listings/{id}/content-reviews (the `GetAirbnbContentReviews` operationId).
+func (c *Client) GetAirbnbContentReviews(ctx context.Context, id string, params *GetAirbnbContentReviewsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAirbnbContentReviewsRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -10256,7 +10296,7 @@ func (c *Client) UpdateAirbnbListingFees(ctx context.Context, id string, body Up
 
 // GetAirbnbHouseRules Get Airbnb house rules
 //
-// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -25898,6 +25938,79 @@ func NewGetAirbnbCheckoutGuideRequest(server string, id string) (*http.Request, 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAirbnbContentReviewsRequest constructs an http.Request for the GetAirbnbContentReviews method
+func NewGetAirbnbContentReviewsRequest(server string, id string, params *GetAirbnbContentReviewsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/content-reviews", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.FieldTypes != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "fieldTypes", *params.FieldTypes, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Source != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "source", *params.Source, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -52530,12 +52643,29 @@ type ClientWithResponsesInterface interface {
 	//
 	// Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
+	// `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
+	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/checkout-guide (the `GetAirbnbCheckoutGuide` operationId).
 	GetAirbnbCheckoutGuideWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbCheckoutGuideClientResponse, error)
+
+	// GetAirbnbContentReviewsWithResponse Get Airbnb content review
+	//
+	// What Airbnb flagged in the text the host writes for guests — the house rules (`requests_during_stay`) and the checkout requests (`requests_before_checkout`) — with the exact flagged text, the issue type and how to fix it. A confirmed issue can lead to enforcement on the listing.
+	//
+	// By default this is **Repull's stored copy**, kept current by Airbnb's notifications and Repull's listing sync. `source=live` asks Airbnb now (and stores the answer). Works on Read only connections.
+	//
+	// `listing.content_review.status_changed` tells you when a review changes. Guide: https://repull.dev/docs/channels/airbnb/content-review.
+	//
+	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/channels/airbnb/listings/{id}/content-reviews (the `GetAirbnbContentReviews` operationId).
+	GetAirbnbContentReviewsWithResponse(ctx context.Context, id string, params *GetAirbnbContentReviewsParams, reqEditors ...RequestEditorFn) (*GetAirbnbContentReviewsClientResponse, error)
 
 	// ListAirbnbListingDescriptionsWithResponse List Airbnb descriptions
 	//
@@ -52682,7 +52812,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbHouseRulesWithResponse Get Airbnb house rules
 	//
-	// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+	// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -63681,6 +63811,58 @@ type GetAirbnbCheckoutGuideClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
+		// ContentReview Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review.
+		ContentReview *struct {
+			// Details Example: GET /v1/channels/airbnb/listings/6250/content-reviews
+			Details *string `json:"details,omitempty"`
+
+			// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+			//
+			// Example: requests_during_stay
+			FieldType  *string `json:"fieldType,omitempty"`
+			IssueCount *int    `json:"issueCount,omitempty"`
+			Issues     *[]struct {
+				Annotations []struct {
+					// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+					//
+					// Example: 44
+					EndIndex int `json:"endIndex"`
+
+					// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+					LocatedInStoredText bool `json:"locatedInStoredText"`
+
+					// StartIndex First flagged character (0-based).
+					//
+					// Example: 26
+					StartIndex int `json:"startIndex"`
+
+					// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+					//
+					// Example: $5 fee for cleaning
+					Substring string `json:"substring"`
+				} `json:"annotations"`
+				Guidance struct {
+					// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+					//
+					// Example: PUT /v1/channels/airbnb/listings/6250/fees
+					Endpoint *string `json:"endpoint"`
+
+					// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+					Message string `json:"message"`
+				} `json:"guidance"`
+
+				// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+				//
+				// Example: fees
+				IssueType string `json:"issueType"`
+			} `json:"issues,omitempty"`
+
+			// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+			//
+			// Example: issues_confirmed
+			ReviewStatus    *string    `json:"reviewStatus,omitempty"`
+			StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+		} `json:"contentReview,omitempty"`
 		Data []map[string]interface{} `json:"data"`
 
 		// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -63702,6 +63884,58 @@ type GetAirbnbCheckoutGuideClientResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAirbnbCheckoutGuideClientResponse) GetJSON200() *struct {
+	// ContentReview Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review.
+	ContentReview *struct {
+		// Details Example: GET /v1/channels/airbnb/listings/6250/content-reviews
+		Details *string `json:"details,omitempty"`
+
+		// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+		//
+		// Example: requests_during_stay
+		FieldType  *string `json:"fieldType,omitempty"`
+		IssueCount *int    `json:"issueCount,omitempty"`
+		Issues     *[]struct {
+			Annotations []struct {
+				// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+				//
+				// Example: 44
+				EndIndex int `json:"endIndex"`
+
+				// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+				LocatedInStoredText bool `json:"locatedInStoredText"`
+
+				// StartIndex First flagged character (0-based).
+				//
+				// Example: 26
+				StartIndex int `json:"startIndex"`
+
+				// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+				//
+				// Example: $5 fee for cleaning
+				Substring string `json:"substring"`
+			} `json:"annotations"`
+			Guidance struct {
+				// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+				//
+				// Example: PUT /v1/channels/airbnb/listings/6250/fees
+				Endpoint *string `json:"endpoint"`
+
+				// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+				Message string `json:"message"`
+			} `json:"guidance"`
+
+			// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+			//
+			// Example: fees
+			IssueType string `json:"issueType"`
+		} `json:"issues,omitempty"`
+
+		// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+		//
+		// Example: issues_confirmed
+		ReviewStatus    *string    `json:"reviewStatus,omitempty"`
+		StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+	} `json:"contentReview,omitempty"`
 	Data []map[string]interface{} `json:"data"`
 
 	// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -63760,6 +63994,275 @@ func (r GetAirbnbCheckoutGuideClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetAirbnbCheckoutGuideClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAirbnbContentReviewsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data struct {
+			// AirbnbListingId Example: 1287102331028457223
+			AirbnbListingId string `json:"airbnbListingId"`
+
+			// Fields One entry per field Airbnb has reviewed. A field Airbnb has not reviewed yet is not listed.
+			Fields []struct {
+				// CheckedAt When Repull last read or was told about this review.
+				CheckedAt *time.Time `json:"checkedAt"`
+
+				// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+				//
+				// Example: requests_during_stay
+				FieldType string `json:"fieldType"`
+				Issues    []struct {
+					Annotations []struct {
+						// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+						//
+						// Example: 44
+						EndIndex int `json:"endIndex"`
+
+						// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+						LocatedInStoredText bool `json:"locatedInStoredText"`
+
+						// StartIndex First flagged character (0-based).
+						//
+						// Example: 26
+						StartIndex int `json:"startIndex"`
+
+						// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+						//
+						// Example: $5 fee for cleaning
+						Substring string `json:"substring"`
+					} `json:"annotations"`
+					Guidance struct {
+						// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+						//
+						// Example: PUT /v1/channels/airbnb/listings/6250/fees
+						Endpoint *string `json:"endpoint"`
+
+						// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+						Message string `json:"message"`
+					} `json:"guidance"`
+
+					// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+					//
+					// Example: fees
+					IssueType string `json:"issueType"`
+				} `json:"issues"`
+
+				// PreviousReviewStatus The status before the last change, when known.
+				PreviousReviewStatus *string `json:"previousReviewStatus"`
+
+				// RepullField The Repull field that holds the text Airbnb reviewed. `null` for a field Repull does not map yet.
+				RepullField *struct {
+					// Name Example: houseRules
+					Name *string `json:"name,omitempty"`
+
+					// Read Example: GET /v1/channels/airbnb/listings/6250/house-rules
+					Read *string `json:"read,omitempty"`
+
+					// Write Where to change the text through Repull, or `null` when it is changed in Airbnb.
+					//
+					// Example: PUT /v1/channels/airbnb/listings/6250/house-rules
+					Write *string `json:"write,omitempty"`
+				} `json:"repullField"`
+
+				// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+				//
+				// Example: issues_confirmed
+				ReviewStatus string `json:"reviewStatus"`
+
+				// Source What told Repull about the current review.
+				Source *GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource `json:"source"`
+
+				// StatusChangedAt When Repull saw the review change.
+				StatusChangedAt *time.Time `json:"statusChangedAt"`
+			} `json:"fields"`
+
+			// ListingId Example: 6250
+			ListingId string                                                 `json:"listingId"`
+			ReadFrom  GetAirbnbContentReviews200JSONResponseBodyDataReadFrom `json:"readFrom"`
+			Summary   struct {
+				FieldsReviewed int `json:"fieldsReviewed"`
+
+				// HasConfirmedIssues Any field `issues_confirmed`.
+				HasConfirmedIssues bool `json:"hasConfirmedIssues"`
+
+				// HasIssues Any field not `clear`.
+				HasIssues  bool `json:"hasIssues"`
+				IssueCount int  `json:"issueCount"`
+			} `json:"summary"`
+		} `json:"data"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAirbnbContentReviewsClientResponse) GetJSON200() *struct {
+	Data struct {
+		// AirbnbListingId Example: 1287102331028457223
+		AirbnbListingId string `json:"airbnbListingId"`
+
+		// Fields One entry per field Airbnb has reviewed. A field Airbnb has not reviewed yet is not listed.
+		Fields []struct {
+			// CheckedAt When Repull last read or was told about this review.
+			CheckedAt *time.Time `json:"checkedAt"`
+
+			// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+			//
+			// Example: requests_during_stay
+			FieldType string `json:"fieldType"`
+			Issues    []struct {
+				Annotations []struct {
+					// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+					//
+					// Example: 44
+					EndIndex int `json:"endIndex"`
+
+					// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+					LocatedInStoredText bool `json:"locatedInStoredText"`
+
+					// StartIndex First flagged character (0-based).
+					//
+					// Example: 26
+					StartIndex int `json:"startIndex"`
+
+					// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+					//
+					// Example: $5 fee for cleaning
+					Substring string `json:"substring"`
+				} `json:"annotations"`
+				Guidance struct {
+					// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+					//
+					// Example: PUT /v1/channels/airbnb/listings/6250/fees
+					Endpoint *string `json:"endpoint"`
+
+					// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+					Message string `json:"message"`
+				} `json:"guidance"`
+
+				// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+				//
+				// Example: fees
+				IssueType string `json:"issueType"`
+			} `json:"issues"`
+
+			// PreviousReviewStatus The status before the last change, when known.
+			PreviousReviewStatus *string `json:"previousReviewStatus"`
+
+			// RepullField The Repull field that holds the text Airbnb reviewed. `null` for a field Repull does not map yet.
+			RepullField *struct {
+				// Name Example: houseRules
+				Name *string `json:"name,omitempty"`
+
+				// Read Example: GET /v1/channels/airbnb/listings/6250/house-rules
+				Read *string `json:"read,omitempty"`
+
+				// Write Where to change the text through Repull, or `null` when it is changed in Airbnb.
+				//
+				// Example: PUT /v1/channels/airbnb/listings/6250/house-rules
+				Write *string `json:"write,omitempty"`
+			} `json:"repullField"`
+
+			// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+			//
+			// Example: issues_confirmed
+			ReviewStatus string `json:"reviewStatus"`
+
+			// Source What told Repull about the current review.
+			Source *GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource `json:"source"`
+
+			// StatusChangedAt When Repull saw the review change.
+			StatusChangedAt *time.Time `json:"statusChangedAt"`
+		} `json:"fields"`
+
+		// ListingId Example: 6250
+		ListingId string                                                 `json:"listingId"`
+		ReadFrom  GetAirbnbContentReviews200JSONResponseBodyDataReadFrom `json:"readFrom"`
+		Summary   struct {
+			FieldsReviewed int `json:"fieldsReviewed"`
+
+			// HasConfirmedIssues Any field `issues_confirmed`.
+			HasConfirmedIssues bool `json:"hasConfirmedIssues"`
+
+			// HasIssues Any field not `clear`.
+			HasIssues  bool `json:"hasIssues"`
+			IssueCount int  `json:"issueCount"`
+		} `json:"summary"`
+	} `json:"data"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAirbnbContentReviewsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAirbnbContentReviewsClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAirbnbContentReviewsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAirbnbContentReviewsClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetAirbnbContentReviewsClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetAirbnbContentReviewsClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAirbnbContentReviewsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAirbnbContentReviewsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAirbnbContentReviewsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAirbnbContentReviewsClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -64318,6 +64821,59 @@ type GetAirbnbHouseRulesClientResponse struct {
 			Children     *struct {
 				Allowed *bool `json:"allowed,omitempty"`
 			} `json:"children,omitempty"`
+
+			// ContentReview Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review.
+			ContentReview *struct {
+				// Details Example: GET /v1/channels/airbnb/listings/6250/content-reviews
+				Details *string `json:"details,omitempty"`
+
+				// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+				//
+				// Example: requests_during_stay
+				FieldType  *string `json:"fieldType,omitempty"`
+				IssueCount *int    `json:"issueCount,omitempty"`
+				Issues     *[]struct {
+					Annotations []struct {
+						// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+						//
+						// Example: 44
+						EndIndex int `json:"endIndex"`
+
+						// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+						LocatedInStoredText bool `json:"locatedInStoredText"`
+
+						// StartIndex First flagged character (0-based).
+						//
+						// Example: 26
+						StartIndex int `json:"startIndex"`
+
+						// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+						//
+						// Example: $5 fee for cleaning
+						Substring string `json:"substring"`
+					} `json:"annotations"`
+					Guidance struct {
+						// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+						//
+						// Example: PUT /v1/channels/airbnb/listings/6250/fees
+						Endpoint *string `json:"endpoint"`
+
+						// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+						Message string `json:"message"`
+					} `json:"guidance"`
+
+					// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+					//
+					// Example: fees
+					IssueType string `json:"issueType"`
+				} `json:"issues,omitempty"`
+
+				// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+				//
+				// Example: issues_confirmed
+				ReviewStatus    *string    `json:"reviewStatus,omitempty"`
+				StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+			} `json:"contentReview,omitempty"`
 			Events *struct {
 				Allowed *bool `json:"allowed,omitempty"`
 			} `json:"events,omitempty"`
@@ -64380,6 +64936,59 @@ func (r GetAirbnbHouseRulesClientResponse) GetJSON200() *struct {
 		Children     *struct {
 			Allowed *bool `json:"allowed,omitempty"`
 		} `json:"children,omitempty"`
+
+		// ContentReview Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review.
+		ContentReview *struct {
+			// Details Example: GET /v1/channels/airbnb/listings/6250/content-reviews
+			Details *string `json:"details,omitempty"`
+
+			// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+			//
+			// Example: requests_during_stay
+			FieldType  *string `json:"fieldType,omitempty"`
+			IssueCount *int    `json:"issueCount,omitempty"`
+			Issues     *[]struct {
+				Annotations []struct {
+					// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+					//
+					// Example: 44
+					EndIndex int `json:"endIndex"`
+
+					// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+					LocatedInStoredText bool `json:"locatedInStoredText"`
+
+					// StartIndex First flagged character (0-based).
+					//
+					// Example: 26
+					StartIndex int `json:"startIndex"`
+
+					// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+					//
+					// Example: $5 fee for cleaning
+					Substring string `json:"substring"`
+				} `json:"annotations"`
+				Guidance struct {
+					// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+					//
+					// Example: PUT /v1/channels/airbnb/listings/6250/fees
+					Endpoint *string `json:"endpoint"`
+
+					// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+					Message string `json:"message"`
+				} `json:"guidance"`
+
+				// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+				//
+				// Example: fees
+				IssueType string `json:"issueType"`
+			} `json:"issues,omitempty"`
+
+			// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+			//
+			// Example: issues_confirmed
+			ReviewStatus    *string    `json:"reviewStatus,omitempty"`
+			StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+		} `json:"contentReview,omitempty"`
 		Events *struct {
 			Allowed *bool `json:"allowed,omitempty"`
 		} `json:"events,omitempty"`
@@ -112279,6 +112888,8 @@ func (c *ClientWithResponses) UpdateAirbnbCheckinGuideWithResponse(ctx context.C
 //
 // Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
+// `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
+//
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -112290,6 +112901,27 @@ func (c *ClientWithResponses) GetAirbnbCheckoutGuideWithResponse(ctx context.Con
 		return nil, err
 	}
 	return ParseGetAirbnbCheckoutGuideClientResponse(rsp)
+}
+
+// GetAirbnbContentReviewsWithResponse Get Airbnb content review
+//
+// What Airbnb flagged in the text the host writes for guests — the house rules (`requests_during_stay`) and the checkout requests (`requests_before_checkout`) — with the exact flagged text, the issue type and how to fix it. A confirmed issue can lead to enforcement on the listing.
+//
+// By default this is **Repull's stored copy**, kept current by Airbnb's notifications and Repull's listing sync. `source=live` asks Airbnb now (and stores the answer). Works on Read only connections.
+//
+// `listing.content_review.status_changed` tells you when a review changes. Guide: https://repull.dev/docs/channels/airbnb/content-review.
+//
+// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/channels/airbnb/listings/{id}/content-reviews (the `GetAirbnbContentReviews` operationId).
+func (c *ClientWithResponses) GetAirbnbContentReviewsWithResponse(ctx context.Context, id string, params *GetAirbnbContentReviewsParams, reqEditors ...RequestEditorFn) (*GetAirbnbContentReviewsClientResponse, error) {
+	rsp, err := c.GetAirbnbContentReviews(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAirbnbContentReviewsClientResponse(rsp)
 }
 
 // ListAirbnbListingDescriptionsWithResponse List Airbnb descriptions
@@ -112491,7 +113123,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingFeesWithResponse(ctx context.Co
 
 // GetAirbnbHouseRulesWithResponse Get Airbnb house rules
 //
-// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -126613,6 +127245,58 @@ func ParseGetAirbnbCheckoutGuideClientResponse(rsp *http.Response) (*GetAirbnbCh
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
+			// ContentReview Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review.
+			ContentReview *struct {
+				// Details Example: GET /v1/channels/airbnb/listings/6250/content-reviews
+				Details *string `json:"details,omitempty"`
+
+				// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+				//
+				// Example: requests_during_stay
+				FieldType  *string `json:"fieldType,omitempty"`
+				IssueCount *int    `json:"issueCount,omitempty"`
+				Issues     *[]struct {
+					Annotations []struct {
+						// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+						//
+						// Example: 44
+						EndIndex int `json:"endIndex"`
+
+						// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+						LocatedInStoredText bool `json:"locatedInStoredText"`
+
+						// StartIndex First flagged character (0-based).
+						//
+						// Example: 26
+						StartIndex int `json:"startIndex"`
+
+						// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+						//
+						// Example: $5 fee for cleaning
+						Substring string `json:"substring"`
+					} `json:"annotations"`
+					Guidance struct {
+						// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+						//
+						// Example: PUT /v1/channels/airbnb/listings/6250/fees
+						Endpoint *string `json:"endpoint"`
+
+						// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+						Message string `json:"message"`
+					} `json:"guidance"`
+
+					// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+					//
+					// Example: fees
+					IssueType string `json:"issueType"`
+				} `json:"issues,omitempty"`
+
+				// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+				//
+				// Example: issues_confirmed
+				ReviewStatus    *string    `json:"reviewStatus,omitempty"`
+				StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+			} `json:"contentReview,omitempty"`
 			Data []map[string]interface{} `json:"data"`
 
 			// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -126659,6 +127343,167 @@ func ParseGetAirbnbCheckoutGuideClientResponse(rsp *http.Response) (*GetAirbnbCh
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAirbnbContentReviewsClientResponse parses an HTTP response from a GetAirbnbContentReviewsWithResponse call
+func ParseGetAirbnbContentReviewsClientResponse(rsp *http.Response) (*GetAirbnbContentReviewsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAirbnbContentReviewsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data struct {
+				// AirbnbListingId Example: 1287102331028457223
+				AirbnbListingId string `json:"airbnbListingId"`
+
+				// Fields One entry per field Airbnb has reviewed. A field Airbnb has not reviewed yet is not listed.
+				Fields []struct {
+					// CheckedAt When Repull last read or was told about this review.
+					CheckedAt *time.Time `json:"checkedAt"`
+
+					// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+					//
+					// Example: requests_during_stay
+					FieldType string `json:"fieldType"`
+					Issues    []struct {
+						Annotations []struct {
+							// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+							//
+							// Example: 44
+							EndIndex int `json:"endIndex"`
+
+							// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+							LocatedInStoredText bool `json:"locatedInStoredText"`
+
+							// StartIndex First flagged character (0-based).
+							//
+							// Example: 26
+							StartIndex int `json:"startIndex"`
+
+							// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+							//
+							// Example: $5 fee for cleaning
+							Substring string `json:"substring"`
+						} `json:"annotations"`
+						Guidance struct {
+							// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+							//
+							// Example: PUT /v1/channels/airbnb/listings/6250/fees
+							Endpoint *string `json:"endpoint"`
+
+							// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+							Message string `json:"message"`
+						} `json:"guidance"`
+
+						// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+						//
+						// Example: fees
+						IssueType string `json:"issueType"`
+					} `json:"issues"`
+
+					// PreviousReviewStatus The status before the last change, when known.
+					PreviousReviewStatus *string `json:"previousReviewStatus"`
+
+					// RepullField The Repull field that holds the text Airbnb reviewed. `null` for a field Repull does not map yet.
+					RepullField *struct {
+						// Name Example: houseRules
+						Name *string `json:"name,omitempty"`
+
+						// Read Example: GET /v1/channels/airbnb/listings/6250/house-rules
+						Read *string `json:"read,omitempty"`
+
+						// Write Where to change the text through Repull, or `null` when it is changed in Airbnb.
+						//
+						// Example: PUT /v1/channels/airbnb/listings/6250/house-rules
+						Write *string `json:"write,omitempty"`
+					} `json:"repullField"`
+
+					// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+					//
+					// Example: issues_confirmed
+					ReviewStatus string `json:"reviewStatus"`
+
+					// Source What told Repull about the current review.
+					Source *GetAirbnbContentReviews200JSONResponseBodyDataFieldsSource `json:"source"`
+
+					// StatusChangedAt When Repull saw the review change.
+					StatusChangedAt *time.Time `json:"statusChangedAt"`
+				} `json:"fields"`
+
+				// ListingId Example: 6250
+				ListingId string                                                 `json:"listingId"`
+				ReadFrom  GetAirbnbContentReviews200JSONResponseBodyDataReadFrom `json:"readFrom"`
+				Summary   struct {
+					FieldsReviewed int `json:"fieldsReviewed"`
+
+					// HasConfirmedIssues Any field `issues_confirmed`.
+					HasConfirmedIssues bool `json:"hasConfirmedIssues"`
+
+					// HasIssues Any field not `clear`.
+					HasIssues  bool `json:"hasIssues"`
+					IssueCount int  `json:"issueCount"`
+				} `json:"summary"`
+			} `json:"data"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	}
 
@@ -127117,6 +127962,59 @@ func ParseGetAirbnbHouseRulesClientResponse(rsp *http.Response) (*GetAirbnbHouse
 				Children     *struct {
 					Allowed *bool `json:"allowed,omitempty"`
 				} `json:"children,omitempty"`
+
+				// ContentReview Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review.
+				ContentReview *struct {
+					// Details Example: GET /v1/channels/airbnb/listings/6250/content-reviews
+					Details *string `json:"details,omitempty"`
+
+					// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+					//
+					// Example: requests_during_stay
+					FieldType  *string `json:"fieldType,omitempty"`
+					IssueCount *int    `json:"issueCount,omitempty"`
+					Issues     *[]struct {
+						Annotations []struct {
+							// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+							//
+							// Example: 44
+							EndIndex int `json:"endIndex"`
+
+							// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+							LocatedInStoredText bool `json:"locatedInStoredText"`
+
+							// StartIndex First flagged character (0-based).
+							//
+							// Example: 26
+							StartIndex int `json:"startIndex"`
+
+							// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+							//
+							// Example: $5 fee for cleaning
+							Substring string `json:"substring"`
+						} `json:"annotations"`
+						Guidance struct {
+							// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+							//
+							// Example: PUT /v1/channels/airbnb/listings/6250/fees
+							Endpoint *string `json:"endpoint"`
+
+							// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+							Message string `json:"message"`
+						} `json:"guidance"`
+
+						// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+						//
+						// Example: fees
+						IssueType string `json:"issueType"`
+					} `json:"issues,omitempty"`
+
+					// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+					//
+					// Example: issues_confirmed
+					ReviewStatus    *string    `json:"reviewStatus,omitempty"`
+					StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+				} `json:"contentReview,omitempty"`
 				Events *struct {
 					Allowed *bool `json:"allowed,omitempty"`
 				} `json:"events,omitempty"`
