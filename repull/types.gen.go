@@ -28288,6 +28288,11 @@ type WebhookSubscription struct {
 	Status       *WebhookSubscriptionStatus `json:"status,omitempty"`
 	UpdatedAt    *time.Time                 `json:"updatedAt,omitempty"`
 	Url          *string                    `json:"url,omitempty"`
+
+	// WorkspaceIds The workspaces whose events this endpoint receives: your own workspace id and/or sub-workspace ids from `GET /v1/workspaces`. `null` = every workspace (your own and every sub-workspace).
+	//
+	// Example: ["2042"]
+	WorkspaceIds *[]string `json:"workspaceIds,omitempty"`
 }
 
 // WebhookSubscriptionStatus defines model for WebhookSubscription.Status.
@@ -35809,6 +35814,11 @@ type CreateWebhookJSONBody struct {
 	Description *string            `json:"description,omitempty"`
 	Events      []WebhookEventType `json:"events"`
 	Url         string             `json:"url"`
+
+	// WorkspaceIds Only receive events from these workspaces. Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). Omit it or send `null` to receive every workspace's events (your own and every sub-workspace's). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events too. Test events and pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
+	//
+	// Example: ["2042"]
+	WorkspaceIds *[]string `json:"workspaceIds,omitempty"`
 }
 
 // TestWebhookJSONBody defines parameters for TestWebhook.
@@ -35825,6 +35835,11 @@ type UpdateWebhookJSONBody struct {
 	Events      *[]WebhookEventType          `json:"events,omitempty"`
 	Status      *UpdateWebhookJSONBodyStatus `json:"status,omitempty"`
 	Url         *string                      `json:"url,omitempty"`
+
+	// WorkspaceIds Only receive events from these workspaces (omit to leave unchanged). Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). Send `null` to go back to receiving every workspace's events (your own and every sub-workspace's). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events too. Test events and pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
+	//
+	// Example: ["2042"]
+	WorkspaceIds *[]string `json:"workspaceIds,omitempty"`
 }
 
 // UpdateWebhookJSONBodyStatus defines parameters for UpdateWebhook.
