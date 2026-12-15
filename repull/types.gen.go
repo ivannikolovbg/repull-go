@@ -28420,6 +28420,25 @@ type UpdateAirbnbCheckinGuideJSONBody struct {
 	} `json:"steps"`
 }
 
+// GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item defines parameters for GetAirbnbCheckoutGuide.
+type GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item struct {
+	// Instructions The host's note for this task, as guests see it. `null` when the task has no note.
+	//
+	// Example: Please return the keys to the key box.
+	Instructions *string `json:"instructions"`
+
+	// ListingAirbnbId Repull's id for the listing's Airbnb connection.
+	//
+	// Example: 4071
+	ListingAirbnbId string `json:"listingAirbnbId"`
+
+	// TaskType The task, lower-case: gather towels, throw trash, turn things off, lock up, return keys, or additional requests (the free-text request). Same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. Airbnb may add types: handle unknown values.
+	//
+	// Example: return_keys
+	TaskType             string                 `json:"taskType"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
 // GetAirbnbContentReviewsParams defines parameters for GetAirbnbContentReviews.
 type GetAirbnbContentReviewsParams struct {
 	// FieldTypes Comma-separated: `requests_during_stay`, `requests_before_checkout`. Both when left out.
@@ -37727,6 +37746,98 @@ func (a UpdateAirbnbListingCancellation200JSONResponseBody) MarshalJSON() ([]byt
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'data': %w", err)
 		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item. Returns the specified
+// element and whether it was found
+func (a GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item
+func (a *GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item to handle AdditionalProperties
+func (a *GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["instructions"]; found {
+		err = json.Unmarshal(raw, &a.Instructions)
+		if err != nil {
+			return fmt.Errorf("error reading 'instructions': %w", err)
+		}
+		delete(object, "instructions")
+	}
+
+	if raw, found := object["listingAirbnbId"]; found {
+		err = json.Unmarshal(raw, &a.ListingAirbnbId)
+		if err != nil {
+			return fmt.Errorf("error reading 'listingAirbnbId': %w", err)
+		}
+		delete(object, "listingAirbnbId")
+	}
+
+	if raw, found := object["taskType"]; found {
+		err = json.Unmarshal(raw, &a.TaskType)
+		if err != nil {
+			return fmt.Errorf("error reading 'taskType': %w", err)
+		}
+		delete(object, "taskType")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item to handle AdditionalProperties
+func (a GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["instructions"], err = json.Marshal(a.Instructions)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'instructions': %w", err)
+	}
+
+	object["listingAirbnbId"], err = json.Marshal(a.ListingAirbnbId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'listingAirbnbId': %w", err)
+	}
+
+	object["taskType"], err = json.Marshal(a.TaskType)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'taskType': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {

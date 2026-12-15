@@ -700,7 +700,7 @@ type ClientInterface interface {
 
 	// GetAirbnbCheckoutGuide Get Airbnb checkout guide
 	//
-	// Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.
+	// Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
 	// `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
 	//
@@ -10025,7 +10025,7 @@ func (c *Client) UpdateAirbnbCheckinGuide(ctx context.Context, id string, body U
 
 // GetAirbnbCheckoutGuide Get Airbnb checkout guide
 //
-// Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.
+// Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
 // `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
 //
@@ -52641,7 +52641,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbCheckoutGuideWithResponse Get Airbnb checkout guide
 	//
-	// Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.
+	// Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
 	// `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
 	//
@@ -63863,7 +63863,7 @@ type GetAirbnbCheckoutGuideClientResponse struct {
 			ReviewStatus    *string    `json:"reviewStatus,omitempty"`
 			StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
 		} `json:"contentReview,omitempty"`
-		Data []map[string]interface{} `json:"data"`
+		Data []GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item `json:"data"`
 
 		// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 		//
@@ -63936,7 +63936,7 @@ func (r GetAirbnbCheckoutGuideClientResponse) GetJSON200() *struct {
 		ReviewStatus    *string    `json:"reviewStatus,omitempty"`
 		StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
 	} `json:"contentReview,omitempty"`
-	Data []map[string]interface{} `json:"data"`
+	Data []GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item `json:"data"`
 
 	// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 	//
@@ -112886,7 +112886,7 @@ func (c *ClientWithResponses) UpdateAirbnbCheckinGuideWithResponse(ctx context.C
 
 // GetAirbnbCheckoutGuideWithResponse Get Airbnb checkout guide
 //
-// Return the checkout tasks an Airbnb listing shows guests at departure. **Pure DB read** from `listings_airbnb_checkout_tasks`. Returns `404` when the listing has no Airbnb connection in this workspace.
+// Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
 // `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
 //
@@ -127297,7 +127297,7 @@ func ParseGetAirbnbCheckoutGuideClientResponse(rsp *http.Response) (*GetAirbnbCh
 				ReviewStatus    *string    `json:"reviewStatus,omitempty"`
 				StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
 			} `json:"contentReview,omitempty"`
-			Data []map[string]interface{} `json:"data"`
+			Data []GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item `json:"data"`
 
 			// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 			//
