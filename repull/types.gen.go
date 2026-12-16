@@ -6601,6 +6601,24 @@ func (e WebhookSubscriptionStatus) Valid() bool {
 	}
 }
 
+// Defines values for WebhookSubscriptionWorkspaceScope.
+const (
+	WebhookSubscriptionWorkspaceScopeAll      WebhookSubscriptionWorkspaceScope = "all"
+	WebhookSubscriptionWorkspaceScopeAttached WebhookSubscriptionWorkspaceScope = "attached"
+)
+
+// Valid indicates whether the value is a known member of the WebhookSubscriptionWorkspaceScope enum.
+func (e WebhookSubscriptionWorkspaceScope) Valid() bool {
+	switch e {
+	case WebhookSubscriptionWorkspaceScopeAll:
+		return true
+	case WebhookSubscriptionWorkspaceScopeAttached:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkspaceCreatedVia.
 const (
 	WorkspaceCreatedViaConnect WorkspaceCreatedVia = "connect"
@@ -16114,6 +16132,24 @@ func (e GetUsageSummaryParamsRange) Valid() bool {
 	}
 }
 
+// Defines values for CreateWebhookJSONBodyWorkspaceScope.
+const (
+	CreateWebhookJSONBodyWorkspaceScopeAll      CreateWebhookJSONBodyWorkspaceScope = "all"
+	CreateWebhookJSONBodyWorkspaceScopeAttached CreateWebhookJSONBodyWorkspaceScope = "attached"
+)
+
+// Valid indicates whether the value is a known member of the CreateWebhookJSONBodyWorkspaceScope enum.
+func (e CreateWebhookJSONBodyWorkspaceScope) Valid() bool {
+	switch e {
+	case CreateWebhookJSONBodyWorkspaceScopeAll:
+		return true
+	case CreateWebhookJSONBodyWorkspaceScopeAttached:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateWebhookJSONBodyStatus.
 const (
 	UpdateWebhookJSONBodyStatusActive UpdateWebhookJSONBodyStatus = "active"
@@ -16126,6 +16162,24 @@ func (e UpdateWebhookJSONBodyStatus) Valid() bool {
 	case UpdateWebhookJSONBodyStatusActive:
 		return true
 	case UpdateWebhookJSONBodyStatusPaused:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateWebhookJSONBodyWorkspaceScope.
+const (
+	UpdateWebhookJSONBodyWorkspaceScopeAll      UpdateWebhookJSONBodyWorkspaceScope = "all"
+	UpdateWebhookJSONBodyWorkspaceScopeAttached UpdateWebhookJSONBodyWorkspaceScope = "attached"
+)
+
+// Valid indicates whether the value is a known member of the UpdateWebhookJSONBodyWorkspaceScope enum.
+func (e UpdateWebhookJSONBodyWorkspaceScope) Valid() bool {
+	switch e {
+	case UpdateWebhookJSONBodyWorkspaceScopeAll:
+		return true
+	case UpdateWebhookJSONBodyWorkspaceScopeAttached:
 		return true
 	default:
 		return false
@@ -29609,14 +29663,24 @@ type WebhookSubscription struct {
 	UpdatedAt    *time.Time                 `json:"updatedAt,omitempty"`
 	Url          *string                    `json:"url,omitempty"`
 
-	// WorkspaceIds The workspaces whose events this endpoint receives: your own workspace id and/or sub-workspace ids from `GET /v1/workspaces`. `null` = every workspace (your own and every sub-workspace).
+	// WorkspaceIds With `workspaceScope: "attached"`, the workspaces whose events this endpoint receives: your own workspace id and/or sub-workspace ids from `GET /v1/workspaces`; `[]` = none (receives nothing). `null` with `workspaceScope: "all"` (every workspace).
 	//
 	// Example: ["2042"]
 	WorkspaceIds *[]string `json:"workspaceIds,omitempty"`
+
+	// WorkspaceScope `all`: every workspace's events (your own and every sub-workspace's); `workspaceIds` is `null`. `attached`: only the workspaces in `workspaceIds`, which may be empty — the endpoint then receives nothing.
+	//
+	// Example: attached
+	WorkspaceScope *WebhookSubscriptionWorkspaceScope `json:"workspaceScope,omitempty"`
 }
 
 // WebhookSubscriptionStatus defines model for WebhookSubscription.Status.
 type WebhookSubscriptionStatus string
+
+// WebhookSubscriptionWorkspaceScope `all`: every workspace's events (your own and every sub-workspace's); `workspaceIds` is `null`. `attached`: only the workspaces in `workspaceIds`, which may be empty — the endpoint then receives nothing.
+//
+// Example: attached
+type WebhookSubscriptionWorkspaceScope string
 
 // Workspace A sub-workspace: one customer of yours, with its own connections, listings and data. Send its `workspaceId` as `X-Workspace-Id` to act on it.
 type Workspace struct {
@@ -37548,11 +37612,19 @@ type CreateWebhookJSONBody struct {
 	Events      []WebhookEventType `json:"events"`
 	Url         string             `json:"url"`
 
-	// WorkspaceIds Only receive events from these workspaces. Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). Omit it or send `null` to receive every workspace's events (your own and every sub-workspace's). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events too. Test events and pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
+	// WorkspaceIds The workspaces this endpoint receives events from when `workspaceScope` is `attached`. Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). A list without `workspaceScope` means `attached`; omit it or send `null` to receive every workspace's events. An empty list is accepted only with `"workspaceScope": "attached"` (the endpoint receives nothing until you attach a workspace). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events, test events and replays too; pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
 	//
 	// Example: ["2042"]
 	WorkspaceIds *[]string `json:"workspaceIds,omitempty"`
+
+	// WorkspaceScope Which workspaces' events this endpoint receives. `all` (the default): every workspace — your own and every sub-workspace's. `attached`: only the workspaces in `workspaceIds`; an empty list (or no list) is allowed and the endpoint then receives nothing until you attach one — e.g. a production endpoint that must never get staging's events. Omit it and it is implied: a `workspaceIds` list means `attached`, `null` or no list means `all`. `all` together with a `workspaceIds` list (or `attached` with `null`) is refused with `422 workspace_scope_conflict`.
+	//
+	// Example: attached
+	WorkspaceScope *CreateWebhookJSONBodyWorkspaceScope `json:"workspaceScope,omitempty"`
 }
+
+// CreateWebhookJSONBodyWorkspaceScope defines parameters for CreateWebhook.
+type CreateWebhookJSONBodyWorkspaceScope string
 
 // TestWebhookJSONBody defines parameters for TestWebhook.
 type TestWebhookJSONBody struct {
@@ -37569,14 +37641,22 @@ type UpdateWebhookJSONBody struct {
 	Status      *UpdateWebhookJSONBodyStatus `json:"status,omitempty"`
 	Url         *string                      `json:"url,omitempty"`
 
-	// WorkspaceIds Only receive events from these workspaces (omit to leave unchanged). Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). Send `null` to go back to receiving every workspace's events (your own and every sub-workspace's). Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events too. Test events and pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
+	// WorkspaceIds The workspaces this endpoint receives events from when `workspaceScope` is `attached` (omit to leave unchanged). Ids are the strings `GET /v1/workspaces` returns; your own workspace is your own workspace id (the dashboard shows it; an unknown id is answered with every valid one in `valid_values`). A list without `workspaceScope` makes the endpoint `attached`; `null` makes it `all` (every workspace's events). `[]` on an `attached` endpoint detaches every workspace: it stays `attached` and receives nothing; on an `all` endpoint `[]` is refused. Each id must be your own workspace or one of its sub-workspaces, otherwise `422 invalid_params` with `field: workspaceIds`; a deactivated sub-workspace is accepted and sends nothing until it is reactivated. Applies to account-level events, test events and replays too; pings are always sent. Set it with your own workspace's key, not with `X-Workspace-Id`.
 	//
 	// Example: ["2042"]
 	WorkspaceIds *[]string `json:"workspaceIds,omitempty"`
+
+	// WorkspaceScope Which workspaces' events this endpoint receives (omit to leave unchanged). `all`: every workspace — your own and every sub-workspace's; clears `workspaceIds`. `attached`: only the workspaces in `workspaceIds` (sent alone, it keeps the current list, or starts with none when the endpoint was `all`). An `attached` endpoint with no workspaces receives nothing; detaching the last one keeps it `attached`. Omit it and it is implied from `workspaceIds`: a list means `attached`, `null` means `all`. `all` with a `workspaceIds` list (or `attached` with `null`) is refused with `422 workspace_scope_conflict`.
+	//
+	// Example: attached
+	WorkspaceScope *UpdateWebhookJSONBodyWorkspaceScope `json:"workspaceScope,omitempty"`
 }
 
 // UpdateWebhookJSONBodyStatus defines parameters for UpdateWebhook.
 type UpdateWebhookJSONBodyStatus string
+
+// UpdateWebhookJSONBodyWorkspaceScope defines parameters for UpdateWebhook.
+type UpdateWebhookJSONBodyWorkspaceScope string
 
 // ListWebhookDeliveriesParams defines parameters for ListWebhookDeliveries.
 type ListWebhookDeliveriesParams struct {
