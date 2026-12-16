@@ -702,12 +702,48 @@ type ClientInterface interface {
 	//
 	// Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
+	// The requests Airbnb keeps on the listing itself are at the top level: `requestsBeforeCheckout` (what the guest is asked to do before leaving, as one text) and `lockUp` (`{ enabled, detail }`). On Airbnb's current API these replace the structured tasks: `data` keeps the older task list as synced, and `requestsBeforeCheckout` / `lockUp` are what Airbnb shows guests now. `?source=live` reads them from Airbnb now.
+	//
 	// `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/checkout-guide (the `GetAirbnbCheckoutGuide` operationId).
-	GetAirbnbCheckoutGuide(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetAirbnbCheckoutGuide(ctx context.Context, id string, params *GetAirbnbCheckoutGuideParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAirbnbCheckoutGuideWithBody Update the Airbnb checkout requests
+	//
+	// Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.
+	//
+	// Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ "enabled": false }` or `null`) removes its detail.
+	//
+	// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+	//
+	// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+	//
+	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/checkout-guide (the `UpdateAirbnbCheckoutGuide` operationId).
+	UpdateAirbnbCheckoutGuideWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAirbnbCheckoutGuide Update the Airbnb checkout requests
+	//
+	// Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.
+	//
+	// Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ "enabled": false }` or `null`) removes its detail.
+	//
+	// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+	//
+	// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+	//
+	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/checkout-guide (the `UpdateAirbnbCheckoutGuide` operationId).
+	UpdateAirbnbCheckoutGuide(ctx context.Context, id string, body UpdateAirbnbCheckoutGuideJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAirbnbContentReviews Get Airbnb content review
 	//
@@ -939,22 +975,30 @@ type ClientInterface interface {
 
 	// GetAirbnbHouseRules Get Airbnb house rules
 	//
-	// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+	// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. It also has the rules Airbnb keeps on the listing itself: the requests during the stay (`requestsDuringStay`), local rules from a homeowners association or the local government (`localRules`) and quiet hours (`quietHours`). `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb. `?source=live` reads the request fields from Airbnb now.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
 	// **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/house-rules (the `GetAirbnbHouseRules` operationId).
-	GetAirbnbHouseRules(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetAirbnbHouseRules(ctx context.Context, id string, params *GetAirbnbHouseRulesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateAirbnbHouseRulesWithBody Update Airbnb house rules
 	//
-	// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+	// Two kinds of write, one per request:
+	//
+	// **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it.
+	//
+	// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+	//
+	// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+	//
+	// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
+	//
+	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
-	//
-	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -963,11 +1007,19 @@ type ClientInterface interface {
 
 	// UpdateAirbnbHouseRules Update Airbnb house rules
 	//
-	// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+	// Two kinds of write, one per request:
+	//
+	// **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it.
+	//
+	// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+	//
+	// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+	//
+	// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
+	//
+	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
-	//
-	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -7737,7 +7789,7 @@ type ClientInterface interface {
 	//
 	// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 	//
-	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
+	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 	//
 	// `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.
 	//
@@ -7762,7 +7814,7 @@ type ClientInterface interface {
 	//
 	// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 	//
-	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
+	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 	//
 	// `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.
 	//
@@ -10329,13 +10381,69 @@ func (c *Client) UpdateAirbnbCheckinGuide(ctx context.Context, id string, body U
 //
 // Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
+// The requests Airbnb keeps on the listing itself are at the top level: `requestsBeforeCheckout` (what the guest is asked to do before leaving, as one text) and `lockUp` (`{ enabled, detail }`). On Airbnb's current API these replace the structured tasks: `data` keeps the older task list as synced, and `requestsBeforeCheckout` / `lockUp` are what Airbnb shows guests now. `?source=live` reads them from Airbnb now.
+//
 // `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/checkout-guide (the `GetAirbnbCheckoutGuide` operationId).
-func (c *Client) GetAirbnbCheckoutGuide(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetAirbnbCheckoutGuideRequest(c.Server, id)
+func (c *Client) GetAirbnbCheckoutGuide(ctx context.Context, id string, params *GetAirbnbCheckoutGuideParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAirbnbCheckoutGuideRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAirbnbCheckoutGuideWithBody Update the Airbnb checkout requests
+//
+// Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.
+//
+// Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ "enabled": false }` or `null`) removes its detail.
+//
+// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+//
+// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+//
+// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/checkout-guide (the `UpdateAirbnbCheckoutGuide` operationId).
+func (c *Client) UpdateAirbnbCheckoutGuideWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAirbnbCheckoutGuideRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAirbnbCheckoutGuide Update the Airbnb checkout requests
+//
+// Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.
+//
+// Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ "enabled": false }` or `null`) removes its detail.
+//
+// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+//
+// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+//
+// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/checkout-guide (the `UpdateAirbnbCheckoutGuide` operationId).
+func (c *Client) UpdateAirbnbCheckoutGuide(ctx context.Context, id string, body UpdateAirbnbCheckoutGuideJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAirbnbCheckoutGuideRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -10736,15 +10844,15 @@ func (c *Client) UpdateAirbnbListingFees(ctx context.Context, id string, body Up
 
 // GetAirbnbHouseRules Get Airbnb house rules
 //
-// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. It also has the rules Airbnb keeps on the listing itself: the requests during the stay (`requestsDuringStay`), local rules from a homeowners association or the local government (`localRules`) and quiet hours (`quietHours`). `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb. `?source=live` reads the request fields from Airbnb now.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
 // **Grouped listings:** when Airbnb has grouped the listing into a property (`airbnbPropertyId`), the fields the property owns are read live from it and named in `propertyFields`.
 //
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/house-rules (the `GetAirbnbHouseRules` operationId).
-func (c *Client) GetAirbnbHouseRules(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetAirbnbHouseRulesRequest(c.Server, id)
+func (c *Client) GetAirbnbHouseRules(ctx context.Context, id string, params *GetAirbnbHouseRulesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAirbnbHouseRulesRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -10757,11 +10865,19 @@ func (c *Client) GetAirbnbHouseRules(ctx context.Context, id string, reqEditors 
 
 // UpdateAirbnbHouseRulesWithBody Update Airbnb house rules
 //
-// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+// Two kinds of write, one per request:
+//
+// **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it.
+//
+// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+//
+// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+//
+// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
+//
+// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
-//
-// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 //
 // Takes any type of body and a specified content type.
 //
@@ -10780,11 +10896,19 @@ func (c *Client) UpdateAirbnbHouseRulesWithBody(ctx context.Context, id string, 
 
 // UpdateAirbnbHouseRules Update Airbnb house rules
 //
-// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+// Two kinds of write, one per request:
+//
+// **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it.
+//
+// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+//
+// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+//
+// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
+//
+// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
-//
-// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -22811,7 +22935,7 @@ func (c *Client) GetListingPublishStatus(ctx context.Context, id int, reqEditors
 //
 // `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 //
-// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
+// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 //
 // `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.
 //
@@ -22846,7 +22970,7 @@ func (c *Client) PublishListingToAirbnbWithBody(ctx context.Context, id int, par
 //
 // `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 //
-// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
+// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 //
 // `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.
 //
@@ -26739,7 +26863,7 @@ func NewUpdateAirbnbCheckinGuideRequestWithBody(server string, id string, conten
 }
 
 // NewGetAirbnbCheckoutGuideRequest constructs an http.Request for the GetAirbnbCheckoutGuide method
-func NewGetAirbnbCheckoutGuideRequest(server string, id string) (*http.Request, error) {
+func NewGetAirbnbCheckoutGuideRequest(server string, id string, params *GetAirbnbCheckoutGuideParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -26764,10 +26888,84 @@ func NewGetAirbnbCheckoutGuideRequest(server string, id string) (*http.Request, 
 		return nil, err
 	}
 
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Source != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "source", *params.Source, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewUpdateAirbnbCheckoutGuideRequest calls the generic UpdateAirbnbCheckoutGuide builder with application/json body
+func NewUpdateAirbnbCheckoutGuideRequest(server string, id string, body UpdateAirbnbCheckoutGuideJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAirbnbCheckoutGuideRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateAirbnbCheckoutGuideRequestWithBody constructs an http.Request for the UpdateAirbnbCheckoutGuide method, with any body, and a specified content type
+func NewUpdateAirbnbCheckoutGuideRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/checkout-guide", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -27334,7 +27532,7 @@ func NewUpdateAirbnbListingFeesRequestWithBody(server string, id string, content
 }
 
 // NewGetAirbnbHouseRulesRequest constructs an http.Request for the GetAirbnbHouseRules method
-func NewGetAirbnbHouseRulesRequest(server string, id string) (*http.Request, error) {
+func NewGetAirbnbHouseRulesRequest(server string, id string, params *GetAirbnbHouseRulesParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -27357,6 +27555,33 @@ func NewGetAirbnbHouseRulesRequest(server string, id string) (*http.Request, err
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Source != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "source", *params.Source, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -54366,6 +54591,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
+	// The requests Airbnb keeps on the listing itself are at the top level: `requestsBeforeCheckout` (what the guest is asked to do before leaving, as one text) and `lockUp` (`{ enabled, detail }`). On Airbnb's current API these replace the structured tasks: `data` keeps the older task list as synced, and `requestsBeforeCheckout` / `lockUp` are what Airbnb shows guests now. `?source=live` reads them from Airbnb now.
+	//
 	// `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
@@ -54373,7 +54600,41 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/checkout-guide (the `GetAirbnbCheckoutGuide` operationId).
-	GetAirbnbCheckoutGuideWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbCheckoutGuideClientResponse, error)
+	GetAirbnbCheckoutGuideWithResponse(ctx context.Context, id string, params *GetAirbnbCheckoutGuideParams, reqEditors ...RequestEditorFn) (*GetAirbnbCheckoutGuideClientResponse, error)
+
+	// UpdateAirbnbCheckoutGuideWithBodyWithResponse Update the Airbnb checkout requests
+	//
+	// Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.
+	//
+	// Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ "enabled": false }` or `null`) removes its detail.
+	//
+	// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+	//
+	// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+	//
+	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/checkout-guide (the `UpdateAirbnbCheckoutGuide` operationId).
+	UpdateAirbnbCheckoutGuideWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbCheckoutGuideClientResponse, error)
+
+	// UpdateAirbnbCheckoutGuideWithResponse Update the Airbnb checkout requests
+	//
+	// Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.
+	//
+	// Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ "enabled": false }` or `null`) removes its detail.
+	//
+	// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+	//
+	// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+	//
+	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/checkout-guide (the `UpdateAirbnbCheckoutGuide` operationId).
+	UpdateAirbnbCheckoutGuideWithResponse(ctx context.Context, id string, body UpdateAirbnbCheckoutGuideJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbCheckoutGuideClientResponse, error)
 
 	// GetAirbnbContentReviewsWithResponse Get Airbnb content review
 	//
@@ -54617,7 +54878,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbHouseRulesWithResponse Get Airbnb house rules
 	//
-	// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+	// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. It also has the rules Airbnb keeps on the listing itself: the requests during the stay (`requestsDuringStay`), local rules from a homeowners association or the local government (`localRules`) and quiet hours (`quietHours`). `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb. `?source=live` reads the request fields from Airbnb now.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -54626,15 +54887,23 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/house-rules (the `GetAirbnbHouseRules` operationId).
-	GetAirbnbHouseRulesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbHouseRulesClientResponse, error)
+	GetAirbnbHouseRulesWithResponse(ctx context.Context, id string, params *GetAirbnbHouseRulesParams, reqEditors ...RequestEditorFn) (*GetAirbnbHouseRulesClientResponse, error)
 
 	// UpdateAirbnbHouseRulesWithBodyWithResponse Update Airbnb house rules
 	//
-	// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+	// Two kinds of write, one per request:
+	//
+	// **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it.
+	//
+	// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+	//
+	// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+	//
+	// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
+	//
+	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
-	//
-	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -54643,11 +54912,19 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAirbnbHouseRulesWithResponse Update Airbnb house rules
 	//
-	// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+	// Two kinds of write, one per request:
+	//
+	// **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it.
+	//
+	// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+	//
+	// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+	//
+	// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
+	//
+	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
-	//
-	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -61787,7 +62064,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 	//
-	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
+	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 	//
 	// `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.
 	//
@@ -61812,7 +62089,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 	//
-	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
+	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 	//
 	// `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.
 	//
@@ -65910,6 +66187,23 @@ type GetAirbnbCheckoutGuideClientResponse struct {
 		//
 		// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 		DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
+
+		// LockUp The "lock up" checkout step and its note. `detail` is `null` when there is no note or lock-up is off.
+		LockUp *struct {
+			Detail  *string `json:"detail"`
+			Enabled bool    `json:"enabled"`
+		} `json:"lockUp,omitempty"`
+
+		// RequestsBeforeCheckout What the guest is asked to do before leaving, as one text. `null` when empty.
+		//
+		// Example: Please close all windows before you leave.
+		RequestsBeforeCheckout *string `json:"requestsBeforeCheckout,omitempty"`
+
+		// RequestsSource Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+		RequestsSource *GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource `json:"requestsSource,omitempty"`
+
+		// RequestsSyncedAt When Repull last read these fields from Airbnb.
+		RequestsSyncedAt *time.Time `json:"requestsSyncedAt,omitempty"`
 	}
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
@@ -65919,8 +66213,12 @@ type GetAirbnbCheckoutGuideClientResponse struct {
 	JSON404 *NotFound
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *UnprocessableEntity
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -65983,6 +66281,23 @@ func (r GetAirbnbCheckoutGuideClientResponse) GetJSON200() *struct {
 	//
 	// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 	DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
+
+	// LockUp The "lock up" checkout step and its note. `detail` is `null` when there is no note or lock-up is off.
+	LockUp *struct {
+		Detail  *string `json:"detail"`
+		Enabled bool    `json:"enabled"`
+	} `json:"lockUp,omitempty"`
+
+	// RequestsBeforeCheckout What the guest is asked to do before leaving, as one text. `null` when empty.
+	//
+	// Example: Please close all windows before you leave.
+	RequestsBeforeCheckout *string `json:"requestsBeforeCheckout,omitempty"`
+
+	// RequestsSource Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+	RequestsSource *GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource `json:"requestsSource,omitempty"`
+
+	// RequestsSyncedAt When Repull last read these fields from Airbnb.
+	RequestsSyncedAt *time.Time `json:"requestsSyncedAt,omitempty"`
 } {
 	return r.JSON200
 }
@@ -66007,9 +66322,19 @@ func (r GetAirbnbCheckoutGuideClientResponse) GetJSON422() *UnprocessableEntity 
 	return r.JSON422
 }
 
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetAirbnbCheckoutGuideClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
 func (r GetAirbnbCheckoutGuideClientResponse) GetJSON500() *InternalError {
 	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetAirbnbCheckoutGuideClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
 }
 
 // GetBody returns the raw response body bytes
@@ -66035,6 +66360,89 @@ func (r GetAirbnbCheckoutGuideClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetAirbnbCheckoutGuideClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAirbnbCheckoutGuideClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *UpdateAirbnbCheckoutGuide200JSONResponseBody
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *AirbnbWriteForbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *AirbnbWriteRejected
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAirbnbCheckoutGuideClientResponse) GetJSON200() *UpdateAirbnbCheckoutGuide200JSONResponseBody {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateAirbnbCheckoutGuideClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAirbnbCheckoutGuideClientResponse) GetJSON403() *AirbnbWriteForbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAirbnbCheckoutGuideClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAirbnbCheckoutGuideClientResponse) GetJSON422() *AirbnbWriteRejected {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateAirbnbCheckoutGuideClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r UpdateAirbnbCheckoutGuideClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAirbnbCheckoutGuideClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAirbnbCheckoutGuideClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAirbnbCheckoutGuideClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAirbnbCheckoutGuideClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -67561,6 +67969,12 @@ type GetAirbnbHouseRulesClientResponse struct {
 			Infants *struct {
 				Allowed *bool `json:"allowed,omitempty"`
 			} `json:"infants,omitempty"`
+
+			// LocalRules Rules set by a homeowners association or the local government, including any fines. `null` when the listing has none.
+			LocalRules *struct {
+				Description *string                                                      `json:"description,omitempty"`
+				Types       *[]GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes `json:"types,omitempty"`
+			} `json:"localRules,omitempty"`
 			MaxGuests *int `json:"maxGuests,omitempty"`
 			Pets      *struct {
 				Allowed *bool `json:"allowed,omitempty"`
@@ -67568,7 +67982,27 @@ type GetAirbnbHouseRulesClientResponse struct {
 
 			// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
 			PropertyFields *[]string `json:"propertyFields,omitempty"`
-			Smoking        *struct {
+
+			// QuietHours One quiet-hours window, whole hours on a 24 h clock. `null` when the listing has none.
+			QuietHours *struct {
+				// End Example: 08:00
+				End *string `json:"end,omitempty"`
+
+				// Start Example: 22:00
+				Start *string `json:"start,omitempty"`
+			} `json:"quietHours,omitempty"`
+
+			// RequestsDuringStay The requests during the stay: the house rules as one text, as Airbnb shows them on the listing. `null` when empty.
+			//
+			// Example: Please remove your shoes inside.
+			RequestsDuringStay *string `json:"requestsDuringStay,omitempty"`
+
+			// RequestsSource Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+			RequestsSource *GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource `json:"requestsSource,omitempty"`
+
+			// RequestsSyncedAt When Repull last read these fields from Airbnb.
+			RequestsSyncedAt *time.Time `json:"requestsSyncedAt,omitempty"`
+			Smoking          *struct {
 				Allowed *bool `json:"allowed,omitempty"`
 			} `json:"smoking,omitempty"`
 		} `json:"data"`
@@ -67584,8 +68018,14 @@ type GetAirbnbHouseRulesClientResponse struct {
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -67676,6 +68116,12 @@ func (r GetAirbnbHouseRulesClientResponse) GetJSON200() *struct {
 		Infants *struct {
 			Allowed *bool `json:"allowed,omitempty"`
 		} `json:"infants,omitempty"`
+
+		// LocalRules Rules set by a homeowners association or the local government, including any fines. `null` when the listing has none.
+		LocalRules *struct {
+			Description *string                                                      `json:"description,omitempty"`
+			Types       *[]GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes `json:"types,omitempty"`
+		} `json:"localRules,omitempty"`
 		MaxGuests *int `json:"maxGuests,omitempty"`
 		Pets      *struct {
 			Allowed *bool `json:"allowed,omitempty"`
@@ -67683,7 +68129,27 @@ func (r GetAirbnbHouseRulesClientResponse) GetJSON200() *struct {
 
 		// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
 		PropertyFields *[]string `json:"propertyFields,omitempty"`
-		Smoking        *struct {
+
+		// QuietHours One quiet-hours window, whole hours on a 24 h clock. `null` when the listing has none.
+		QuietHours *struct {
+			// End Example: 08:00
+			End *string `json:"end,omitempty"`
+
+			// Start Example: 22:00
+			Start *string `json:"start,omitempty"`
+		} `json:"quietHours,omitempty"`
+
+		// RequestsDuringStay The requests during the stay: the house rules as one text, as Airbnb shows them on the listing. `null` when empty.
+		//
+		// Example: Please remove your shoes inside.
+		RequestsDuringStay *string `json:"requestsDuringStay,omitempty"`
+
+		// RequestsSource Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+		RequestsSource *GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource `json:"requestsSource,omitempty"`
+
+		// RequestsSyncedAt When Repull last read these fields from Airbnb.
+		RequestsSyncedAt *time.Time `json:"requestsSyncedAt,omitempty"`
+		Smoking          *struct {
 			Allowed *bool `json:"allowed,omitempty"`
 		} `json:"smoking,omitempty"`
 	} `json:"data"`
@@ -67711,9 +68177,24 @@ func (r GetAirbnbHouseRulesClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
 }
 
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAirbnbHouseRulesClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetAirbnbHouseRulesClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
 func (r GetAirbnbHouseRulesClientResponse) GetJSON500() *InternalError {
 	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetAirbnbHouseRulesClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
 }
 
 // GetBody returns the raw response body bytes
@@ -116621,6 +117102,8 @@ func (c *ClientWithResponses) UpdateAirbnbCheckinGuideWithResponse(ctx context.C
 //
 // Return the checkout tasks an Airbnb listing shows guests at departure, in the order Airbnb shows them, with the host's note for each (`instructions`, `null` when the task has none). Read from Repull's synced copy of the listing; no call to Airbnb. `taskType` uses the same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. `data` is empty when the listing has no checkout tasks. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
+// The requests Airbnb keeps on the listing itself are at the top level: `requestsBeforeCheckout` (what the guest is asked to do before leaving, as one text) and `lockUp` (`{ enabled, detail }`). On Airbnb's current API these replace the structured tasks: `data` keeps the older task list as synced, and `requestsBeforeCheckout` / `lockUp` are what Airbnb shows guests now. `?source=live` reads them from Airbnb now.
+//
 // `contentReview` is Airbnb's review of the checkout additional requests: what it flagged and how to fix it (`null` until Airbnb reviews them; full detail at `GET …/content-reviews`).
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
@@ -116628,12 +117111,58 @@ func (c *ClientWithResponses) UpdateAirbnbCheckinGuideWithResponse(ctx context.C
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/checkout-guide (the `GetAirbnbCheckoutGuide` operationId).
-func (c *ClientWithResponses) GetAirbnbCheckoutGuideWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbCheckoutGuideClientResponse, error) {
-	rsp, err := c.GetAirbnbCheckoutGuide(ctx, id, reqEditors...)
+func (c *ClientWithResponses) GetAirbnbCheckoutGuideWithResponse(ctx context.Context, id string, params *GetAirbnbCheckoutGuideParams, reqEditors ...RequestEditorFn) (*GetAirbnbCheckoutGuideClientResponse, error) {
+	rsp, err := c.GetAirbnbCheckoutGuide(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseGetAirbnbCheckoutGuideClientResponse(rsp)
+}
+
+// UpdateAirbnbCheckoutGuideWithBodyWithResponse Update the Airbnb checkout requests
+//
+// Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.
+//
+// Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ "enabled": false }` or `null`) removes its detail.
+//
+// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+//
+// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+//
+// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/checkout-guide (the `UpdateAirbnbCheckoutGuide` operationId).
+func (c *ClientWithResponses) UpdateAirbnbCheckoutGuideWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbCheckoutGuideClientResponse, error) {
+	rsp, err := c.UpdateAirbnbCheckoutGuideWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAirbnbCheckoutGuideClientResponse(rsp)
+}
+
+// UpdateAirbnbCheckoutGuideWithResponse Update the Airbnb checkout requests
+//
+// Set what the guest is asked to do before leaving (`requestsBeforeCheckout`, one text) and the lock-up step (`lockUp: { enabled, detail }`) on the Airbnb listing. This is how checkout tasks reach Airbnb on its current API, and it needs no extra certification. Tasks such as returning keys, taking out the trash or turning things off go in `requestsBeforeCheckout` as text. The answer is what Airbnb holds after the write, read back.
+//
+// Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it. Turning lock-up off (`{ "enabled": false }` or `null`) removes its detail.
+//
+// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+//
+// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+//
+// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/checkout-guide (the `UpdateAirbnbCheckoutGuide` operationId).
+func (c *ClientWithResponses) UpdateAirbnbCheckoutGuideWithResponse(ctx context.Context, id string, body UpdateAirbnbCheckoutGuideJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbCheckoutGuideClientResponse, error) {
+	rsp, err := c.UpdateAirbnbCheckoutGuide(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAirbnbCheckoutGuideClientResponse(rsp)
 }
 
 // GetAirbnbContentReviewsWithResponse Get Airbnb content review
@@ -116974,7 +117503,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingFeesWithResponse(ctx context.Co
 
 // GetAirbnbHouseRulesWithResponse Get Airbnb house rules
 //
-// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+// The listing's house rules under the names Vrbo's `GET /v1/channels/vrbo/listings/{id}/house-rules` uses: check-in and check-out times, guest capacity, whether children, infants, pets, smoking and events are allowed, Airbnb's "things to know" (`expectations`), and the written rules per language. It also has the rules Airbnb keeps on the listing itself: the requests during the stay (`requestsDuringStay`), local rules from a homeowners association or the local government (`localRules`) and quiet hours (`quietHours`). `contentReview` is Airbnb's review of the written rules — what it flagged and how to fix it (`GET …/content-reviews` has the full detail). **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb. `?source=live` reads the request fields from Airbnb now.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -116983,8 +117512,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingFeesWithResponse(ctx context.Co
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/airbnb/listings/{id}/house-rules (the `GetAirbnbHouseRules` operationId).
-func (c *ClientWithResponses) GetAirbnbHouseRulesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbHouseRulesClientResponse, error) {
-	rsp, err := c.GetAirbnbHouseRules(ctx, id, reqEditors...)
+func (c *ClientWithResponses) GetAirbnbHouseRulesWithResponse(ctx context.Context, id string, params *GetAirbnbHouseRulesParams, reqEditors ...RequestEditorFn) (*GetAirbnbHouseRulesClientResponse, error) {
+	rsp, err := c.GetAirbnbHouseRules(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -116993,11 +117522,19 @@ func (c *ClientWithResponses) GetAirbnbHouseRulesWithResponse(ctx context.Contex
 
 // UpdateAirbnbHouseRulesWithBodyWithResponse Update Airbnb house rules
 //
-// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+// Two kinds of write, one per request:
+//
+// **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it.
+//
+// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+//
+// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+//
+// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
+//
+// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
-//
-// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -117012,11 +117549,19 @@ func (c *ClientWithResponses) UpdateAirbnbHouseRulesWithBodyWithResponse(ctx con
 
 // UpdateAirbnbHouseRulesWithResponse Update Airbnb house rules
 //
-// Write the house rules text for one language — the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`). On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+// Two kinds of write, one per request:
+//
+// **Listing-wide rules** — any of `requestsDuringStay` (the house rules as one text), `localRules` (`{ types, description }`, types `HOMEOWNERS_ASSOCIATION` / `LOCAL_GOVERNMENT`; rules that carry fines go here) and `quietHours` (`{ start, end }`, whole hours, one window that may not overlap 9:00–17:00). Written to the listing on Airbnb; the answer is what Airbnb holds after the write, read back. Send only the fields to change; a field you leave out keeps its value. `null` (or `""` for text) removes a field — Repull sends Airbnb the value that clears it.
+//
+// Airbnb allows 300 writes per minute that change the requests during the stay or before checkout, shared by every app user. Over it Airbnb rejects the **whole** update — no field in it is saved. Repull retries with backoff first; if it still fails you get `429 airbnb_rate_limited` saying so, and the same request can be sent again.
+//
+// Airbnb reviews the requests text after saving it and never blocks the save: `contentReview` shows the result (webhook `listing.content_review.status_changed`).
+//
+// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
+//
+// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
-//
-// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the written house rules still belong to the listing (the property keeps no written house rules), so `appliedTo.property` is `[]`; pets, events and check-in/out are the property's.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -127314,7 +127859,7 @@ func (c *ClientWithResponses) GetListingPublishStatusWithResponse(ctx context.Co
 //
 // `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 //
-// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
+// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 //
 // `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.
 //
@@ -127345,7 +127890,7 @@ func (c *ClientWithResponses) PublishListingToAirbnbWithBodyWithResponse(ctx con
 //
 // `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 //
-// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
+// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 //
 // `force: true` re-pushes every section, ignoring dirty-field tracking. Without it only the sections changed since the last successful publish are sent.
 //
@@ -131486,6 +132031,23 @@ func ParseGetAirbnbCheckoutGuideClientResponse(rsp *http.Response) (*GetAirbnbCh
 			//
 			// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 			DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
+
+			// LockUp The "lock up" checkout step and its note. `detail` is `null` when there is no note or lock-up is off.
+			LockUp *struct {
+				Detail  *string `json:"detail"`
+				Enabled bool    `json:"enabled"`
+			} `json:"lockUp,omitempty"`
+
+			// RequestsBeforeCheckout What the guest is asked to do before leaving, as one text. `null` when empty.
+			//
+			// Example: Please close all windows before you leave.
+			RequestsBeforeCheckout *string `json:"requestsBeforeCheckout,omitempty"`
+
+			// RequestsSource Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+			RequestsSource *GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource `json:"requestsSource,omitempty"`
+
+			// RequestsSyncedAt When Repull last read these fields from Airbnb.
+			RequestsSyncedAt *time.Time `json:"requestsSyncedAt,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -131520,12 +132082,94 @@ func ParseGetAirbnbCheckoutGuideClientResponse(rsp *http.Response) (*GetAirbnbCh
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAirbnbCheckoutGuideClientResponse parses an HTTP response from a UpdateAirbnbCheckoutGuideWithResponse call
+func ParseUpdateAirbnbCheckoutGuideClientResponse(rsp *http.Response) (*UpdateAirbnbCheckoutGuideClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAirbnbCheckoutGuideClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest UpdateAirbnbCheckoutGuide200JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest AirbnbWriteForbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest AirbnbWriteRejected
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	}
 
@@ -132647,6 +133291,12 @@ func ParseGetAirbnbHouseRulesClientResponse(rsp *http.Response) (*GetAirbnbHouse
 				Infants *struct {
 					Allowed *bool `json:"allowed,omitempty"`
 				} `json:"infants,omitempty"`
+
+				// LocalRules Rules set by a homeowners association or the local government, including any fines. `null` when the listing has none.
+				LocalRules *struct {
+					Description *string                                                      `json:"description,omitempty"`
+					Types       *[]GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes `json:"types,omitempty"`
+				} `json:"localRules,omitempty"`
 				MaxGuests *int `json:"maxGuests,omitempty"`
 				Pets      *struct {
 					Allowed *bool `json:"allowed,omitempty"`
@@ -132654,7 +133304,27 @@ func ParseGetAirbnbHouseRulesClientResponse(rsp *http.Response) (*GetAirbnbHouse
 
 				// PropertyFields The fields read live from the Airbnb property (grouped listings only). Empty when the listing is not grouped, or when the property could not be read and the stored copy is shown.
 				PropertyFields *[]string `json:"propertyFields,omitempty"`
-				Smoking        *struct {
+
+				// QuietHours One quiet-hours window, whole hours on a 24 h clock. `null` when the listing has none.
+				QuietHours *struct {
+					// End Example: 08:00
+					End *string `json:"end,omitempty"`
+
+					// Start Example: 22:00
+					Start *string `json:"start,omitempty"`
+				} `json:"quietHours,omitempty"`
+
+				// RequestsDuringStay The requests during the stay: the house rules as one text, as Airbnb shows them on the listing. `null` when empty.
+				//
+				// Example: Please remove your shoes inside.
+				RequestsDuringStay *string `json:"requestsDuringStay,omitempty"`
+
+				// RequestsSource Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+				RequestsSource *GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource `json:"requestsSource,omitempty"`
+
+				// RequestsSyncedAt When Repull last read these fields from Airbnb.
+				RequestsSyncedAt *time.Time `json:"requestsSyncedAt,omitempty"`
+				Smoking          *struct {
 					Allowed *bool `json:"allowed,omitempty"`
 				} `json:"smoking,omitempty"`
 			} `json:"data"`
@@ -132690,12 +133360,33 @@ func ParseGetAirbnbHouseRulesClientResponse(rsp *http.Response) (*GetAirbnbHouse
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	}
 
