@@ -19157,6 +19157,144 @@ type BookingRoomMapping struct {
 	RoomId string `json:"roomId"`
 }
 
+// BookingRoomNamesResponse Returned by `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names`: the names the room can take.
+type BookingRoomNamesResponse struct {
+	// Bedrooms Bedrooms of the room on Booking.com. Names that state another bedroom count are left out.
+	//
+	// Example: 1
+	Bedrooms *int `json:"bedrooms,omitempty"`
+
+	// HotelId Booking.com hotel id of the room.
+	HotelId *string `json:"hotelId,omitempty"`
+
+	// ListingId Repull listing id echoed back.
+	ListingId *string `json:"listingId,omitempty"`
+	Names     *[]struct {
+		// Bedrooms Bedrooms the name states (0 for a studio); null when it states none.
+		//
+		// Example: 1
+		Bedrooms *int `json:"bedrooms,omitempty"`
+
+		// Current The room has this name now.
+		Current *bool `json:"current,omitempty"`
+
+		// InUse Another room of the property has this name; Booking.com would refuse it (`409 room_name_taken`).
+		InUse *bool `json:"inUse,omitempty"`
+
+		// Name Example: One-Bedroom Apartment
+		Name *string `json:"name,omitempty"`
+
+		// UnitNameId Send as `unitNameId` to rename.
+		//
+		// Example: 865
+		UnitNameId *string `json:"unitNameId,omitempty"`
+	} `json:"names,omitempty"`
+
+	// NamesForUnitTypeId The unit type `names` belongs to: the room's own, or `?unitTypeId=`.
+	//
+	// Example: 1
+	NamesForUnitTypeId *string `json:"namesForUnitTypeId,omitempty"`
+
+	// RoomId Booking.com room id.
+	RoomId *string `json:"roomId,omitempty"`
+
+	// RoomName The room's name on Booking.com now.
+	//
+	// Example: Apartment
+	RoomName *string `json:"roomName,omitempty"`
+
+	// UnitNameId Example: 9
+	UnitNameId *string `json:"unitNameId,omitempty"`
+
+	// UnitTypeId The room's unit type.
+	//
+	// Example: 1
+	UnitTypeId *string `json:"unitTypeId,omitempty"`
+
+	// UnitTypeName Example: Apartment
+	UnitTypeName *string `json:"unitTypeName,omitempty"`
+
+	// UnitTypes The unit types a room can be given, for `unitTypeId`.
+	UnitTypes *[]struct {
+		// Name Example: Holiday Home
+		Name *string `json:"name,omitempty"`
+
+		// UnitTypeId Example: 29
+		UnitTypeId *string `json:"unitTypeId,omitempty"`
+	} `json:"unitTypes,omitempty"`
+}
+
+// BookingRoomRenameRequest Body of `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Send `unitNameId` or `name` (or both, naming the same name). Any other field is refused: prices, availability and restrictions are never sent from here.
+type BookingRoomRenameRequest struct {
+	// Name The exact text of a Booking.com unit name (case-insensitive), resolved to its id.
+	//
+	// Example: One-Bedroom Apartment
+	Name *string `json:"name,omitempty"`
+
+	// UnitNameId Booking.com unit name id, from `GET …/rooms/{roomId}/names`.
+	//
+	// Example: 865
+	UnitNameId *int `json:"unitNameId,omitempty"`
+
+	// UnitTypeId Change the room's unit type too (one of `unitTypes[].unitTypeId` from `GET …/rooms/{roomId}/names`). Needs a name of that type. The room's beds and sub-rooms stay as they are.
+	//
+	// Example: 29
+	UnitTypeId *int `json:"unitTypeId,omitempty"`
+}
+
+// BookingRoomRenameResponse Returned by `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`: the room as Booking.com holds it after the change, read back from Booking.com.
+type BookingRoomRenameResponse struct {
+	// Bedrooms Bedrooms of the room on Booking.com.
+	//
+	// Example: 1
+	Bedrooms *int `json:"bedrooms,omitempty"`
+
+	// Changed `false` when the room already had this name and type; nothing was sent to Booking.com.
+	Changed *bool `json:"changed,omitempty"`
+
+	// HotelId Booking.com hotel id of the room.
+	HotelId *string `json:"hotelId,omitempty"`
+
+	// ListingId Repull listing id echoed back.
+	ListingId *string `json:"listingId,omitempty"`
+
+	// Previous The room before the change.
+	Previous *struct {
+		// RoomName Example: Apartment
+		RoomName *string `json:"roomName,omitempty"`
+
+		// UnitNameId Example: 9
+		UnitNameId *string `json:"unitNameId,omitempty"`
+
+		// UnitTypeId Example: 1
+		UnitTypeId *string `json:"unitTypeId,omitempty"`
+	} `json:"previous,omitempty"`
+
+	// RoomId Booking.com room id.
+	RoomId *string `json:"roomId,omitempty"`
+
+	// RoomName The name Booking.com now shows for the room.
+	//
+	// Example: One-Bedroom Apartment
+	RoomName *string `json:"roomName,omitempty"`
+
+	// Stored Repull's stored copy of the room was updated, so `GET …/rooms` shows the new name.
+	Stored *bool `json:"stored,omitempty"`
+
+	// UnitNameId Booking.com unit name id of `roomName`.
+	//
+	// Example: 865
+	UnitNameId *string `json:"unitNameId,omitempty"`
+
+	// UnitTypeId Booking.com unit type id of the room.
+	//
+	// Example: 1
+	UnitTypeId *string `json:"unitTypeId,omitempty"`
+
+	// UnitTypeName Example: Apartment
+	UnitTypeName *string `json:"unitTypeName,omitempty"`
+}
+
 // BookingRoomsRatesResponse Returned by `GET /v1/channels/booking/properties/{id}/rooms`. Exposes the Booking.com room + rate-plan mapping ids for a listing so a caller can assemble a `PUT /v1/channels/booking/availability` restriction write (which requires `roomId` + `rateId` on every update). Read live from Booking's B.XML roomrates feed; `source` says so, and says when the answer came from the last import instead.
 type BookingRoomsRatesResponse struct {
 	// HotelId Booking.com hotel/property id the rooms belong to — the one the mapping resolved to.
@@ -30967,6 +31105,21 @@ type ListBookingPropertyRoomsParams struct {
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
 }
 
+// RenameBookingRoomParams defines parameters for RenameBookingRoom.
+type RenameBookingRoomParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Without it such a listing is refused with `409 ambiguous_booking_mapping`.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// ListBookingRoomNamesParams defines parameters for ListBookingRoomNames.
+type ListBookingRoomNamesParams struct {
+	// UnitTypeId List the names of this unit type instead of the room's own (one of `unitTypes[].unitTypeId`).
+	UnitTypeId *int `form:"unitTypeId,omitempty" json:"unitTypeId,omitempty"`
+
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Omit it and the oldest mapping is used.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
 // ListBookingReservationsParams defines parameters for ListBookingReservations.
 type ListBookingReservationsParams struct {
 	// Type Which set to pull. `details` requires `reservation_id` + `hotel_id`.
@@ -37154,6 +37307,9 @@ type SendBookingMessageJSONRequestBody SendBookingMessageJSONBody
 
 // BookingPropertyActionJSONRequestBody defines body for BookingPropertyAction for application/json ContentType.
 type BookingPropertyActionJSONRequestBody = BookingPropertyActionRequest
+
+// RenameBookingRoomJSONRequestBody defines body for RenameBookingRoom for application/json ContentType.
+type RenameBookingRoomJSONRequestBody = BookingRoomRenameRequest
 
 // AcknowledgeBookingReservationsJSONRequestBody defines body for AcknowledgeBookingReservations for application/json ContentType.
 type AcknowledgeBookingReservationsJSONRequestBody AcknowledgeBookingReservationsJSONBody
