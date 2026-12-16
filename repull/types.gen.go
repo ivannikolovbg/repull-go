@@ -22408,6 +22408,14 @@ type ListingContentUpdateRequest struct {
 		AllowsPets     *bool `json:"allowsPets,omitempty"`
 		AllowsSmoking  *bool `json:"allowsSmoking,omitempty"`
 
+		// Booking Booking.com-only policy overrides, applied to every Booking.com property the listing is mapped to. Airbnb and the other channels keep following the fields above.
+		Booking *struct {
+			// AllowsPets `false` keeps pets — and the pet fee — off Booking.com while `allowsPets` stays true for Airbnb and the other channels. The next Booking.com publish sets the property to "pets not allowed" and removes any pet fee (`PETFEE`) from it. `true` allows pets on Booking.com only. `null` clears the override, so Booking.com follows `allowsPets` again.
+			//
+			// Example: false
+			AllowsPets *bool `json:"allowsPets,omitempty"`
+		} `json:"booking,omitempty"`
+
 		// Cancellation Alias for `cancellationPolicy`.
 		Cancellation *string `json:"cancellation,omitempty"`
 
@@ -31511,11 +31519,21 @@ type GetBookingChargesParams struct {
 
 // UpdateBookingChargesJSONBody defines parameters for UpdateBookingCharges.
 type UpdateBookingChargesJSONBody struct {
-	// Charges Full charge set to apply.
-	Charges []map[string]interface{} `json:"charges"`
+	// Charges Charges to set or remove, in Booking.com's Charges API shape. Only the charge types named are changed. A period with `configuration: null` removes the charge for that period.
+	Charges UpdateBookingChargesJSONBody_Charges `json:"charges"`
 
 	// PropertyId Booking.com hotel/property id.
 	PropertyId string `json:"property_id"`
+}
+
+// UpdateBookingChargesJSONBody_Charges defines parameters for UpdateBookingCharges.
+type UpdateBookingChargesJSONBody_Charges struct {
+	// PropertyCharges Property-level charges: `{ charge_key: { type, guest_origin, travel_purpose }, charge_periods: [{ applicable: { from }, configuration: { amount: { value, mode, base }, excluded } | null }] }`.
+	PropertyCharges *[]map[string]interface{} `json:"property_charges,omitempty"`
+
+	// RoomCharges Room-level charges, each with a `room_id`. Leave empty to leave room charges alone.
+	RoomCharges          *[]map[string]interface{} `json:"room_charges,omitempty"`
+	AdditionalProperties map[string]interface{}    `json:"-"`
 }
 
 // GetBookingContentParams defines parameters for GetBookingContent.
@@ -31698,6 +31716,9 @@ type BookingSetupJSONBody struct {
 
 	// Contacts Contacts payload for `set-contacts`.
 	Contacts *[]map[string]interface{} `json:"contacts,omitempty"`
+
+	// CopyFees `create-property` only. `false` creates the property without copying the listing's fees (cleaning fee, pet fee) as Booking.com charges, now or on later publishes; set them with `PUT /v1/channels/booking/charges`. Default `true`. `copyFees` is accepted as an alias.
+	CopyFees *bool `json:"copy_fees,omitempty"`
 
 	// LegalEntity Used by `create-property` ONLY when this workspace has no legal entity yet — one is registered with Booking.com from these details and used for the property. Ignored when the workspace already has one, so a second is never registered.
 	LegalEntity *BookingSetupJSONBody_LegalEntity `json:"legal_entity,omitempty"`
@@ -41365,6 +41386,89 @@ func (a GetAirbnbListingTaxes200JSONResponseBody_Data_Item) MarshalJSON() ([]byt
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for UpdateBookingChargesJSONBody_Charges. Returns the specified
+// element and whether it was found
+func (a UpdateBookingChargesJSONBody_Charges) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UpdateBookingChargesJSONBody_Charges
+func (a *UpdateBookingChargesJSONBody_Charges) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UpdateBookingChargesJSONBody_Charges to handle AdditionalProperties
+func (a *UpdateBookingChargesJSONBody_Charges) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["property_charges"]; found {
+		err = json.Unmarshal(raw, &a.PropertyCharges)
+		if err != nil {
+			return fmt.Errorf("error reading 'property_charges': %w", err)
+		}
+		delete(object, "property_charges")
+	}
+
+	if raw, found := object["room_charges"]; found {
+		err = json.Unmarshal(raw, &a.RoomCharges)
+		if err != nil {
+			return fmt.Errorf("error reading 'room_charges': %w", err)
+		}
+		delete(object, "room_charges")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UpdateBookingChargesJSONBody_Charges to handle AdditionalProperties
+func (a UpdateBookingChargesJSONBody_Charges) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.PropertyCharges != nil {
+		object["property_charges"], err = json.Marshal(a.PropertyCharges)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'property_charges': %w", err)
+		}
+	}
+
+	if a.RoomCharges != nil {
+		object["room_charges"], err = json.Marshal(a.RoomCharges)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'room_charges': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for BookingSetupJSONBody. Returns the specified
 // element and whether it was found
 func (a BookingSetupJSONBody) Get(fieldName string) (value interface{}, found bool) {
@@ -41404,6 +41508,14 @@ func (a *BookingSetupJSONBody) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'contacts': %w", err)
 		}
 		delete(object, "contacts")
+	}
+
+	if raw, found := object["copy_fees"]; found {
+		err = json.Unmarshal(raw, &a.CopyFees)
+		if err != nil {
+			return fmt.Errorf("error reading 'copy_fees': %w", err)
+		}
+		delete(object, "copy_fees")
 	}
 
 	if raw, found := object["legal_entity"]; found {
@@ -41482,6 +41594,13 @@ func (a BookingSetupJSONBody) MarshalJSON() ([]byte, error) {
 		object["contacts"], err = json.Marshal(a.Contacts)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'contacts': %w", err)
+		}
+	}
+
+	if a.CopyFees != nil {
+		object["copy_fees"], err = json.Marshal(a.CopyFees)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'copy_fees': %w", err)
 		}
 	}
 

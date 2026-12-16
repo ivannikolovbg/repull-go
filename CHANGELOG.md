@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.94 — 2026-12-16
+
+- Booking.com charges: remove a charge with configuration null; copy_fees on create-property; Booking.com-only pets (policies.booking.allowsPets).
+- `PUT /v1/channels/booking/charges`: `Charges` is now `UpdateBookingChargesJSONBody_Charges` with `PropertyCharges` / `RoomCharges` (was a slice); only the charge types named are changed.
+- `POST /v1/channels/booking/setup` (`create-property`): `CopyFees` (default `true`).
+- `PUT /v1/listings/{id}/content`: `Policies.Booking.AllowsPets` on `ListingContentUpdateRequest`.
+- Regenerated from the live spec.
+
 ## 0.2.93 — 2026-12-16
 
 - Webhooks: `workspaceScope` (`all` | `attached`) — send events only to attached workspaces, e.g. to keep staging and production apart. An attached endpoint with no workspaces receives nothing.

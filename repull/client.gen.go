@@ -2114,7 +2114,19 @@ type ClientInterface interface {
 	//
 	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
-	// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
+	// Set or remove extra charges (cleaning fee, pet fee, taxes …) on a Booking.com property. The body carries the target `property_id` and `charges` in Booking.com's Charges API shape: `{ "property_charges": [...], "room_charges": [...] }`, each charge a `charge_key` (`type`, `guest_origin`, `travel_purpose`) and its `charge_periods`. The camelCase shape `GET` returns is accepted too, and a bare array is read as `property_charges`.
+	//
+	// **Only the charge types you name are changed.** Every other charge on the property is left as it is, so you do not need to resend charges you are not changing.
+	//
+	// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
+	//
+	// ```json
+	// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+	// ```
+	//
+	// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
+	//
+	// Modes Booking.com accepts on a write: `PER_STAY`, `PER_NIGHT`, `PER_PERSON_PER_STAY`, `PER_PERSON_PER_NIGHT`, `PERCENTAGE` (with `base`) and `INCALCULABLE`. There is no per-pet mode.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 	//
@@ -2129,7 +2141,19 @@ type ClientInterface interface {
 	//
 	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
-	// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
+	// Set or remove extra charges (cleaning fee, pet fee, taxes …) on a Booking.com property. The body carries the target `property_id` and `charges` in Booking.com's Charges API shape: `{ "property_charges": [...], "room_charges": [...] }`, each charge a `charge_key` (`type`, `guest_origin`, `travel_purpose`) and its `charge_periods`. The camelCase shape `GET` returns is accepted too, and a bare array is read as `property_charges`.
+	//
+	// **Only the charge types you name are changed.** Every other charge on the property is left as it is, so you do not need to resend charges you are not changing.
+	//
+	// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
+	//
+	// ```json
+	// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+	// ```
+	//
+	// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
+	//
+	// Modes Booking.com accepts on a write: `PER_STAY`, `PER_NIGHT`, `PER_PERSON_PER_STAY`, `PER_PERSON_PER_NIGHT`, `PERCENTAGE` (with `base`) and `INCALCULABLE`. There is no per-pet mode.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 	//
@@ -2618,7 +2642,7 @@ type ClientInterface interface {
 	//
 	// ## Opening a property
 	//
-	// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. Returns 201.
+	// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. The listing's cleaning fee and pet fee are copied to the property as Booking.com charges (a pet fee only when the listing allows pets); send `copy_fees: false` to create it without them and set its charges yourself with `PUT /v1/channels/booking/charges` — later publishes then leave its charges alone. Returns 201.
 	// - `add-room` — add another room type (and its sellable product) to a property (`listing_id`, `property_id`). Returns 201.
 	// - `add-unit` — raise the number of identical units on an existing room (`listing_id`, `property_id`, `room_id`).
 	// - `advance` — run Booking.com's readiness check for a property (`property_id`) and, when it passes, open it. Returns `checked`, `opened`, `sellable` and `blockers` — Booking.com's own reasons it cannot open yet.
@@ -2683,7 +2707,7 @@ type ClientInterface interface {
 	//
 	// ## Opening a property
 	//
-	// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. Returns 201.
+	// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. The listing's cleaning fee and pet fee are copied to the property as Booking.com charges (a pet fee only when the listing allows pets); send `copy_fees: false` to create it without them and set its charges yourself with `PUT /v1/channels/booking/charges` — later publishes then leave its charges alone. Returns 201.
 	// - `add-room` — add another room type (and its sellable product) to a property (`listing_id`, `property_id`). Returns 201.
 	// - `add-unit` — raise the number of identical units on an existing room (`listing_id`, `property_id`, `room_id`).
 	// - `advance` — run Booking.com's readiness check for a property (`property_id`) and, when it passes, open it. Returns `checked`, `opened`, `sellable` and `blockers` — Booking.com's own reasons it cannot open yet.
@@ -12734,7 +12758,19 @@ func (c *Client) GetBookingCharges(ctx context.Context, params *GetBookingCharge
 //
 // **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
-// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
+// Set or remove extra charges (cleaning fee, pet fee, taxes …) on a Booking.com property. The body carries the target `property_id` and `charges` in Booking.com's Charges API shape: `{ "property_charges": [...], "room_charges": [...] }`, each charge a `charge_key` (`type`, `guest_origin`, `travel_purpose`) and its `charge_periods`. The camelCase shape `GET` returns is accepted too, and a bare array is read as `property_charges`.
+//
+// **Only the charge types you name are changed.** Every other charge on the property is left as it is, so you do not need to resend charges you are not changing.
+//
+// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
+//
+// ```json
+// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+// ```
+//
+// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
+//
+// Modes Booking.com accepts on a write: `PER_STAY`, `PER_NIGHT`, `PER_PERSON_PER_STAY`, `PER_PERSON_PER_NIGHT`, `PERCENTAGE` (with `base`) and `INCALCULABLE`. There is no per-pet mode.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 //
@@ -12759,7 +12795,19 @@ func (c *Client) UpdateBookingChargesWithBody(ctx context.Context, contentType s
 //
 // **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
-// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
+// Set or remove extra charges (cleaning fee, pet fee, taxes …) on a Booking.com property. The body carries the target `property_id` and `charges` in Booking.com's Charges API shape: `{ "property_charges": [...], "room_charges": [...] }`, each charge a `charge_key` (`type`, `guest_origin`, `travel_purpose`) and its `charge_periods`. The camelCase shape `GET` returns is accepted too, and a bare array is read as `property_charges`.
+//
+// **Only the charge types you name are changed.** Every other charge on the property is left as it is, so you do not need to resend charges you are not changing.
+//
+// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
+//
+// ```json
+// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+// ```
+//
+// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
+//
+// Modes Booking.com accepts on a write: `PER_STAY`, `PER_NIGHT`, `PER_PERSON_PER_STAY`, `PER_PERSON_PER_NIGHT`, `PERCENTAGE` (with `base`) and `INCALCULABLE`. There is no per-pet mode.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 //
@@ -13508,7 +13556,7 @@ func (c *Client) ReplyBookingReview(ctx context.Context, body ReplyBookingReview
 //
 // ## Opening a property
 //
-// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. Returns 201.
+// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. The listing's cleaning fee and pet fee are copied to the property as Booking.com charges (a pet fee only when the listing allows pets); send `copy_fees: false` to create it without them and set its charges yourself with `PUT /v1/channels/booking/charges` — later publishes then leave its charges alone. Returns 201.
 // - `add-room` — add another room type (and its sellable product) to a property (`listing_id`, `property_id`). Returns 201.
 // - `add-unit` — raise the number of identical units on an existing room (`listing_id`, `property_id`, `room_id`).
 // - `advance` — run Booking.com's readiness check for a property (`property_id`) and, when it passes, open it. Returns `checked`, `opened`, `sellable` and `blockers` — Booking.com's own reasons it cannot open yet.
@@ -13583,7 +13631,7 @@ func (c *Client) BookingSetupWithBody(ctx context.Context, contentType string, b
 //
 // ## Opening a property
 //
-// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. Returns 201.
+// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. The listing's cleaning fee and pet fee are copied to the property as Booking.com charges (a pet fee only when the listing allows pets); send `copy_fees: false` to create it without them and set its charges yourself with `PUT /v1/channels/booking/charges` — later publishes then leave its charges alone. Returns 201.
 // - `add-room` — add another room type (and its sellable product) to a property (`listing_id`, `property_id`). Returns 201.
 // - `add-unit` — raise the number of identical units on an existing room (`listing_id`, `property_id`, `room_id`).
 // - `advance` — run Booking.com's readiness check for a property (`property_id`) and, when it passes, open it. Returns `checked`, `opened`, `sellable` and `blockers` — Booking.com's own reasons it cannot open yet.
@@ -56075,7 +56123,19 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
-	// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
+	// Set or remove extra charges (cleaning fee, pet fee, taxes …) on a Booking.com property. The body carries the target `property_id` and `charges` in Booking.com's Charges API shape: `{ "property_charges": [...], "room_charges": [...] }`, each charge a `charge_key` (`type`, `guest_origin`, `travel_purpose`) and its `charge_periods`. The camelCase shape `GET` returns is accepted too, and a bare array is read as `property_charges`.
+	//
+	// **Only the charge types you name are changed.** Every other charge on the property is left as it is, so you do not need to resend charges you are not changing.
+	//
+	// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
+	//
+	// ```json
+	// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+	// ```
+	//
+	// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
+	//
+	// Modes Booking.com accepts on a write: `PER_STAY`, `PER_NIGHT`, `PER_PERSON_PER_STAY`, `PER_PERSON_PER_NIGHT`, `PERCENTAGE` (with `base`) and `INCALCULABLE`. There is no per-pet mode.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 	//
@@ -56090,7 +56150,19 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 	//
-	// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
+	// Set or remove extra charges (cleaning fee, pet fee, taxes …) on a Booking.com property. The body carries the target `property_id` and `charges` in Booking.com's Charges API shape: `{ "property_charges": [...], "room_charges": [...] }`, each charge a `charge_key` (`type`, `guest_origin`, `travel_purpose`) and its `charge_periods`. The camelCase shape `GET` returns is accepted too, and a bare array is read as `property_charges`.
+	//
+	// **Only the charge types you name are changed.** Every other charge on the property is left as it is, so you do not need to resend charges you are not changing.
+	//
+	// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
+	//
+	// ```json
+	// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+	// ```
+	//
+	// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
+	//
+	// Modes Booking.com accepts on a write: `PER_STAY`, `PER_NIGHT`, `PER_PERSON_PER_STAY`, `PER_PERSON_PER_NIGHT`, `PERCENTAGE` (with `base`) and `INCALCULABLE`. There is no per-pet mode.
 	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 	//
@@ -56597,7 +56669,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// ## Opening a property
 	//
-	// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. Returns 201.
+	// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. The listing's cleaning fee and pet fee are copied to the property as Booking.com charges (a pet fee only when the listing allows pets); send `copy_fees: false` to create it without them and set its charges yourself with `PUT /v1/channels/booking/charges` — later publishes then leave its charges alone. Returns 201.
 	// - `add-room` — add another room type (and its sellable product) to a property (`listing_id`, `property_id`). Returns 201.
 	// - `add-unit` — raise the number of identical units on an existing room (`listing_id`, `property_id`, `room_id`).
 	// - `advance` — run Booking.com's readiness check for a property (`property_id`) and, when it passes, open it. Returns `checked`, `opened`, `sellable` and `blockers` — Booking.com's own reasons it cannot open yet.
@@ -56662,7 +56734,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// ## Opening a property
 	//
-	// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. Returns 201.
+	// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. The listing's cleaning fee and pet fee are copied to the property as Booking.com charges (a pet fee only when the listing allows pets); send `copy_fees: false` to create it without them and set its charges yourself with `PUT /v1/channels/booking/charges` — later publishes then leave its charges alone. Returns 201.
 	// - `add-room` — add another room type (and its sellable product) to a property (`listing_id`, `property_id`). Returns 201.
 	// - `add-unit` — raise the number of identical units on an existing room (`listing_id`, `property_id`, `room_id`).
 	// - `advance` — run Booking.com's readiness check for a property (`property_id`) and, when it passes, open it. Returns `checked`, `opened`, `sellable` and `blockers` — Booking.com's own reasons it cannot open yet.
@@ -119160,7 +119232,19 @@ func (c *ClientWithResponses) GetBookingChargesWithResponse(ctx context.Context,
 //
 // **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
-// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
+// Set or remove extra charges (cleaning fee, pet fee, taxes …) on a Booking.com property. The body carries the target `property_id` and `charges` in Booking.com's Charges API shape: `{ "property_charges": [...], "room_charges": [...] }`, each charge a `charge_key` (`type`, `guest_origin`, `travel_purpose`) and its `charge_periods`. The camelCase shape `GET` returns is accepted too, and a bare array is read as `property_charges`.
+//
+// **Only the charge types you name are changed.** Every other charge on the property is left as it is, so you do not need to resend charges you are not changing.
+//
+// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
+//
+// ```json
+// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+// ```
+//
+// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
+//
+// Modes Booking.com accepts on a write: `PER_STAY`, `PER_NIGHT`, `PER_PERSON_PER_STAY`, `PER_PERSON_PER_NIGHT`, `PERCENTAGE` (with `base`) and `INCALCULABLE`. There is no per-pet mode.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 //
@@ -119181,7 +119265,19 @@ func (c *ClientWithResponses) UpdateBookingChargesWithBodyWithResponse(ctx conte
 //
 // **Official Booking.com connection only (raw Booking.com data).** This writes through Booking.com's own charges API, which is available only on the official Booking.com connection. On an Extranet connection, change charges in the Booking.com Extranet. For a property connected through the Booking.com Extranet login it answers `422 not_available_on_extranet` with the endpoint to use instead.
 //
-// Replace the extra-charge set for a Booking.com property. The body carries the target `property_id` and the full `charges` array — Booking treats the write as a full replacement, so include every charge you want to keep.
+// Set or remove extra charges (cleaning fee, pet fee, taxes …) on a Booking.com property. The body carries the target `property_id` and `charges` in Booking.com's Charges API shape: `{ "property_charges": [...], "room_charges": [...] }`, each charge a `charge_key` (`type`, `guest_origin`, `travel_purpose`) and its `charge_periods`. The camelCase shape `GET` returns is accepted too, and a bare array is read as `property_charges`.
+//
+// **Only the charge types you name are changed.** Every other charge on the property is left as it is, so you do not need to resend charges you are not changing.
+//
+// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
+//
+// ```json
+// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+// ```
+//
+// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
+//
+// Modes Booking.com accepts on a write: `PER_STAY`, `PER_NIGHT`, `PER_PERSON_PER_STAY`, `PER_PERSON_PER_NIGHT`, `PERCENTAGE` (with `base`) and `INCALCULABLE`. There is no per-pet mode.
 //
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 //
@@ -119844,7 +119940,7 @@ func (c *ClientWithResponses) ReplyBookingReviewWithResponse(ctx context.Context
 //
 // ## Opening a property
 //
-// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. Returns 201.
+// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. The listing's cleaning fee and pet fee are copied to the property as Booking.com charges (a pet fee only when the listing allows pets); send `copy_fees: false` to create it without them and set its charges yourself with `PUT /v1/channels/booking/charges` — later publishes then leave its charges alone. Returns 201.
 // - `add-room` — add another room type (and its sellable product) to a property (`listing_id`, `property_id`). Returns 201.
 // - `add-unit` — raise the number of identical units on an existing room (`listing_id`, `property_id`, `room_id`).
 // - `advance` — run Booking.com's readiness check for a property (`property_id`) and, when it passes, open it. Returns `checked`, `opened`, `sellable` and `blockers` — Booking.com's own reasons it cannot open yet.
@@ -119915,7 +120011,7 @@ func (c *ClientWithResponses) BookingSetupWithBodyWithResponse(ctx context.Conte
 //
 // ## Opening a property
 //
-// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. Returns 201.
+// - `create-property` — create a NEW Booking.com property for a Repull listing (`listing_id`). Creates the property, its first room with the listing's beds, a rate plan and the room-rate product that makes the room sellable (under the listing's cancellation policy), sets the contact and invoice details and the facilities, seeds availability and rates, syncs the calendar, then runs Booking.com's readiness check and reports what still blocks opening in `warnings`. Send `contact` (`name`, `email`, `phone` in international form); without it the workspace owner is used, and a workspace with no usable contact is refused before anything is created. The listing's cleaning fee and pet fee are copied to the property as Booking.com charges (a pet fee only when the listing allows pets); send `copy_fees: false` to create it without them and set its charges yourself with `PUT /v1/channels/booking/charges` — later publishes then leave its charges alone. Returns 201.
 // - `add-room` — add another room type (and its sellable product) to a property (`listing_id`, `property_id`). Returns 201.
 // - `add-unit` — raise the number of identical units on an existing room (`listing_id`, `property_id`, `room_id`).
 // - `advance` — run Booking.com's readiness check for a property (`property_id`) and, when it passes, open it. Returns `checked`, `opened`, `sellable` and `blockers` — Booking.com's own reasons it cannot open yet.
