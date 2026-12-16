@@ -17519,15 +17519,19 @@ type AirbnbReservation struct {
 	// ExpectedPayoutCurrency Example: USD
 	ExpectedPayoutCurrency *string `json:"expectedPayoutCurrency,omitempty"`
 
-	// GuestAirbnbId The guest's Airbnb user id.
+	// GuestAirbnbId The guest's Airbnb user id, as a string — the number in the guest's airbnb.com profile URL. Not the same as `guestId`, which is the guest in Repull (`GET /v1/guests/{id}`). `null` when Airbnb has not given it.
+	//
+	// Example: 248029928
 	GuestAirbnbId  *string `json:"guestAirbnbId,omitempty"`
 	GuestCount     *int    `json:"guestCount"`
 	GuestFirstName *string `json:"guestFirstName,omitempty"`
 
 	// GuestId The guest on `GET /v1/guests/{id}`.
-	GuestId             *string `json:"guestId,omitempty"`
-	GuestLastName       *string `json:"guestLastName,omitempty"`
-	GuestName           *string `json:"guestName"`
+	GuestId       *string `json:"guestId,omitempty"`
+	GuestLastName *string `json:"guestLastName,omitempty"`
+	GuestName     *string `json:"guestName"`
+
+	// GuestProfilePicture Always `null`: Airbnb does not share guest photos with connected software (its reservation, message and review data carry none). Kept for existing integrations.
 	GuestProfilePicture *string `json:"guestProfilePicture,omitempty"`
 
 	// HostId Same as `accountId`.
@@ -17627,14 +17631,21 @@ type AirbnbReservationDetail struct {
 
 	// FreeCancellationUntil The last moment the guest can cancel free of charge; null when not stated. Same value as `financials.freeCancellationUntil` on `GET /v1/reservations/{id}`.
 	FreeCancellationUntil *time.Time `json:"freeCancellationUntil,omitempty"`
-	GuestCount            *int       `json:"guestCount"`
+
+	// GuestAirbnbId The guest's Airbnb user id, as a string — the number in the guest's airbnb.com profile URL. Same as `airbnb.guestAirbnbId`. `null` when Airbnb has not given it.
+	//
+	// Example: 248029928
+	GuestAirbnbId *string `json:"guestAirbnbId"`
+	GuestCount    *int    `json:"guestCount"`
 
 	// GuestDetails Guest counts: `numberOfGuests`, `numberOfAdults`, `numberOfChildren`, `numberOfInfants`, `numberOfPets`.
 	GuestDetails *map[string]interface{} `json:"guestDetails,omitempty"`
-	GuestId      *string                 `json:"guestId,omitempty"`
-	GuestName    *string                 `json:"guestName"`
-	GuestNotes   *string                 `json:"guestNotes,omitempty"`
-	HostNotes    *string                 `json:"hostNotes,omitempty"`
+
+	// GuestId The guest in Repull: `GET /v1/guests/{id}`.
+	GuestId    *string `json:"guestId,omitempty"`
+	GuestName  *string `json:"guestName"`
+	GuestNotes *string `json:"guestNotes,omitempty"`
+	HostNotes  *string `json:"hostNotes,omitempty"`
 
 	// Id The unified reservation id (same as `reservationId`).
 	//
@@ -23970,9 +23981,8 @@ type Message struct {
 	Reactions *[]MessageReaction `json:"reactions,omitempty"`
 
 	// ReadAt Who read it depends on `direction`. **Outbound** (your message): when the guest first read it, from the channel's read receipts — Airbnb reports them; on other channels it stays `null`. Changes are sent as `reservation.message.read`. **Inbound** (the guest's message): when your team answered it or marked it handled.
-	ReadAt       *time.Time `json:"readAt,omitempty"`
-	SenderAvatar *string    `json:"senderAvatar,omitempty"`
-	SenderName   *string    `json:"senderName,omitempty"`
+	ReadAt     *time.Time `json:"readAt,omitempty"`
+	SenderName *string    `json:"senderName,omitempty"`
 
 	// SenderType Free-form sender role from the channel (e.g. `guest`, `host`, `system`, `airbnb`). Use `direction` for binary inbound/outbound logic.
 	SenderType *string    `json:"senderType,omitempty"`
@@ -26600,8 +26610,10 @@ type ReservationMessageReceivedPayload struct {
 	// Revision Orders two deliveries about the same message without parsing the body.
 	//
 	// Example: 2026-05-01T15:00:00.000Z
-	Revision     *time.Time `json:"revision,omitempty"`
-	SenderAvatar *string    `json:"senderAvatar,omitempty"`
+	Revision *time.Time `json:"revision,omitempty"`
+
+	// SenderAvatar Photo of the teammate who wrote the message, when one is on file. Always `null` for a guest's message: Airbnb, Booking.com and Vrbo do not share guest photos.
+	SenderAvatar *string `json:"senderAvatar,omitempty"`
 
 	// SenderName Example: Alex Morgan
 	SenderName *string `json:"senderName,omitempty"`
@@ -26708,8 +26720,10 @@ type ReservationMessageSentPayload struct {
 	// ReservationId Example: 235970
 	ReservationId *int       `json:"reservationId,omitempty"`
 	Revision      *time.Time `json:"revision,omitempty"`
-	SenderAvatar  *string    `json:"senderAvatar,omitempty"`
-	SenderName    *string    `json:"senderName,omitempty"`
+
+	// SenderAvatar Photo of the teammate who wrote the message, when one is on file. Always `null` for a guest's message: Airbnb, Booking.com and Vrbo do not share guest photos.
+	SenderAvatar *string `json:"senderAvatar,omitempty"`
+	SenderName   *string `json:"senderName,omitempty"`
 
 	// SenderType Sender role as stored, the same as on `GET /v1/conversations/{id}/messages` (`user` for a message sent through Repull).
 	//
@@ -26816,10 +26830,12 @@ type ReservationMessageUpdatedPayload struct {
 	ReservationId *int `json:"reservationId,omitempty"`
 
 	// Revision Same as `editedAt`.
-	Revision     *time.Time `json:"revision,omitempty"`
-	SenderAvatar *string    `json:"senderAvatar,omitempty"`
-	SenderName   *string    `json:"senderName,omitempty"`
-	SenderType   *string    `json:"senderType,omitempty"`
+	Revision *time.Time `json:"revision,omitempty"`
+
+	// SenderAvatar Photo of the teammate who wrote the message, when one is on file. Always `null` for a guest's message: Airbnb, Booking.com and Vrbo do not share guest photos.
+	SenderAvatar *string `json:"senderAvatar,omitempty"`
+	SenderName   *string `json:"senderName,omitempty"`
+	SenderType   *string `json:"senderType,omitempty"`
 
 	// SentAt When the message was first sent.
 	SentAt *time.Time `json:"sentAt,omitempty"`
@@ -27629,11 +27645,10 @@ type Review struct {
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
 	// ExternalId ID in the source channel (Airbnb review id, Booking review id, etc.). Pass as `review_id` to the provider reply endpoint.
-	ExternalId  *string `json:"externalId,omitempty"`
-	GuestAvatar *string `json:"guestAvatar,omitempty"`
-	GuestId     *string `json:"guestId,omitempty"`
-	GuestName   *string `json:"guestName,omitempty"`
-	Hidden      *bool   `json:"hidden,omitempty"`
+	ExternalId *string `json:"externalId,omitempty"`
+	GuestId    *string `json:"guestId,omitempty"`
+	GuestName  *string `json:"guestName,omitempty"`
+	Hidden     *bool   `json:"hidden,omitempty"`
 
 	// Id Internal Repull review id — pass back to `/v1/reviews/{id}`.
 	Id *string `json:"id,omitempty"`
@@ -29547,7 +29562,7 @@ type UpdateAirbnbBookingSettingsJSONBody struct {
 	AdvanceNotice *struct {
 		AllowRequestToBook *bool `json:"allowRequestToBook,omitempty"`
 
-		// Hours Counted back from 11:59 PM on the check-in day (listing time): `0` = same-day bookings until midnight, `1` = until 11 PM, `24` = no same-day bookings.
+		// Hours Counted back from 11:59 PM on the check-in day (listing time): `0` = no advance notice (same-day bookings until midnight), `1` = until 11 PM, `24` = no same-day bookings. No advance notice: `{"advanceNotice": {"hours": 0}}`.
 		Hours *UpdateAirbnbBookingSettingsJSONBodyAdvanceNoticeHours `json:"hours,omitempty"`
 
 		// SameDayCutoff The last time a same-day booking is accepted, whole hours in the listing's time (`23:00` = 11 PM, `00:00` = midnight). Converted to `hours` (`23:00` = 1).
