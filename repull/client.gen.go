@@ -134,7 +134,7 @@ type ClientInterface interface {
 	//
 	// **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.
 	//
-	// This endpoint is read-only, and the projected per-date shape carries **availability, units left, price, and min-nights only** — it does NOT expose max-stay, closed-to-arrival (CTA), closed-to-departure (CTD), or the dedicated stop-sell flag. To read or write that full restriction set on Booking.com use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
+	// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival` and `closedToDeparture` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
@@ -2872,27 +2872,39 @@ type ClientInterface interface {
 
 	// GetExpediaListingAvailability Get the listing's Expedia availability
 	//
+	// **Deprecated** — use `GET /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+	//
 	// The listing's nights as they are sold on Expedia. Expedia sells a room type, not a listing: each night its units are the mapped listings that are free, its rate the rate-source listing's price (or the lowest free unit's). So this listing's calendar is its Expedia inventory. `coverage.missingDates` lists nights with no calendar row; a `warning` says when sync is off for the property.
 	//
 	// Corresponds with GET /v1/channels/expedia/listings/{id}/availability (the `GetExpediaListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetExpediaListingAvailability(ctx context.Context, id int, params *GetExpediaListingAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateExpediaListingAvailabilityWithBody Set the listing's Expedia availability
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 	//
 	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/availability (the `UpdateExpediaListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingAvailabilityWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateExpediaListingAvailability Set the listing's Expedia availability
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 	//
 	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/availability (the `UpdateExpediaListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingAvailability(ctx context.Context, id int, body UpdateExpediaListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetExpediaListingBookingSettings Read the booking settings
@@ -3368,27 +3380,39 @@ type ClientInterface interface {
 
 	// ListExpediaListingRatePlans List the rate plans
 	//
+	// **Deprecated** — use `GET /v1/listings/{id}/rate-plans?channel=expedia`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+	//
 	// The rate plans of this listing's room type (`?withForms=true`: each plan's settings).
 	//
 	// Corresponds with GET /v1/channels/expedia/listings/{id}/rates (the `ListExpediaListingRatePlans` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListExpediaListingRatePlans(ctx context.Context, id int, params *ListExpediaListingRatePlansParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateExpediaListingRatePlanWithBody Create a rate plan
+	//
+	// **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
 	//
 	// A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain "_".
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/channels/expedia/listings/{id}/rates (the `CreateExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CreateExpediaListingRatePlanWithBody(ctx context.Context, id int, params *CreateExpediaListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateExpediaListingRatePlan Create a rate plan
+	//
+	// **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
 	//
 	// A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain "_".
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/channels/expedia/listings/{id}/rates (the `CreateExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CreateExpediaListingRatePlan(ctx context.Context, id int, params *CreateExpediaListingRatePlanParams, body CreateExpediaListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BulkUpdateExpediaListingRatesWithBody Bulk rates & restrictions
@@ -3418,45 +3442,65 @@ type ClientInterface interface {
 
 	// GetExpediaListingRatePlan Read a rate plan
 	//
+	// **Deprecated** — use `GET /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+	//
 	// The plan's settings: cancellation policy, occupancy, restrictions, value-adds.
 	//
 	// Corresponds with GET /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `GetExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetExpediaListingRatePlan(ctx context.Context, id int, ratePlanId string, params *GetExpediaListingRatePlanParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateExpediaListingRatePlanWithBody Update a rate plan
 	//
+	// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+	//
 	// Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `UpdateExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingRatePlanWithBody(ctx context.Context, id int, ratePlanId string, params *UpdateExpediaListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateExpediaListingRatePlan Update a rate plan
 	//
+	// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+	//
 	// Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `UpdateExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingRatePlan(ctx context.Context, id int, ratePlanId string, params *UpdateExpediaListingRatePlanParams, body UpdateExpediaListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SetExpediaListingRatePlanStatusWithBody Activate or deactivate a rate plan
+	//
+	// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
 	//
 	// `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}/status (the `SetExpediaListingRatePlanStatus` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SetExpediaListingRatePlanStatusWithBody(ctx context.Context, id int, ratePlanId string, params *SetExpediaListingRatePlanStatusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SetExpediaListingRatePlanStatus Activate or deactivate a rate plan
+	//
+	// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
 	//
 	// `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}/status (the `SetExpediaListingRatePlanStatus` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SetExpediaListingRatePlanStatus(ctx context.Context, id int, ratePlanId string, params *SetExpediaListingRatePlanStatusParams, body SetExpediaListingRatePlanStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteExpediaListingRoomWithBody Delete the room type on Expedia
@@ -5269,11 +5313,15 @@ type ClientInterface interface {
 
 	// ListVrboReservations List VRBO reservations
 	//
+	// **Deprecated** — use `GET /v1/reservations?platform=vrbo`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-reservations). It is removed only once no one calls it.
+	//
 	// Cursor-paginated list of Vrbo reservations imported from the host's connected Vrbo account (host sign-in, beta). The full normalised record — guest, price breakdown, policy — is on `GET /v1/reservations?platform=vrbo`. `?offset=` is accepted as a first-class alias for `?cursor=` (mutually exclusive; offset capped at 10000).
 	//
 	// Reservations on inactive listings are left out (counts and cursors included); they keep syncing and reappear once the listing is activated.
 	//
 	// Corresponds with GET /v1/channels/vrbo/reservations (the `ListVrboReservations` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListVrboReservations(ctx context.Context, params *ListVrboReservationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetVrboReservation Get a Vrbo reservation
@@ -9457,7 +9505,7 @@ func (c *Client) BatchUpdateAvailability(ctx context.Context, body BatchUpdateAv
 //
 // **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.
 //
-// This endpoint is read-only, and the projected per-date shape carries **availability, units left, price, and min-nights only** — it does NOT expose max-stay, closed-to-arrival (CTA), closed-to-departure (CTD), or the dedicated stop-sell flag. To read or write that full restriction set on Booking.com use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
+// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival` and `closedToDeparture` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
@@ -13922,9 +13970,12 @@ func (c *Client) UpdateExpediaListingAmenities(ctx context.Context, id int, para
 
 // GetExpediaListingAvailability Get the listing's Expedia availability
 //
+// **Deprecated** — use `GET /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
 // The listing's nights as they are sold on Expedia. Expedia sells a room type, not a listing: each night its units are the mapped listings that are free, its rate the rate-source listing's price (or the lowest free unit's). So this listing's calendar is its Expedia inventory. `coverage.missingDates` lists nights with no calendar row; a `warning` says when sync is off for the property.
 //
 // Corresponds with GET /v1/channels/expedia/listings/{id}/availability (the `GetExpediaListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) GetExpediaListingAvailability(ctx context.Context, id int, params *GetExpediaListingAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetExpediaListingAvailabilityRequest(c.Server, id, params)
 	if err != nil {
@@ -13939,11 +13990,14 @@ func (c *Client) GetExpediaListingAvailability(ctx context.Context, id int, para
 
 // UpdateExpediaListingAvailabilityWithBody Set the listing's Expedia availability
 //
+// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
 // Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/availability (the `UpdateExpediaListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateExpediaListingAvailabilityWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateExpediaListingAvailabilityRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
@@ -13958,11 +14012,14 @@ func (c *Client) UpdateExpediaListingAvailabilityWithBody(ctx context.Context, i
 
 // UpdateExpediaListingAvailability Set the listing's Expedia availability
 //
+// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
 // Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/availability (the `UpdateExpediaListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateExpediaListingAvailability(ctx context.Context, id int, body UpdateExpediaListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateExpediaListingAvailabilityRequest(c.Server, id, body)
 	if err != nil {
@@ -15018,9 +15075,12 @@ func (c *Client) GetExpediaListingRateInsights(ctx context.Context, id int, para
 
 // ListExpediaListingRatePlans List the rate plans
 //
+// **Deprecated** — use `GET /v1/listings/{id}/rate-plans?channel=expedia`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // The rate plans of this listing's room type (`?withForms=true`: each plan's settings).
 //
 // Corresponds with GET /v1/channels/expedia/listings/{id}/rates (the `ListExpediaListingRatePlans` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListExpediaListingRatePlans(ctx context.Context, id int, params *ListExpediaListingRatePlansParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListExpediaListingRatePlansRequest(c.Server, id, params)
 	if err != nil {
@@ -15035,11 +15095,14 @@ func (c *Client) ListExpediaListingRatePlans(ctx context.Context, id int, params
 
 // CreateExpediaListingRatePlanWithBody Create a rate plan
 //
+// **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain "_".
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/channels/expedia/listings/{id}/rates (the `CreateExpediaListingRatePlan` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) CreateExpediaListingRatePlanWithBody(ctx context.Context, id int, params *CreateExpediaListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateExpediaListingRatePlanRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
@@ -15054,11 +15117,14 @@ func (c *Client) CreateExpediaListingRatePlanWithBody(ctx context.Context, id in
 
 // CreateExpediaListingRatePlan Create a rate plan
 //
+// **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain "_".
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /v1/channels/expedia/listings/{id}/rates (the `CreateExpediaListingRatePlan` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) CreateExpediaListingRatePlan(ctx context.Context, id int, params *CreateExpediaListingRatePlanParams, body CreateExpediaListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateExpediaListingRatePlanRequest(c.Server, id, params, body)
 	if err != nil {
@@ -15128,9 +15194,12 @@ func (c *Client) DeleteExpediaListingRatePlan(ctx context.Context, id int, rateP
 
 // GetExpediaListingRatePlan Read a rate plan
 //
+// **Deprecated** — use `GET /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // The plan's settings: cancellation policy, occupancy, restrictions, value-adds.
 //
 // Corresponds with GET /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `GetExpediaListingRatePlan` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) GetExpediaListingRatePlan(ctx context.Context, id int, ratePlanId string, params *GetExpediaListingRatePlanParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetExpediaListingRatePlanRequest(c.Server, id, ratePlanId, params)
 	if err != nil {
@@ -15145,11 +15214,14 @@ func (c *Client) GetExpediaListingRatePlan(ctx context.Context, id int, ratePlan
 
 // UpdateExpediaListingRatePlanWithBody Update a rate plan
 //
+// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `UpdateExpediaListingRatePlan` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateExpediaListingRatePlanWithBody(ctx context.Context, id int, ratePlanId string, params *UpdateExpediaListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateExpediaListingRatePlanRequestWithBody(c.Server, id, ratePlanId, params, contentType, body)
 	if err != nil {
@@ -15164,11 +15236,14 @@ func (c *Client) UpdateExpediaListingRatePlanWithBody(ctx context.Context, id in
 
 // UpdateExpediaListingRatePlan Update a rate plan
 //
+// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `UpdateExpediaListingRatePlan` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateExpediaListingRatePlan(ctx context.Context, id int, ratePlanId string, params *UpdateExpediaListingRatePlanParams, body UpdateExpediaListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateExpediaListingRatePlanRequest(c.Server, id, ratePlanId, params, body)
 	if err != nil {
@@ -15183,11 +15258,14 @@ func (c *Client) UpdateExpediaListingRatePlan(ctx context.Context, id int, rateP
 
 // SetExpediaListingRatePlanStatusWithBody Activate or deactivate a rate plan
 //
+// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}/status (the `SetExpediaListingRatePlanStatus` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) SetExpediaListingRatePlanStatusWithBody(ctx context.Context, id int, ratePlanId string, params *SetExpediaListingRatePlanStatusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetExpediaListingRatePlanStatusRequestWithBody(c.Server, id, ratePlanId, params, contentType, body)
 	if err != nil {
@@ -15202,11 +15280,14 @@ func (c *Client) SetExpediaListingRatePlanStatusWithBody(ctx context.Context, id
 
 // SetExpediaListingRatePlanStatus Activate or deactivate a rate plan
 //
+// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}/status (the `SetExpediaListingRatePlanStatus` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) SetExpediaListingRatePlanStatus(ctx context.Context, id int, ratePlanId string, params *SetExpediaListingRatePlanStatusParams, body SetExpediaListingRatePlanStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetExpediaListingRatePlanStatusRequest(c.Server, id, ratePlanId, params, body)
 	if err != nil {
@@ -18549,11 +18630,14 @@ func (c *Client) CreateVrboOffer(ctx context.Context, body CreateVrboOfferJSONRe
 
 // ListVrboReservations List VRBO reservations
 //
+// **Deprecated** — use `GET /v1/reservations?platform=vrbo`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-reservations). It is removed only once no one calls it.
+//
 // Cursor-paginated list of Vrbo reservations imported from the host's connected Vrbo account (host sign-in, beta). The full normalised record — guest, price breakdown, policy — is on `GET /v1/reservations?platform=vrbo`. `?offset=` is accepted as a first-class alias for `?cursor=` (mutually exclusive; offset capped at 10000).
 //
 // Reservations on inactive listings are left out (counts and cursors included); they keep syncing and reappear once the listing is activated.
 //
 // Corresponds with GET /v1/channels/vrbo/reservations (the `ListVrboReservations` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListVrboReservations(ctx context.Context, params *ListVrboReservationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListVrboReservationsRequest(c.Server, params)
 	if err != nil {
@@ -25787,6 +25871,18 @@ func NewGetAvailabilityRequest(server string, propertyId int, params *GetAvailab
 			for _, qp := range strings.Split(queryFrag, "&") {
 				rawQueryFragments = append(rawQueryFragments, qp)
 			}
+		}
+
+		if params.NumberOfDays != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "number_of_days", *params.NumberOfDays, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
 		}
 
 		if encoded := queryValues.Encode(); encoded != "" {
@@ -51085,6 +51181,54 @@ func NewListReservationsRequest(server string, params *ListReservationsParams) (
 
 		}
 
+		if params.ConfirmationCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirmation_code", *params.ConfirmationCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ConfirmationCodeCamel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirmationCode", *params.ConfirmationCodeCamel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StartDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_date", *params.StartDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EndDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end_date", *params.EndDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.UpdatedSince != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "updated_since", *params.UpdatedSince, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
@@ -54047,7 +54191,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.
 	//
-	// This endpoint is read-only, and the projected per-date shape carries **availability, units left, price, and min-nights only** — it does NOT expose max-stay, closed-to-arrival (CTA), closed-to-departure (CTD), or the dedicated stop-sell flag. To read or write that full restriction set on Booking.com use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
+	// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival` and `closedToDeparture` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
@@ -56911,29 +57055,41 @@ type ClientWithResponsesInterface interface {
 
 	// GetExpediaListingAvailabilityWithResponse Get the listing's Expedia availability
 	//
+	// **Deprecated** — use `GET /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+	//
 	// The listing's nights as they are sold on Expedia. Expedia sells a room type, not a listing: each night its units are the mapped listings that are free, its rate the rate-source listing's price (or the lowest free unit's). So this listing's calendar is its Expedia inventory. `coverage.missingDates` lists nights with no calendar row; a `warning` says when sync is off for the property.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/expedia/listings/{id}/availability (the `GetExpediaListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetExpediaListingAvailabilityWithResponse(ctx context.Context, id int, params *GetExpediaListingAvailabilityParams, reqEditors ...RequestEditorFn) (*GetExpediaListingAvailabilityClientResponse, error)
 
 	// UpdateExpediaListingAvailabilityWithBodyWithResponse Set the listing's Expedia availability
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 	//
 	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/availability (the `UpdateExpediaListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingAvailabilityWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateExpediaListingAvailabilityClientResponse, error)
 
 	// UpdateExpediaListingAvailabilityWithResponse Set the listing's Expedia availability
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 	//
 	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/availability (the `UpdateExpediaListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingAvailabilityWithResponse(ctx context.Context, id int, body UpdateExpediaListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateExpediaListingAvailabilityClientResponse, error)
 
 	// GetExpediaListingBookingSettingsWithResponse Read the booking settings
@@ -57451,29 +57607,41 @@ type ClientWithResponsesInterface interface {
 
 	// ListExpediaListingRatePlansWithResponse List the rate plans
 	//
+	// **Deprecated** — use `GET /v1/listings/{id}/rate-plans?channel=expedia`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+	//
 	// The rate plans of this listing's room type (`?withForms=true`: each plan's settings).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/expedia/listings/{id}/rates (the `ListExpediaListingRatePlans` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListExpediaListingRatePlansWithResponse(ctx context.Context, id int, params *ListExpediaListingRatePlansParams, reqEditors ...RequestEditorFn) (*ListExpediaListingRatePlansClientResponse, error)
 
 	// CreateExpediaListingRatePlanWithBodyWithResponse Create a rate plan
+	//
+	// **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
 	//
 	// A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain "_".
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/expedia/listings/{id}/rates (the `CreateExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CreateExpediaListingRatePlanWithBodyWithResponse(ctx context.Context, id int, params *CreateExpediaListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateExpediaListingRatePlanClientResponse, error)
 
 	// CreateExpediaListingRatePlanWithResponse Create a rate plan
+	//
+	// **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
 	//
 	// A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain "_".
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/expedia/listings/{id}/rates (the `CreateExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CreateExpediaListingRatePlanWithResponse(ctx context.Context, id int, params *CreateExpediaListingRatePlanParams, body CreateExpediaListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateExpediaListingRatePlanClientResponse, error)
 
 	// BulkUpdateExpediaListingRatesWithBodyWithResponse Bulk rates & restrictions
@@ -57505,47 +57673,67 @@ type ClientWithResponsesInterface interface {
 
 	// GetExpediaListingRatePlanWithResponse Read a rate plan
 	//
+	// **Deprecated** — use `GET /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+	//
 	// The plan's settings: cancellation policy, occupancy, restrictions, value-adds.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `GetExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetExpediaListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *GetExpediaListingRatePlanParams, reqEditors ...RequestEditorFn) (*GetExpediaListingRatePlanClientResponse, error)
 
 	// UpdateExpediaListingRatePlanWithBodyWithResponse Update a rate plan
 	//
+	// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+	//
 	// Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `UpdateExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingRatePlanWithBodyWithResponse(ctx context.Context, id int, ratePlanId string, params *UpdateExpediaListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateExpediaListingRatePlanClientResponse, error)
 
 	// UpdateExpediaListingRatePlanWithResponse Update a rate plan
 	//
+	// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+	//
 	// Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `UpdateExpediaListingRatePlan` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *UpdateExpediaListingRatePlanParams, body UpdateExpediaListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateExpediaListingRatePlanClientResponse, error)
 
 	// SetExpediaListingRatePlanStatusWithBodyWithResponse Activate or deactivate a rate plan
+	//
+	// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
 	//
 	// `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}/status (the `SetExpediaListingRatePlanStatus` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SetExpediaListingRatePlanStatusWithBodyWithResponse(ctx context.Context, id int, ratePlanId string, params *SetExpediaListingRatePlanStatusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetExpediaListingRatePlanStatusClientResponse, error)
 
 	// SetExpediaListingRatePlanStatusWithResponse Activate or deactivate a rate plan
+	//
+	// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
 	//
 	// `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}/status (the `SetExpediaListingRatePlanStatus` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SetExpediaListingRatePlanStatusWithResponse(ctx context.Context, id int, ratePlanId string, params *SetExpediaListingRatePlanStatusParams, body SetExpediaListingRatePlanStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*SetExpediaListingRatePlanStatusClientResponse, error)
 
 	// DeleteExpediaListingRoomWithBodyWithResponse Delete the room type on Expedia
@@ -59462,6 +59650,8 @@ type ClientWithResponsesInterface interface {
 
 	// ListVrboReservationsWithResponse List VRBO reservations
 	//
+	// **Deprecated** — use `GET /v1/reservations?platform=vrbo`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-reservations). It is removed only once no one calls it.
+	//
 	// Cursor-paginated list of Vrbo reservations imported from the host's connected Vrbo account (host sign-in, beta). The full normalised record — guest, price breakdown, policy — is on `GET /v1/reservations?platform=vrbo`. `?offset=` is accepted as a first-class alias for `?cursor=` (mutually exclusive; offset capped at 10000).
 	//
 	// Reservations on inactive listings are left out (counts and cursors included); they keep syncing and reappear once the listing is activated.
@@ -59469,6 +59659,8 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/vrbo/reservations (the `ListVrboReservations` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListVrboReservationsWithResponse(ctx context.Context, params *ListVrboReservationsParams, reqEditors ...RequestEditorFn) (*ListVrboReservationsClientResponse, error)
 
 	// GetVrboReservationWithResponse Get a Vrbo reservation
@@ -74431,6 +74623,14 @@ func (r ListBookingRoomNamesClientResponse) ContentType() string {
 	return ""
 }
 
+// ListBookingReservationsClientResponse429Headers the declared response headers of an HTTP 429 response for ListBookingReservations
+type ListBookingReservationsClientResponse429Headers struct {
+	RetryAfter          *int
+	XRateLimitLimit     *int
+	XRateLimitRemaining *int
+	XRateLimitReset     *time.Time
+}
+
 type ListBookingReservationsClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -74444,8 +74644,14 @@ type ListBookingReservationsClientResponse struct {
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ListBookingReservationsClientResponse429Headers
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -74471,6 +74677,16 @@ func (r ListBookingReservationsClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r ListBookingReservationsClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListBookingReservationsClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListBookingReservationsClientResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -116361,7 +116577,7 @@ func (c *ClientWithResponses) BatchUpdateAvailabilityWithResponse(ctx context.Co
 //
 // **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.
 //
-// This endpoint is read-only, and the projected per-date shape carries **availability, units left, price, and min-nights only** — it does NOT expose max-stay, closed-to-arrival (CTA), closed-to-departure (CTD), or the dedicated stop-sell flag. To read or write that full restriction set on Booking.com use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
+// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival` and `closedToDeparture` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
@@ -120265,11 +120481,15 @@ func (c *ClientWithResponses) UpdateExpediaListingAmenitiesWithResponse(ctx cont
 
 // GetExpediaListingAvailabilityWithResponse Get the listing's Expedia availability
 //
+// **Deprecated** — use `GET /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
 // The listing's nights as they are sold on Expedia. Expedia sells a room type, not a listing: each night its units are the mapped listings that are free, its rate the rate-source listing's price (or the lowest free unit's). So this listing's calendar is its Expedia inventory. `coverage.missingDates` lists nights with no calendar row; a `warning` says when sync is off for the property.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/expedia/listings/{id}/availability (the `GetExpediaListingAvailability` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) GetExpediaListingAvailabilityWithResponse(ctx context.Context, id int, params *GetExpediaListingAvailabilityParams, reqEditors ...RequestEditorFn) (*GetExpediaListingAvailabilityClientResponse, error) {
 	rsp, err := c.GetExpediaListingAvailability(ctx, id, params, reqEditors...)
 	if err != nil {
@@ -120280,11 +120500,15 @@ func (c *ClientWithResponses) GetExpediaListingAvailabilityWithResponse(ctx cont
 
 // UpdateExpediaListingAvailabilityWithBodyWithResponse Set the listing's Expedia availability
 //
+// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
 // Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/availability (the `UpdateExpediaListingAvailability` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateExpediaListingAvailabilityWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateExpediaListingAvailabilityClientResponse, error) {
 	rsp, err := c.UpdateExpediaListingAvailabilityWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
@@ -120295,11 +120519,14 @@ func (c *ClientWithResponses) UpdateExpediaListingAvailabilityWithBodyWithRespon
 
 // UpdateExpediaListingAvailabilityWithResponse Set the listing's Expedia availability
 //
+// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
 // Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/availability (the `UpdateExpediaListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateExpediaListingAvailabilityWithResponse(ctx context.Context, id int, body UpdateExpediaListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateExpediaListingAvailabilityClientResponse, error) {
 	rsp, err := c.UpdateExpediaListingAvailability(ctx, id, body, reqEditors...)
 	if err != nil {
@@ -121165,11 +121392,15 @@ func (c *ClientWithResponses) GetExpediaListingRateInsightsWithResponse(ctx cont
 
 // ListExpediaListingRatePlansWithResponse List the rate plans
 //
+// **Deprecated** — use `GET /v1/listings/{id}/rate-plans?channel=expedia`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // The rate plans of this listing's room type (`?withForms=true`: each plan's settings).
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/expedia/listings/{id}/rates (the `ListExpediaListingRatePlans` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListExpediaListingRatePlansWithResponse(ctx context.Context, id int, params *ListExpediaListingRatePlansParams, reqEditors ...RequestEditorFn) (*ListExpediaListingRatePlansClientResponse, error) {
 	rsp, err := c.ListExpediaListingRatePlans(ctx, id, params, reqEditors...)
 	if err != nil {
@@ -121180,11 +121411,15 @@ func (c *ClientWithResponses) ListExpediaListingRatePlansWithResponse(ctx contex
 
 // CreateExpediaListingRatePlanWithBodyWithResponse Create a rate plan
 //
+// **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain "_".
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/channels/expedia/listings/{id}/rates (the `CreateExpediaListingRatePlan` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) CreateExpediaListingRatePlanWithBodyWithResponse(ctx context.Context, id int, params *CreateExpediaListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateExpediaListingRatePlanClientResponse, error) {
 	rsp, err := c.CreateExpediaListingRatePlanWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
@@ -121195,11 +121430,14 @@ func (c *ClientWithResponses) CreateExpediaListingRatePlanWithBodyWithResponse(c
 
 // CreateExpediaListingRatePlanWithResponse Create a rate plan
 //
+// **Deprecated** — use `POST /v1/listings/{id}/rate-plans`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // A new rate plan on the room type: Partner Central makes the standalone plan and its linked package plan (10% package discount by default). Names may not contain "_".
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/channels/expedia/listings/{id}/rates (the `CreateExpediaListingRatePlan` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) CreateExpediaListingRatePlanWithResponse(ctx context.Context, id int, params *CreateExpediaListingRatePlanParams, body CreateExpediaListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateExpediaListingRatePlanClientResponse, error) {
 	rsp, err := c.CreateExpediaListingRatePlan(ctx, id, params, body, reqEditors...)
 	if err != nil {
@@ -121255,11 +121493,15 @@ func (c *ClientWithResponses) DeleteExpediaListingRatePlanWithResponse(ctx conte
 
 // GetExpediaListingRatePlanWithResponse Read a rate plan
 //
+// **Deprecated** — use `GET /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // The plan's settings: cancellation policy, occupancy, restrictions, value-adds.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `GetExpediaListingRatePlan` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) GetExpediaListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *GetExpediaListingRatePlanParams, reqEditors ...RequestEditorFn) (*GetExpediaListingRatePlanClientResponse, error) {
 	rsp, err := c.GetExpediaListingRatePlan(ctx, id, ratePlanId, params, reqEditors...)
 	if err != nil {
@@ -121270,11 +121512,15 @@ func (c *ClientWithResponses) GetExpediaListingRatePlanWithResponse(ctx context.
 
 // UpdateExpediaListingRatePlanWithBodyWithResponse Update a rate plan
 //
+// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `UpdateExpediaListingRatePlan` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateExpediaListingRatePlanWithBodyWithResponse(ctx context.Context, id int, ratePlanId string, params *UpdateExpediaListingRatePlanParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateExpediaListingRatePlanClientResponse, error) {
 	rsp, err := c.UpdateExpediaListingRatePlanWithBody(ctx, id, ratePlanId, params, contentType, body, reqEditors...)
 	if err != nil {
@@ -121285,11 +121531,14 @@ func (c *ClientWithResponses) UpdateExpediaListingRatePlanWithBodyWithResponse(c
 
 // UpdateExpediaListingRatePlanWithResponse Update a rate plan
 //
+// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // Keys left out keep their value; null clears a restriction. The read-back and any field Partner Central did not take (`mismatches`) are returned.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId} (the `UpdateExpediaListingRatePlan` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateExpediaListingRatePlanWithResponse(ctx context.Context, id int, ratePlanId string, params *UpdateExpediaListingRatePlanParams, body UpdateExpediaListingRatePlanJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateExpediaListingRatePlanClientResponse, error) {
 	rsp, err := c.UpdateExpediaListingRatePlan(ctx, id, ratePlanId, params, body, reqEditors...)
 	if err != nil {
@@ -121300,11 +121549,15 @@ func (c *ClientWithResponses) UpdateExpediaListingRatePlanWithResponse(ctx conte
 
 // SetExpediaListingRatePlanStatusWithBodyWithResponse Activate or deactivate a rate plan
 //
+// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}/status (the `SetExpediaListingRatePlanStatus` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) SetExpediaListingRatePlanStatusWithBodyWithResponse(ctx context.Context, id int, ratePlanId string, params *SetExpediaListingRatePlanStatusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetExpediaListingRatePlanStatusClientResponse, error) {
 	rsp, err := c.SetExpediaListingRatePlanStatusWithBody(ctx, id, ratePlanId, params, contentType, body, reqEditors...)
 	if err != nil {
@@ -121315,11 +121568,14 @@ func (c *ClientWithResponses) SetExpediaListingRatePlanStatusWithBodyWithRespons
 
 // SetExpediaListingRatePlanStatusWithResponse Activate or deactivate a rate plan
 //
+// **Deprecated** — use `PATCH /v1/listings/{id}/rate-plans/expedia:{ratePlanId} with `active“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates). It is removed only once no one calls it.
+//
 // `active: false` deactivates, `true` reactivates. A linked package plan follows its parent.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}/status (the `SetExpediaListingRatePlanStatus` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) SetExpediaListingRatePlanStatusWithResponse(ctx context.Context, id int, ratePlanId string, params *SetExpediaListingRatePlanStatusParams, body SetExpediaListingRatePlanStatusJSONRequestBody, reqEditors ...RequestEditorFn) (*SetExpediaListingRatePlanStatusClientResponse, error) {
 	rsp, err := c.SetExpediaListingRatePlanStatus(ctx, id, ratePlanId, params, body, reqEditors...)
 	if err != nil {
@@ -124154,6 +124410,8 @@ func (c *ClientWithResponses) CreateVrboOfferWithResponse(ctx context.Context, b
 
 // ListVrboReservationsWithResponse List VRBO reservations
 //
+// **Deprecated** — use `GET /v1/reservations?platform=vrbo`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-reservations). It is removed only once no one calls it.
+//
 // Cursor-paginated list of Vrbo reservations imported from the host's connected Vrbo account (host sign-in, beta). The full normalised record — guest, price breakdown, policy — is on `GET /v1/reservations?platform=vrbo`. `?offset=` is accepted as a first-class alias for `?cursor=` (mutually exclusive; offset capped at 10000).
 //
 // Reservations on inactive listings are left out (counts and cursors included); they keep syncing and reappear once the listing is activated.
@@ -124161,6 +124419,8 @@ func (c *ClientWithResponses) CreateVrboOfferWithResponse(ctx context.Context, b
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/vrbo/reservations (the `ListVrboReservations` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListVrboReservationsWithResponse(ctx context.Context, params *ListVrboReservationsParams, reqEditors ...RequestEditorFn) (*ListVrboReservationsClientResponse, error) {
 	rsp, err := c.ListVrboReservations(ctx, params, reqEditors...)
 	if err != nil {
@@ -138149,6 +138409,20 @@ func ParseListBookingReservationsClientResponse(rsp *http.Response) (*ListBookin
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -138156,6 +138430,40 @@ func ParseListBookingReservationsClientResponse(rsp *http.Response) (*ListBookin
 		}
 		response.JSON500 = &dest
 
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ListBookingReservationsClientResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value time.Time
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		response.Headers429 = &headers
 	}
 
 	return response, nil

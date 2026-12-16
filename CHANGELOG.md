@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.95 — 2026-12-16
+
+- Find reservations by confirmation code: `ListReservationsParams.ConfirmationCode` (exact match on the channel's code). `ConfirmationCodeCamel`, `StartDate` and `EndDate` are deprecated aliases.
+- `GetAvailabilityParams.NumberOfDays` — how many days to return from the start date.
+- `PropertyAvailabilityDay`: `MaxNights`, `ClosedToArrival`, `ClosedToDeparture`.
+- `ListBookingReservations`: documents 422 and 429 answers.
+- Deprecated (`// Deprecated:` doc comments, still working): `ListVrboReservations` (use `ListReservations` with `platform=vrbo`) and the Expedia listing availability and rate-plan methods.
+- Regenerated from the live spec.
+
 ## 0.2.94 — 2026-12-16
 
 - Booking.com charges: remove a charge with configuration null; copy_fees on create-property; Booking.com-only pets (policies.booking.allowsPets).
