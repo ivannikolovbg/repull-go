@@ -25486,10 +25486,25 @@ type PropertyAvailabilityDay struct {
 	// Example: 1
 	AvailableUnits int `json:"availableUnits"`
 
+	// ClosedToArrival No arrival on this date.
+	//
+	// Example: false
+	ClosedToArrival *bool `json:"closedToArrival,omitempty"`
+
+	// ClosedToDeparture No departure on this date.
+	//
+	// Example: false
+	ClosedToDeparture *bool `json:"closedToDeparture,omitempty"`
+
 	// Date The calendar date, ISO `YYYY-MM-DD`.
 	//
 	// Example: 2026-09-01
 	Date openapi_types.Date `json:"date"`
+
+	// MaxNights Longest stay allowed starting on this date; null when none is set.
+	//
+	// Example: 30
+	MaxNights *int `json:"maxNights,omitempty"`
 
 	// MinNights Minimum-stay requirement for a stay starting on this date. Falls back to the listing-level default min-nights when the calendar row carries none.
 	//
@@ -29812,11 +29827,14 @@ type UnprocessableEntity = Error
 
 // GetAvailabilityParams defines parameters for GetAvailability.
 type GetAvailabilityParams struct {
-	// From Start of the window (inclusive), ISO `YYYY-MM-DD`. Required — missing/malformed returns 422. `startDate` is accepted as an alias.
+	// From Start of the window (inclusive), ISO `YYYY-MM-DD`. Required — missing/malformed returns 422. `startDate` and `start_date` are accepted as aliases.
 	From openapi_types.Date `form:"from" json:"from"`
 
-	// To End of the window (inclusive), ISO `YYYY-MM-DD`. Required — missing/malformed returns 422. `endDate` is accepted as an alias.
+	// To End of the window (inclusive), ISO `YYYY-MM-DD`. Required — missing/malformed returns 422. `endDate` and `end_date` are accepted as aliases, or give `number_of_days` instead.
 	To openapi_types.Date `form:"to" json:"to"`
+
+	// NumberOfDays Window length in days counted from `from`, instead of `to` — the parameter `GET /v1/channels/booking/availability` takes.
+	NumberOfDays *int `form:"number_of_days,omitempty" json:"number_of_days,omitempty"`
 }
 
 // CreateBillingCheckoutJSONBody defines parameters for CreateBillingCheckout.
@@ -37095,6 +37113,21 @@ type ListReservationsParams struct {
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CheckOutBeforeCamel *openapi_types.Date `form:"checkOutBefore,omitempty" json:"checkOutBefore,omitempty"`
 
+	// ConfirmationCode One booking by its channel number: an Airbnb confirmation code, a Booking.com reservation number (also matched as the canonical number of a Booking.com booking imported through the Extranet), a Vrbo or Expedia confirmation. Replaces `GET /v1/channels/{channel}/reservations/{code}`.
+	ConfirmationCode *string `form:"confirmation_code,omitempty" json:"confirmation_code,omitempty"`
+
+	// ConfirmationCodeCamel Use `confirmation_code` (snake_case) instead.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	ConfirmationCodeCamel *string `form:"confirmationCode,omitempty" json:"confirmationCode,omitempty"`
+
+	// StartDate Alias for `check_in_after`, the name `GET /v1/channels/airbnb/reservations` takes. Use `check_in_after`.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	StartDate *openapi_types.Date `form:"start_date,omitempty" json:"start_date,omitempty"`
+
+	// EndDate Alias for `check_in_before`, the name `GET /v1/channels/airbnb/reservations` takes. Use `check_in_before`.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	EndDate *openapi_types.Date `form:"end_date,omitempty" json:"end_date,omitempty"`
+
 	// UpdatedSince Incremental sync: return only records whose `updatedAt` is at or after this instant. This is the only filter on record **mutation** time — every `check_*` filter targets guest **stay** dates.
 	//
 	// **Accepted formats.** ISO 8601, with `Z` or a numeric offset — both work:
@@ -37897,6 +37930,8 @@ type CreateExpediaAlterationJSONRequestBody CreateExpediaAlterationJSONBody
 type UpdateExpediaListingAmenitiesJSONRequestBody UpdateExpediaListingAmenitiesJSONBody
 
 // UpdateExpediaListingAvailabilityJSONRequestBody defines body for UpdateExpediaListingAvailability for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type UpdateExpediaListingAvailabilityJSONRequestBody UpdateExpediaListingAvailabilityJSONBody
 
 // UpdateExpediaListingBookingSettingsJSONRequestBody defines body for UpdateExpediaListingBookingSettings for application/json ContentType.
@@ -37954,15 +37989,21 @@ type UpdateExpediaListingPointsOfInterestJSONRequestBody UpdateExpediaListingPoi
 type UpdateExpediaListingPricingJSONRequestBody UpdateExpediaListingPricingJSONBody
 
 // CreateExpediaListingRatePlanJSONRequestBody defines body for CreateExpediaListingRatePlan for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type CreateExpediaListingRatePlanJSONRequestBody CreateExpediaListingRatePlanJSONBody
 
 // BulkUpdateExpediaListingRatesJSONRequestBody defines body for BulkUpdateExpediaListingRates for application/json ContentType.
 type BulkUpdateExpediaListingRatesJSONRequestBody BulkUpdateExpediaListingRatesJSONBody
 
 // UpdateExpediaListingRatePlanJSONRequestBody defines body for UpdateExpediaListingRatePlan for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type UpdateExpediaListingRatePlanJSONRequestBody UpdateExpediaListingRatePlanJSONBody
 
 // SetExpediaListingRatePlanStatusJSONRequestBody defines body for SetExpediaListingRatePlanStatus for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type SetExpediaListingRatePlanStatusJSONRequestBody SetExpediaListingRatePlanStatusJSONBody
 
 // DeleteExpediaListingRoomJSONRequestBody defines body for DeleteExpediaListingRoom for application/json ContentType.
