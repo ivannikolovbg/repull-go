@@ -7150,6 +7150,81 @@ func (e UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortS
 	}
 }
 
+// Defines values for GetAirbnbCheckoutGuideParamsSource.
+const (
+	GetAirbnbCheckoutGuideParamsSourceLive   GetAirbnbCheckoutGuideParamsSource = "live"
+	GetAirbnbCheckoutGuideParamsSourceStored GetAirbnbCheckoutGuideParamsSource = "stored"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbCheckoutGuideParamsSource enum.
+func (e GetAirbnbCheckoutGuideParamsSource) Valid() bool {
+	switch e {
+	case GetAirbnbCheckoutGuideParamsSourceLive:
+		return true
+	case GetAirbnbCheckoutGuideParamsSourceStored:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource.
+const (
+	GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSourceAirbnb     GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource = "airbnb"
+	GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSourceLegacySync GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource = "legacy_sync"
+	GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSourceNone       GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource = "none"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource enum.
+func (e GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource) Valid() bool {
+	switch e {
+	case GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSourceAirbnb:
+		return true
+	case GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSourceLegacySync:
+		return true
+	case GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSourceNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource.
+const (
+	UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSourceAirbnb     UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource = "airbnb"
+	UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSourceLegacySync UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource = "legacy_sync"
+	UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSourceNone       UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource = "none"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource enum.
+func (e UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource) Valid() bool {
+	switch e {
+	case UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSourceAirbnb:
+		return true
+	case UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSourceLegacySync:
+		return true
+	case UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSourceNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBack.
+const (
+	UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBackUnavailable UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBack = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBack enum.
+func (e UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBack) Valid() bool {
+	switch e {
+	case UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBackUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAirbnbContentReviewsParamsSource.
 const (
 	GetAirbnbContentReviewsParamsSourceLive   GetAirbnbContentReviewsParamsSource = "live"
@@ -7435,6 +7510,135 @@ func (e UpdateAirbnbListingFeesJSONBodyFeesChargeType) Valid() bool {
 	case UpdateAirbnbListingFeesJSONBodyFeesChargeTypePERPERSON:
 		return true
 	case UpdateAirbnbListingFeesJSONBodyFeesChargeTypePERPET:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbHouseRulesParamsSource.
+const (
+	GetAirbnbHouseRulesParamsSourceLive   GetAirbnbHouseRulesParamsSource = "live"
+	GetAirbnbHouseRulesParamsSourceStored GetAirbnbHouseRulesParamsSource = "stored"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbHouseRulesParamsSource enum.
+func (e GetAirbnbHouseRulesParamsSource) Valid() bool {
+	switch e {
+	case GetAirbnbHouseRulesParamsSourceLive:
+		return true
+	case GetAirbnbHouseRulesParamsSourceStored:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes.
+const (
+	GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypesHOMEOWNERSASSOCIATION GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes = "HOMEOWNERS_ASSOCIATION"
+	GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypesLOCALGOVERNMENT       GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes = "LOCAL_GOVERNMENT"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes enum.
+func (e GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes) Valid() bool {
+	switch e {
+	case GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypesHOMEOWNERSASSOCIATION:
+		return true
+	case GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypesLOCALGOVERNMENT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource.
+const (
+	GetAirbnbHouseRules200JSONResponseBodyDataRequestsSourceAirbnb     GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource = "airbnb"
+	GetAirbnbHouseRules200JSONResponseBodyDataRequestsSourceLegacySync GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource = "legacy_sync"
+	GetAirbnbHouseRules200JSONResponseBodyDataRequestsSourceNone       GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource = "none"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource enum.
+func (e GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource) Valid() bool {
+	switch e {
+	case GetAirbnbHouseRules200JSONResponseBodyDataRequestsSourceAirbnb:
+		return true
+	case GetAirbnbHouseRules200JSONResponseBodyDataRequestsSourceLegacySync:
+		return true
+	case GetAirbnbHouseRules200JSONResponseBodyDataRequestsSourceNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbHouseRulesJSONBody0LocalRulesTypes.
+const (
+	UpdateAirbnbHouseRulesJSONBody0LocalRulesTypesHOMEOWNERSASSOCIATION UpdateAirbnbHouseRulesJSONBody0LocalRulesTypes = "HOMEOWNERS_ASSOCIATION"
+	UpdateAirbnbHouseRulesJSONBody0LocalRulesTypesLOCALGOVERNMENT       UpdateAirbnbHouseRulesJSONBody0LocalRulesTypes = "LOCAL_GOVERNMENT"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbHouseRulesJSONBody0LocalRulesTypes enum.
+func (e UpdateAirbnbHouseRulesJSONBody0LocalRulesTypes) Valid() bool {
+	switch e {
+	case UpdateAirbnbHouseRulesJSONBody0LocalRulesTypesHOMEOWNERSASSOCIATION:
+		return true
+	case UpdateAirbnbHouseRulesJSONBody0LocalRulesTypesLOCALGOVERNMENT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypes.
+const (
+	UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypesHOMEOWNERSASSOCIATION UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypes = "HOMEOWNERS_ASSOCIATION"
+	UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypesLOCALGOVERNMENT       UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypes = "LOCAL_GOVERNMENT"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypes enum.
+func (e UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypes) Valid() bool {
+	switch e {
+	case UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypesHOMEOWNERSASSOCIATION:
+		return true
+	case UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypesLOCALGOVERNMENT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource.
+const (
+	UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSourceAirbnb     UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource = "airbnb"
+	UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSourceLegacySync UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource = "legacy_sync"
+	UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSourceNone       UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource = "none"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource enum.
+func (e UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource) Valid() bool {
+	switch e {
+	case UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSourceAirbnb:
+		return true
+	case UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSourceLegacySync:
+		return true
+	case UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSourceNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbHouseRules200JSONResponseBody0ReadBack.
+const (
+	UpdateAirbnbHouseRules200JSONResponseBody0ReadBackUnavailable UpdateAirbnbHouseRules200JSONResponseBody0ReadBack = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbHouseRules200JSONResponseBody0ReadBack enum.
+func (e UpdateAirbnbHouseRules200JSONResponseBody0ReadBack) Valid() bool {
+	switch e {
+	case UpdateAirbnbHouseRules200JSONResponseBody0ReadBackUnavailable:
 		return true
 	default:
 		return false
@@ -29878,6 +30082,15 @@ type UpdateAirbnbCheckinGuideJSONBody struct {
 	} `json:"steps"`
 }
 
+// GetAirbnbCheckoutGuideParams defines parameters for GetAirbnbCheckoutGuide.
+type GetAirbnbCheckoutGuideParams struct {
+	// Source `live` reads the request fields from Airbnb now (and updates Repull's copy); default is Repull's stored copy.
+	Source *GetAirbnbCheckoutGuideParamsSource `form:"source,omitempty" json:"source,omitempty"`
+}
+
+// GetAirbnbCheckoutGuideParamsSource defines parameters for GetAirbnbCheckoutGuide.
+type GetAirbnbCheckoutGuideParamsSource string
+
 // GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item defines parameters for GetAirbnbCheckoutGuide.
 type GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item struct {
 	// Instructions The host's note for this task, as guests see it. `null` when the task has no note.
@@ -29895,6 +30108,110 @@ type GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item struct {
 	// Example: return_keys
 	TaskType             string                 `json:"taskType"`
 	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource defines parameters for GetAirbnbCheckoutGuide.
+type GetAirbnbCheckoutGuide200JSONResponseBodyRequestsSource string
+
+// UpdateAirbnbCheckoutGuideJSONBody defines parameters for UpdateAirbnbCheckoutGuide.
+type UpdateAirbnbCheckoutGuideJSONBody struct {
+	LockUp *struct {
+		Detail  *string `json:"detail,omitempty"`
+		Enabled bool    `json:"enabled"`
+	} `json:"lockUp,omitempty"`
+	RequestsBeforeCheckout *string `json:"requestsBeforeCheckout,omitempty"`
+}
+
+// UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource defines parameters for UpdateAirbnbCheckoutGuide.
+type UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource string
+
+// UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBack defines parameters for UpdateAirbnbCheckoutGuide.
+type UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBack string
+
+// UpdateAirbnbCheckoutGuide200JSONResponseBody defines parameters for UpdateAirbnbCheckoutGuide.
+type UpdateAirbnbCheckoutGuide200JSONResponseBody struct {
+	AirbnbListingId string `json:"airbnbListingId"`
+
+	// ContentReview Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review.
+	ContentReview *struct {
+		// Details Example: GET /v1/channels/airbnb/listings/6250/content-reviews
+		Details *string `json:"details,omitempty"`
+
+		// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+		//
+		// Example: requests_during_stay
+		FieldType  *string `json:"fieldType,omitempty"`
+		IssueCount *int    `json:"issueCount,omitempty"`
+		Issues     *[]struct {
+			Annotations []struct {
+				// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+				//
+				// Example: 44
+				EndIndex int `json:"endIndex"`
+
+				// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+				LocatedInStoredText bool `json:"locatedInStoredText"`
+
+				// StartIndex First flagged character (0-based).
+				//
+				// Example: 26
+				StartIndex int `json:"startIndex"`
+
+				// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+				//
+				// Example: $5 fee for cleaning
+				Substring string `json:"substring"`
+			} `json:"annotations"`
+			Guidance struct {
+				// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+				//
+				// Example: PUT /v1/channels/airbnb/listings/6250/fees
+				Endpoint *string `json:"endpoint"`
+
+				// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+				Message string `json:"message"`
+			} `json:"guidance"`
+
+			// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+			//
+			// Example: fees
+			IssueType string `json:"issueType"`
+		} `json:"issues,omitempty"`
+
+		// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+		//
+		// Example: issues_confirmed
+		ReviewStatus    *string    `json:"reviewStatus,omitempty"`
+		StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+	} `json:"contentReview,omitempty"`
+	ContentReviewNote *string `json:"contentReviewNote,omitempty"`
+	Data              struct {
+		// LockUp The "lock up" checkout step and its note. `detail` is `null` when there is no note or lock-up is off.
+		LockUp *struct {
+			Detail  *string `json:"detail"`
+			Enabled bool    `json:"enabled"`
+		} `json:"lockUp,omitempty"`
+
+		// RequestsBeforeCheckout What the guest is asked to do before leaving, as one text. `null` when empty.
+		//
+		// Example: Please close all windows before you leave.
+		RequestsBeforeCheckout *string `json:"requestsBeforeCheckout,omitempty"`
+
+		// RequestsSource Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+		RequestsSource *UpdateAirbnbCheckoutGuide200JSONResponseBodyDataRequestsSource `json:"requestsSource,omitempty"`
+
+		// RequestsSyncedAt When Repull last read these fields from Airbnb.
+		RequestsSyncedAt *time.Time `json:"requestsSyncedAt,omitempty"`
+	} `json:"data"`
+	ListingId int `json:"listingId"`
+
+	// NotApplied Fields you sent that Airbnb does not show after the write (read back). Normally `[]`.
+	NotApplied []string `json:"notApplied"`
+
+	// ReadBack Present only when the read-back failed; `data` then shows the stored copy.
+	ReadBack             *UpdateAirbnbCheckoutGuide200JSONResponseBodyReadBack `json:"readBack,omitempty"`
+	Written              []string                                              `json:"written"`
+	AdditionalProperties map[string]interface{}                                `json:"-"`
 }
 
 // GetAirbnbContentReviewsParams defines parameters for GetAirbnbContentReviews.
@@ -30059,16 +30376,155 @@ type UpdateAirbnbListingFees200JSONResponseBody struct {
 	AdditionalProperties map[string]interface{}  `json:"-"`
 }
 
+// GetAirbnbHouseRulesParams defines parameters for GetAirbnbHouseRules.
+type GetAirbnbHouseRulesParams struct {
+	// Source `live` reads the request fields from Airbnb now (and updates Repull's copy); default is Repull's stored copy.
+	Source *GetAirbnbHouseRulesParamsSource `form:"source,omitempty" json:"source,omitempty"`
+}
+
+// GetAirbnbHouseRulesParamsSource defines parameters for GetAirbnbHouseRules.
+type GetAirbnbHouseRulesParamsSource string
+
+// GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes defines parameters for GetAirbnbHouseRules.
+type GetAirbnbHouseRules200JSONResponseBodyDataLocalRulesTypes string
+
+// GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource defines parameters for GetAirbnbHouseRules.
+type GetAirbnbHouseRules200JSONResponseBodyDataRequestsSource string
+
 // UpdateAirbnbHouseRulesJSONBody defines parameters for UpdateAirbnbHouseRules.
 type UpdateAirbnbHouseRulesJSONBody struct {
+	union json.RawMessage
+}
+
+// UpdateAirbnbHouseRulesJSONBody0 defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRulesJSONBody0 struct {
+	LocalRules *struct {
+		Description *string                                           `json:"description,omitempty"`
+		Types       *[]UpdateAirbnbHouseRulesJSONBody0LocalRulesTypes `json:"types,omitempty"`
+	} `json:"localRules,omitempty"`
+	QuietHours *struct {
+		// End Example: 08:00
+		End string `json:"end"`
+
+		// Start Example: 22:00
+		Start string `json:"start"`
+	} `json:"quietHours,omitempty"`
+	RequestsDuringStay *string `json:"requestsDuringStay,omitempty"`
+}
+
+// UpdateAirbnbHouseRulesJSONBody0LocalRulesTypes defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRulesJSONBody0LocalRulesTypes string
+
+// UpdateAirbnbHouseRulesJSONBody1 defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRulesJSONBody1 struct {
 	HouseRules *string `json:"houseRules"`
 
 	// Locale Example: en
 	Locale string `json:"locale"`
 }
 
-// UpdateAirbnbHouseRules200JSONResponseBody defines parameters for UpdateAirbnbHouseRules.
-type UpdateAirbnbHouseRules200JSONResponseBody struct {
+// UpdateAirbnbHouseRules200JSONResponseBody0 defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRules200JSONResponseBody0 struct {
+	AirbnbListingId string `json:"airbnbListingId"`
+
+	// ContentReview Airbnb's content review of this text (`null` when Airbnb has not reviewed it). Full detail: `GET /v1/channels/airbnb/listings/{id}/content-reviews`. See https://repull.dev/docs/channels/airbnb/content-review.
+	ContentReview *struct {
+		// Details Example: GET /v1/channels/airbnb/listings/6250/content-reviews
+		Details *string `json:"details,omitempty"`
+
+		// FieldType `requests_during_stay` (the house rules text) or `requests_before_checkout` (the checkout additional requests). Airbnb may add fields: handle unknown values.
+		//
+		// Example: requests_during_stay
+		FieldType  *string `json:"fieldType,omitempty"`
+		IssueCount *int    `json:"issueCount,omitempty"`
+		Issues     *[]struct {
+			Annotations []struct {
+				// EndIndex Last flagged character — **inclusive** (`text.slice(startIndex, endIndex + 1)`).
+				//
+				// Example: 44
+				EndIndex int `json:"endIndex"`
+
+				// LocatedInStoredText True when Repull's stored copy of the field has `substring` at these indices. False when the stored copy is older or differs: highlight by searching for `substring`.
+				LocatedInStoredText bool `json:"locatedInStoredText"`
+
+				// StartIndex First flagged character (0-based).
+				//
+				// Example: 26
+				StartIndex int `json:"startIndex"`
+
+				// Substring The flagged text, as Airbnb quoted it. Prefer it over the indices to highlight.
+				//
+				// Example: $5 fee for cleaning
+				Substring string `json:"substring"`
+			} `json:"annotations"`
+			Guidance struct {
+				// Endpoint The Repull endpoint where this belongs instead, or `null` when the fix is to change the text.
+				//
+				// Example: PUT /v1/channels/airbnb/listings/6250/fees
+				Endpoint *string `json:"endpoint"`
+
+				// Message Example: Fees belong in the listing's fees, not in the text. Remove the fee from the text and add it as a fee.
+				Message string `json:"message"`
+			} `json:"guidance"`
+
+			// IssueType `onerous_task`, `fees`, `fines`, `local_fines`, `personal_information`, `third_party_platform`, `contracts`, `security_deposit`, `contradiction`. Airbnb adds types over time: show unknown ones with their flagged text and the generic `guidance`.
+			//
+			// Example: fees
+			IssueType string `json:"issueType"`
+		} `json:"issues,omitempty"`
+
+		// ReviewStatus `clear` — nothing found. `issues_found` — Airbnb found content it does not allow; it goes back to `clear` once the text is fixed. `issues_confirmed` — Airbnb confirmed the issue; it may lead to enforcement on the listing (the host can appeal in Airbnb). Handle unknown values.
+		//
+		// Example: issues_confirmed
+		ReviewStatus    *string    `json:"reviewStatus,omitempty"`
+		StatusChangedAt *time.Time `json:"statusChangedAt,omitempty"`
+	} `json:"contentReview,omitempty"`
+	ContentReviewNote *string `json:"contentReviewNote,omitempty"`
+	Data              struct {
+		// LocalRules Rules set by a homeowners association or the local government, including any fines. `null` when the listing has none.
+		LocalRules *struct {
+			Description *string                                                          `json:"description,omitempty"`
+			Types       *[]UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypes `json:"types,omitempty"`
+		} `json:"localRules,omitempty"`
+
+		// QuietHours One quiet-hours window, whole hours on a 24 h clock. `null` when the listing has none.
+		QuietHours *struct {
+			// End Example: 08:00
+			End *string `json:"end,omitempty"`
+
+			// Start Example: 22:00
+			Start *string `json:"start,omitempty"`
+		} `json:"quietHours,omitempty"`
+		RequestsDuringStay *string `json:"requestsDuringStay,omitempty"`
+
+		// RequestsSource Where the request fields come from: `airbnb` = Repull's copy of Airbnb's current read (see `requestsSyncedAt`); `legacy_sync` = the listing has not been read on Airbnb's newer API yet, so the values come from the older sync (it has no local rules or quiet hours); `none` = no data yet. `?source=live` reads Airbnb now.
+		RequestsSource *UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource `json:"requestsSource,omitempty"`
+
+		// RequestsSyncedAt When Repull last read these fields from Airbnb.
+		RequestsSyncedAt *time.Time `json:"requestsSyncedAt,omitempty"`
+	} `json:"data"`
+	ListingId int `json:"listingId"`
+
+	// NotApplied Fields you sent that Airbnb does not show after the write (read back). Normally `[]`.
+	NotApplied []string `json:"notApplied"`
+
+	// ReadBack Present only when the read-back failed; `data` then shows the stored copy.
+	ReadBack             *UpdateAirbnbHouseRules200JSONResponseBody0ReadBack `json:"readBack,omitempty"`
+	Written              []string                                            `json:"written"`
+	AdditionalProperties map[string]interface{}                              `json:"-"`
+}
+
+// UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypes defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRules200JSONResponseBody0DataLocalRulesTypes string
+
+// UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRules200JSONResponseBody0DataRequestsSource string
+
+// UpdateAirbnbHouseRules200JSONResponseBody0ReadBack defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRules200JSONResponseBody0ReadBack string
+
+// UpdateAirbnbHouseRules200JSONResponseBody1 defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRules200JSONResponseBody1 struct {
 	AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 	// AirbnbPropertyId The Airbnb property this listing is grouped into (B&B and serviced-apartment listings sharing a host and an address), else `null`.
@@ -30086,6 +30542,11 @@ type UpdateAirbnbHouseRules200JSONResponseBody struct {
 	Locale               *string                `json:"locale,omitempty"`
 	Written              *[]string              `json:"written,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// UpdateAirbnbHouseRules200JSONResponseBody defines parameters for UpdateAirbnbHouseRules.
+type UpdateAirbnbHouseRules200JSONResponseBody struct {
+	union json.RawMessage
 }
 
 // ListAirbnbListingPermitsParams defines parameters for ListAirbnbListingPermits.
@@ -37204,6 +37665,9 @@ type UpdateAirbnbListingCancellationJSONRequestBody UpdateAirbnbListingCancellat
 // UpdateAirbnbCheckinGuideJSONRequestBody defines body for UpdateAirbnbCheckinGuide for application/json ContentType.
 type UpdateAirbnbCheckinGuideJSONRequestBody UpdateAirbnbCheckinGuideJSONBody
 
+// UpdateAirbnbCheckoutGuideJSONRequestBody defines body for UpdateAirbnbCheckoutGuide for application/json ContentType.
+type UpdateAirbnbCheckoutGuideJSONRequestBody UpdateAirbnbCheckoutGuideJSONBody
+
 // SetAirbnbListingContractReasonsJSONRequestBody defines body for SetAirbnbListingContractReasons for application/json ContentType.
 type SetAirbnbListingContractReasonsJSONRequestBody SetAirbnbListingContractReasonsJSONBody
 
@@ -39907,6 +40371,173 @@ func (a GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item) MarshalJSON() ([]by
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for UpdateAirbnbCheckoutGuide200JSONResponseBody. Returns the specified
+// element and whether it was found
+func (a UpdateAirbnbCheckoutGuide200JSONResponseBody) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UpdateAirbnbCheckoutGuide200JSONResponseBody
+func (a *UpdateAirbnbCheckoutGuide200JSONResponseBody) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UpdateAirbnbCheckoutGuide200JSONResponseBody to handle AdditionalProperties
+func (a *UpdateAirbnbCheckoutGuide200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["airbnbListingId"]; found {
+		err = json.Unmarshal(raw, &a.AirbnbListingId)
+		if err != nil {
+			return fmt.Errorf("error reading 'airbnbListingId': %w", err)
+		}
+		delete(object, "airbnbListingId")
+	}
+
+	if raw, found := object["contentReview"]; found {
+		err = json.Unmarshal(raw, &a.ContentReview)
+		if err != nil {
+			return fmt.Errorf("error reading 'contentReview': %w", err)
+		}
+		delete(object, "contentReview")
+	}
+
+	if raw, found := object["contentReviewNote"]; found {
+		err = json.Unmarshal(raw, &a.ContentReviewNote)
+		if err != nil {
+			return fmt.Errorf("error reading 'contentReviewNote': %w", err)
+		}
+		delete(object, "contentReviewNote")
+	}
+
+	if raw, found := object["data"]; found {
+		err = json.Unmarshal(raw, &a.Data)
+		if err != nil {
+			return fmt.Errorf("error reading 'data': %w", err)
+		}
+		delete(object, "data")
+	}
+
+	if raw, found := object["listingId"]; found {
+		err = json.Unmarshal(raw, &a.ListingId)
+		if err != nil {
+			return fmt.Errorf("error reading 'listingId': %w", err)
+		}
+		delete(object, "listingId")
+	}
+
+	if raw, found := object["notApplied"]; found {
+		err = json.Unmarshal(raw, &a.NotApplied)
+		if err != nil {
+			return fmt.Errorf("error reading 'notApplied': %w", err)
+		}
+		delete(object, "notApplied")
+	}
+
+	if raw, found := object["readBack"]; found {
+		err = json.Unmarshal(raw, &a.ReadBack)
+		if err != nil {
+			return fmt.Errorf("error reading 'readBack': %w", err)
+		}
+		delete(object, "readBack")
+	}
+
+	if raw, found := object["written"]; found {
+		err = json.Unmarshal(raw, &a.Written)
+		if err != nil {
+			return fmt.Errorf("error reading 'written': %w", err)
+		}
+		delete(object, "written")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UpdateAirbnbCheckoutGuide200JSONResponseBody to handle AdditionalProperties
+func (a UpdateAirbnbCheckoutGuide200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["airbnbListingId"], err = json.Marshal(a.AirbnbListingId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'airbnbListingId': %w", err)
+	}
+
+	if a.ContentReview != nil {
+		object["contentReview"], err = json.Marshal(a.ContentReview)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contentReview': %w", err)
+		}
+	}
+
+	if a.ContentReviewNote != nil {
+		object["contentReviewNote"], err = json.Marshal(a.ContentReviewNote)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contentReviewNote': %w", err)
+		}
+	}
+
+	object["data"], err = json.Marshal(a.Data)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'data': %w", err)
+	}
+
+	object["listingId"], err = json.Marshal(a.ListingId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'listingId': %w", err)
+	}
+
+	if a.NotApplied != nil {
+		object["notApplied"], err = json.Marshal(a.NotApplied)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'notApplied': %w", err)
+		}
+	}
+
+	if a.ReadBack != nil {
+		object["readBack"], err = json.Marshal(a.ReadBack)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'readBack': %w", err)
+		}
+	}
+
+	if a.Written != nil {
+		object["written"], err = json.Marshal(a.Written)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'written': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for GetAirbnbListingFees200JSONResponseBody_Data_Item. Returns the specified
 // element and whether it was found
 func (a GetAirbnbListingFees200JSONResponseBody_Data_Item) Get(fieldName string) (value interface{}, found bool) {
@@ -40261,25 +40892,192 @@ func (a UpdateAirbnbListingFees200JSONResponseBody) MarshalJSON() ([]byte, error
 	return json.Marshal(object)
 }
 
-// Getter for additional properties for UpdateAirbnbHouseRules200JSONResponseBody. Returns the specified
+// Getter for additional properties for UpdateAirbnbHouseRules200JSONResponseBody0. Returns the specified
 // element and whether it was found
-func (a UpdateAirbnbHouseRules200JSONResponseBody) Get(fieldName string) (value interface{}, found bool) {
+func (a UpdateAirbnbHouseRules200JSONResponseBody0) Get(fieldName string) (value interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
 	return
 }
 
-// Setter for additional properties for UpdateAirbnbHouseRules200JSONResponseBody
-func (a *UpdateAirbnbHouseRules200JSONResponseBody) Set(fieldName string, value interface{}) {
+// Setter for additional properties for UpdateAirbnbHouseRules200JSONResponseBody0
+func (a *UpdateAirbnbHouseRules200JSONResponseBody0) Set(fieldName string, value interface{}) {
 	if a.AdditionalProperties == nil {
 		a.AdditionalProperties = make(map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
 
-// Override default JSON handling for UpdateAirbnbHouseRules200JSONResponseBody to handle AdditionalProperties
-func (a *UpdateAirbnbHouseRules200JSONResponseBody) UnmarshalJSON(b []byte) error {
+// Override default JSON handling for UpdateAirbnbHouseRules200JSONResponseBody0 to handle AdditionalProperties
+func (a *UpdateAirbnbHouseRules200JSONResponseBody0) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["airbnbListingId"]; found {
+		err = json.Unmarshal(raw, &a.AirbnbListingId)
+		if err != nil {
+			return fmt.Errorf("error reading 'airbnbListingId': %w", err)
+		}
+		delete(object, "airbnbListingId")
+	}
+
+	if raw, found := object["contentReview"]; found {
+		err = json.Unmarshal(raw, &a.ContentReview)
+		if err != nil {
+			return fmt.Errorf("error reading 'contentReview': %w", err)
+		}
+		delete(object, "contentReview")
+	}
+
+	if raw, found := object["contentReviewNote"]; found {
+		err = json.Unmarshal(raw, &a.ContentReviewNote)
+		if err != nil {
+			return fmt.Errorf("error reading 'contentReviewNote': %w", err)
+		}
+		delete(object, "contentReviewNote")
+	}
+
+	if raw, found := object["data"]; found {
+		err = json.Unmarshal(raw, &a.Data)
+		if err != nil {
+			return fmt.Errorf("error reading 'data': %w", err)
+		}
+		delete(object, "data")
+	}
+
+	if raw, found := object["listingId"]; found {
+		err = json.Unmarshal(raw, &a.ListingId)
+		if err != nil {
+			return fmt.Errorf("error reading 'listingId': %w", err)
+		}
+		delete(object, "listingId")
+	}
+
+	if raw, found := object["notApplied"]; found {
+		err = json.Unmarshal(raw, &a.NotApplied)
+		if err != nil {
+			return fmt.Errorf("error reading 'notApplied': %w", err)
+		}
+		delete(object, "notApplied")
+	}
+
+	if raw, found := object["readBack"]; found {
+		err = json.Unmarshal(raw, &a.ReadBack)
+		if err != nil {
+			return fmt.Errorf("error reading 'readBack': %w", err)
+		}
+		delete(object, "readBack")
+	}
+
+	if raw, found := object["written"]; found {
+		err = json.Unmarshal(raw, &a.Written)
+		if err != nil {
+			return fmt.Errorf("error reading 'written': %w", err)
+		}
+		delete(object, "written")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UpdateAirbnbHouseRules200JSONResponseBody0 to handle AdditionalProperties
+func (a UpdateAirbnbHouseRules200JSONResponseBody0) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["airbnbListingId"], err = json.Marshal(a.AirbnbListingId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'airbnbListingId': %w", err)
+	}
+
+	if a.ContentReview != nil {
+		object["contentReview"], err = json.Marshal(a.ContentReview)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contentReview': %w", err)
+		}
+	}
+
+	if a.ContentReviewNote != nil {
+		object["contentReviewNote"], err = json.Marshal(a.ContentReviewNote)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'contentReviewNote': %w", err)
+		}
+	}
+
+	object["data"], err = json.Marshal(a.Data)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'data': %w", err)
+	}
+
+	object["listingId"], err = json.Marshal(a.ListingId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'listingId': %w", err)
+	}
+
+	if a.NotApplied != nil {
+		object["notApplied"], err = json.Marshal(a.NotApplied)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'notApplied': %w", err)
+		}
+	}
+
+	if a.ReadBack != nil {
+		object["readBack"], err = json.Marshal(a.ReadBack)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'readBack': %w", err)
+		}
+	}
+
+	if a.Written != nil {
+		object["written"], err = json.Marshal(a.Written)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'written': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UpdateAirbnbHouseRules200JSONResponseBody1. Returns the specified
+// element and whether it was found
+func (a UpdateAirbnbHouseRules200JSONResponseBody1) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UpdateAirbnbHouseRules200JSONResponseBody1
+func (a *UpdateAirbnbHouseRules200JSONResponseBody1) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UpdateAirbnbHouseRules200JSONResponseBody1 to handle AdditionalProperties
+func (a *UpdateAirbnbHouseRules200JSONResponseBody1) UnmarshalJSON(b []byte) error {
 	object := make(map[string]json.RawMessage)
 	err := json.Unmarshal(b, &object)
 	if err != nil {
@@ -40356,8 +41154,8 @@ func (a *UpdateAirbnbHouseRules200JSONResponseBody) UnmarshalJSON(b []byte) erro
 	return nil
 }
 
-// Override default JSON handling for UpdateAirbnbHouseRules200JSONResponseBody to handle AdditionalProperties
-func (a UpdateAirbnbHouseRules200JSONResponseBody) MarshalJSON() ([]byte, error) {
+// Override default JSON handling for UpdateAirbnbHouseRules200JSONResponseBody1 to handle AdditionalProperties
+func (a UpdateAirbnbHouseRules200JSONResponseBody1) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
 
@@ -45589,6 +46387,130 @@ func (t UpdateAirbnbBookingSettings200JSONResponseBody_Data_Settings_CheckIn_Sta
 }
 
 func (t *UpdateAirbnbBookingSettings200JSONResponseBody_Data_Settings_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateAirbnbHouseRulesJSONBody0 returns the union data inside the UpdateAirbnbHouseRulesJSONBody as a UpdateAirbnbHouseRulesJSONBody0
+func (t UpdateAirbnbHouseRulesJSONBody) AsUpdateAirbnbHouseRulesJSONBody0() (UpdateAirbnbHouseRulesJSONBody0, error) {
+	var body UpdateAirbnbHouseRulesJSONBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbHouseRulesJSONBody0 overwrites any union data inside the UpdateAirbnbHouseRulesJSONBody as the provided UpdateAirbnbHouseRulesJSONBody0
+func (t *UpdateAirbnbHouseRulesJSONBody) FromUpdateAirbnbHouseRulesJSONBody0(v UpdateAirbnbHouseRulesJSONBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbHouseRulesJSONBody0 performs a merge with any union data inside the UpdateAirbnbHouseRulesJSONBody, using the provided UpdateAirbnbHouseRulesJSONBody0
+func (t *UpdateAirbnbHouseRulesJSONBody) MergeUpdateAirbnbHouseRulesJSONBody0(v UpdateAirbnbHouseRulesJSONBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAirbnbHouseRulesJSONBody1 returns the union data inside the UpdateAirbnbHouseRulesJSONBody as a UpdateAirbnbHouseRulesJSONBody1
+func (t UpdateAirbnbHouseRulesJSONBody) AsUpdateAirbnbHouseRulesJSONBody1() (UpdateAirbnbHouseRulesJSONBody1, error) {
+	var body UpdateAirbnbHouseRulesJSONBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbHouseRulesJSONBody1 overwrites any union data inside the UpdateAirbnbHouseRulesJSONBody as the provided UpdateAirbnbHouseRulesJSONBody1
+func (t *UpdateAirbnbHouseRulesJSONBody) FromUpdateAirbnbHouseRulesJSONBody1(v UpdateAirbnbHouseRulesJSONBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbHouseRulesJSONBody1 performs a merge with any union data inside the UpdateAirbnbHouseRulesJSONBody, using the provided UpdateAirbnbHouseRulesJSONBody1
+func (t *UpdateAirbnbHouseRulesJSONBody) MergeUpdateAirbnbHouseRulesJSONBody1(v UpdateAirbnbHouseRulesJSONBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAirbnbHouseRulesJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAirbnbHouseRulesJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateAirbnbHouseRules200JSONResponseBody0 returns the union data inside the UpdateAirbnbHouseRules200JSONResponseBody as a UpdateAirbnbHouseRules200JSONResponseBody0
+func (t UpdateAirbnbHouseRules200JSONResponseBody) AsUpdateAirbnbHouseRules200JSONResponseBody0() (UpdateAirbnbHouseRules200JSONResponseBody0, error) {
+	var body UpdateAirbnbHouseRules200JSONResponseBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbHouseRules200JSONResponseBody0 overwrites any union data inside the UpdateAirbnbHouseRules200JSONResponseBody as the provided UpdateAirbnbHouseRules200JSONResponseBody0
+func (t *UpdateAirbnbHouseRules200JSONResponseBody) FromUpdateAirbnbHouseRules200JSONResponseBody0(v UpdateAirbnbHouseRules200JSONResponseBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbHouseRules200JSONResponseBody0 performs a merge with any union data inside the UpdateAirbnbHouseRules200JSONResponseBody, using the provided UpdateAirbnbHouseRules200JSONResponseBody0
+func (t *UpdateAirbnbHouseRules200JSONResponseBody) MergeUpdateAirbnbHouseRules200JSONResponseBody0(v UpdateAirbnbHouseRules200JSONResponseBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAirbnbHouseRules200JSONResponseBody1 returns the union data inside the UpdateAirbnbHouseRules200JSONResponseBody as a UpdateAirbnbHouseRules200JSONResponseBody1
+func (t UpdateAirbnbHouseRules200JSONResponseBody) AsUpdateAirbnbHouseRules200JSONResponseBody1() (UpdateAirbnbHouseRules200JSONResponseBody1, error) {
+	var body UpdateAirbnbHouseRules200JSONResponseBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAirbnbHouseRules200JSONResponseBody1 overwrites any union data inside the UpdateAirbnbHouseRules200JSONResponseBody as the provided UpdateAirbnbHouseRules200JSONResponseBody1
+func (t *UpdateAirbnbHouseRules200JSONResponseBody) FromUpdateAirbnbHouseRules200JSONResponseBody1(v UpdateAirbnbHouseRules200JSONResponseBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAirbnbHouseRules200JSONResponseBody1 performs a merge with any union data inside the UpdateAirbnbHouseRules200JSONResponseBody, using the provided UpdateAirbnbHouseRules200JSONResponseBody1
+func (t *UpdateAirbnbHouseRules200JSONResponseBody) MergeUpdateAirbnbHouseRules200JSONResponseBody1(v UpdateAirbnbHouseRules200JSONResponseBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAirbnbHouseRules200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAirbnbHouseRules200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
