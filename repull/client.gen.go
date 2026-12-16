@@ -2429,6 +2429,55 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/channels/booking/properties/{id}/rooms (the `ListBookingPropertyRooms` operationId).
 	ListBookingPropertyRooms(ctx context.Context, id int, params *ListBookingPropertyRoomsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RenameBookingRoomWithBody Rename a Booking.com room
+	//
+	// Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.
+	//
+	// `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.
+	//
+	// Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count ("Two-Bedroom Apartment", "Studio Apartment" = none) must match the room's bedrooms on Booking.com.
+	//
+	// To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.
+	//
+	// After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).
+	//
+	// Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/channels/booking/properties/{id}/rooms/{roomId} (the `RenameBookingRoom` operationId).
+	RenameBookingRoomWithBody(ctx context.Context, id int, roomId string, params *RenameBookingRoomParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RenameBookingRoom Rename a Booking.com room
+	//
+	// Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.
+	//
+	// `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.
+	//
+	// Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count ("Two-Bedroom Apartment", "Studio Apartment" = none) must match the room's bedrooms on Booking.com.
+	//
+	// To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.
+	//
+	// After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).
+	//
+	// Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/channels/booking/properties/{id}/rooms/{roomId} (the `RenameBookingRoom` operationId).
+	RenameBookingRoom(ctx context.Context, id int, roomId string, params *RenameBookingRoomParams, body RenameBookingRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListBookingRoomNames List the names a Booking.com room can take
+	//
+	// The names a Booking.com room can be given with `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Booking.com names rooms from a fixed list per unit type; this returns the names of the room's unit type that fit its bedroom count (a name with no bedroom count fits any room). `current` marks the room's own name; `inUse` marks names another room of the property already has, which Booking.com would refuse.
+	//
+	// `unitTypes` lists the unit types a room can be given. Pass `?unitTypeId=` to list the names of another type, for a type change.
+	//
+	// Refusals: `422 not_available_on_extranet` (property connected through the Extranet login), `422 invalid_unit_type`, `403 insufficient_access`, `403 listing_inactive`, `404 not_found` (no such room on the property).
+	//
+	// Corresponds with GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names (the `ListBookingRoomNames` operationId).
+	ListBookingRoomNames(ctx context.Context, id int, roomId string, params *ListBookingRoomNamesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListBookingReservations List Booking.com reservations
 	//
 	// Pull reservations from Booking.com. `type=new` (default) returns un-acknowledged bookings; `type=modified` returns changed bookings. Pass both `reservation_id` and `hotel_id` to fetch a single reservation's full details. Acknowledge processed reservations with the POST so Booking stops re-serving them in the `new` queue.
@@ -13098,6 +13147,85 @@ func (c *Client) BookingPropertyAction(ctx context.Context, id int, params *Book
 // Corresponds with GET /v1/channels/booking/properties/{id}/rooms (the `ListBookingPropertyRooms` operationId).
 func (c *Client) ListBookingPropertyRooms(ctx context.Context, id int, params *ListBookingPropertyRoomsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListBookingPropertyRoomsRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RenameBookingRoomWithBody Rename a Booking.com room
+//
+// Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.
+//
+// `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.
+//
+// Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count ("Two-Bedroom Apartment", "Studio Apartment" = none) must match the room's bedrooms on Booking.com.
+//
+// To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.
+//
+// After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).
+//
+// Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/channels/booking/properties/{id}/rooms/{roomId} (the `RenameBookingRoom` operationId).
+func (c *Client) RenameBookingRoomWithBody(ctx context.Context, id int, roomId string, params *RenameBookingRoomParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRenameBookingRoomRequestWithBody(c.Server, id, roomId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RenameBookingRoom Rename a Booking.com room
+//
+// Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.
+//
+// `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.
+//
+// Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count ("Two-Bedroom Apartment", "Studio Apartment" = none) must match the room's bedrooms on Booking.com.
+//
+// To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.
+//
+// After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).
+//
+// Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/channels/booking/properties/{id}/rooms/{roomId} (the `RenameBookingRoom` operationId).
+func (c *Client) RenameBookingRoom(ctx context.Context, id int, roomId string, params *RenameBookingRoomParams, body RenameBookingRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRenameBookingRoomRequest(c.Server, id, roomId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListBookingRoomNames List the names a Booking.com room can take
+//
+// The names a Booking.com room can be given with `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Booking.com names rooms from a fixed list per unit type; this returns the names of the room's unit type that fit its bedroom count (a name with no bedroom count fits any room). `current` marks the room's own name; `inUse` marks names another room of the property already has, which Booking.com would refuse.
+//
+// `unitTypes` lists the unit types a room can be given. Pass `?unitTypeId=` to list the names of another type, for a type change.
+//
+// Refusals: `422 not_available_on_extranet` (property connected through the Extranet login), `422 invalid_unit_type`, `403 insufficient_access`, `403 listing_inactive`, `404 not_found` (no such room on the property).
+//
+// Corresponds with GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names (the `ListBookingRoomNames` operationId).
+func (c *Client) ListBookingRoomNames(ctx context.Context, id int, roomId string, params *ListBookingRoomNamesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListBookingRoomNamesRequest(c.Server, id, roomId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -30731,6 +30859,167 @@ func NewListBookingPropertyRoomsRequest(server string, id int, params *ListBooki
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotel_id", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRenameBookingRoomRequest calls the generic RenameBookingRoom builder with application/json body
+func NewRenameBookingRoomRequest(server string, id int, roomId string, params *RenameBookingRoomParams, body RenameBookingRoomJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRenameBookingRoomRequestWithBody(server, id, roomId, params, "application/json", bodyReader)
+}
+
+// NewRenameBookingRoomRequestWithBody constructs an http.Request for the RenameBookingRoom method, with any body, and a specified content type
+func NewRenameBookingRoomRequestWithBody(server string, id int, roomId string, params *RenameBookingRoomParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "roomId", roomId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/booking/properties/%s/rooms/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotel_id", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListBookingRoomNamesRequest constructs an http.Request for the ListBookingRoomNames method
+func NewListBookingRoomNamesRequest(server string, id int, roomId string, params *ListBookingRoomNamesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "roomId", roomId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/booking/properties/%s/rooms/%s/names", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.UnitTypeId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "unitTypeId", *params.UnitTypeId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.HotelId != nil {
 
@@ -55888,6 +56177,57 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/channels/booking/properties/{id}/rooms (the `ListBookingPropertyRooms` operationId).
 	ListBookingPropertyRoomsWithResponse(ctx context.Context, id int, params *ListBookingPropertyRoomsParams, reqEditors ...RequestEditorFn) (*ListBookingPropertyRoomsClientResponse, error)
 
+	// RenameBookingRoomWithBodyWithResponse Rename a Booking.com room
+	//
+	// Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.
+	//
+	// `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.
+	//
+	// Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count ("Two-Bedroom Apartment", "Studio Apartment" = none) must match the room's bedrooms on Booking.com.
+	//
+	// To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.
+	//
+	// After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).
+	//
+	// Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/channels/booking/properties/{id}/rooms/{roomId} (the `RenameBookingRoom` operationId).
+	RenameBookingRoomWithBodyWithResponse(ctx context.Context, id int, roomId string, params *RenameBookingRoomParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RenameBookingRoomClientResponse, error)
+
+	// RenameBookingRoomWithResponse Rename a Booking.com room
+	//
+	// Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.
+	//
+	// `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.
+	//
+	// Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count ("Two-Bedroom Apartment", "Studio Apartment" = none) must match the room's bedrooms on Booking.com.
+	//
+	// To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.
+	//
+	// After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).
+	//
+	// Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/channels/booking/properties/{id}/rooms/{roomId} (the `RenameBookingRoom` operationId).
+	RenameBookingRoomWithResponse(ctx context.Context, id int, roomId string, params *RenameBookingRoomParams, body RenameBookingRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*RenameBookingRoomClientResponse, error)
+
+	// ListBookingRoomNamesWithResponse List the names a Booking.com room can take
+	//
+	// The names a Booking.com room can be given with `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Booking.com names rooms from a fixed list per unit type; this returns the names of the room's unit type that fit its bedroom count (a name with no bedroom count fits any room). `current` marks the room's own name; `inUse` marks names another room of the property already has, which Booking.com would refuse.
+	//
+	// `unitTypes` lists the unit types a room can be given. Pass `?unitTypeId=` to list the names of another type, for a type change.
+	//
+	// Refusals: `422 not_available_on_extranet` (property connected through the Extranet login), `422 invalid_unit_type`, `403 insufficient_access`, `403 listing_inactive`, `404 not_found` (no such room on the property).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names (the `ListBookingRoomNames` operationId).
+	ListBookingRoomNamesWithResponse(ctx context.Context, id int, roomId string, params *ListBookingRoomNamesParams, reqEditors ...RequestEditorFn) (*ListBookingRoomNamesClientResponse, error)
+
 	// ListBookingReservationsWithResponse List Booking.com reservations
 	//
 	// Pull reservations from Booking.com. `type=new` (default) returns un-acknowledged bookings; `type=modified` returns changed bookings. Pass both `reservation_id` and `hotel_id` to fetch a single reservation's full details. Acknowledge processed reservations with the POST so Booking stops re-serving them in the `new` queue.
@@ -73373,6 +73713,165 @@ func (r ListBookingPropertyRoomsClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListBookingPropertyRoomsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RenameBookingRoomClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BookingRoomRenameResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RenameBookingRoomClientResponse) GetJSON200() *BookingRoomRenameResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RenameBookingRoomClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RenameBookingRoomClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RenameBookingRoomClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RenameBookingRoomClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RenameBookingRoomClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RenameBookingRoomClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r RenameBookingRoomClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RenameBookingRoomClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RenameBookingRoomClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RenameBookingRoomClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListBookingRoomNamesClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BookingRoomNamesResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListBookingRoomNamesClientResponse) GetJSON200() *BookingRoomNamesResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListBookingRoomNamesClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListBookingRoomNamesClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListBookingRoomNamesClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListBookingRoomNamesClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListBookingRoomNamesClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r ListBookingRoomNamesClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListBookingRoomNamesClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListBookingRoomNamesClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListBookingRoomNamesClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -118596,6 +119095,75 @@ func (c *ClientWithResponses) ListBookingPropertyRoomsWithResponse(ctx context.C
 	return ParseListBookingPropertyRoomsClientResponse(rsp)
 }
 
+// RenameBookingRoomWithBodyWithResponse Rename a Booking.com room
+//
+// Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.
+//
+// `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.
+//
+// Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count ("Two-Bedroom Apartment", "Studio Apartment" = none) must match the room's bedrooms on Booking.com.
+//
+// To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.
+//
+// After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).
+//
+// Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/channels/booking/properties/{id}/rooms/{roomId} (the `RenameBookingRoom` operationId).
+func (c *ClientWithResponses) RenameBookingRoomWithBodyWithResponse(ctx context.Context, id int, roomId string, params *RenameBookingRoomParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RenameBookingRoomClientResponse, error) {
+	rsp, err := c.RenameBookingRoomWithBody(ctx, id, roomId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRenameBookingRoomClientResponse(rsp)
+}
+
+// RenameBookingRoomWithResponse Rename a Booking.com room
+//
+// Give a Booking.com room a new name, and optionally a new unit type, without touching anything else. Only the name (and, for a type change, the type) is sent to Booking.com: never prices, availability or restrictions.
+//
+// `id` is a **Repull listing id** (as on `GET /v1/channels/booking/properties/{id}/rooms`); `roomId` is the Booking.com `roomId` from that endpoint. Any room of the listing's property can be renamed.
+//
+// Booking.com names rooms from a fixed list per unit type, not free text. Send `unitNameId`, or `name` with the exact text of a name. `GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names` lists the names the room can take. A name that states a bedroom count ("Two-Bedroom Apartment", "Studio Apartment" = none) must match the room's bedrooms on Booking.com.
+//
+// To change the unit type too, send `unitTypeId` with a name of that type. Booking.com changes the type on the same room; the room's beds and sub-rooms stay as they are.
+//
+// After the change the room is read back from Booking.com and the name it now holds is returned. Repull's stored copy of the room is updated, so `GET …/rooms` shows the new name. Sending the name the room already has changes nothing (`changed: false`).
+//
+// Refusals: `409 room_name_taken` (another room of the property has this name), `422 invalid_unit_name` (not a name for this unit type or bedroom count; `valid_values` lists the right ones), `422 invalid_unit_type`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property's rooms), `403 listing_inactive`, `409 ambiguous_booking_mapping` (listing on several properties: pass `?hotel_id=`), `422 booking_rejected`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/channels/booking/properties/{id}/rooms/{roomId} (the `RenameBookingRoom` operationId).
+func (c *ClientWithResponses) RenameBookingRoomWithResponse(ctx context.Context, id int, roomId string, params *RenameBookingRoomParams, body RenameBookingRoomJSONRequestBody, reqEditors ...RequestEditorFn) (*RenameBookingRoomClientResponse, error) {
+	rsp, err := c.RenameBookingRoom(ctx, id, roomId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRenameBookingRoomClientResponse(rsp)
+}
+
+// ListBookingRoomNamesWithResponse List the names a Booking.com room can take
+//
+// The names a Booking.com room can be given with `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Booking.com names rooms from a fixed list per unit type; this returns the names of the room's unit type that fit its bedroom count (a name with no bedroom count fits any room). `current` marks the room's own name; `inUse` marks names another room of the property already has, which Booking.com would refuse.
+//
+// `unitTypes` lists the unit types a room can be given. Pass `?unitTypeId=` to list the names of another type, for a type change.
+//
+// Refusals: `422 not_available_on_extranet` (property connected through the Extranet login), `422 invalid_unit_type`, `403 insufficient_access`, `403 listing_inactive`, `404 not_found` (no such room on the property).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/channels/booking/properties/{id}/rooms/{roomId}/names (the `ListBookingRoomNames` operationId).
+func (c *ClientWithResponses) ListBookingRoomNamesWithResponse(ctx context.Context, id int, roomId string, params *ListBookingRoomNamesParams, reqEditors ...RequestEditorFn) (*ListBookingRoomNamesClientResponse, error) {
+	rsp, err := c.ListBookingRoomNames(ctx, id, roomId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListBookingRoomNamesClientResponse(rsp)
+}
+
 // ListBookingReservationsWithResponse List Booking.com reservations
 //
 // Pull reservations from Booking.com. `type=new` (default) returns un-acknowledged bookings; `type=modified` returns changed bookings. Pass both `reservation_id` and `hotel_id` to fetch a single reservation's full details. Acknowledge processed reservations with the POST so Booking stops re-serving them in the `new` queue.
@@ -136600,6 +137168,138 @@ func ParseListBookingPropertyRoomsClientResponse(rsp *http.Response) (*ListBooki
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRenameBookingRoomClientResponse parses an HTTP response from a RenameBookingRoomWithResponse call
+func ParseRenameBookingRoomClientResponse(rsp *http.Response) (*RenameBookingRoomClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RenameBookingRoomClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BookingRoomRenameResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseListBookingRoomNamesClientResponse parses an HTTP response from a ListBookingRoomNamesWithResponse call
+func ParseListBookingRoomNamesClientResponse(rsp *http.Response) (*ListBookingRoomNamesClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListBookingRoomNamesClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BookingRoomNamesResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	}
 
