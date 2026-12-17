@@ -510,16 +510,16 @@ func (e AirbnbCalendarOperationAvailability) Valid() bool {
 
 // Defines values for AirbnbCalendarOperationBusySubtype.
 const (
-	BLOCKEDBYHOST      AirbnbCalendarOperationBusySubtype = "BLOCKED_BY_HOST"
-	OUTSIDERESERVATION AirbnbCalendarOperationBusySubtype = "OUTSIDE_RESERVATION"
+	AirbnbCalendarOperationBusySubtypeBLOCKEDBYHOST      AirbnbCalendarOperationBusySubtype = "BLOCKED_BY_HOST"
+	AirbnbCalendarOperationBusySubtypeOUTSIDERESERVATION AirbnbCalendarOperationBusySubtype = "OUTSIDE_RESERVATION"
 )
 
 // Valid indicates whether the value is a known member of the AirbnbCalendarOperationBusySubtype enum.
 func (e AirbnbCalendarOperationBusySubtype) Valid() bool {
 	switch e {
-	case BLOCKEDBYHOST:
+	case AirbnbCalendarOperationBusySubtypeBLOCKEDBYHOST:
 		return true
-	case OUTSIDERESERVATION:
+	case AirbnbCalendarOperationBusySubtypeOUTSIDERESERVATION:
 		return true
 	default:
 		return false
@@ -6631,6 +6631,108 @@ func (e WorkspaceCreatedVia) Valid() bool {
 	case WorkspaceCreatedViaConnect:
 		return true
 	case WorkspaceCreatedViaMigrate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAvailabilityJSONBody1BusySubtype.
+const (
+	UpdateAvailabilityJSONBody1BusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody1BusySubtype = "BLOCKED_BY_HOST"
+	UpdateAvailabilityJSONBody1BusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody1BusySubtype = "OUTSIDE_RESERVATION"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody1BusySubtype enum.
+func (e UpdateAvailabilityJSONBody1BusySubtype) Valid() bool {
+	switch e {
+	case UpdateAvailabilityJSONBody1BusySubtypeBLOCKEDBYHOST:
+		return true
+	case UpdateAvailabilityJSONBody1BusySubtypeOUTSIDERESERVATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAvailabilityJSONBody1Channels.
+const (
+	UpdateAvailabilityJSONBody1ChannelsAirbnb UpdateAvailabilityJSONBody1Channels = "airbnb"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody1Channels enum.
+func (e UpdateAvailabilityJSONBody1Channels) Valid() bool {
+	switch e {
+	case UpdateAvailabilityJSONBody1ChannelsAirbnb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAvailabilityJSONBody1OperationsBusySubtype.
+const (
+	UpdateAvailabilityJSONBody1OperationsBusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody1OperationsBusySubtype = "BLOCKED_BY_HOST"
+	UpdateAvailabilityJSONBody1OperationsBusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody1OperationsBusySubtype = "OUTSIDE_RESERVATION"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody1OperationsBusySubtype enum.
+func (e UpdateAvailabilityJSONBody1OperationsBusySubtype) Valid() bool {
+	switch e {
+	case UpdateAvailabilityJSONBody1OperationsBusySubtypeBLOCKEDBYHOST:
+		return true
+	case UpdateAvailabilityJSONBody1OperationsBusySubtypeOUTSIDERESERVATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBillingParamsInclude.
+const (
+	GetBillingParamsIncludeListings GetBillingParamsInclude = "listings"
+)
+
+// Valid indicates whether the value is a known member of the GetBillingParamsInclude enum.
+func (e GetBillingParamsInclude) Valid() bool {
+	switch e {
+	case GetBillingParamsIncludeListings:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBilling200JSONResponseBodyBillableUnit.
+const (
+	GetBilling200JSONResponseBodyBillableUnitListing GetBilling200JSONResponseBodyBillableUnit = "listing"
+	GetBilling200JSONResponseBodyBillableUnitRoom    GetBilling200JSONResponseBodyBillableUnit = "room"
+)
+
+// Valid indicates whether the value is a known member of the GetBilling200JSONResponseBodyBillableUnit enum.
+func (e GetBilling200JSONResponseBodyBillableUnit) Valid() bool {
+	switch e {
+	case GetBilling200JSONResponseBodyBillableUnitListing:
+		return true
+	case GetBilling200JSONResponseBodyBillableUnitRoom:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBilling200JSONResponseBodyBillingUnit.
+const (
+	GetBilling200JSONResponseBodyBillingUnitListing GetBilling200JSONResponseBodyBillingUnit = "listing"
+	GetBilling200JSONResponseBodyBillingUnitRoom    GetBilling200JSONResponseBodyBillingUnit = "room"
+)
+
+// Valid indicates whether the value is a known member of the GetBilling200JSONResponseBodyBillingUnit enum.
+func (e GetBilling200JSONResponseBodyBillingUnit) Valid() bool {
+	switch e {
+	case GetBilling200JSONResponseBodyBillingUnitListing:
+		return true
+	case GetBilling200JSONResponseBodyBillingUnitRoom:
 		return true
 	default:
 		return false
@@ -14383,6 +14485,36 @@ func (e ListListingsParamsStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetListingCalendarSettings200JSONResponseBodyChannel.
+const (
+	GetListingCalendarSettings200JSONResponseBodyChannelAirbnb GetListingCalendarSettings200JSONResponseBodyChannel = "airbnb"
+)
+
+// Valid indicates whether the value is a known member of the GetListingCalendarSettings200JSONResponseBodyChannel enum.
+func (e GetListingCalendarSettings200JSONResponseBodyChannel) Valid() bool {
+	switch e {
+	case GetListingCalendarSettings200JSONResponseBodyChannelAirbnb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingCalendarSettings200JSONResponseBodyChannel.
+const (
+	UpdateListingCalendarSettings200JSONResponseBodyChannelAirbnb UpdateListingCalendarSettings200JSONResponseBodyChannel = "airbnb"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingCalendarSettings200JSONResponseBodyChannel enum.
+func (e UpdateListingCalendarSettings200JSONResponseBodyChannel) Valid() bool {
+	switch e {
+	case UpdateListingCalendarSettings200JSONResponseBodyChannelAirbnb:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetListingCalendarSync200JSONResponseBodyChannelsOffReason.
 const (
 	CalendarManagedElsewhere GetListingCalendarSync200JSONResponseBodyChannelsOffReason = "calendar_managed_elsewhere"
@@ -15261,22 +15393,52 @@ func (e GetPropertyParamsInclude) Valid() bool {
 
 // Defines values for ListReservationsParamsStatus.
 const (
-	ListReservationsParamsStatusCancelled ListReservationsParamsStatus = "cancelled"
-	ListReservationsParamsStatusCompleted ListReservationsParamsStatus = "completed"
-	ListReservationsParamsStatusConfirmed ListReservationsParamsStatus = "confirmed"
-	ListReservationsParamsStatusPending   ListReservationsParamsStatus = "pending"
+	ListReservationsParamsStatusAccepted           ListReservationsParamsStatus = "accepted"
+	ListReservationsParamsStatusCancelled          ListReservationsParamsStatus = "cancelled"
+	ListReservationsParamsStatusCompleted          ListReservationsParamsStatus = "completed"
+	ListReservationsParamsStatusConfirmed          ListReservationsParamsStatus = "confirmed"
+	ListReservationsParamsStatusDenied             ListReservationsParamsStatus = "denied"
+	ListReservationsParamsStatusExpired            ListReservationsParamsStatus = "expired"
+	ListReservationsParamsStatusFailedVerification ListReservationsParamsStatus = "failed_verification"
+	ListReservationsParamsStatusPending            ListReservationsParamsStatus = "pending"
+	ListReservationsParamsStatusRequestVoided      ListReservationsParamsStatus = "request_voided"
 )
 
 // Valid indicates whether the value is a known member of the ListReservationsParamsStatus enum.
 func (e ListReservationsParamsStatus) Valid() bool {
 	switch e {
+	case ListReservationsParamsStatusAccepted:
+		return true
 	case ListReservationsParamsStatusCancelled:
 		return true
 	case ListReservationsParamsStatusCompleted:
 		return true
 	case ListReservationsParamsStatusConfirmed:
 		return true
+	case ListReservationsParamsStatusDenied:
+		return true
+	case ListReservationsParamsStatusExpired:
+		return true
+	case ListReservationsParamsStatusFailedVerification:
+		return true
 	case ListReservationsParamsStatusPending:
+		return true
+	case ListReservationsParamsStatusRequestVoided:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListReservationsParamsInclude.
+const (
+	ListReservationsParamsIncludeChannelData ListReservationsParamsInclude = "channel_data"
+)
+
+// Valid indicates whether the value is a known member of the ListReservationsParamsInclude enum.
+func (e ListReservationsParamsInclude) Valid() bool {
+	switch e {
+	case ListReservationsParamsIncludeChannelData:
 		return true
 	default:
 		return false
@@ -15340,6 +15502,21 @@ func (e GetReservationSummary200JSONResponseBodyGroupBy) Valid() bool {
 	case GetReservationSummary200JSONResponseBodyGroupByListing:
 		return true
 	case GetReservationSummary200JSONResponseBodyGroupByMonth:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReservationParamsInclude.
+const (
+	GetReservationParamsIncludeChannelData GetReservationParamsInclude = "channel_data"
+)
+
+// Valid indicates whether the value is a known member of the GetReservationParamsInclude enum.
+func (e GetReservationParamsInclude) Valid() bool {
+	switch e {
+	case GetReservationParamsIncludeChannelData:
 		return true
 	default:
 		return false
@@ -16126,6 +16303,42 @@ func (e GetUsageSummaryParamsRange) Valid() bool {
 	case GetUsageSummaryParamsRangeN7d:
 		return true
 	case GetUsageSummaryParamsRangeN90d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetUsageTier200JSONResponseBodyBillableUnit.
+const (
+	GetUsageTier200JSONResponseBodyBillableUnitListing GetUsageTier200JSONResponseBodyBillableUnit = "listing"
+	GetUsageTier200JSONResponseBodyBillableUnitRoom    GetUsageTier200JSONResponseBodyBillableUnit = "room"
+)
+
+// Valid indicates whether the value is a known member of the GetUsageTier200JSONResponseBodyBillableUnit enum.
+func (e GetUsageTier200JSONResponseBodyBillableUnit) Valid() bool {
+	switch e {
+	case GetUsageTier200JSONResponseBodyBillableUnitListing:
+		return true
+	case GetUsageTier200JSONResponseBodyBillableUnitRoom:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetUsageTier200JSONResponseBodyBillingUnit.
+const (
+	GetUsageTier200JSONResponseBodyBillingUnitListing GetUsageTier200JSONResponseBodyBillingUnit = "listing"
+	GetUsageTier200JSONResponseBodyBillingUnitRoom    GetUsageTier200JSONResponseBodyBillingUnit = "room"
+)
+
+// Valid indicates whether the value is a known member of the GetUsageTier200JSONResponseBodyBillingUnit enum.
+func (e GetUsageTier200JSONResponseBodyBillingUnit) Valid() bool {
+	switch e {
+	case GetUsageTier200JSONResponseBodyBillingUnitListing:
+		return true
+	case GetUsageTier200JSONResponseBodyBillingUnitRoom:
 		return true
 	default:
 		return false
@@ -25478,6 +25691,11 @@ type PropertyAvailabilityCoverage struct {
 
 // PropertyAvailabilityDay One calendar day in the availability window.
 type PropertyAvailabilityDay struct {
+	// AvailabilityType Why the night is or isn't bookable: `available`, `booked` (a reservation holds it) or `blocked` (closed by the host or a rule). Null when not stored.
+	//
+	// Example: booked
+	AvailabilityType *string `json:"availabilityType,omitempty"`
+
 	// Available Whether the property is bookable on this date. `false` when the calendar marks the date booked or blocked. Only dates we actually hold a calendar row for appear in `days`, so this is never a guess — a date with no data is listed in `coverage.missingDates` instead.
 	Available bool `json:"available"`
 
@@ -25510,6 +25728,9 @@ type PropertyAvailabilityDay struct {
 	//
 	// Example: 2
 	MinNights int `json:"minNights"`
+
+	// Notes The host's note on the night (Airbnb calendar notes). Null when none.
+	Notes *string `json:"notes,omitempty"`
 
 	// Price Nightly price for this date in the property currency. Falls back to the property's default nightly price when the calendar row itself carries no price.
 	//
@@ -25883,6 +26104,16 @@ type Reservation struct {
 
 	// Capabilities Only on `GET /v1/reservations/{id}` (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close.
 	Capabilities *ReservationActionCapabilities `json:"capabilities,omitempty"`
+
+	// ChannelData Only with `?include=channel_data`. The booking as its channel describes it, from the same read as the channel's own endpoint: Airbnb — `GET /v1/channels/airbnb/reservations/{code}` (on the list: a row of `GET /v1/channels/airbnb/reservations`); Booking.com — the reservation as Booking.com returns it (detail only, read live); tiket.com — the rows of `GET /v1/channels/tiket/reservations`; Vrbo / Expedia — their live view (detail only). `null` for a direct booking, a stay that came through a PMS, or (on the list) a channel read live.
+	ChannelData interface{} `json:"channelData,omitempty"`
+
+	// ChannelDataError Only with `?include=channel_data`, when the channel could not be read live: why `channelData` is null. The reservation itself is unaffected.
+	ChannelDataError *struct {
+		Code    *string `json:"code,omitempty"`
+		Message *string `json:"message,omitempty"`
+		Status  *int    `json:"status,omitempty"`
+	} `json:"channelDataError,omitempty"`
 
 	// CheckIn Example: 2026-04-15
 	CheckIn openapi_types.Date `json:"checkIn"`
@@ -29836,6 +30067,98 @@ type GetAvailabilityParams struct {
 	// NumberOfDays Window length in days counted from `from`, instead of `to` — the parameter `GET /v1/channels/booking/availability` takes.
 	NumberOfDays *int `form:"number_of_days,omitempty" json:"number_of_days,omitempty"`
 }
+
+// UpdateAvailabilityJSONBody defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody struct {
+	union json.RawMessage
+}
+
+// UpdateAvailabilityJSONBody1 defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody1 struct {
+	Available      *bool                                   `json:"available,omitempty"`
+	AvailableUnits *int                                    `json:"availableUnits,omitempty"`
+	BusySubtype    *UpdateAvailabilityJSONBody1BusySubtype `json:"busySubtype,omitempty"`
+
+	// Channels Example: ["airbnb"]
+	Channels          []UpdateAvailabilityJSONBody1Channels `json:"channels"`
+	ClosedToArrival   *bool                                 `json:"closedToArrival,omitempty"`
+	ClosedToDeparture *bool                                 `json:"closedToDeparture,omitempty"`
+
+	// Dates ISO dates, or inclusive ranges `YYYY-MM-DD:YYYY-MM-DD`.
+	Dates     *[]string           `json:"dates,omitempty"`
+	EndDate   *openapi_types.Date `json:"endDate,omitempty"`
+	MaxNights *int                `json:"maxNights,omitempty"`
+	MinNights *int                `json:"minNights,omitempty"`
+	Notes     *string             `json:"notes,omitempty"`
+
+	// Operations Several changes in one call, each with its own dates.
+	Operations *[]struct {
+		Available *bool `json:"available,omitempty"`
+
+		// AvailableUnits Airbnb multi-unit listings only: units left to sell.
+		AvailableUnits *int `json:"availableUnits,omitempty"`
+
+		// BusySubtype Why a blocked night is blocked. Defaults to `BLOCKED_BY_HOST`.
+		BusySubtype       *UpdateAvailabilityJSONBody1OperationsBusySubtype `json:"busySubtype,omitempty"`
+		ClosedToArrival   *bool                                             `json:"closedToArrival,omitempty"`
+		ClosedToDeparture *bool                                             `json:"closedToDeparture,omitempty"`
+
+		// Dates ISO dates, or inclusive ranges `YYYY-MM-DD:YYYY-MM-DD`.
+		Dates *[]string `json:"dates,omitempty"`
+
+		// EndDate Inclusive.
+		EndDate *openapi_types.Date `json:"endDate,omitempty"`
+
+		// MaxNights 1-1125, or -1 to use the listing default.
+		MaxNights *int `json:"maxNights,omitempty"`
+
+		// MinNights 1-1125, or -1 to use the listing default.
+		MinNights *int    `json:"minNights,omitempty"`
+		Notes     *string `json:"notes,omitempty"`
+
+		// Price Nightly price in the listing currency.
+		Price     *float32            `json:"price,omitempty"`
+		StartDate *openapi_types.Date `json:"startDate,omitempty"`
+	} `json:"operations,omitempty"`
+	Price     *float32            `json:"price,omitempty"`
+	StartDate *openapi_types.Date `json:"startDate,omitempty"`
+}
+
+// UpdateAvailabilityJSONBody1BusySubtype defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody1BusySubtype string
+
+// UpdateAvailabilityJSONBody1Channels defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody1Channels string
+
+// UpdateAvailabilityJSONBody1OperationsBusySubtype defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody1OperationsBusySubtype string
+
+// UpdateAvailability200JSONResponseBody1 defines parameters for UpdateAvailability.
+type UpdateAvailability200JSONResponseBody1 struct {
+	KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+	Success    *bool              `json:"success,omitempty"`
+	Warning    *string            `json:"warning,omitempty"`
+}
+
+// UpdateAvailability200JSONResponseBody defines parameters for UpdateAvailability.
+type UpdateAvailability200JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// GetBillingParams defines parameters for GetBilling.
+type GetBillingParams struct {
+	// Include `listings` adds `billable.byListing`: each billable listing and the rooms it counts for.
+	Include *GetBillingParamsInclude `form:"include,omitempty" json:"include,omitempty"`
+}
+
+// GetBillingParamsInclude defines parameters for GetBilling.
+type GetBillingParamsInclude string
+
+// GetBilling200JSONResponseBodyBillableUnit defines parameters for GetBilling.
+type GetBilling200JSONResponseBodyBillableUnit string
+
+// GetBilling200JSONResponseBodyBillingUnit defines parameters for GetBilling.
+type GetBilling200JSONResponseBodyBillingUnit string
 
 // CreateBillingCheckoutJSONBody defines parameters for CreateBillingCheckout.
 type CreateBillingCheckoutJSONBody struct {
@@ -36477,6 +36800,36 @@ type GetListingParams struct {
 	XSchema *XSchemaHeader `json:"X-Schema,omitempty"`
 }
 
+// GetListingCalendarSettings200JSONResponseBodyChannel defines parameters for GetListingCalendarSettings.
+type GetListingCalendarSettings200JSONResponseBodyChannel string
+
+// UpdateListingCalendarSettingsJSONBody defines parameters for UpdateListingCalendarSettings.
+type UpdateListingCalendarSettingsJSONBody struct {
+	// AdvanceNoticeHours 0-24, 48, 72 or 168.
+	AdvanceNoticeHours               *int  `json:"advanceNoticeHours,omitempty"`
+	AllowRequestsAboveMaxNights      *bool `json:"allowRequestsAboveMaxNights,omitempty"`
+	AllowRequestsBeyondBookingWindow *bool `json:"allowRequestsBeyondBookingWindow,omitempty"`
+	AllowRequestsInsideAdvanceNotice *bool `json:"allowRequestsInsideAdvanceNotice,omitempty"`
+
+	// BookingWindowDays `null` = no limit.
+	BookingWindowDays *int   `json:"bookingWindowDays,omitempty"`
+	CheckInDays       *[]int `json:"checkInDays,omitempty"`
+	CheckOutDays      *[]int `json:"checkOutDays,omitempty"`
+	DefaultMaxNights  *int   `json:"defaultMaxNights,omitempty"`
+	DefaultMinNights  *int   `json:"defaultMinNights,omitempty"`
+
+	// MinNightsByWeekday One entry per weekday. `[]` clears them.
+	MinNightsByWeekday *[]struct {
+		// Day 0 = Sunday … 6 = Saturday.
+		Day       int `json:"day"`
+		MinNights int `json:"minNights"`
+	} `json:"minNightsByWeekday,omitempty"`
+	PreparationNights *int `json:"preparationNights,omitempty"`
+}
+
+// UpdateListingCalendarSettings200JSONResponseBodyChannel defines parameters for UpdateListingCalendarSettings.
+type UpdateListingCalendarSettings200JSONResponseBodyChannel string
+
 // GetListingCalendarSync200JSONResponseBodyChannelsOffReason defines parameters for GetListingCalendarSync.
 type GetListingCalendarSync200JSONResponseBodyChannelsOffReason string
 
@@ -37071,7 +37424,7 @@ type ListReservationsParams struct {
 	// Platform Filter by booking platform
 	Platform *string `form:"platform,omitempty" json:"platform,omitempty"`
 
-	// Status Filter by lifecycle status. **Case-insensitive** — `confirmed`, `Confirmed`, and `CONFIRMED` all match. Each public value expands to the full set of internal sub-states server-side: `confirmed` matches `accept`/`confirmed`/`modified`, `cancelled` matches every cancellation sub-state (`cancelled_by_host`, `declined`, `expired`, etc.), `pending` covers three different situations, told apart by `pendingReason` on each reservation: a booking **request** awaiting the host (`host_approval` — answer it with `POST /v1/reservations/{id}/accept` or `/decline` before its `respondBy`), and a booking Airbnb is holding for the guest to pay (`guest_payment`) or to complete identity verification (`guest_verification`), which need no action from the host. `completed` is a derived state — combine `status=confirmed` with `check_out_before=<today>` to filter for past stays. `pending` lists only bookings that can still go ahead: a request the channel already let lapse (Airbnb expires a request 24 hours after the guest asks) and any pending booking whose check-in date has passed are left out and appear under `cancelled` with `statusDetail: "request_expired"` instead. The stored record is not changed — this is derived when you read it. Airbnb **inquiries** (questions before booking) are not reservations: list them with `GET /v1/inquiries`.
+	// Status Filter by lifecycle status. Airbnb's own status names are accepted too, so a filter moved from `GET /v1/channels/airbnb/reservations` keeps working: `accepted` (= `confirmed`), `denied` (the host declined the request), `request_voided`, `expired` (a request nobody answered in time) and `failed_verification`. **Case-insensitive** — `confirmed`, `Confirmed`, and `CONFIRMED` all match. Each public value expands to the full set of internal sub-states server-side: `confirmed` matches `accept`/`confirmed`/`modified`, `cancelled` matches every cancellation sub-state (`cancelled_by_host`, `declined`, `expired`, etc.), `pending` covers three different situations, told apart by `pendingReason` on each reservation: a booking **request** awaiting the host (`host_approval` — answer it with `POST /v1/reservations/{id}/accept` or `/decline` before its `respondBy`), and a booking Airbnb is holding for the guest to pay (`guest_payment`) or to complete identity verification (`guest_verification`), which need no action from the host. `completed` is a derived state — combine `status=confirmed` with `check_out_before=<today>` to filter for past stays. `pending` lists only bookings that can still go ahead: a request the channel already let lapse (Airbnb expires a request 24 hours after the guest asks) and any pending booking whose check-in date has passed are left out and appear under `cancelled` with `statusDetail: "request_expired"` instead. The stored record is not changed — this is derived when you read it. Airbnb **inquiries** (questions before booking) are not reservations: list them with `GET /v1/inquiries`.
 	Status *ListReservationsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 
 	// ListingId Filter to a single listing
@@ -37120,6 +37473,12 @@ type ListReservationsParams struct {
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ConfirmationCodeCamel *string `form:"confirmationCode,omitempty" json:"confirmationCode,omitempty"`
 
+	// AirbnbListingId Airbnb's own listing id: the Airbnb bookings of the listing linked to it. This is what `listing_id` meant on `GET /v1/channels/airbnb/reservations`; here `listing_id` is the Repull listing id. An Airbnb id not linked in this workspace returns an empty page.
+	AirbnbListingId *string `form:"airbnb_listing_id,omitempty" json:"airbnb_listing_id,omitempty"`
+
+	// Include `channel_data` adds `channelData` to each row: the booking as its channel describes it, from Repull's stored copy — for Airbnb the row `GET /v1/channels/airbnb/reservations` returns (raw Airbnb status, Airbnb listing and guest ids, account, payout), for tiket.com the rows of `GET /v1/channels/tiket/reservations` (one per room). Other rows carry `channelData: null` on the list; `GET /v1/reservations/{id}?include=channel_data` also reads Booking.com, Vrbo and Expedia live.
+	Include *ListReservationsParamsInclude `form:"include,omitempty" json:"include,omitempty"`
+
 	// StartDate Alias for `check_in_after`, the name `GET /v1/channels/airbnb/reservations` takes. Use `check_in_after`.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	StartDate *openapi_types.Date `form:"start_date,omitempty" json:"start_date,omitempty"`
@@ -37157,6 +37516,9 @@ type ListReservationsParams struct {
 
 // ListReservationsParamsStatus defines parameters for ListReservations.
 type ListReservationsParamsStatus string
+
+// ListReservationsParamsInclude defines parameters for ListReservations.
+type ListReservationsParamsInclude string
 
 // CreateReservationParams defines parameters for CreateReservation.
 type CreateReservationParams struct {
@@ -37215,9 +37577,15 @@ type GetReservationSummary200JSONResponseBodyGroupBy string
 
 // GetReservationParams defines parameters for GetReservation.
 type GetReservationParams struct {
+	// Include `channel_data` adds `channelData`: the booking as its channel describes it, from the same read as the channel's own endpoint. Airbnb: what `GET /v1/channels/airbnb/reservations/{code}` returns (stored; raw Airbnb status, Airbnb ids, account, payout). Booking.com: the reservation as Booking.com returns it, read live (a property connected through the Extranet login: Repull's stored copy). tiket.com: the rows of `GET /v1/channels/tiket/reservations` (one per room). Vrbo and Expedia: their live view (`GET /v1/channels/vrbo/reservations/{code}`, `GET /v1/channels/expedia/reservations/{code}`). `null` for a direct booking or a stay that came through a PMS. When a live read fails, `channelData` is `null` and `channelDataError` says why; the reservation is still returned.
+	Include *GetReservationParamsInclude `form:"include,omitempty" json:"include,omitempty"`
+
 	// XSchema Apply a custom or built-in schema to transform the response. Built-in: `native` (default), `calry`, `calry-v1`. Custom: any schema name created via `POST /v1/schema/custom`. Unknown / inactive schema names fall back to `native`.
 	XSchema *XSchemaHeader `json:"X-Schema,omitempty"`
 }
+
+// GetReservationParamsInclude defines parameters for GetReservation.
+type GetReservationParamsInclude string
 
 // UpdateReservationParams defines parameters for UpdateReservation.
 type UpdateReservationParams struct {
@@ -37658,6 +38026,12 @@ type GetUsageSummaryParams struct {
 // GetUsageSummaryParamsRange defines parameters for GetUsageSummary.
 type GetUsageSummaryParamsRange string
 
+// GetUsageTier200JSONResponseBodyBillableUnit defines parameters for GetUsageTier.
+type GetUsageTier200JSONResponseBodyBillableUnit string
+
+// GetUsageTier200JSONResponseBodyBillingUnit defines parameters for GetUsageTier.
+type GetUsageTier200JSONResponseBodyBillingUnit string
+
 // CreateWebhookJSONBody defines parameters for CreateWebhook.
 type CreateWebhookJSONBody struct {
 	// ApiVersion Example: 2026-04
@@ -37761,7 +38135,7 @@ type ReactivateWorkspace200JSONResponseBodyDataActive bool
 type BatchUpdateAvailabilityJSONRequestBody = AvailabilityBatchWriteRequest
 
 // UpdateAvailabilityJSONRequestBody defines body for UpdateAvailability for application/json ContentType.
-type UpdateAvailabilityJSONRequestBody = AvailabilityWriteRequest
+type UpdateAvailabilityJSONRequestBody UpdateAvailabilityJSONBody
 
 // CreateBillingCheckoutJSONRequestBody defines body for CreateBillingCheckout for application/json ContentType.
 type CreateBillingCheckoutJSONRequestBody CreateBillingCheckoutJSONBody
@@ -37788,6 +38162,8 @@ type AirbnbListingActionJSONRequestBody = AirbnbListingActionRequest
 type UpdateAirbnbListingAmenitiesJSONRequestBody UpdateAirbnbListingAmenitiesJSONBody
 
 // UpdateAirbnbListingAvailabilityJSONRequestBody defines body for UpdateAirbnbListingAvailability for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type UpdateAirbnbListingAvailabilityJSONRequestBody = AirbnbAvailabilityWriteRequest
 
 // UpdateAirbnbBookingSettingsJSONRequestBody defines body for UpdateAirbnbBookingSettings for application/json ContentType.
@@ -38302,6 +38678,9 @@ type SetListingsStatusJSONRequestBody = ListingStatusBatchRequest
 
 // UpdateListingActiveJSONRequestBody defines body for UpdateListingActive for application/json ContentType.
 type UpdateListingActiveJSONRequestBody = ListingActiveRequest
+
+// UpdateListingCalendarSettingsJSONRequestBody defines body for UpdateListingCalendarSettings for application/json ContentType.
+type UpdateListingCalendarSettingsJSONRequestBody UpdateListingCalendarSettingsJSONBody
 
 // UpdateListingContentJSONRequestBody defines body for UpdateListingContent for application/json ContentType.
 type UpdateListingContentJSONRequestBody = ListingContentUpdateRequest
@@ -46167,6 +46546,130 @@ func (t WebhookEvent) MarshalJSON() ([]byte, error) {
 }
 
 func (t *WebhookEvent) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAvailabilityWriteRequest returns the union data inside the UpdateAvailabilityJSONBody as a AvailabilityWriteRequest
+func (t UpdateAvailabilityJSONBody) AsAvailabilityWriteRequest() (AvailabilityWriteRequest, error) {
+	var body AvailabilityWriteRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAvailabilityWriteRequest overwrites any union data inside the UpdateAvailabilityJSONBody as the provided AvailabilityWriteRequest
+func (t *UpdateAvailabilityJSONBody) FromAvailabilityWriteRequest(v AvailabilityWriteRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAvailabilityWriteRequest performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided AvailabilityWriteRequest
+func (t *UpdateAvailabilityJSONBody) MergeAvailabilityWriteRequest(v AvailabilityWriteRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAvailabilityJSONBody1 returns the union data inside the UpdateAvailabilityJSONBody as a UpdateAvailabilityJSONBody1
+func (t UpdateAvailabilityJSONBody) AsUpdateAvailabilityJSONBody1() (UpdateAvailabilityJSONBody1, error) {
+	var body UpdateAvailabilityJSONBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAvailabilityJSONBody1 overwrites any union data inside the UpdateAvailabilityJSONBody as the provided UpdateAvailabilityJSONBody1
+func (t *UpdateAvailabilityJSONBody) FromUpdateAvailabilityJSONBody1(v UpdateAvailabilityJSONBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAvailabilityJSONBody1 performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided UpdateAvailabilityJSONBody1
+func (t *UpdateAvailabilityJSONBody) MergeUpdateAvailabilityJSONBody1(v UpdateAvailabilityJSONBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAvailabilityJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAvailabilityJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAvailabilityWriteResult returns the union data inside the UpdateAvailability200JSONResponseBody as a AvailabilityWriteResult
+func (t UpdateAvailability200JSONResponseBody) AsAvailabilityWriteResult() (AvailabilityWriteResult, error) {
+	var body AvailabilityWriteResult
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAvailabilityWriteResult overwrites any union data inside the UpdateAvailability200JSONResponseBody as the provided AvailabilityWriteResult
+func (t *UpdateAvailability200JSONResponseBody) FromAvailabilityWriteResult(v AvailabilityWriteResult) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAvailabilityWriteResult performs a merge with any union data inside the UpdateAvailability200JSONResponseBody, using the provided AvailabilityWriteResult
+func (t *UpdateAvailability200JSONResponseBody) MergeAvailabilityWriteResult(v AvailabilityWriteResult) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAvailability200JSONResponseBody1 returns the union data inside the UpdateAvailability200JSONResponseBody as a UpdateAvailability200JSONResponseBody1
+func (t UpdateAvailability200JSONResponseBody) AsUpdateAvailability200JSONResponseBody1() (UpdateAvailability200JSONResponseBody1, error) {
+	var body UpdateAvailability200JSONResponseBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAvailability200JSONResponseBody1 overwrites any union data inside the UpdateAvailability200JSONResponseBody as the provided UpdateAvailability200JSONResponseBody1
+func (t *UpdateAvailability200JSONResponseBody) FromUpdateAvailability200JSONResponseBody1(v UpdateAvailability200JSONResponseBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAvailability200JSONResponseBody1 performs a merge with any union data inside the UpdateAvailability200JSONResponseBody, using the provided UpdateAvailability200JSONResponseBody1
+func (t *UpdateAvailability200JSONResponseBody) MergeUpdateAvailability200JSONResponseBody1(v UpdateAvailability200JSONResponseBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateAvailability200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateAvailability200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

@@ -134,7 +134,7 @@ type ClientInterface interface {
 	//
 	// **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.
 	//
-	// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival` and `closedToDeparture` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
+	// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival`, `closedToDeparture`, `availabilityType` (`available`, `booked` or `blocked`) and the night's `notes` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
@@ -151,6 +151,8 @@ type ClientInterface interface {
 	//
 	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
+	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -166,6 +168,8 @@ type ClientInterface interface {
 	//
 	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
+	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -173,10 +177,10 @@ type ClientInterface interface {
 
 	// GetBilling Get plan and usage
 	//
-	// The workspace's plan, its request limits, usage this period, and where the owner manages the plan. Same numbers as `GET /v1/usage/tier`.
+	// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
 	//
 	// Corresponds with GET /v1/billing (the `GetBilling` operationId).
-	GetBilling(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetBilling(ctx context.Context, params *GetBillingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateBillingCheckoutWithBody Start an upgrade
 	//
@@ -523,6 +527,8 @@ type ClientInterface interface {
 
 	// UpdateAirbnbListingAvailabilityWithBody Update Airbnb availability
 	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with channels ["airbnb"] (type calendar), or PATCH /v1/listings/{id}/calendar-settings (type rules)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-availability). It is removed only once no one calls it.
+	//
 	// Push availability + restrictions to Airbnb. `type: "calendar"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`) — via a batch of operations that each target either a date range or an explicit date list. `type: "rules"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.
 	//
 	// `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
@@ -538,9 +544,13 @@ type ClientInterface interface {
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateAirbnbListingAvailabilityWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateAirbnbListingAvailability Update Airbnb availability
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with channels ["airbnb"] (type calendar), or PATCH /v1/listings/{id}/calendar-settings (type rules)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-availability). It is removed only once no one calls it.
 	//
 	// Push availability + restrictions to Airbnb. `type: "calendar"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`) — via a batch of operations that each target either a date range or an explicit date list. `type: "rules"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.
 	//
@@ -557,6 +567,8 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateAirbnbListingAvailability(ctx context.Context, id string, body UpdateAirbnbListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAirbnbBookingSettings Get Airbnb booking settings
@@ -1736,11 +1748,15 @@ type ClientInterface interface {
 
 	// GetAirbnbReservation Get Airbnb reservation
 	//
+	// **Deprecated** — use `GET /v1/reservations/{code}?include=channel_data`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-reservations). It is removed only once no one calls it.
+	//
 	// Fetch a single Airbnb reservation by Airbnb confirmation code (e.g. `HMABCDEF12`).
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
 	// Corresponds with GET /v1/channels/airbnb/reservations/{code} (the `GetAirbnbReservation` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetAirbnbReservation(ctx context.Context, code string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AirbnbReservationActionWithBody Accept, decline or cancel an Airbnb reservation
@@ -7258,6 +7274,37 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/listings/{id} (the `UpdateListingActive` operationId).
 	UpdateListingActive(ctx context.Context, id int, body UpdateListingActiveJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetListingCalendarSettings Get a listing's calendar settings
+	//
+	// The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).
+	//
+	// A listing that is not on Airbnb returns `422 channel_not_supported`. Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Corresponds with GET /v1/listings/{id}/calendar-settings (the `GetListingCalendarSettings` operationId).
+	GetListingCalendarSettings(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingCalendarSettingsWithBody Update a listing's calendar settings
+	//
+	// Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "rules"`.
+	//
+	// A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/listings/{id}/calendar-settings (the `UpdateListingCalendarSettings` operationId).
+	UpdateListingCalendarSettingsWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingCalendarSettings Update a listing's calendar settings
+	//
+	// Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "rules"`.
+	//
+	// A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/listings/{id}/calendar-settings (the `UpdateListingCalendarSettings` operationId).
+	UpdateListingCalendarSettings(ctx context.Context, id int, body UpdateListingCalendarSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetListingCalendarSync Calendar sync status per channel
 	//
 	// Is this listing's calendar — prices, minimum stays, availability — actually on every channel it is connected to, and if not, which nights and why. One shape for every channel.
@@ -9267,7 +9314,7 @@ type ClientInterface interface {
 
 	// GetUsageTier Get tier and quota
 	//
-	// Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension.
+	// Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension. `billingUnit` and `billable` say whether the workspace is billed per listing or per room and the count in that unit (as on `GET /v1/billing`).
 	//
 	// Corresponds with GET /v1/usage/tier (the `GetUsageTier` operationId).
 	GetUsageTier(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -9505,7 +9552,7 @@ func (c *Client) BatchUpdateAvailability(ctx context.Context, body BatchUpdateAv
 //
 // **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.
 //
-// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival` and `closedToDeparture` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
+// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival`, `closedToDeparture`, `availabilityType` (`available`, `booked` or `blocked`) and the night's `notes` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
@@ -9532,6 +9579,8 @@ func (c *Client) GetAvailability(ctx context.Context, propertyId int, params *Ge
 //
 // **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
+// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -9557,6 +9606,8 @@ func (c *Client) UpdateAvailabilityWithBody(ctx context.Context, propertyId int,
 //
 // **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
+// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -9574,11 +9625,11 @@ func (c *Client) UpdateAvailability(ctx context.Context, propertyId int, body Up
 
 // GetBilling Get plan and usage
 //
-// The workspace's plan, its request limits, usage this period, and where the owner manages the plan. Same numbers as `GET /v1/usage/tier`.
+// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
 //
 // Corresponds with GET /v1/billing (the `GetBilling` operationId).
-func (c *Client) GetBilling(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetBillingRequest(c.Server)
+func (c *Client) GetBilling(ctx context.Context, params *GetBillingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBillingRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -10164,6 +10215,8 @@ func (c *Client) GetAirbnbListingAvailability(ctx context.Context, id string, re
 
 // UpdateAirbnbListingAvailabilityWithBody Update Airbnb availability
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with channels ["airbnb"] (type calendar), or PATCH /v1/listings/{id}/calendar-settings (type rules)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-availability). It is removed only once no one calls it.
+//
 // Push availability + restrictions to Airbnb. `type: "calendar"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`) — via a batch of operations that each target either a date range or an explicit date list. `type: "rules"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.
 //
 // `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
@@ -10179,6 +10232,7 @@ func (c *Client) GetAirbnbListingAvailability(ctx context.Context, id string, re
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateAirbnbListingAvailabilityWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAirbnbListingAvailabilityRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
@@ -10192,6 +10246,8 @@ func (c *Client) UpdateAirbnbListingAvailabilityWithBody(ctx context.Context, id
 }
 
 // UpdateAirbnbListingAvailability Update Airbnb availability
+//
+// **Deprecated** — use `PUT /v1/availability/{id} with channels ["airbnb"] (type calendar), or PATCH /v1/listings/{id}/calendar-settings (type rules)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-availability). It is removed only once no one calls it.
 //
 // Push availability + restrictions to Airbnb. `type: "calendar"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`) — via a batch of operations that each target either a date range or an explicit date list. `type: "rules"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.
 //
@@ -10208,6 +10264,7 @@ func (c *Client) UpdateAirbnbListingAvailabilityWithBody(ctx context.Context, id
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateAirbnbListingAvailability(ctx context.Context, id string, body UpdateAirbnbListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAirbnbListingAvailabilityRequest(c.Server, id, body)
 	if err != nil {
@@ -12207,11 +12264,14 @@ func (c *Client) ListAirbnbReservations(ctx context.Context, params *ListAirbnbR
 
 // GetAirbnbReservation Get Airbnb reservation
 //
+// **Deprecated** — use `GET /v1/reservations/{code}?include=channel_data`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-reservations). It is removed only once no one calls it.
+//
 // Fetch a single Airbnb reservation by Airbnb confirmation code (e.g. `HMABCDEF12`).
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
 // Corresponds with GET /v1/channels/airbnb/reservations/{code} (the `GetAirbnbReservation` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) GetAirbnbReservation(ctx context.Context, code string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAirbnbReservationRequest(c.Server, code)
 	if err != nil {
@@ -22054,6 +22114,67 @@ func (c *Client) UpdateListingActive(ctx context.Context, id int, body UpdateLis
 	return c.Client.Do(req)
 }
 
+// GetListingCalendarSettings Get a listing's calendar settings
+//
+// The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).
+//
+// A listing that is not on Airbnb returns `422 channel_not_supported`. Returns `403 listing_inactive` when the listing is inactive.
+//
+// Corresponds with GET /v1/listings/{id}/calendar-settings (the `GetListingCalendarSettings` operationId).
+func (c *Client) GetListingCalendarSettings(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetListingCalendarSettingsRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingCalendarSettingsWithBody Update a listing's calendar settings
+//
+// Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "rules"`.
+//
+// A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/listings/{id}/calendar-settings (the `UpdateListingCalendarSettings` operationId).
+func (c *Client) UpdateListingCalendarSettingsWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingCalendarSettingsRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingCalendarSettings Update a listing's calendar settings
+//
+// Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "rules"`.
+//
+// A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/listings/{id}/calendar-settings (the `UpdateListingCalendarSettings` operationId).
+func (c *Client) UpdateListingCalendarSettings(ctx context.Context, id int, body UpdateListingCalendarSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingCalendarSettingsRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetListingCalendarSync Calendar sync status per channel
 //
 // Is this listing's calendar — prices, minimum stays, availability — actually on every channel it is connected to, and if not, which nights and why. One shape for every channel.
@@ -25397,7 +25518,7 @@ func (c *Client) GetUsageSummary(ctx context.Context, params *GetUsageSummaryPar
 
 // GetUsageTier Get tier and quota
 //
-// Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension.
+// Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension. `billingUnit` and `billable` say whether the workspace is billed per listing or per room and the count in that unit (as on `GET /v1/billing`).
 //
 // Corresponds with GET /v1/usage/tier (the `GetUsageTier` operationId).
 func (c *Client) GetUsageTier(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -25947,7 +26068,7 @@ func NewUpdateAvailabilityRequestWithBody(server string, propertyId int, content
 }
 
 // NewGetBillingRequest constructs an http.Request for the GetBilling method
-func NewGetBillingRequest(server string) (*http.Request, error) {
+func NewGetBillingRequest(server string, params *GetBillingParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -25963,6 +26084,33 @@ func NewGetBillingRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Include != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -47524,6 +47672,87 @@ func NewUpdateListingActiveRequestWithBody(server string, id int, contentType st
 	return req, nil
 }
 
+// NewGetListingCalendarSettingsRequest constructs an http.Request for the GetListingCalendarSettings method
+func NewGetListingCalendarSettingsRequest(server string, id int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/calendar-settings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateListingCalendarSettingsRequest calls the generic UpdateListingCalendarSettings builder with application/json body
+func NewUpdateListingCalendarSettingsRequest(server string, id int, body UpdateListingCalendarSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateListingCalendarSettingsRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateListingCalendarSettingsRequestWithBody constructs an http.Request for the UpdateListingCalendarSettings method, with any body, and a specified content type
+func NewUpdateListingCalendarSettingsRequestWithBody(server string, id int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/calendar-settings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetListingCalendarSyncRequest constructs an http.Request for the GetListingCalendarSync method
 func NewGetListingCalendarSyncRequest(server string, id int) (*http.Request, error) {
 	var err error
@@ -51205,6 +51434,30 @@ func NewListReservationsRequest(server string, params *ListReservationsParams) (
 
 		}
 
+		if params.AirbnbListingId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "airbnb_listing_id", *params.AirbnbListingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Include != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.StartDate != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_date", *params.StartDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
@@ -51584,6 +51837,33 @@ func NewGetReservationRequest(server string, id int, params *GetReservationParam
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Include != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -54191,7 +54471,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.
 	//
-	// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival` and `closedToDeparture` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
+	// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival`, `closedToDeparture`, `availabilityType` (`available`, `booked` or `blocked`) and the night's `notes` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
@@ -54210,6 +54490,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
+	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -54225,6 +54507,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
+	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -54232,12 +54516,12 @@ type ClientWithResponsesInterface interface {
 
 	// GetBillingWithResponse Get plan and usage
 	//
-	// The workspace's plan, its request limits, usage this period, and where the owner manages the plan. Same numbers as `GET /v1/usage/tier`.
+	// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/billing (the `GetBilling` operationId).
-	GetBillingWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetBillingClientResponse, error)
+	GetBillingWithResponse(ctx context.Context, params *GetBillingParams, reqEditors ...RequestEditorFn) (*GetBillingClientResponse, error)
 
 	// CreateBillingCheckoutWithBodyWithResponse Start an upgrade
 	//
@@ -54598,6 +54882,8 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAirbnbListingAvailabilityWithBodyWithResponse Update Airbnb availability
 	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with channels ["airbnb"] (type calendar), or PATCH /v1/listings/{id}/calendar-settings (type rules)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-availability). It is removed only once no one calls it.
+	//
 	// Push availability + restrictions to Airbnb. `type: "calendar"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`) — via a batch of operations that each target either a date range or an explicit date list. `type: "rules"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.
 	//
 	// `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
@@ -54613,9 +54899,13 @@ type ClientWithResponsesInterface interface {
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateAirbnbListingAvailabilityWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingAvailabilityClientResponse, error)
 
 	// UpdateAirbnbListingAvailabilityWithResponse Update Airbnb availability
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with channels ["airbnb"] (type calendar), or PATCH /v1/listings/{id}/calendar-settings (type rules)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-availability). It is removed only once no one calls it.
 	//
 	// Push availability + restrictions to Airbnb. `type: "calendar"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`) — via a batch of operations that each target either a date range or an explicit date list. `type: "rules"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.
 	//
@@ -54632,6 +54922,8 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateAirbnbListingAvailabilityWithResponse(ctx context.Context, id string, body UpdateAirbnbListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingAvailabilityClientResponse, error)
 
 	// GetAirbnbBookingSettingsWithResponse Get Airbnb booking settings
@@ -55873,6 +56165,8 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbReservationWithResponse Get Airbnb reservation
 	//
+	// **Deprecated** — use `GET /v1/reservations/{code}?include=channel_data`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-reservations). It is removed only once no one calls it.
+	//
 	// Fetch a single Airbnb reservation by Airbnb confirmation code (e.g. `HMABCDEF12`).
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
@@ -55880,6 +56174,8 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/airbnb/reservations/{code} (the `GetAirbnbReservation` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetAirbnbReservationWithResponse(ctx context.Context, code string, reqEditors ...RequestEditorFn) (*GetAirbnbReservationClientResponse, error)
 
 	// AirbnbReservationActionWithBodyWithResponse Accept, decline or cancel an Airbnb reservation
@@ -61695,6 +61991,39 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /v1/listings/{id} (the `UpdateListingActive` operationId).
 	UpdateListingActiveWithResponse(ctx context.Context, id int, body UpdateListingActiveJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingActiveClientResponse, error)
 
+	// GetListingCalendarSettingsWithResponse Get a listing's calendar settings
+	//
+	// The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).
+	//
+	// A listing that is not on Airbnb returns `422 channel_not_supported`. Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/listings/{id}/calendar-settings (the `GetListingCalendarSettings` operationId).
+	GetListingCalendarSettingsWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*GetListingCalendarSettingsClientResponse, error)
+
+	// UpdateListingCalendarSettingsWithBodyWithResponse Update a listing's calendar settings
+	//
+	// Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "rules"`.
+	//
+	// A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/listings/{id}/calendar-settings (the `UpdateListingCalendarSettings` operationId).
+	UpdateListingCalendarSettingsWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingCalendarSettingsClientResponse, error)
+
+	// UpdateListingCalendarSettingsWithResponse Update a listing's calendar settings
+	//
+	// Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "rules"`.
+	//
+	// A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/listings/{id}/calendar-settings (the `UpdateListingCalendarSettings` operationId).
+	UpdateListingCalendarSettingsWithResponse(ctx context.Context, id int, body UpdateListingCalendarSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingCalendarSettingsClientResponse, error)
+
 	// GetListingCalendarSyncWithResponse Calendar sync status per channel
 	//
 	// Is this listing's calendar — prices, minimum stays, availability — actually on every channel it is connected to, and if not, which nights and why. One shape for every channel.
@@ -63814,7 +64143,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetUsageTierWithResponse Get tier and quota
 	//
-	// Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension.
+	// Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension. `billingUnit` and `billable` say whether the workspace is billed per listing or per room and the count in that unit (as on `GET /v1/billing`).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -64158,7 +64487,7 @@ type UpdateAvailabilityClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *AvailabilityWriteResult
+	JSON200 *UpdateAvailability200JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -64172,7 +64501,7 @@ type UpdateAvailabilityClientResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r UpdateAvailabilityClientResponse) GetJSON200() *AvailabilityWriteResult {
+func (r UpdateAvailabilityClientResponse) GetJSON200() *UpdateAvailability200JSONResponseBody {
 	return r.JSON200
 }
 
@@ -64235,7 +64564,40 @@ type GetBillingClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		Limits *struct {
+		// Billable What the plan counts today. Billable listings are the active ones (not merged, not hotel shells) across the workspace and its sub-workspaces. `null` if it could not be read.
+		Billable *struct {
+			// ByListing Only with `?include=listings`: each billable listing and the rooms it counts for. A sub-workspace sees its own listings; the plan owner sees every listing on the plan.
+			ByListing *[]struct {
+				// ListingId Example: 34488
+				ListingId *string `json:"listingId,omitempty"`
+				Name      *string `json:"name,omitempty"`
+
+				// Rooms Example: 4
+				Rooms *int `json:"rooms,omitempty"`
+			} `json:"byListing,omitempty"`
+
+			// Listings Billable listings.
+			//
+			// Example: 62
+			Listings *int `json:"listings,omitempty"`
+
+			// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
+			//
+			// Example: 62
+			Quantity *int `json:"quantity,omitempty"`
+
+			// Rooms Rooms across the billable listings. Each listing counts its physical rooms (for example a Booking.com room type's number of rooms, or a multi-unit listing's units), at least 1.
+			//
+			// Example: 109
+			Rooms *int `json:"rooms,omitempty"`
+
+			// Unit Same as `billingUnit`.
+			Unit *GetBilling200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
+		} `json:"billable,omitempty"`
+
+		// BillingUnit What the plan counts: `listing` (each billable listing counts 1, the default) or `room` (for hotels that list room types as listings: each billable listing counts its rooms, at least 1). A sub-workspace follows the plan of the workspace that opened it. `null` if it could not be read.
+		BillingUnit *GetBilling200JSONResponseBodyBillingUnit `json:"billingUnit,omitempty"`
+		Limits      *struct {
 			// DailyRequests null = no limit
 			DailyRequests *int `json:"dailyRequests,omitempty"`
 
@@ -64258,7 +64620,40 @@ type GetBillingClientResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetBillingClientResponse) GetJSON200() *struct {
-	Limits *struct {
+	// Billable What the plan counts today. Billable listings are the active ones (not merged, not hotel shells) across the workspace and its sub-workspaces. `null` if it could not be read.
+	Billable *struct {
+		// ByListing Only with `?include=listings`: each billable listing and the rooms it counts for. A sub-workspace sees its own listings; the plan owner sees every listing on the plan.
+		ByListing *[]struct {
+			// ListingId Example: 34488
+			ListingId *string `json:"listingId,omitempty"`
+			Name      *string `json:"name,omitempty"`
+
+			// Rooms Example: 4
+			Rooms *int `json:"rooms,omitempty"`
+		} `json:"byListing,omitempty"`
+
+		// Listings Billable listings.
+		//
+		// Example: 62
+		Listings *int `json:"listings,omitempty"`
+
+		// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
+		//
+		// Example: 62
+		Quantity *int `json:"quantity,omitempty"`
+
+		// Rooms Rooms across the billable listings. Each listing counts its physical rooms (for example a Booking.com room type's number of rooms, or a multi-unit listing's units), at least 1.
+		//
+		// Example: 109
+		Rooms *int `json:"rooms,omitempty"`
+
+		// Unit Same as `billingUnit`.
+		Unit *GetBilling200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
+	} `json:"billable,omitempty"`
+
+	// BillingUnit What the plan counts: `listing` (each billable listing counts 1, the default) or `room` (for hotels that list room types as listings: each billable listing counts its rooms, at least 1). A sub-workspace follows the plan of the workspace that opened it. `null` if it could not be read.
+	BillingUnit *GetBilling200JSONResponseBodyBillingUnit `json:"billingUnit,omitempty"`
+	Limits      *struct {
 		// DailyRequests null = no limit
 		DailyRequests *int `json:"dailyRequests,omitempty"`
 
@@ -106260,6 +106655,372 @@ func (r UpdateListingActiveClientResponse) ContentType() string {
 	return ""
 }
 
+type GetListingCalendarSettingsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// AdvanceNoticeHours Notice a booking needs: 0-24, 48, 72 or 168 hours. Airbnb counts it back from 11:59 PM on the check-in day in the listing's time zone, so 0-23 is a same-day cutoff (`3` = same-day bookings until 9 PM); 24 and above means no same-day bookings.
+		//
+		// Example: 24
+		AdvanceNoticeHours *int `json:"advanceNoticeHours,omitempty"`
+
+		// AllowRequestsAboveMaxNights Whether guests may still request a stay longer than `defaultMaxNights`.
+		AllowRequestsAboveMaxNights *bool `json:"allowRequestsAboveMaxNights,omitempty"`
+
+		// AllowRequestsBeyondBookingWindow Whether guests may request dates beyond the booking window.
+		AllowRequestsBeyondBookingWindow *bool `json:"allowRequestsBeyondBookingWindow,omitempty"`
+
+		// AllowRequestsInsideAdvanceNotice Whether guests may still request to book inside the notice period.
+		AllowRequestsInsideAdvanceNotice *bool `json:"allowRequestsInsideAdvanceNotice,omitempty"`
+
+		// BookingWindowDays How far ahead guests may book, in days. `null` when there is no limit (`bookingWindowUnlimited: true`) or none is stored.
+		//
+		// Example: 365
+		BookingWindowDays      *int  `json:"bookingWindowDays,omitempty"`
+		BookingWindowUnlimited *bool `json:"bookingWindowUnlimited,omitempty"`
+
+		// Channel The channel these settings belong to.
+		Channel *GetListingCalendarSettings200JSONResponseBodyChannel `json:"channel,omitempty"`
+
+		// CheckInDays Weekdays a stay may start on. All seven = any day.
+		CheckInDays *[]int `json:"checkInDays,omitempty"`
+
+		// CheckOutDays Weekdays a stay may end on. All seven = any day.
+		CheckOutDays *[]int `json:"checkOutDays,omitempty"`
+
+		// DefaultMaxNights Longest stay, in nights, unless a date sets its own.
+		//
+		// Example: 30
+		DefaultMaxNights *int `json:"defaultMaxNights,omitempty"`
+
+		// DefaultMinNights Shortest stay, in nights, unless a date sets its own.
+		//
+		// Example: 2
+		DefaultMinNights *int `json:"defaultMinNights,omitempty"`
+
+		// ListingId Example: 4118
+		ListingId *string `json:"listingId,omitempty"`
+
+		// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
+		//
+		// Example: [{"day":5,"minNights":2},{"day":6,"minNights":2}]
+		MinNightsByWeekday *[]struct {
+			// Day 0 = Sunday … 6 = Saturday.
+			Day       *int `json:"day,omitempty"`
+			MinNights *int `json:"minNights,omitempty"`
+		} `json:"minNightsByWeekday,omitempty"`
+
+		// PreparationNights Nights blocked before and after each stay.
+		PreparationNights *int `json:"preparationNights,omitempty"`
+
+		// UpdatedAt When Repull last stored these settings.
+		UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetListingCalendarSettingsClientResponse) GetJSON200() *struct {
+	// AdvanceNoticeHours Notice a booking needs: 0-24, 48, 72 or 168 hours. Airbnb counts it back from 11:59 PM on the check-in day in the listing's time zone, so 0-23 is a same-day cutoff (`3` = same-day bookings until 9 PM); 24 and above means no same-day bookings.
+	//
+	// Example: 24
+	AdvanceNoticeHours *int `json:"advanceNoticeHours,omitempty"`
+
+	// AllowRequestsAboveMaxNights Whether guests may still request a stay longer than `defaultMaxNights`.
+	AllowRequestsAboveMaxNights *bool `json:"allowRequestsAboveMaxNights,omitempty"`
+
+	// AllowRequestsBeyondBookingWindow Whether guests may request dates beyond the booking window.
+	AllowRequestsBeyondBookingWindow *bool `json:"allowRequestsBeyondBookingWindow,omitempty"`
+
+	// AllowRequestsInsideAdvanceNotice Whether guests may still request to book inside the notice period.
+	AllowRequestsInsideAdvanceNotice *bool `json:"allowRequestsInsideAdvanceNotice,omitempty"`
+
+	// BookingWindowDays How far ahead guests may book, in days. `null` when there is no limit (`bookingWindowUnlimited: true`) or none is stored.
+	//
+	// Example: 365
+	BookingWindowDays      *int  `json:"bookingWindowDays,omitempty"`
+	BookingWindowUnlimited *bool `json:"bookingWindowUnlimited,omitempty"`
+
+	// Channel The channel these settings belong to.
+	Channel *GetListingCalendarSettings200JSONResponseBodyChannel `json:"channel,omitempty"`
+
+	// CheckInDays Weekdays a stay may start on. All seven = any day.
+	CheckInDays *[]int `json:"checkInDays,omitempty"`
+
+	// CheckOutDays Weekdays a stay may end on. All seven = any day.
+	CheckOutDays *[]int `json:"checkOutDays,omitempty"`
+
+	// DefaultMaxNights Longest stay, in nights, unless a date sets its own.
+	//
+	// Example: 30
+	DefaultMaxNights *int `json:"defaultMaxNights,omitempty"`
+
+	// DefaultMinNights Shortest stay, in nights, unless a date sets its own.
+	//
+	// Example: 2
+	DefaultMinNights *int `json:"defaultMinNights,omitempty"`
+
+	// ListingId Example: 4118
+	ListingId *string `json:"listingId,omitempty"`
+
+	// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
+	//
+	// Example: [{"day":5,"minNights":2},{"day":6,"minNights":2}]
+	MinNightsByWeekday *[]struct {
+		// Day 0 = Sunday … 6 = Saturday.
+		Day       *int `json:"day,omitempty"`
+		MinNights *int `json:"minNights,omitempty"`
+	} `json:"minNightsByWeekday,omitempty"`
+
+	// PreparationNights Nights blocked before and after each stay.
+	PreparationNights *int `json:"preparationNights,omitempty"`
+
+	// UpdatedAt When Repull last stored these settings.
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetListingCalendarSettingsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetListingCalendarSettingsClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetListingCalendarSettingsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetListingCalendarSettingsClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r GetListingCalendarSettingsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetListingCalendarSettingsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetListingCalendarSettingsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetListingCalendarSettingsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateListingCalendarSettingsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// AdvanceNoticeHours Notice a booking needs: 0-24, 48, 72 or 168 hours. Airbnb counts it back from 11:59 PM on the check-in day in the listing's time zone, so 0-23 is a same-day cutoff (`3` = same-day bookings until 9 PM); 24 and above means no same-day bookings.
+		//
+		// Example: 24
+		AdvanceNoticeHours *int `json:"advanceNoticeHours,omitempty"`
+
+		// AllowRequestsAboveMaxNights Whether guests may still request a stay longer than `defaultMaxNights`.
+		AllowRequestsAboveMaxNights *bool `json:"allowRequestsAboveMaxNights,omitempty"`
+
+		// AllowRequestsBeyondBookingWindow Whether guests may request dates beyond the booking window.
+		AllowRequestsBeyondBookingWindow *bool `json:"allowRequestsBeyondBookingWindow,omitempty"`
+
+		// AllowRequestsInsideAdvanceNotice Whether guests may still request to book inside the notice period.
+		AllowRequestsInsideAdvanceNotice *bool `json:"allowRequestsInsideAdvanceNotice,omitempty"`
+
+		// BookingWindowDays How far ahead guests may book, in days. `null` when there is no limit (`bookingWindowUnlimited: true`) or none is stored.
+		//
+		// Example: 365
+		BookingWindowDays      *int  `json:"bookingWindowDays,omitempty"`
+		BookingWindowUnlimited *bool `json:"bookingWindowUnlimited,omitempty"`
+
+		// Channel The channel these settings belong to.
+		Channel *UpdateListingCalendarSettings200JSONResponseBodyChannel `json:"channel,omitempty"`
+
+		// CheckInDays Weekdays a stay may start on. All seven = any day.
+		CheckInDays *[]int `json:"checkInDays,omitempty"`
+
+		// CheckOutDays Weekdays a stay may end on. All seven = any day.
+		CheckOutDays *[]int `json:"checkOutDays,omitempty"`
+
+		// DefaultMaxNights Longest stay, in nights, unless a date sets its own.
+		//
+		// Example: 30
+		DefaultMaxNights *int `json:"defaultMaxNights,omitempty"`
+
+		// DefaultMinNights Shortest stay, in nights, unless a date sets its own.
+		//
+		// Example: 2
+		DefaultMinNights *int `json:"defaultMinNights,omitempty"`
+
+		// ListingId Example: 4118
+		ListingId *string `json:"listingId,omitempty"`
+
+		// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
+		//
+		// Example: [{"day":5,"minNights":2},{"day":6,"minNights":2}]
+		MinNightsByWeekday *[]struct {
+			// Day 0 = Sunday … 6 = Saturday.
+			Day       *int `json:"day,omitempty"`
+			MinNights *int `json:"minNights,omitempty"`
+		} `json:"minNightsByWeekday,omitempty"`
+
+		// PreparationNights Nights blocked before and after each stay.
+		PreparationNights *int `json:"preparationNights,omitempty"`
+
+		// UpdatedAt When Repull last stored these settings.
+		UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateListingCalendarSettingsClientResponse) GetJSON200() *struct {
+	// AdvanceNoticeHours Notice a booking needs: 0-24, 48, 72 or 168 hours. Airbnb counts it back from 11:59 PM on the check-in day in the listing's time zone, so 0-23 is a same-day cutoff (`3` = same-day bookings until 9 PM); 24 and above means no same-day bookings.
+	//
+	// Example: 24
+	AdvanceNoticeHours *int `json:"advanceNoticeHours,omitempty"`
+
+	// AllowRequestsAboveMaxNights Whether guests may still request a stay longer than `defaultMaxNights`.
+	AllowRequestsAboveMaxNights *bool `json:"allowRequestsAboveMaxNights,omitempty"`
+
+	// AllowRequestsBeyondBookingWindow Whether guests may request dates beyond the booking window.
+	AllowRequestsBeyondBookingWindow *bool `json:"allowRequestsBeyondBookingWindow,omitempty"`
+
+	// AllowRequestsInsideAdvanceNotice Whether guests may still request to book inside the notice period.
+	AllowRequestsInsideAdvanceNotice *bool `json:"allowRequestsInsideAdvanceNotice,omitempty"`
+
+	// BookingWindowDays How far ahead guests may book, in days. `null` when there is no limit (`bookingWindowUnlimited: true`) or none is stored.
+	//
+	// Example: 365
+	BookingWindowDays      *int  `json:"bookingWindowDays,omitempty"`
+	BookingWindowUnlimited *bool `json:"bookingWindowUnlimited,omitempty"`
+
+	// Channel The channel these settings belong to.
+	Channel *UpdateListingCalendarSettings200JSONResponseBodyChannel `json:"channel,omitempty"`
+
+	// CheckInDays Weekdays a stay may start on. All seven = any day.
+	CheckInDays *[]int `json:"checkInDays,omitempty"`
+
+	// CheckOutDays Weekdays a stay may end on. All seven = any day.
+	CheckOutDays *[]int `json:"checkOutDays,omitempty"`
+
+	// DefaultMaxNights Longest stay, in nights, unless a date sets its own.
+	//
+	// Example: 30
+	DefaultMaxNights *int `json:"defaultMaxNights,omitempty"`
+
+	// DefaultMinNights Shortest stay, in nights, unless a date sets its own.
+	//
+	// Example: 2
+	DefaultMinNights *int `json:"defaultMinNights,omitempty"`
+
+	// ListingId Example: 4118
+	ListingId *string `json:"listingId,omitempty"`
+
+	// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
+	//
+	// Example: [{"day":5,"minNights":2},{"day":6,"minNights":2}]
+	MinNightsByWeekday *[]struct {
+		// Day 0 = Sunday … 6 = Saturday.
+		Day       *int `json:"day,omitempty"`
+		MinNights *int `json:"minNights,omitempty"`
+	} `json:"minNightsByWeekday,omitempty"`
+
+	// PreparationNights Nights blocked before and after each stay.
+	PreparationNights *int `json:"preparationNights,omitempty"`
+
+	// UpdatedAt When Repull last stored these settings.
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateListingCalendarSettingsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateListingCalendarSettingsClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateListingCalendarSettingsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateListingCalendarSettingsClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateListingCalendarSettingsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateListingCalendarSettingsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateListingCalendarSettingsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateListingCalendarSettingsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetListingCalendarSyncClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -115596,7 +116357,30 @@ type GetUsageTierClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		DailyResetsAt *time.Time `json:"dailyResetsAt,omitempty"`
+		// Billable What the plan counts today. Billable listings are the active ones (not merged, not hotel shells) across the workspace and its sub-workspaces. `null` if it could not be read.
+		Billable *struct {
+			// Listings Billable listings.
+			//
+			// Example: 62
+			Listings *int `json:"listings,omitempty"`
+
+			// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
+			//
+			// Example: 62
+			Quantity *int `json:"quantity,omitempty"`
+
+			// Rooms Rooms across the billable listings. Each listing counts its physical rooms (for example a Booking.com room type's number of rooms, or a multi-unit listing's units), at least 1.
+			//
+			// Example: 109
+			Rooms *int `json:"rooms,omitempty"`
+
+			// Unit Same as `billingUnit`.
+			Unit *GetUsageTier200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
+		} `json:"billable,omitempty"`
+
+		// BillingUnit What the plan counts: `listing` (each billable listing counts 1, the default) or `room` (for hotels that list room types as listings: each billable listing counts its rooms, at least 1). A sub-workspace follows the plan of the workspace that opened it. `null` if it could not be read.
+		BillingUnit   *GetUsageTier200JSONResponseBodyBillingUnit `json:"billingUnit,omitempty"`
+		DailyResetsAt *time.Time                                  `json:"dailyResetsAt,omitempty"`
 		Limits        *struct {
 			DailyAiRequests        *int `json:"dailyAiRequests,omitempty"`
 			DailyRequests          *int `json:"dailyRequests,omitempty"`
@@ -115626,7 +116410,30 @@ type GetUsageTierClientResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetUsageTierClientResponse) GetJSON200() *struct {
-	DailyResetsAt *time.Time `json:"dailyResetsAt,omitempty"`
+	// Billable What the plan counts today. Billable listings are the active ones (not merged, not hotel shells) across the workspace and its sub-workspaces. `null` if it could not be read.
+	Billable *struct {
+		// Listings Billable listings.
+		//
+		// Example: 62
+		Listings *int `json:"listings,omitempty"`
+
+		// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
+		//
+		// Example: 62
+		Quantity *int `json:"quantity,omitempty"`
+
+		// Rooms Rooms across the billable listings. Each listing counts its physical rooms (for example a Booking.com room type's number of rooms, or a multi-unit listing's units), at least 1.
+		//
+		// Example: 109
+		Rooms *int `json:"rooms,omitempty"`
+
+		// Unit Same as `billingUnit`.
+		Unit *GetUsageTier200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
+	} `json:"billable,omitempty"`
+
+	// BillingUnit What the plan counts: `listing` (each billable listing counts 1, the default) or `room` (for hotels that list room types as listings: each billable listing counts its rooms, at least 1). A sub-workspace follows the plan of the workspace that opened it. `null` if it could not be read.
+	BillingUnit   *GetUsageTier200JSONResponseBodyBillingUnit `json:"billingUnit,omitempty"`
+	DailyResetsAt *time.Time                                  `json:"dailyResetsAt,omitempty"`
 	Limits        *struct {
 		DailyAiRequests        *int `json:"dailyAiRequests,omitempty"`
 		DailyRequests          *int `json:"dailyRequests,omitempty"`
@@ -116577,7 +117384,7 @@ func (c *ClientWithResponses) BatchUpdateAvailabilityWithResponse(ctx context.Co
 //
 // **`days` contains only the dates we actually hold calendar data for.** Requested dates with no calendar row are listed in `coverage.missingDates` — their availability is unknown. Never treat a missing date as bookable: this endpoint deliberately does not synthesise availability, because a fabricated open date can be double-booked. A property with no calendar still returns a real 200 (`days: []`, every date in `coverage.missingDates`), never a 404 — 404 means the property id does not exist or belongs to a different workspace.
 //
-// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival` and `closedToDeparture` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
+// Each day carries availability, units left, price, min-nights, `maxNights`, `closedToArrival`, `closedToDeparture`, `availabilityType` (`available`, `booked` or `blocked`) and the night's `notes` — the stored calendar the Airbnb channel read (`GET /v1/channels/airbnb/listings/{id}/availability`) returned, from the same rows. It does not expose Booking.com's per-rate-plan restrictions or the dedicated stop-sell flag; for those per rate plan use the channel routes: `GET`/`PUT /v1/channels/booking/availability` (with the room + rate ids from `GET /v1/channels/booking/properties/{id}/rooms`). To **write** calendar values — price, availability, minimum and maximum stay, closed to arrival and closed to departure — use `PUT /v1/availability/{propertyId}` (or `PATCH /v1/availability/batch`), which updates the property calendar and pushes to its connected channels; channel-only settings stay on the channel routes.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
@@ -116602,6 +117409,8 @@ func (c *ClientWithResponses) GetAvailabilityWithResponse(ctx context.Context, p
 //
 // **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
+// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -116623,6 +117432,8 @@ func (c *ClientWithResponses) UpdateAvailabilityWithBodyWithResponse(ctx context
 //
 // **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
+// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -116636,13 +117447,13 @@ func (c *ClientWithResponses) UpdateAvailabilityWithResponse(ctx context.Context
 
 // GetBillingWithResponse Get plan and usage
 //
-// The workspace's plan, its request limits, usage this period, and where the owner manages the plan. Same numbers as `GET /v1/usage/tier`.
+// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/billing (the `GetBilling` operationId).
-func (c *ClientWithResponses) GetBillingWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetBillingClientResponse, error) {
-	rsp, err := c.GetBilling(ctx, reqEditors...)
+func (c *ClientWithResponses) GetBillingWithResponse(ctx context.Context, params *GetBillingParams, reqEditors ...RequestEditorFn) (*GetBillingClientResponse, error) {
+	rsp, err := c.GetBilling(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -117146,6 +117957,8 @@ func (c *ClientWithResponses) GetAirbnbListingAvailabilityWithResponse(ctx conte
 
 // UpdateAirbnbListingAvailabilityWithBodyWithResponse Update Airbnb availability
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with channels ["airbnb"] (type calendar), or PATCH /v1/listings/{id}/calendar-settings (type rules)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-availability). It is removed only once no one calls it.
+//
 // Push availability + restrictions to Airbnb. `type: "calendar"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`) — via a batch of operations that each target either a date range or an explicit date list. `type: "rules"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.
 //
 // `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
@@ -117161,6 +117974,8 @@ func (c *ClientWithResponses) GetAirbnbListingAvailabilityWithResponse(ctx conte
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateAirbnbListingAvailabilityWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingAvailabilityClientResponse, error) {
 	rsp, err := c.UpdateAirbnbListingAvailabilityWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
@@ -117170,6 +117985,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingAvailabilityWithBodyWithRespons
 }
 
 // UpdateAirbnbListingAvailabilityWithResponse Update Airbnb availability
+//
+// **Deprecated** — use `PUT /v1/availability/{id} with channels ["airbnb"] (type calendar), or PATCH /v1/listings/{id}/calendar-settings (type rules)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-availability). It is removed only once no one calls it.
 //
 // Push availability + restrictions to Airbnb. `type: "calendar"` writes per-date restrictions — min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`) — via a batch of operations that each target either a date range or an explicit date list. `type: "rules"` writes listing-level availability rules (default min/max nights, booking lead time, turnover days, seasonal/day-of-week min nights). Restrictions never leak across channels — this endpoint writes only to Airbnb.
 //
@@ -117186,6 +118003,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingAvailabilityWithBodyWithRespons
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/availability (the `UpdateAirbnbListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateAirbnbListingAvailabilityWithResponse(ctx context.Context, id string, body UpdateAirbnbListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingAvailabilityClientResponse, error) {
 	rsp, err := c.UpdateAirbnbListingAvailability(ctx, id, body, reqEditors...)
 	if err != nil {
@@ -118919,6 +119737,8 @@ func (c *ClientWithResponses) ListAirbnbReservationsWithResponse(ctx context.Con
 
 // GetAirbnbReservationWithResponse Get Airbnb reservation
 //
+// **Deprecated** — use `GET /v1/reservations/{code}?include=channel_data`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-reservations). It is removed only once no one calls it.
+//
 // Fetch a single Airbnb reservation by Airbnb confirmation code (e.g. `HMABCDEF12`).
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
@@ -118926,6 +119746,8 @@ func (c *ClientWithResponses) ListAirbnbReservationsWithResponse(ctx context.Con
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/airbnb/reservations/{code} (the `GetAirbnbReservation` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) GetAirbnbReservationWithResponse(ctx context.Context, code string, reqEditors ...RequestEditorFn) (*GetAirbnbReservationClientResponse, error) {
 	rsp, err := c.GetAirbnbReservation(ctx, code, reqEditors...)
 	if err != nil {
@@ -127343,6 +128165,57 @@ func (c *ClientWithResponses) UpdateListingActiveWithResponse(ctx context.Contex
 	return ParseUpdateListingActiveClientResponse(rsp)
 }
 
+// GetListingCalendarSettingsWithResponse Get a listing's calendar settings
+//
+// The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).
+//
+// A listing that is not on Airbnb returns `422 channel_not_supported`. Returns `403 listing_inactive` when the listing is inactive.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/listings/{id}/calendar-settings (the `GetListingCalendarSettings` operationId).
+func (c *ClientWithResponses) GetListingCalendarSettingsWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*GetListingCalendarSettingsClientResponse, error) {
+	rsp, err := c.GetListingCalendarSettings(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetListingCalendarSettingsClientResponse(rsp)
+}
+
+// UpdateListingCalendarSettingsWithBodyWithResponse Update a listing's calendar settings
+//
+// Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "rules"`.
+//
+// A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/listings/{id}/calendar-settings (the `UpdateListingCalendarSettings` operationId).
+func (c *ClientWithResponses) UpdateListingCalendarSettingsWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingCalendarSettingsClientResponse, error) {
+	rsp, err := c.UpdateListingCalendarSettingsWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingCalendarSettingsClientResponse(rsp)
+}
+
+// UpdateListingCalendarSettingsWithResponse Update a listing's calendar settings
+//
+// Changes the listing's calendar settings on Airbnb. Airbnb replaces the whole rules document on every change, so what you send is merged onto what Airbnb holds now — sending only `defaultMinNights` leaves the booking window, advance notice and the rest as they are. The answer is the settings Airbnb holds after the change, read back from Airbnb. Replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "rules"`.
+//
+// A listing that is not on Airbnb returns `422 channel_not_supported`; a listing Airbnb does not let Repull write (API sync not switched on for it) returns `403 listing_not_api_connected`. Airbnb's refusals come back with Airbnb's reason.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/listings/{id}/calendar-settings (the `UpdateListingCalendarSettings` operationId).
+func (c *ClientWithResponses) UpdateListingCalendarSettingsWithResponse(ctx context.Context, id int, body UpdateListingCalendarSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingCalendarSettingsClientResponse, error) {
+	rsp, err := c.UpdateListingCalendarSettings(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingCalendarSettingsClientResponse(rsp)
+}
+
 // GetListingCalendarSyncWithResponse Calendar sync status per channel
 //
 // Is this listing's calendar — prices, minimum stays, availability — actually on every channel it is connected to, and if not, which nights and why. One shape for every channel.
@@ -130264,7 +131137,7 @@ func (c *ClientWithResponses) GetUsageSummaryWithResponse(ctx context.Context, p
 
 // GetUsageTierWithResponse Get tier and quota
 //
-// Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension.
+// Lightweight current-tier snapshot for status badges and quota meters — plan limits (daily requests, monthly requests, daily AI requests, dynamic-pricing listings), the amount used, the amount remaining, and the next reset. Two request quotas are reported and they reset at different times: `dailyRequests` is the daily circuit breaker that stops runaway client loops (resets at `dailyResetsAt`, the next UTC midnight) and `monthlyRequests` is the billing quota (resets at `resetsAt`). Exceeding the daily cap returns 429 `daily_limit_exceeded`; exceeding the monthly one returns 429 `rate_limit_exceeded`. `null` limits mean unlimited on that dimension. `billingUnit` and `billable` say whether the workspace is billed per listing or per room and the count in that unit (as on `GET /v1/billing`).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -130714,7 +131587,7 @@ func ParseUpdateAvailabilityClientResponse(rsp *http.Response) (*UpdateAvailabil
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest AvailabilityWriteResult
+		var dest UpdateAvailability200JSONResponseBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -130776,7 +131649,40 @@ func ParseGetBillingClientResponse(rsp *http.Response) (*GetBillingClientRespons
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			Limits *struct {
+			// Billable What the plan counts today. Billable listings are the active ones (not merged, not hotel shells) across the workspace and its sub-workspaces. `null` if it could not be read.
+			Billable *struct {
+				// ByListing Only with `?include=listings`: each billable listing and the rooms it counts for. A sub-workspace sees its own listings; the plan owner sees every listing on the plan.
+				ByListing *[]struct {
+					// ListingId Example: 34488
+					ListingId *string `json:"listingId,omitempty"`
+					Name      *string `json:"name,omitempty"`
+
+					// Rooms Example: 4
+					Rooms *int `json:"rooms,omitempty"`
+				} `json:"byListing,omitempty"`
+
+				// Listings Billable listings.
+				//
+				// Example: 62
+				Listings *int `json:"listings,omitempty"`
+
+				// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
+				//
+				// Example: 62
+				Quantity *int `json:"quantity,omitempty"`
+
+				// Rooms Rooms across the billable listings. Each listing counts its physical rooms (for example a Booking.com room type's number of rooms, or a multi-unit listing's units), at least 1.
+				//
+				// Example: 109
+				Rooms *int `json:"rooms,omitempty"`
+
+				// Unit Same as `billingUnit`.
+				Unit *GetBilling200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
+			} `json:"billable,omitempty"`
+
+			// BillingUnit What the plan counts: `listing` (each billable listing counts 1, the default) or `room` (for hotels that list room types as listings: each billable listing counts its rooms, at least 1). A sub-workspace follows the plan of the workspace that opened it. `null` if it could not be read.
+			BillingUnit *GetBilling200JSONResponseBodyBillingUnit `json:"billingUnit,omitempty"`
+			Limits      *struct {
 				// DailyRequests null = no limit
 				DailyRequests *int `json:"dailyRequests,omitempty"`
 
@@ -160323,6 +161229,228 @@ func ParseUpdateListingActiveClientResponse(rsp *http.Response) (*UpdateListingA
 	return response, nil
 }
 
+// ParseGetListingCalendarSettingsClientResponse parses an HTTP response from a GetListingCalendarSettingsWithResponse call
+func ParseGetListingCalendarSettingsClientResponse(rsp *http.Response) (*GetListingCalendarSettingsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetListingCalendarSettingsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// AdvanceNoticeHours Notice a booking needs: 0-24, 48, 72 or 168 hours. Airbnb counts it back from 11:59 PM on the check-in day in the listing's time zone, so 0-23 is a same-day cutoff (`3` = same-day bookings until 9 PM); 24 and above means no same-day bookings.
+			//
+			// Example: 24
+			AdvanceNoticeHours *int `json:"advanceNoticeHours,omitempty"`
+
+			// AllowRequestsAboveMaxNights Whether guests may still request a stay longer than `defaultMaxNights`.
+			AllowRequestsAboveMaxNights *bool `json:"allowRequestsAboveMaxNights,omitempty"`
+
+			// AllowRequestsBeyondBookingWindow Whether guests may request dates beyond the booking window.
+			AllowRequestsBeyondBookingWindow *bool `json:"allowRequestsBeyondBookingWindow,omitempty"`
+
+			// AllowRequestsInsideAdvanceNotice Whether guests may still request to book inside the notice period.
+			AllowRequestsInsideAdvanceNotice *bool `json:"allowRequestsInsideAdvanceNotice,omitempty"`
+
+			// BookingWindowDays How far ahead guests may book, in days. `null` when there is no limit (`bookingWindowUnlimited: true`) or none is stored.
+			//
+			// Example: 365
+			BookingWindowDays      *int  `json:"bookingWindowDays,omitempty"`
+			BookingWindowUnlimited *bool `json:"bookingWindowUnlimited,omitempty"`
+
+			// Channel The channel these settings belong to.
+			Channel *GetListingCalendarSettings200JSONResponseBodyChannel `json:"channel,omitempty"`
+
+			// CheckInDays Weekdays a stay may start on. All seven = any day.
+			CheckInDays *[]int `json:"checkInDays,omitempty"`
+
+			// CheckOutDays Weekdays a stay may end on. All seven = any day.
+			CheckOutDays *[]int `json:"checkOutDays,omitempty"`
+
+			// DefaultMaxNights Longest stay, in nights, unless a date sets its own.
+			//
+			// Example: 30
+			DefaultMaxNights *int `json:"defaultMaxNights,omitempty"`
+
+			// DefaultMinNights Shortest stay, in nights, unless a date sets its own.
+			//
+			// Example: 2
+			DefaultMinNights *int `json:"defaultMinNights,omitempty"`
+
+			// ListingId Example: 4118
+			ListingId *string `json:"listingId,omitempty"`
+
+			// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
+			//
+			// Example: [{"day":5,"minNights":2},{"day":6,"minNights":2}]
+			MinNightsByWeekday *[]struct {
+				// Day 0 = Sunday … 6 = Saturday.
+				Day       *int `json:"day,omitempty"`
+				MinNights *int `json:"minNights,omitempty"`
+			} `json:"minNightsByWeekday,omitempty"`
+
+			// PreparationNights Nights blocked before and after each stay.
+			PreparationNights *int `json:"preparationNights,omitempty"`
+
+			// UpdatedAt When Repull last stored these settings.
+			UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateListingCalendarSettingsClientResponse parses an HTTP response from a UpdateListingCalendarSettingsWithResponse call
+func ParseUpdateListingCalendarSettingsClientResponse(rsp *http.Response) (*UpdateListingCalendarSettingsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateListingCalendarSettingsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// AdvanceNoticeHours Notice a booking needs: 0-24, 48, 72 or 168 hours. Airbnb counts it back from 11:59 PM on the check-in day in the listing's time zone, so 0-23 is a same-day cutoff (`3` = same-day bookings until 9 PM); 24 and above means no same-day bookings.
+			//
+			// Example: 24
+			AdvanceNoticeHours *int `json:"advanceNoticeHours,omitempty"`
+
+			// AllowRequestsAboveMaxNights Whether guests may still request a stay longer than `defaultMaxNights`.
+			AllowRequestsAboveMaxNights *bool `json:"allowRequestsAboveMaxNights,omitempty"`
+
+			// AllowRequestsBeyondBookingWindow Whether guests may request dates beyond the booking window.
+			AllowRequestsBeyondBookingWindow *bool `json:"allowRequestsBeyondBookingWindow,omitempty"`
+
+			// AllowRequestsInsideAdvanceNotice Whether guests may still request to book inside the notice period.
+			AllowRequestsInsideAdvanceNotice *bool `json:"allowRequestsInsideAdvanceNotice,omitempty"`
+
+			// BookingWindowDays How far ahead guests may book, in days. `null` when there is no limit (`bookingWindowUnlimited: true`) or none is stored.
+			//
+			// Example: 365
+			BookingWindowDays      *int  `json:"bookingWindowDays,omitempty"`
+			BookingWindowUnlimited *bool `json:"bookingWindowUnlimited,omitempty"`
+
+			// Channel The channel these settings belong to.
+			Channel *UpdateListingCalendarSettings200JSONResponseBodyChannel `json:"channel,omitempty"`
+
+			// CheckInDays Weekdays a stay may start on. All seven = any day.
+			CheckInDays *[]int `json:"checkInDays,omitempty"`
+
+			// CheckOutDays Weekdays a stay may end on. All seven = any day.
+			CheckOutDays *[]int `json:"checkOutDays,omitempty"`
+
+			// DefaultMaxNights Longest stay, in nights, unless a date sets its own.
+			//
+			// Example: 30
+			DefaultMaxNights *int `json:"defaultMaxNights,omitempty"`
+
+			// DefaultMinNights Shortest stay, in nights, unless a date sets its own.
+			//
+			// Example: 2
+			DefaultMinNights *int `json:"defaultMinNights,omitempty"`
+
+			// ListingId Example: 4118
+			ListingId *string `json:"listingId,omitempty"`
+
+			// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
+			//
+			// Example: [{"day":5,"minNights":2},{"day":6,"minNights":2}]
+			MinNightsByWeekday *[]struct {
+				// Day 0 = Sunday … 6 = Saturday.
+				Day       *int `json:"day,omitempty"`
+				MinNights *int `json:"minNights,omitempty"`
+			} `json:"minNightsByWeekday,omitempty"`
+
+			// PreparationNights Nights blocked before and after each stay.
+			PreparationNights *int `json:"preparationNights,omitempty"`
+
+			// UpdatedAt When Repull last stored these settings.
+			UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetListingCalendarSyncClientResponse parses an HTTP response from a GetListingCalendarSyncWithResponse call
 func ParseGetListingCalendarSyncClientResponse(rsp *http.Response) (*GetListingCalendarSyncClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -167130,7 +168258,30 @@ func ParseGetUsageTierClientResponse(rsp *http.Response) (*GetUsageTierClientRes
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			DailyResetsAt *time.Time `json:"dailyResetsAt,omitempty"`
+			// Billable What the plan counts today. Billable listings are the active ones (not merged, not hotel shells) across the workspace and its sub-workspaces. `null` if it could not be read.
+			Billable *struct {
+				// Listings Billable listings.
+				//
+				// Example: 62
+				Listings *int `json:"listings,omitempty"`
+
+				// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
+				//
+				// Example: 62
+				Quantity *int `json:"quantity,omitempty"`
+
+				// Rooms Rooms across the billable listings. Each listing counts its physical rooms (for example a Booking.com room type's number of rooms, or a multi-unit listing's units), at least 1.
+				//
+				// Example: 109
+				Rooms *int `json:"rooms,omitempty"`
+
+				// Unit Same as `billingUnit`.
+				Unit *GetUsageTier200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
+			} `json:"billable,omitempty"`
+
+			// BillingUnit What the plan counts: `listing` (each billable listing counts 1, the default) or `room` (for hotels that list room types as listings: each billable listing counts its rooms, at least 1). A sub-workspace follows the plan of the workspace that opened it. `null` if it could not be read.
+			BillingUnit   *GetUsageTier200JSONResponseBodyBillingUnit `json:"billingUnit,omitempty"`
+			DailyResetsAt *time.Time                                  `json:"dailyResetsAt,omitempty"`
 			Limits        *struct {
 				DailyAiRequests        *int `json:"dailyAiRequests,omitempty"`
 				DailyRequests          *int `json:"dailyRequests,omitempty"`
