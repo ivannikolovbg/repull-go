@@ -6152,6 +6152,48 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/connect/smoobu/credentials (the `SubmitSmoobuCredentials` operationId).
 	SubmitSmoobuCredentials(ctx context.Context, body SubmitSmoobuCredentialsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SubmitStreamlineCredentialsWithBody Submit Streamline VRS credentials for a Connect session
+	//
+	// Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.
+	//
+	// **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.
+	//
+	// **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.
+	//
+	// **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.
+	//
+	// The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.
+	//
+	// Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.
+	//
+	// No API key required when called with a `sessionId` — the session is the capability token.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/connect/streamline/credentials (the `SubmitStreamlineCredentials` operationId).
+	SubmitStreamlineCredentialsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SubmitStreamlineCredentials Submit Streamline VRS credentials for a Connect session
+	//
+	// Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.
+	//
+	// **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.
+	//
+	// **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.
+	//
+	// **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.
+	//
+	// The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.
+	//
+	// Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.
+	//
+	// No API key required when called with a `sessionId` — the session is the capability token.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/connect/streamline/credentials (the `SubmitStreamlineCredentials` operationId).
+	SubmitStreamlineCredentials(ctx context.Context, body SubmitStreamlineCredentialsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// MapTiketConnectRoomsWithBody Map tiket.com room types to listings in a Connect session
 	//
 	// Called by the hosted Connect page and authorized by the Connect session id, not an API key. Start the session with `POST /v1/connect` (`allowedProviders: ["tiket"]`) and send the host to its `url`.
@@ -8432,7 +8474,7 @@ type ClientInterface interface {
 	//
 	// Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total. Works for every workspace.
 	//
-	// `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there.
+	// `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there. `pms`: the listing is managed in a PMS that quotes its own stays (Streamline VRS), so the quote is the PMS's live price, and `provider` names the PMS.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
@@ -8500,6 +8542,7 @@ type ClientInterface interface {
 	// | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 	// | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 	// | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+	// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 	//
 	// Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 	//
@@ -8566,6 +8609,7 @@ type ClientInterface interface {
 	// | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 	// | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 	// | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+	// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 	//
 	// Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 	//
@@ -8621,6 +8665,7 @@ type ClientInterface interface {
 	// | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 	// | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 	// | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+	// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 	//
 	// Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 	//
@@ -8661,6 +8706,7 @@ type ClientInterface interface {
 	// | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 	// | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 	// | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+	// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 	//
 	// Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 	//
@@ -20172,6 +20218,68 @@ func (c *Client) SubmitSmoobuCredentials(ctx context.Context, body SubmitSmoobuC
 	return c.Client.Do(req)
 }
 
+// SubmitStreamlineCredentialsWithBody Submit Streamline VRS credentials for a Connect session
+//
+// Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.
+//
+// **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.
+//
+// **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.
+//
+// **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.
+//
+// The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.
+//
+// Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.
+//
+// No API key required when called with a `sessionId` — the session is the capability token.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/connect/streamline/credentials (the `SubmitStreamlineCredentials` operationId).
+func (c *Client) SubmitStreamlineCredentialsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSubmitStreamlineCredentialsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SubmitStreamlineCredentials Submit Streamline VRS credentials for a Connect session
+//
+// Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.
+//
+// **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.
+//
+// **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.
+//
+// **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.
+//
+// The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.
+//
+// Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.
+//
+// No API key required when called with a `sessionId` — the session is the capability token.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/connect/streamline/credentials (the `SubmitStreamlineCredentials` operationId).
+func (c *Client) SubmitStreamlineCredentials(ctx context.Context, body SubmitStreamlineCredentialsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSubmitStreamlineCredentialsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // MapTiketConnectRoomsWithBody Map tiket.com room types to listings in a Connect session
 //
 // Called by the hosted Connect page and authorized by the Connect session id, not an API key. Start the session with `POST /v1/connect` (`allowedProviders: ["tiket"]`) and send the host to its `url`.
@@ -24132,7 +24240,7 @@ func (c *Client) GetProperty(ctx context.Context, id int, params *GetPropertyPar
 //
 // Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total. Works for every workspace.
 //
-// `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there.
+// `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there. `pms`: the listing is managed in a PMS that quotes its own stays (Streamline VRS), so the quote is the PMS's live price, and `provider` names the PMS.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
@@ -24220,6 +24328,7 @@ func (c *Client) ListReservations(ctx context.Context, params *ListReservationsP
 // | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 // | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 // | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 //
 // Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 //
@@ -24296,6 +24405,7 @@ func (c *Client) CreateReservationWithBody(ctx context.Context, params *CreateRe
 // | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 // | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 // | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 //
 // Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 //
@@ -24371,6 +24481,7 @@ func (c *Client) ListGuestMisconductCategories(ctx context.Context, reqEditors .
 // | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 // | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 // | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 //
 // Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 //
@@ -24421,6 +24532,7 @@ func (c *Client) QuoteReservationWithBody(ctx context.Context, params *QuoteRese
 // | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 // | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 // | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 //
 // Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 //
@@ -44326,6 +44438,46 @@ func NewSubmitSmoobuCredentialsRequestWithBody(server string, contentType string
 	return req, nil
 }
 
+// NewSubmitStreamlineCredentialsRequest calls the generic SubmitStreamlineCredentials builder with application/json body
+func NewSubmitStreamlineCredentialsRequest(server string, body SubmitStreamlineCredentialsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSubmitStreamlineCredentialsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewSubmitStreamlineCredentialsRequestWithBody constructs an http.Request for the SubmitStreamlineCredentials method, with any body, and a specified content type
+func NewSubmitStreamlineCredentialsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/connect/streamline/credentials")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewMapTiketConnectRoomsRequest calls the generic MapTiketConnectRooms builder with application/json body
 func NewMapTiketConnectRoomsRequest(server string, body MapTiketConnectRoomsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -60797,6 +60949,48 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/connect/smoobu/credentials (the `SubmitSmoobuCredentials` operationId).
 	SubmitSmoobuCredentialsWithResponse(ctx context.Context, body SubmitSmoobuCredentialsJSONRequestBody, reqEditors ...RequestEditorFn) (*SubmitSmoobuCredentialsClientResponse, error)
 
+	// SubmitStreamlineCredentialsWithBodyWithResponse Submit Streamline VRS credentials for a Connect session
+	//
+	// Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.
+	//
+	// **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.
+	//
+	// **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.
+	//
+	// **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.
+	//
+	// The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.
+	//
+	// Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.
+	//
+	// No API key required when called with a `sessionId` — the session is the capability token.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/connect/streamline/credentials (the `SubmitStreamlineCredentials` operationId).
+	SubmitStreamlineCredentialsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SubmitStreamlineCredentialsClientResponse, error)
+
+	// SubmitStreamlineCredentialsWithResponse Submit Streamline VRS credentials for a Connect session
+	//
+	// Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.
+	//
+	// **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.
+	//
+	// **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.
+	//
+	// **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.
+	//
+	// The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.
+	//
+	// Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.
+	//
+	// No API key required when called with a `sessionId` — the session is the capability token.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/connect/streamline/credentials (the `SubmitStreamlineCredentials` operationId).
+	SubmitStreamlineCredentialsWithResponse(ctx context.Context, body SubmitStreamlineCredentialsJSONRequestBody, reqEditors ...RequestEditorFn) (*SubmitStreamlineCredentialsClientResponse, error)
+
 	// MapTiketConnectRoomsWithBodyWithResponse Map tiket.com room types to listings in a Connect session
 	//
 	// Called by the hosted Connect page and authorized by the Connect session id, not an API key. Start the session with `POST /v1/connect` (`allowedProviders: ["tiket"]`) and send the host to its `url`.
@@ -63221,7 +63415,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total. Works for every workspace.
 	//
-	// `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there.
+	// `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there. `pms`: the listing is managed in a PMS that quotes its own stays (Streamline VRS), so the quote is the PMS's live price, and `provider` names the PMS.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 	//
@@ -63293,6 +63487,7 @@ type ClientWithResponsesInterface interface {
 	// | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 	// | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 	// | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+	// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 	//
 	// Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 	//
@@ -63359,6 +63554,7 @@ type ClientWithResponsesInterface interface {
 	// | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 	// | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 	// | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+	// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 	//
 	// Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 	//
@@ -63416,6 +63612,7 @@ type ClientWithResponsesInterface interface {
 	// | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 	// | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 	// | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+	// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 	//
 	// Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 	//
@@ -63456,6 +63653,7 @@ type ClientWithResponsesInterface interface {
 	// | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 	// | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 	// | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+	// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 	//
 	// Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 	//
@@ -101426,6 +101624,159 @@ func (r SubmitSmoobuCredentialsClientResponse) ContentType() string {
 	return ""
 }
 
+type SubmitStreamlineCredentialsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		AccountInfo *struct {
+			// AccountName The property manager's company name.
+			AccountName *string `json:"accountName,omitempty"`
+
+			// AdvertiserId The property manager's advertiser id in Repull's Streamline partner feed.
+			//
+			// Example: 3b3ghi
+			AdvertiserId *string `json:"advertiserId,omitempty"`
+
+			// TokenExpiresOn The date the token pair expires. Repull renews it before then. Null when Streamline did not say.
+			TokenExpiresOn *openapi_types.Date `json:"tokenExpiresOn,omitempty"`
+		} `json:"accountInfo,omitempty"`
+		Connected *bool `json:"connected,omitempty"`
+
+		// Created False when an existing connection was updated.
+		Created *bool `json:"created,omitempty"`
+
+		// FirstSync Whether the first import of listings and reservations was queued. When it was not, the connection still stands and polling syncs it.
+		FirstSync *struct {
+			Error  *string `json:"error,omitempty"`
+			Queued *bool   `json:"queued,omitempty"`
+		} `json:"firstSync,omitempty"`
+
+		// PmsConnectionId Id of the stored connection.
+		PmsConnectionId *string `json:"pmsConnectionId,omitempty"`
+
+		// Provider Example: streamline
+		Provider  *string `json:"provider,omitempty"`
+		SessionId *string `json:"sessionId,omitempty"`
+
+		// WritePolicy What the app may change in a connected PMS. Hotel PMSs (Cloudbeds, Mews) start with every `calendar` switch off, because the PMS owns its room inventory; every other PMS starts with everything on. Reading from the PMS is never affected.
+		//
+		// Example: {"calendar":{"availability":false,"rates":true,"restrictions":false},"reservations":{"api":true,"dashboard":true,"website":true}}
+		WritePolicy *PmsWritePolicy `json:"writePolicy,omitempty"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SubmitStreamlineCredentialsClientResponse) GetJSON200() *struct {
+	AccountInfo *struct {
+		// AccountName The property manager's company name.
+		AccountName *string `json:"accountName,omitempty"`
+
+		// AdvertiserId The property manager's advertiser id in Repull's Streamline partner feed.
+		//
+		// Example: 3b3ghi
+		AdvertiserId *string `json:"advertiserId,omitempty"`
+
+		// TokenExpiresOn The date the token pair expires. Repull renews it before then. Null when Streamline did not say.
+		TokenExpiresOn *openapi_types.Date `json:"tokenExpiresOn,omitempty"`
+	} `json:"accountInfo,omitempty"`
+	Connected *bool `json:"connected,omitempty"`
+
+	// Created False when an existing connection was updated.
+	Created *bool `json:"created,omitempty"`
+
+	// FirstSync Whether the first import of listings and reservations was queued. When it was not, the connection still stands and polling syncs it.
+	FirstSync *struct {
+		Error  *string `json:"error,omitempty"`
+		Queued *bool   `json:"queued,omitempty"`
+	} `json:"firstSync,omitempty"`
+
+	// PmsConnectionId Id of the stored connection.
+	PmsConnectionId *string `json:"pmsConnectionId,omitempty"`
+
+	// Provider Example: streamline
+	Provider  *string `json:"provider,omitempty"`
+	SessionId *string `json:"sessionId,omitempty"`
+
+	// WritePolicy What the app may change in a connected PMS. Hotel PMSs (Cloudbeds, Mews) start with every `calendar` switch off, because the PMS owns its room inventory; every other PMS starts with everything on. Reading from the PMS is never affected.
+	//
+	// Example: {"calendar":{"availability":false,"rates":true,"restrictions":false},"reservations":{"api":true,"dashboard":true,"website":true}}
+	WritePolicy *PmsWritePolicy `json:"writePolicy,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r SubmitStreamlineCredentialsClientResponse) GetJSON400() *Error {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r SubmitStreamlineCredentialsClientResponse) GetJSON401() *Error {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r SubmitStreamlineCredentialsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r SubmitStreamlineCredentialsClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r SubmitStreamlineCredentialsClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r SubmitStreamlineCredentialsClientResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r SubmitStreamlineCredentialsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SubmitStreamlineCredentialsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SubmitStreamlineCredentialsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SubmitStreamlineCredentialsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type MapTiketConnectRoomsClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -126479,6 +126830,60 @@ func (c *ClientWithResponses) SubmitSmoobuCredentialsWithResponse(ctx context.Co
 	return ParseSubmitSmoobuCredentialsClientResponse(rsp)
 }
 
+// SubmitStreamlineCredentialsWithBodyWithResponse Submit Streamline VRS credentials for a Connect session
+//
+// Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.
+//
+// **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.
+//
+// **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.
+//
+// **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.
+//
+// The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.
+//
+// Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.
+//
+// No API key required when called with a `sessionId` — the session is the capability token.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/connect/streamline/credentials (the `SubmitStreamlineCredentials` operationId).
+func (c *ClientWithResponses) SubmitStreamlineCredentialsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SubmitStreamlineCredentialsClientResponse, error) {
+	rsp, err := c.SubmitStreamlineCredentialsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSubmitStreamlineCredentialsClientResponse(rsp)
+}
+
+// SubmitStreamlineCredentialsWithResponse Submit Streamline VRS credentials for a Connect session
+//
+// Completes a credentials-pattern connection for Streamline VRS (Partner OLB) with the property manager's Streamline token pair and the distributor code they created for Repull.
+//
+// **Before connecting.** The property manager finishes Streamline's onboarding wizard for Repull, which opts their units in to Repull and makes Streamline email them a **token key** and **token secret**. They also create a **distributor code** for Repull in Streamline → Distribution Manager → Distributors. `advertiserId` is only needed when Repull asks for it.
+//
+// **What syncs.** Units opted in to Repull become listings (with descriptions, photos, amenities, rooms, house rules, fees and taxes) with their availability, rates and stay rules. Reservations are the bookings made through Repull's distributor code. Quotes come live from Streamline. Creating bookings in Streamline through Repull is not switched on yet; Streamline's API has no change or cancel, and no guest messaging.
+//
+// **Tokens.** A Streamline token pair lasts 90 days; Repull renews it before it expires. A token renewed or revoked outside Repull stops working — connect again with the new pair.
+//
+// The credentials are validated against Streamline before anything is stored, so a refused token returns `invalid_credentials` rather than creating a dead connection. On success only the credential fields below (plus the resolved `advertiserId` and the token's expiry date) are stored, and the first sync of listings and reservations is queued.
+//
+// Reconnecting replaces the stored credentials on the workspace's existing Streamline connection — the `pmsConnectionId` stays the same.
+//
+// No API key required when called with a `sessionId` — the session is the capability token.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/connect/streamline/credentials (the `SubmitStreamlineCredentials` operationId).
+func (c *ClientWithResponses) SubmitStreamlineCredentialsWithResponse(ctx context.Context, body SubmitStreamlineCredentialsJSONRequestBody, reqEditors ...RequestEditorFn) (*SubmitStreamlineCredentialsClientResponse, error) {
+	rsp, err := c.SubmitStreamlineCredentials(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSubmitStreamlineCredentialsClientResponse(rsp)
+}
+
 // MapTiketConnectRoomsWithBodyWithResponse Map tiket.com room types to listings in a Connect session
 //
 // Called by the hosted Connect page and authorized by the Connect session id, not an API key. Start the session with `POST /v1/connect` (`allowedProviders: ["tiket"]`) and send the host to its `url`.
@@ -129911,7 +130316,7 @@ func (c *ClientWithResponses) GetPropertyWithResponse(ctx context.Context, id in
 //
 // Returns the full price breakdown for a stay — nightly total, length-of-stay discount, cleaning fee, pet and other fees, taxes, and the total. Works for every workspace.
 //
-// `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there.
+// `pricingSource` says what the price is based on. `website`: the workspace has a booking website, and the quote is what a guest is charged there, with the site's markup, custom fees and tax overrides. `listing`: the workspace has no booking website (and no `website_id` was sent), so the quote is the host's own price for the listing: its nightly rates, length-of-stay discount, cleaning, pet and other fees, and its taxes. A listing-based quote does not include the guest fees a channel adds on its own side, such as Airbnb's or Booking.com's service fees, so it can be lower than the price a guest sees there. `pms`: the listing is managed in a PMS that quotes its own stays (Streamline VRS), so the quote is the PMS's live price, and `provider` names the PMS.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing keeps syncing, but cannot be read or changed through the API until it is activated.
 //
@@ -129995,6 +130400,7 @@ func (c *ClientWithResponses) ListReservationsWithResponse(ctx context.Context, 
 // | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 // | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 // | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 //
 // Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 //
@@ -130067,6 +130473,7 @@ func (c *ClientWithResponses) CreateReservationWithBodyWithResponse(ctx context.
 // | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 // | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 // | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 //
 // Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 //
@@ -130136,6 +130543,7 @@ func (c *ClientWithResponses) ListGuestMisconductCategoriesWithResponse(ctx cont
 // | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 // | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 // | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 //
 // Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 //
@@ -130182,6 +130590,7 @@ func (c *ClientWithResponses) QuoteReservationWithBodyWithResponse(ctx context.C
 // | OwnerRez | ✓ | ✓ | – | ✓ | – | No cancel through OwnerRez's API; priced by the property's own rates; needs the `full` scope. |
 // | Track | ✓ | ✓ | ✓ | ✓ | ✓ | Track decides Hold vs Confirmed from the property's channel mode; a set price on a Channel Key needs "Allow Custom Pricing"; a unit change needs `moveReasonId` on the connection; a date change re-prices at Track's current rates. |
 // | CiiRUS | ✓ | ✓ | ✓ | ✓ | ✓ | A set price is the rent, with CiiRUS adding its taxes; no tentative holds. |
+// | Streamline | off | – | – | ✓ | ✓ | Quotes use Streamline's own price. Creating bookings through Repull is not switched on yet (`422 pms_write_unsupported`); Streamline's API has no change or cancel — do those in Streamline. |
 //
 // Every PMS except Cloudbeds refuses group bookings, and every vacation-rental PMS refuses to change or cancel a booking that came from a channel (Airbnb, Booking.com, Vrbo…) — that is done on the channel.
 //
@@ -157601,6 +158010,109 @@ func ParseSubmitSmoobuCredentialsClientResponse(rsp *http.Response) (*SubmitSmoo
 			return nil, err
 		}
 		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSubmitStreamlineCredentialsClientResponse parses an HTTP response from a SubmitStreamlineCredentialsWithResponse call
+func ParseSubmitStreamlineCredentialsClientResponse(rsp *http.Response) (*SubmitStreamlineCredentialsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SubmitStreamlineCredentialsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			AccountInfo *struct {
+				// AccountName The property manager's company name.
+				AccountName *string `json:"accountName,omitempty"`
+
+				// AdvertiserId The property manager's advertiser id in Repull's Streamline partner feed.
+				//
+				// Example: 3b3ghi
+				AdvertiserId *string `json:"advertiserId,omitempty"`
+
+				// TokenExpiresOn The date the token pair expires. Repull renews it before then. Null when Streamline did not say.
+				TokenExpiresOn *openapi_types.Date `json:"tokenExpiresOn,omitempty"`
+			} `json:"accountInfo,omitempty"`
+			Connected *bool `json:"connected,omitempty"`
+
+			// Created False when an existing connection was updated.
+			Created *bool `json:"created,omitempty"`
+
+			// FirstSync Whether the first import of listings and reservations was queued. When it was not, the connection still stands and polling syncs it.
+			FirstSync *struct {
+				Error  *string `json:"error,omitempty"`
+				Queued *bool   `json:"queued,omitempty"`
+			} `json:"firstSync,omitempty"`
+
+			// PmsConnectionId Id of the stored connection.
+			PmsConnectionId *string `json:"pmsConnectionId,omitempty"`
+
+			// Provider Example: streamline
+			Provider  *string `json:"provider,omitempty"`
+			SessionId *string `json:"sessionId,omitempty"`
+
+			// WritePolicy What the app may change in a connected PMS. Hotel PMSs (Cloudbeds, Mews) start with every `calendar` switch off, because the PMS owns its room inventory; every other PMS starts with everything on. Reading from the PMS is never affected.
+			//
+			// Example: {"calendar":{"availability":false,"rates":true,"restrictions":false},"reservations":{"api":true,"dashboard":true,"website":true}}
+			WritePolicy *PmsWritePolicy `json:"writePolicy,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 

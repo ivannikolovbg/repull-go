@@ -4600,6 +4600,7 @@ func (e PublishSectionErrorSection) Valid() bool {
 // Defines values for QuotePricingSource.
 const (
 	QuotePricingSourceListing QuotePricingSource = "listing"
+	QuotePricingSourcePms     QuotePricingSource = "pms"
 	QuotePricingSourceWebsite QuotePricingSource = "website"
 )
 
@@ -4607,6 +4608,8 @@ const (
 func (e QuotePricingSource) Valid() bool {
 	switch e {
 	case QuotePricingSourceListing:
+		return true
+	case QuotePricingSourcePms:
 		return true
 	case QuotePricingSourceWebsite:
 		return true
@@ -25814,8 +25817,13 @@ type Quote struct {
 		Total        *float32 `json:"total,omitempty"`
 	} `json:"pricing,omitempty"`
 
-	// PricingSource What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). A listing price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
+	// PricingSource What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). `pms`: a live quote from the PMS that manages the listing (named in `provider`), at the PMS's own price. A listing or PMS price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
 	PricingSource *QuotePricingSource `json:"pricingSource,omitempty"`
+
+	// Provider The PMS that priced the stay, when `pricingSource` is `pms` (e.g. `streamline`).
+	//
+	// Example: streamline
+	Provider *string `json:"provider,omitempty"`
 
 	// Reason Why it is unavailable. Present only when `available` is false.
 	Reason *string `json:"reason,omitempty"`
@@ -25824,7 +25832,7 @@ type Quote struct {
 	WebsiteId *string `json:"websiteId,omitempty"`
 }
 
-// QuotePricingSource What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). A listing price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
+// QuotePricingSource What the price is based on. `website`: the workspace's booking website, with its markup, custom fees and tax overrides. `listing`: the host's own rates, fees and taxes for the listing (the workspace has no booking website). `pms`: a live quote from the PMS that manages the listing (named in `provider`), at the PMS's own price. A listing or PMS price does not include the guest fees a channel such as Airbnb or Booking.com adds on its side.
 type QuotePricingSource string
 
 // RatePlan A Booking.com or Expedia rate plan.
@@ -36099,6 +36107,34 @@ type SubmitSmoobuCredentialsJSONBody_Credentials struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
+// SubmitStreamlineCredentialsJSONBody defines parameters for SubmitStreamlineCredentials.
+type SubmitStreamlineCredentialsJSONBody struct {
+	// Credentials The Streamline token pair and distributor code. Snake_case spellings of these four fields are accepted too.
+	Credentials struct {
+		// AdvertiserId The property manager's advertiser id in Repull's Streamline partner feed. Only when Repull asks for it; otherwise it is resolved automatically.
+		//
+		// Example: 3b3ghi
+		AdvertiserId *string `json:"advertiserId,omitempty"`
+
+		// DistributorCode The distributor code created for Repull in Streamline → Distribution Manager → Distributors.
+		DistributorCode string `json:"distributorCode"`
+
+		// TokenKey Token key from Streamline's onboarding email.
+		TokenKey string `json:"tokenKey"`
+
+		// TokenSecret Token secret from Streamline's onboarding email.
+		TokenSecret string `json:"tokenSecret"`
+	} `json:"credentials"`
+
+	// SessionId Connect session id from `POST /v1/connect/streamline`. Omit when calling with your API key.
+	SessionId *string `json:"sessionId,omitempty"`
+
+	// WritePolicy Optional: what the app may change in Streamline, set before the first sync. Same shape as `PATCH /v1/connect/{provider}/write-policy`; switches you leave out keep the provider default.
+	//
+	// Example: {"reservations":{"api":false}}
+	WritePolicy *map[string]interface{} `json:"writePolicy,omitempty"`
+}
+
 // MapTiketConnectRoomsJSONBody defines parameters for MapTiketConnectRooms.
 type MapTiketConnectRoomsJSONBody struct {
 	Mappings []struct {
@@ -38609,6 +38645,9 @@ type SelectConnectProviderJSONRequestBody SelectConnectProviderJSONBody
 
 // SubmitSmoobuCredentialsJSONRequestBody defines body for SubmitSmoobuCredentials for application/json ContentType.
 type SubmitSmoobuCredentialsJSONRequestBody SubmitSmoobuCredentialsJSONBody
+
+// SubmitStreamlineCredentialsJSONRequestBody defines body for SubmitStreamlineCredentials for application/json ContentType.
+type SubmitStreamlineCredentialsJSONRequestBody SubmitStreamlineCredentialsJSONBody
 
 // MapTiketConnectRoomsJSONRequestBody defines body for MapTiketConnectRooms for application/json ContentType.
 type MapTiketConnectRoomsJSONRequestBody MapTiketConnectRoomsJSONBody
