@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.96 — 2026-12-17
+
+- `GET /v1/billing` and `GET /v1/usage/tier`: `billingUnit` (`listing` or `room`) and `billable` (`unit`, `quantity`, `listings`, `rooms`); `GET /v1/billing?include=listings` adds `billable.byListing`.
+- New: `GET /v1/listings/{id}/calendar-settings`
+- New: `PATCH /v1/listings/{id}/calendar-settings`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.95 — 2026-12-16
 
 - Find reservations by confirmation code: `ListReservationsParams.ConfirmationCode` (exact match on the channel's code). `ConfirmationCodeCamel`, `StartDate` and `EndDate` are deprecated aliases.
