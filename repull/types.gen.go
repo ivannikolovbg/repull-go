@@ -21250,7 +21250,7 @@ type ConversationMessageStatusChangedEvent struct {
 	// ApiVersion Example: 2026-04
 	ApiVersion string `json:"apiVersion"`
 
-	// Data Payload for `conversation.message.status_changed`: a message you sent changed delivery status after the send call returned — a Vrbo reply accepted as `queued` (`202`) was delivered (`sent`) or gave up (`failed`).
+	// Data Payload for `conversation.message.status_changed`: a message you sent changed delivery status after the send call returned — a Vrbo reply accepted as `queued` (`202`), or a Booking.com reply sent through an Extranet connection (`sending`), was delivered (`sent`) or not (`failed`, with `statusReason`).
 	Data ConversationMessageStatusChangedPayload `json:"data"`
 
 	// Event The event name. This field is `event`, not `type`.
@@ -21271,8 +21271,13 @@ type ConversationMessageStatusChangedEvent struct {
 // ConversationMessageStatusChangedEventEvent The event name. This field is `event`, not `type`.
 type ConversationMessageStatusChangedEventEvent string
 
-// ConversationMessageStatusChangedPayload Payload for `conversation.message.status_changed`: a message you sent changed delivery status after the send call returned — a Vrbo reply accepted as `queued` (`202`) was delivered (`sent`) or gave up (`failed`).
+// ConversationMessageStatusChangedPayload Payload for `conversation.message.status_changed`: a message you sent changed delivery status after the send call returned — a Vrbo reply accepted as `queued` (`202`), or a Booking.com reply sent through an Extranet connection (`sending`), was delivered (`sent`) or not (`failed`, with `statusReason`).
 type ConversationMessageStatusChangedPayload struct {
+	// Channel The channel the message was sent on, e.g. `vrbo`, `booking`, `tokeet`.
+	//
+	// Example: booking
+	Channel *string `json:"channel,omitempty"`
+
 	// ConversationId The conversation (`GET /v1/conversations/{id}`).
 	//
 	// Example: 549555
@@ -25010,7 +25015,7 @@ type Message struct {
 	SenderType *string    `json:"senderType,omitempty"`
 	SentAt     *time.Time `json:"sentAt,omitempty"`
 
-	// Status Delivery state. Inbound messages are `received`. An outbound message is `sending` while it is handed to the channel, `queued` when the channel was busy and Repull is still delivering it in the background (Vrbo), `sent` once the channel accepted it, or `failed`. Only `sent` (or `received`) means the guest can see it. A change from `queued` is sent as `conversation.message.status_changed`.
+	// Status Delivery state. Inbound messages are `received`. An outbound message is `sending` while it is handed to the channel, `queued` when the channel was busy and Repull is still delivering it in the background (Vrbo), `sent` once the channel accepted it, or `failed`. Only `sent` (or `received`) means the guest can see it. A change from `queued` or `sending` is sent as `conversation.message.status_changed`.
 	Status *MessageStatus `json:"status,omitempty"`
 
 	// StatusReason Why a message is still `sending` or `queued`, or why it `failed`, in plain words. `null` otherwise.
@@ -25023,7 +25028,7 @@ type Message struct {
 // MessageDirection defines model for Message.Direction.
 type MessageDirection string
 
-// MessageStatus Delivery state. Inbound messages are `received`. An outbound message is `sending` while it is handed to the channel, `queued` when the channel was busy and Repull is still delivering it in the background (Vrbo), `sent` once the channel accepted it, or `failed`. Only `sent` (or `received`) means the guest can see it. A change from `queued` is sent as `conversation.message.status_changed`.
+// MessageStatus Delivery state. Inbound messages are `received`. An outbound message is `sending` while it is handed to the channel, `queued` when the channel was busy and Repull is still delivering it in the background (Vrbo), `sent` once the channel accepted it, or `failed`. Only `sent` (or `received`) means the guest can see it. A change from `queued` or `sending` is sent as `conversation.message.status_changed`.
 type MessageStatus string
 
 // MessageActor Who did something on a message.
