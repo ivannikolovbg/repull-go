@@ -3259,6 +3259,24 @@ func (e ListingContentUpdateRequestCheckoutTasksTaskType) Valid() bool {
 	}
 }
 
+// Defines values for ListingContentUpdateRequestDetailsPropertySizeUnit.
+const (
+	ListingContentUpdateRequestDetailsPropertySizeUnitSqft ListingContentUpdateRequestDetailsPropertySizeUnit = "sqft"
+	ListingContentUpdateRequestDetailsPropertySizeUnitSqm  ListingContentUpdateRequestDetailsPropertySizeUnit = "sqm"
+)
+
+// Valid indicates whether the value is a known member of the ListingContentUpdateRequestDetailsPropertySizeUnit enum.
+func (e ListingContentUpdateRequestDetailsPropertySizeUnit) Valid() bool {
+	switch e {
+	case ListingContentUpdateRequestDetailsPropertySizeUnitSqft:
+		return true
+	case ListingContentUpdateRequestDetailsPropertySizeUnitSqm:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListingContentUpdateRequestDetailsRoomTypeCategory.
 const (
 	ListingContentUpdateRequestDetailsRoomTypeCategoryEntireHome  ListingContentUpdateRequestDetailsRoomTypeCategory = "entire_home"
@@ -23416,6 +23434,17 @@ type ListingContentUpdateRequest struct {
 	// Amenities FULL replacement of the amenity set. Accepts canonical keys as a string[] or structured rows. Omit to leave amenities untouched; send `[]` to clear them.
 	Amenities *ListingContentUpdateRequest_Amenities `json:"amenities,omitempty"`
 
+	// CheckinGuide The check-in guide for `locale`. `steps` is a FULL replacement: omit `checkinGuide` to leave it, send `steps: []` to clear the stored guide (an empty guide never clears Airbnb's). The next Airbnb publish edits Airbnb's steps in place, so a step keeps its photo there.
+	CheckinGuide *struct {
+		Steps []struct {
+			// Description Example: Enter code 2468 on the keypad by the gate.
+			Description string `json:"description"`
+
+			// Title Example: Front gate
+			Title *string `json:"title,omitempty"`
+		} `json:"steps"`
+	} `json:"checkinGuide,omitempty"`
+
 	// CheckoutTasks What the guest is asked to do before leaving. FULL replacement: omit to leave untouched; send `[]` to clear. An unknown `taskType` refuses the whole request with `422 invalid_params`.
 	//
 	// Published to Airbnb, which is the only channel with checkout tasks. Airbnb accepts them only from partner apps it has certified for the feature; until then the publish result reports Airbnb's own refusal for this section and every other section still lands.
@@ -23433,6 +23462,37 @@ type ListingContentUpdateRequest struct {
 
 	// Details What KIND of property this is. The publish path reads all three on every push, so setting them here is the update path for a listing that already exists — `POST /v1/listings` could only set the type at creation. Airbnb may lock these on an established listing; the publish response reports that in `lockedFields`.
 	Details *struct {
+		// Directions Directions to the property guests see after booking.
+		//
+		// Example: Enter through the blue gate on Rua Nova.
+		Directions *string `json:"directions,omitempty"`
+
+		// HouseManual House manual guests see after booking.
+		//
+		// Example: The boiler switch is in the hall cupboard.
+		HouseManual *string `json:"houseManual,omitempty"`
+
+		// ListingFloor Floor the listing is on (0 = ground floor).
+		//
+		// Example: 2
+		ListingFloor *int `json:"listingFloor,omitempty"`
+
+		// NumberOfFloors Floors in the building.
+		//
+		// Example: 4
+		NumberOfFloors *int `json:"numberOfFloors,omitempty"`
+
+		// PropertySize Floor area. `null` clears it.
+		PropertySize *struct {
+			// Unit Example: sqm
+			Unit ListingContentUpdateRequestDetailsPropertySizeUnit `json:"unit"`
+
+			// Value More than 0.
+			//
+			// Example: 85
+			Value float32 `json:"value"`
+		} `json:"propertySize,omitempty"`
+
 		// PropertyType Free-form property type; mapped to Airbnb's property-type group at publish time.
 		//
 		// Example: apartment
@@ -23443,7 +23503,32 @@ type ListingContentUpdateRequest struct {
 
 		// RoomTypeCategory What the guest gets of the property.
 		RoomTypeCategory *ListingContentUpdateRequestDetailsRoomTypeCategory `json:"roomTypeCategory,omitempty"`
+
+		// WifiNetwork WiFi network name, sent to Airbnb with the listing details.
+		//
+		// Example: Casa-Guest
+		WifiNetwork *string `json:"wifiNetwork,omitempty"`
+
+		// WifiPassword WiFi password, sent to Airbnb with the listing details.
+		//
+		// Example: sunny-loft-24
+		WifiPassword *string `json:"wifiPassword,omitempty"`
+
+		// YearBuilt Year the building was built.
+		//
+		// Example: 1998
+		YearBuilt *int `json:"yearBuilt,omitempty"`
 	} `json:"details,omitempty"`
+
+	// GuestAccess What guests can use ("Guest access" on Airbnb). Stored per `locale`.
+	//
+	// Example: The whole flat is yours; the storage room is locked.
+	GuestAccess *string `json:"guestAccess,omitempty"`
+
+	// InteractionWithGuests How you are in touch during the stay ("Interaction with guests" on Airbnb). Stored per `locale`.
+	//
+	// Example: Self check-in; we answer messages within the hour.
+	InteractionWithGuests *string `json:"interactionWithGuests,omitempty"`
 
 	// Locale Which language the `title` / `description` / `summary` / `policies.houseRules` in THIS request are written in. Defaults to `en`. Canonical content is stored per locale — one row per (listing, locale) — so sending Italian copy with `locale: "it"` creates or updates the Italian row instead of overwriting the English one. Distribution of a non-primary locale to Airbnb is a separate call: `PUT /v1/channels/airbnb/listings/{id}/descriptions`.
 	//
@@ -23451,7 +23536,17 @@ type ListingContentUpdateRequest struct {
 	Locale *string `json:"locale,omitempty"`
 
 	// Name Alias for `title`.
-	Name      *string `json:"name,omitempty"`
+	Name *string `json:"name,omitempty"`
+
+	// NeighborhoodOverview The neighbourhood. Stored per `locale`.
+	//
+	// Example: Cafes and the market are a two-minute walk away.
+	NeighborhoodOverview *string `json:"neighborhoodOverview,omitempty"`
+
+	// Notes Other things to note. Stored per `locale`.
+	//
+	// Example: The building has no lift.
+	Notes     *string `json:"notes,omitempty"`
 	Occupancy *struct {
 		// BathroomDetails The bathrooms, one entry each. Booking.com: the room gets exactly these (it replaces Booking.com's list). `[]` = no bathrooms; `null` clears it, so only `bathrooms` (the count) is sent.
 		//
@@ -23481,6 +23576,22 @@ type ListingContentUpdateRequest struct {
 		MaxGuests   *int `json:"maxGuests,omitempty"`
 	} `json:"occupancy,omitempty"`
 
+	// Permits Permit, licence or registration numbers. FULL replacement: omit to leave them, send `[]` to clear. Each one is in force: Booking.com gets the numbers as the property licence; Airbnb updates the number on the registration it already has for that `regulatoryBody`.
+	Permits *[]struct {
+		// Number Example: 12345/AL
+		Number string `json:"number"`
+
+		// RegulationType Airbnb's regulation type, when the body has several.
+		//
+		// Example: registration
+		RegulationType *string `json:"regulationType,omitempty"`
+
+		// RegulatoryBody Who issued it, as Airbnb names the regulatory body. Needed for Airbnb.
+		//
+		// Example: lisbon
+		RegulatoryBody *string `json:"regulatoryBody,omitempty"`
+	} `json:"permits,omitempty"`
+
 	// Photos Photo set — full replacement by default (pass `photosMode: "append"` to add after existing photos, or `[]` to clear; omit to leave untouched). Each entry is a hosted image URL (string) or a structured ref. URL-ingest only: the URL is persisted and attached to the listing in order — the OTA push downloads it at publish time. Binary/multipart upload is a follow-up. A non-empty array with no valid http(s) URL is reported in `deferred` (existing photos left untouched).
 	Photos *[]ListingContentUpdateRequest_Photos_Item `json:"photos,omitempty"`
 
@@ -23508,6 +23619,11 @@ type ListingContentUpdateRequest struct {
 			//
 			// Example: false
 			AllowsPets *bool `json:"allowsPets,omitempty"`
+
+			// CopyFees `false` stops copying the listing's fees (cleaning fee, pet fee) to the Booking.com property, for a property whose charges you manage elsewhere. `true` or `null` copies them again on the next Booking.com publish. Same setting as `copy_fees` when the property was created.
+			//
+			// Example: false
+			CopyFees *bool `json:"copyFees,omitempty"`
 		} `json:"booking,omitempty"`
 
 		// Cancellation Alias for `cancellationPolicy`.
@@ -23529,11 +23645,21 @@ type ListingContentUpdateRequest struct {
 		// CheckOutTime e.g. "11" (11am).
 		CheckOutTime *string `json:"checkOutTime,omitempty"`
 
+		// DamageDeposit Damage deposit, sent to Booking.com as its damage policy (Booking.com takes at most 300). The Airbnb security deposit is `pricing.securityDeposit`.
+		//
+		// Example: 200
+		DamageDeposit *float32 `json:"damageDeposit,omitempty"`
+
 		// GuestSafetyDisclosures Guest-safety disclosures — exterior cameras, noise monitors, stairs, pets, an unfenced pool. FULL replacement of the canonical set: omit to leave untouched, send `[]` to clear. Canonical storage only — distributing them to Airbnb is `PUT /v1/channels/airbnb/listings/{id}/safety-disclosures`, which merges rather than replaces.
 		GuestSafetyDisclosures *[]AirbnbSafetyDisclosure `json:"guestSafetyDisclosures,omitempty"`
 
 		// HouseRules Free-text house rules.
 		HouseRules *string `json:"houseRules,omitempty"`
+
+		// PetFee Pet fee per stay. Sent to Airbnb as its pet fee and to Booking.com where pets are allowed there. `0` removes it.
+		//
+		// Example: 25
+		PetFee *float32 `json:"petFee,omitempty"`
 
 		// QuietHoursEnd Example: 07:00
 		QuietHoursEnd *string `json:"quietHoursEnd,omitempty"`
@@ -23558,8 +23684,28 @@ type ListingContentUpdateRequest struct {
 		// DefaultDailyPrice Nightly rate for every night that is not a weekend night.
 		DefaultDailyPrice *float32 `json:"defaultDailyPrice,omitempty"`
 
+		// EarlyBirdDays Days before check-in from which `earlyBirdDiscount` applies.
+		//
+		// Example: 90
+		EarlyBirdDays *int `json:"earlyBirdDays,omitempty"`
+
+		// EarlyBirdDiscount A percentage off a stay booked at least `earlyBirdDays` days before check-in. Sent to Airbnb when both are set. `0` removes it.
+		//
+		// Example: 10
+		EarlyBirdDiscount *float32 `json:"earlyBirdDiscount,omitempty"`
+
 		// GuestsIncluded Guests covered by the nightly rate before `pricePerExtraGuest` applies.
 		GuestsIncluded *int `json:"guestsIncluded,omitempty"`
+
+		// LastMinuteDays Days before check-in within which `lastMinuteDiscount` applies.
+		//
+		// Example: 3
+		LastMinuteDays *int `json:"lastMinuteDays,omitempty"`
+
+		// LastMinuteDiscount A percentage off a stay booked at most `lastMinuteDays` days before check-in. Sent to Airbnb when both are set. `0` removes it.
+		//
+		// Example: 15
+		LastMinuteDiscount *float32 `json:"lastMinuteDiscount,omitempty"`
 
 		// MonthlyDiscount A percentage, not a fraction: `20` is 20% off a stay of 28 nights or more. Values between 0 and 1 are refused, as for `weeklyDiscount`.
 		MonthlyDiscount    *float32 `json:"monthlyDiscount,omitempty"`
@@ -23602,11 +23748,49 @@ type ListingContentUpdateRequest struct {
 		RoomType string `json:"roomType"`
 	} `json:"rooms,omitempty"`
 
+	// Space About the property ("Your property" on Airbnb). Stored per `locale`.
+	//
+	// Example: Two bedrooms upstairs, an open kitchen and a balcony over the square.
+	Space *string `json:"space,omitempty"`
+
+	// StayRules Booking rules other than the minimum stay. Only the fields you send are written; `null` clears one. Sent to Airbnb as its availability rules by the next Airbnb publish.
+	StayRules *struct {
+		// AdvanceNoticeHours Hours of notice a guest must give before check-in.
+		//
+		// Example: 24
+		AdvanceNoticeHours *int `json:"advanceNoticeHours,omitempty"`
+
+		// AllowRequestToBook Whether guests may still request a stay inside the notice window. Sent to Airbnb together with `advanceNoticeHours`, so set that too.
+		//
+		// Example: true
+		AllowRequestToBook *bool `json:"allowRequestToBook,omitempty"`
+
+		// BookingWindowDays How many days ahead a stay can be booked.
+		//
+		// Example: 365
+		BookingWindowDays *int `json:"bookingWindowDays,omitempty"`
+
+		// MaxNights Longest stay, in nights.
+		//
+		// Example: 90
+		MaxNights *int `json:"maxNights,omitempty"`
+
+		// PreparationDays Nights blocked before and after each stay.
+		//
+		// Example: 1
+		PreparationDays *int `json:"preparationDays,omitempty"`
+	} `json:"stayRules,omitempty"`
+
 	// Summary Short summary / tagline.
 	Summary *string `json:"summary,omitempty"`
 
-	// Title Guest-facing title. Written to the listing name and the description row for `locale`.
+	// Title Guest-facing title. Written to the listing name, its public name (what Airbnb and Booking.com show) and the description row for `locale`.
 	Title *string `json:"title,omitempty"`
+
+	// Transit Getting around. Stored per `locale`.
+	//
+	// Example: Metro line 2 stops at the corner.
+	Transit *string `json:"transit,omitempty"`
 
 	// Vrbo The fields only Vrbo shows, stored with the listing and sent by `POST /v1/listings/{id}/publish/vrbo` (a creation, or a push onto a listing already on Vrbo). Partial: a key you send replaces that field, `null` removes it, a key you leave out keeps its value; `amenities` and `roomDescriptions` are replaced whole. The whole object is checked before anything is written; a refusal names the field (`vrbo.amenities`, …). Field-by-field map: https://repull.dev/docs/channels/vrbo/listing-content#vrbo-field-map.
 	Vrbo *struct {
@@ -23684,6 +23868,9 @@ type ListingContentUpdateRequest_Amenities struct {
 
 // ListingContentUpdateRequestCheckoutTasksTaskType Any casing is accepted; stored lowercase.
 type ListingContentUpdateRequestCheckoutTasksTaskType string
+
+// ListingContentUpdateRequestDetailsPropertySizeUnit Example: sqm
+type ListingContentUpdateRequestDetailsPropertySizeUnit string
 
 // ListingContentUpdateRequestDetailsRoomTypeCategory What the guest gets of the property.
 type ListingContentUpdateRequestDetailsRoomTypeCategory string
