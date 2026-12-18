@@ -18807,7 +18807,9 @@ type BookingAvailabilityUpdate struct {
 	//
 	// These are written on Booking.com's availability notification, which is the wire that carries a restriction when no inventory changes hands. Sending them alongside a price is supported: the prices and the restrictions are two writes, and the response reports each one separately (`price` and `restrictions`), so a half that lands is never reported as a failure and a half that is refused is never reported as applied.
 	//
-	// Three restrictions are refused with `422 restriction_not_supported` naming the field: Booking.com's notification has no element for them, and dropping a restriction you stated would be worse than refusing it. Set those on the rate plan in the Booking.com Extranet.
+	// The advance booking window (`minAdvanceRes` / `maxAdvanceRes`) goes on the same notification, beside each night's own open/closed status, which Repull reads first so a closed night stays closed.
+	//
+	// `exactStayArrival` is refused with `422 restriction_not_supported` naming the field: Repull does not write it, and dropping a restriction you stated would be worse than refusing it. Set it on the rate plan in the Booking.com Extranet.
 	Restrictions *BookingPricingRateUpdateRestrictions `json:"restrictions,omitempty"`
 
 	// RoomId Booking.com room id.
@@ -19460,7 +19462,9 @@ type BookingPricingRateUpdate struct {
 	//
 	// These are written on Booking.com's availability notification, which is the wire that carries a restriction when no inventory changes hands. Sending them alongside a price is supported: the prices and the restrictions are two writes, and the response reports each one separately (`price` and `restrictions`), so a half that lands is never reported as a failure and a half that is refused is never reported as applied.
 	//
-	// Three restrictions are refused with `422 restriction_not_supported` naming the field: Booking.com's notification has no element for them, and dropping a restriction you stated would be worse than refusing it. Set those on the rate plan in the Booking.com Extranet.
+	// The advance booking window (`minAdvanceRes` / `maxAdvanceRes`) goes on the same notification, beside each night's own open/closed status, which Repull reads first so a closed night stays closed.
+	//
+	// `exactStayArrival` is refused with `422 restriction_not_supported` naming the field: Repull does not write it, and dropping a restriction you stated would be worse than refusing it. Set it on the rate plan in the Booking.com Extranet.
 	Restrictions *BookingPricingRateUpdateRestrictions `json:"restrictions,omitempty"`
 
 	// RoomId Booking.com room id the rate plan sells. `GET /v1/channels/booking/properties/{id}/rooms` lists them.
@@ -19478,7 +19482,9 @@ type BookingPricingRateUpdate struct {
 //
 // These are written on Booking.com's availability notification, which is the wire that carries a restriction when no inventory changes hands. Sending them alongside a price is supported: the prices and the restrictions are two writes, and the response reports each one separately (`price` and `restrictions`), so a half that lands is never reported as a failure and a half that is refused is never reported as applied.
 //
-// Three restrictions are refused with `422 restriction_not_supported` naming the field: Booking.com's notification has no element for them, and dropping a restriction you stated would be worse than refusing it. Set those on the rate plan in the Booking.com Extranet.
+// The advance booking window (`minAdvanceRes` / `maxAdvanceRes`) goes on the same notification, beside each night's own open/closed status, which Repull reads first so a closed night stays closed.
+//
+// `exactStayArrival` is refused with `422 restriction_not_supported` naming the field: Repull does not write it, and dropping a restriction you stated would be worse than refusing it. Set it on the rate plan in the Booking.com Extranet.
 type BookingPricingRateUpdateRestrictions struct {
 	// ClosedToArrival Closed-to-arrival — guests may not check in on these nights. `false` clears the flag; omit the field to leave it as it is.
 	ClosedToArrival *bool `json:"closedToArrival,omitempty"`
@@ -19486,12 +19492,13 @@ type BookingPricingRateUpdateRestrictions struct {
 	// ClosedToDeparture Closed-to-departure — guests may not check out on these nights. `false` clears the flag; omit the field to leave it as it is.
 	ClosedToDeparture *bool `json:"closedToDeparture,omitempty"`
 
-	// ExactStayArrival Refused. Booking.com's restriction notification has no element for an exact arrival-based stay length, so it cannot be written through the API; sending it returns `422 restriction_not_supported` naming `updates[N].restrictions.exactStayArrival`. Set it on the rate plan in the Booking.com Extranet.
+	// ExactStayArrival Refused. Repull does not write an exact arrival-based stay length to Booking.com; sending it returns `422 restriction_not_supported` naming `updates[N].restrictions.exactStayArrival`. Set it on the rate plan in the Booking.com Extranet.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ExactStayArrival *int `json:"exactStayArrival,omitempty"`
 
-	// MaxAdvanceRes Refused, for the same reason as `exactStayArrival` — returns `422 restriction_not_supported`. Set the maximum advance-reservation window on the rate plan in the Booking.com Extranet.
-	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	// MaxAdvanceRes Maximum advance booking window — how far ahead a guest may book a night. Same format and limits as `minAdvanceRes` (`nD`, `nH` or `nDnH`, at most `"360D"`; `"0D"` removes it). Send only the one you want to change: the other is left as it is.
+	//
+	// Example: 300D
 	MaxAdvanceRes *string `json:"maxAdvanceRes,omitempty"`
 
 	// MaxStay Stay-through maximum length of stay — no stay covering these nights may be longer. `1`–`90`; `0` removes the maximum. Above `90` returns `422 restriction_out_of_range`: Booking.com acknowledges a larger value and then stores no maximum, so send `0` for "no limit".
@@ -19500,8 +19507,9 @@ type BookingPricingRateUpdateRestrictions struct {
 	// MaxStayArrival Arrival-based maximum length of stay — the longest stay that may START on these nights. `1`–`90`; `0` removes the maximum. Above `90` (for example `365`) returns `422 restriction_out_of_range`: Booking.com acknowledges it and then stores no maximum (`0`), so send `0` for "no limit".
 	MaxStayArrival *int `json:"maxStayArrival,omitempty"`
 
-	// MinAdvanceRes Refused, for the same reason as `exactStayArrival` — returns `422 restriction_not_supported`. Set the minimum advance-reservation window on the rate plan in the Booking.com Extranet.
-	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	// MinAdvanceRes Minimum advance booking window — how long before a night (counted to 24:00 on that night, property time) a guest must book it. Booking.com's format: days and/or hours as `nD`, `nH` or `nDnH` (`"2D"`, `"12H"`, `"1D6H"`), at most `"360D"`. `"0D"` removes it. Anything else returns `422 restriction_out_of_range`. Booking.com keeps the window per night beside the night's own open/closed status, so Repull reads each night first and writes it back with that status — a closed night stays closed. Read back after the write like the other restrictions (`verification.rows`, where no window reads as `"0D"`).
+	//
+	// Example: 2D
 	MinAdvanceRes *string `json:"minAdvanceRes,omitempty"`
 
 	// MinStay Stay-through minimum length of stay — every stay that covers these nights must be at least this long. `1`–`91`; `0` removes the minimum. Booking.com stores a 1-night minimum as no minimum at all, so `minStay: 1` reads back as `0` and is reported as applied. Above `91` returns `422 restriction_out_of_range` (Booking.com would store 91).
