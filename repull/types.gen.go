@@ -1207,6 +1207,120 @@ func (e BookingDerivedPricingWriteResponseApplied) Valid() bool {
 	}
 }
 
+// Defines values for BookingHostProfileHostLocation.
+const (
+	BookingHostProfileHostLocationOffsite BookingHostProfileHostLocation = "offsite"
+	BookingHostProfileHostLocationOnsite  BookingHostProfileHostLocation = "onsite"
+)
+
+// Valid indicates whether the value is a known member of the BookingHostProfileHostLocation enum.
+func (e BookingHostProfileHostLocation) Valid() bool {
+	switch e {
+	case BookingHostProfileHostLocationOffsite:
+		return true
+	case BookingHostProfileHostLocationOnsite:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingHostProfileBulkResponseResultsReasonCode.
+const (
+	BookingHostProfileBulkResponseResultsReasonCodeListingInactive        BookingHostProfileBulkResponseResultsReasonCode = "listing_inactive"
+	BookingHostProfileBulkResponseResultsReasonCodeNotAvailableOnExtranet BookingHostProfileBulkResponseResultsReasonCode = "not_available_on_extranet"
+	BookingHostProfileBulkResponseResultsReasonCodeNotFound               BookingHostProfileBulkResponseResultsReasonCode = "not_found"
+)
+
+// Valid indicates whether the value is a known member of the BookingHostProfileBulkResponseResultsReasonCode enum.
+func (e BookingHostProfileBulkResponseResultsReasonCode) Valid() bool {
+	switch e {
+	case BookingHostProfileBulkResponseResultsReasonCodeListingInactive:
+		return true
+	case BookingHostProfileBulkResponseResultsReasonCodeNotAvailableOnExtranet:
+		return true
+	case BookingHostProfileBulkResponseResultsReasonCodeNotFound:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingHostProfileBulkResponseResultsStatus.
+const (
+	BookingHostProfileBulkResponseResultsStatusApplied BookingHostProfileBulkResponseResultsStatus = "applied"
+	BookingHostProfileBulkResponseResultsStatusFailed  BookingHostProfileBulkResponseResultsStatus = "failed"
+	BookingHostProfileBulkResponseResultsStatusSkipped BookingHostProfileBulkResponseResultsStatus = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the BookingHostProfileBulkResponseResultsStatus enum.
+func (e BookingHostProfileBulkResponseResultsStatus) Valid() bool {
+	switch e {
+	case BookingHostProfileBulkResponseResultsStatusApplied:
+		return true
+	case BookingHostProfileBulkResponseResultsStatusFailed:
+		return true
+	case BookingHostProfileBulkResponseResultsStatusSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingHostProfileBulkUpdateHostLocation.
+const (
+	BookingHostProfileBulkUpdateHostLocationOffsite BookingHostProfileBulkUpdateHostLocation = "offsite"
+	BookingHostProfileBulkUpdateHostLocationOnsite  BookingHostProfileBulkUpdateHostLocation = "onsite"
+)
+
+// Valid indicates whether the value is a known member of the BookingHostProfileBulkUpdateHostLocation enum.
+func (e BookingHostProfileBulkUpdateHostLocation) Valid() bool {
+	switch e {
+	case BookingHostProfileBulkUpdateHostLocationOffsite:
+		return true
+	case BookingHostProfileBulkUpdateHostLocationOnsite:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingHostProfileUpdateHostLocation.
+const (
+	BookingHostProfileUpdateHostLocationOffsite BookingHostProfileUpdateHostLocation = "offsite"
+	BookingHostProfileUpdateHostLocationOnsite  BookingHostProfileUpdateHostLocation = "onsite"
+)
+
+// Valid indicates whether the value is a known member of the BookingHostProfileUpdateHostLocation enum.
+func (e BookingHostProfileUpdateHostLocation) Valid() bool {
+	switch e {
+	case BookingHostProfileUpdateHostLocationOffsite:
+		return true
+	case BookingHostProfileUpdateHostLocationOnsite:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingHostProfileWriteResponseHostLocation.
+const (
+	BookingHostProfileWriteResponseHostLocationOffsite BookingHostProfileWriteResponseHostLocation = "offsite"
+	BookingHostProfileWriteResponseHostLocationOnsite  BookingHostProfileWriteResponseHostLocation = "onsite"
+)
+
+// Valid indicates whether the value is a known member of the BookingHostProfileWriteResponseHostLocation enum.
+func (e BookingHostProfileWriteResponseHostLocation) Valid() bool {
+	switch e {
+	case BookingHostProfileWriteResponseHostLocationOffsite:
+		return true
+	case BookingHostProfileWriteResponseHostLocationOnsite:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BookingPricingUpdateResponseApplied.
 const (
 	BookingPricingUpdateResponseAppliedMismatch   BookingPricingUpdateResponseApplied = "mismatch"
@@ -17421,7 +17535,7 @@ type AirbnbConnection struct {
 	// Id Connection row id
 	Id *string `json:"id,omitempty"`
 
-	// LockedFields Fields Airbnb will NOT let you change on this listing — `property_type_category`, `name`, `check_in_option`, `summary`, `space`, individual amenities, … Airbnb does not refuse a write to a locked field: it returns 200, reports the field as locked, and applies nothing. Check this before a content write; `[]` means nothing is known to be locked. Recorded at sync time, so a lock added on Airbnb since the last sync will show up on the write instead (as `blockedFields` in the response).
+	// LockedFields Fields Airbnb has locked from API updates on this listing — `property_type_category`, `name`, `check_in_option`, `summary`, `space`, individual amenities, … Airbnb locks a field when the host edits it on Airbnb (pricing and availability are never locked). It does not refuse a write to a locked field: it returns 200, reports the field as locked, and applies nothing. Check this before a content write; `[]` means nothing is known to be locked. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Recorded at sync time, so a lock added or removed on Airbnb since the last sync shows up on the write instead (as `blockedFields` in the response).
 	//
 	// Example: ["name","summary","property_type_category"]
 	LockedFields *[]string `json:"lockedFields,omitempty"`
@@ -17510,7 +17624,7 @@ type AirbnbConnectionSummary struct {
 // AirbnbConnectionSummaryStatus `connected` — every host is currently connected. `reconnect_required` — at least one host is connected, at least one is not. `disconnected` — every host has been disconnected. `never_connected` — the workspace has never linked an Airbnb account.
 type AirbnbConnectionSummaryStatus string
 
-// AirbnbContentWriteResponse Result of a content write. **A 200 does not by itself mean the change was applied**: Airbnb locks host-managed fields on established listings and answers 200 while applying nothing for them. `blockedFields` is the list of fields YOU sent that Airbnb dropped; `blockedFields: []` is what a landed write looks like.
+// AirbnbContentWriteResponse Result of a content write. **A 200 does not by itself mean the change was applied**: Airbnb locks a field from API updates once the host edits it on Airbnb, and answers 200 while applying nothing for it. `blockedFields` is the list of fields YOU sent that Airbnb dropped; `blockedFields: []` is what a landed write looks like.
 type AirbnbContentWriteResponse struct {
 	// AirbnbListingId The Airbnb-side listing id the write went to.
 	AirbnbListingId *string `json:"airbnbListingId,omitempty"`
@@ -17529,10 +17643,10 @@ type AirbnbContentWriteResponse struct {
 		Property []string `json:"property"`
 	} `json:"appliedTo,omitempty"`
 
-	// BlockedFields Fields you sent that Airbnb refused to change. Not retryable — the content is managed on Airbnb.
+	// BlockedFields Fields you sent that Airbnb ignored because they are locked on this listing. Retrying unchanged does not help; the host can unlock them on Airbnb, after which the write applies — `fix` gives the steps.
 	BlockedFields []string `json:"blockedFields"`
 
-	// Fix Present only when `blockedFields` is non-empty: what to do about it.
+	// Fix Present only when `blockedFields` is non-empty: how the host unlocks the fields on Airbnb (with Airbnb's guide, https://www.airbnb.com/help/article/2973) and, for a listing grouped into an Airbnb property, where its texts live.
 	Fix       *string `json:"fix,omitempty"`
 	ListingId string  `json:"listingId"`
 
@@ -17682,7 +17796,7 @@ type AirbnbListingDetailsResponse struct {
 	ListingAirbnbId *string `json:"listingAirbnbId,omitempty"`
 	ListingNickname *string `json:"listingNickname,omitempty"`
 
-	// LockedFields Attributes Airbnb refuses to change on this listing.
+	// LockedFields Attributes Airbnb has locked from API updates on this listing, because the host edited them on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
 	LockedFields         *[]string  `json:"lockedFields,omitempty"`
 	Name                 *string    `json:"name,omitempty"`
 	PersonCapacity       *int       `json:"personCapacity,omitempty"`
@@ -17910,7 +18024,7 @@ type AirbnbPublishResult struct {
 	// **Absent is not `false`.** The field is omitted entirely when activation was never part of the operation — publishing to an already-mapped Airbnb listing updates content and activates nothing, so there is nothing to report. Only treat the listing as not-live when `live` is present and false.
 	Live *bool `json:"live,omitempty"`
 
-	// LockedFields Fields Airbnb will not let this listing change — collected from the failures above and from the `locked_attributes` Airbnb recorded for the listing. Sending them again returns success and changes nothing.
+	// LockedFields Fields Airbnb has locked on this listing — collected from the failures above and from the locks Airbnb recorded for the listing. Sending them again unchanged returns success and changes nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
 	LockedFields []string `json:"lockedFields"`
 
 	// Published True only when EVERY attempted section reached Airbnb.
@@ -19019,6 +19133,284 @@ type BookingDerivedPricingWriteResponse struct {
 
 // BookingDerivedPricingWriteResponseApplied `verified` — read back, each rate plan holds exactly the rules sent. `mismatch` — read back and they differ (`verification.rows`). `unverified` — `verify: false`, or the read failed. A refusal is `422 booking_rejected`, not a 200.
 type BookingDerivedPricingWriteResponseApplied string
+
+// BookingHostMessages Host messages by type, then by Booking.com language code. `aboutHost` = Booking.com `owner_info` ("about the host" / "about the company"), `neighbourhood` = `neighborhood_info`, `welcome` = `welcome_message`, `familyTips` = Booking.com family tips. One message per type and language, at most 2,000 characters. Languages: ar, bg, ca, cs, da, de, el, en-gb, en-us, es, es-ar, es-mx, et, fi, fr, he, hi, hr, hu, id, is, it, ja, ka, ko, lt, lv, ms, nl, no, pl, pt-br, pt-pt, ro, ru, sk, sl, sr, sv, th, tl, tr, uk, vi, zh-cn, zh-tw.
+type BookingHostMessages struct {
+	// AboutHost Example: {"en-gb":"We are a family-run company renting apartments across Stockholm since 2015.","sv":"Vi är ett familjeföretag som hyr ut lägenheter i Stockholm sedan 2015."}
+	AboutHost  *map[string]string `json:"aboutHost,omitempty"`
+	FamilyTips *map[string]string `json:"familyTips,omitempty"`
+
+	// Neighbourhood Example: {"en-gb":"Quiet street, five minutes from the metro."}
+	Neighbourhood *map[string]string `json:"neighbourhood,omitempty"`
+	Welcome       *map[string]string `json:"welcome,omitempty"`
+}
+
+// BookingHostPhotoResponse defines model for BookingHostPhotoResponse.
+type BookingHostPhotoResponse struct {
+	// Changed Example: ["photo"]
+	Changed   *[]string `json:"changed,omitempty"`
+	HotelId   *string   `json:"hotelId,omitempty"`
+	ListingId *string   `json:"listingId,omitempty"`
+
+	// PhotoUrl Booking.com's copy of the photo; null after a removal.
+	PhotoUrl *string `json:"photoUrl,omitempty"`
+}
+
+// BookingHostProfile A Booking.com property's host profile, read live from Booking.com (`GET /v1/channels/booking/properties/{id}/host-profile`).
+type BookingHostProfile struct {
+	// BuiltDate Example: 2015-06-01
+	BuiltDate *openapi_types.Date `json:"builtDate,omitempty"`
+
+	// HostLocation Whether the host lives at or next to the property.
+	HostLocation *BookingHostProfileHostLocation `json:"hostLocation,omitempty"`
+
+	// HotelId Booking.com hotel id of the property.
+	//
+	// Example: 17319836
+	HotelId *string `json:"hotelId,omitempty"`
+
+	// IsCompanyProfile `true`: a company (name + logo); `false`: a person.
+	IsCompanyProfile *bool `json:"isCompanyProfile,omitempty"`
+
+	// LanguagesSpoken Booking.com language codes.
+	//
+	// Example: ["en-gb","sv"]
+	LanguagesSpoken *[]string `json:"languagesSpoken,omitempty"`
+
+	// ListingId Repull listing id echoed back.
+	//
+	// Example: 30084
+	ListingId *string `json:"listingId,omitempty"`
+
+	// Messages Host messages by type, then by Booking.com language code. `aboutHost` = Booking.com `owner_info` ("about the host" / "about the company"), `neighbourhood` = `neighborhood_info`, `welcome` = `welcome_message`, `familyTips` = Booking.com family tips. One message per type and language, at most 2,000 characters. Languages: ar, bg, ca, cs, da, de, el, en-gb, en-us, es, es-ar, es-mx, et, fi, fr, he, hi, hr, hu, id, is, it, ja, ka, ko, lt, lv, ms, nl, no, pl, pt-br, pt-pt, ro, ru, sk, sl, sr, sv, th, tl, tr, uk, vi, zh-cn, zh-tw.
+	Messages *BookingHostMessages `json:"messages,omitempty"`
+
+	// NameOrCompany The host's name, or the company name.
+	//
+	// Example: Acme Stays
+	NameOrCompany *string `json:"nameOrCompany,omitempty"`
+
+	// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
+	OtherHotelIds *[]string `json:"otherHotelIds,omitempty"`
+
+	// PhotoUrl Booking.com's copy of the host photo or logo.
+	PhotoUrl *string `json:"photoUrl,omitempty"`
+
+	// ProfileExists `false` when the property has no host profile on Booking.com yet; the fields below are then empty.
+	ProfileExists *bool `json:"profileExists,omitempty"`
+
+	// RenovatedDate Booking.com `renovating_date`.
+	RenovatedDate *openapi_types.Date `json:"renovatedDate,omitempty"`
+
+	// RentingSince Since when the property has been rented out (Booking.com `renting_date`).
+	RentingSince *openapi_types.Date `json:"rentingSince,omitempty"`
+}
+
+// BookingHostProfileHostLocation Whether the host lives at or next to the property.
+type BookingHostProfileHostLocation string
+
+// BookingHostProfileBulkResponse defines model for BookingHostProfileBulkResponse.
+type BookingHostProfileBulkResponse struct {
+	// Applied Example: 231
+	Applied *int `json:"applied,omitempty"`
+
+	// Failed Example: 1
+	Failed  *int `json:"failed,omitempty"`
+	Results *[]struct {
+		// Changed What was written to this property (empty when it already matched).
+		Changed *[]string `json:"changed,omitempty"`
+
+		// Errors When `failed`: each part Booking.com (or Repull) refused.
+		Errors *[]struct {
+			// BookingRuid Booking.com's request id, for Booking.com support.
+			BookingRuid *string `json:"bookingRuid,omitempty"`
+
+			// Code Example: booking_rejected
+			Code *string `json:"code,omitempty"`
+
+			// Message Booking.com's reason, in its words.
+			Message *string `json:"message,omitempty"`
+
+			// Step Example: messages.aboutHost.sv
+			Step           *string `json:"step,omitempty"`
+			UpstreamStatus *int    `json:"upstreamStatus,omitempty"`
+		} `json:"errors,omitempty"`
+
+		// HotelId Booking.com hotel id; null only for a named listing that maps to no property.
+		HotelId *string `json:"hotelId,omitempty"`
+
+		// ListingId Only for a named listing that could not be resolved.
+		ListingId *string `json:"listingId,omitempty"`
+
+		// Reason When `skipped` (or a named property that could not be used): why.
+		Reason *struct {
+			Code    *BookingHostProfileBulkResponseResultsReasonCode `json:"code,omitempty"`
+			Message *string                                          `json:"message,omitempty"`
+		} `json:"reason,omitempty"`
+		Status *BookingHostProfileBulkResponseResultsStatus `json:"status,omitempty"`
+	} `json:"results,omitempty"`
+
+	// Skipped Example: 1
+	Skipped *int `json:"skipped,omitempty"`
+
+	// Total Example: 233
+	Total *int `json:"total,omitempty"`
+}
+
+// BookingHostProfileBulkResponseResultsReasonCode defines model for BookingHostProfileBulkResponse.Results.Reason.Code.
+type BookingHostProfileBulkResponseResultsReasonCode string
+
+// BookingHostProfileBulkResponseResultsStatus defines model for BookingHostProfileBulkResponse.Results.Status.
+type BookingHostProfileBulkResponseResultsStatus string
+
+// BookingHostProfileBulkUpdate defines model for BookingHostProfileBulkUpdate.
+type BookingHostProfileBulkUpdate struct {
+	// All `true`: every Booking.com property connected to this workspace.
+	All *bool `json:"all,omitempty"`
+
+	// BuiltDate YYYY-MM-DD. Booking.com cannot clear a date once set.
+	BuiltDate    *openapi_types.Date                       `json:"builtDate,omitempty"`
+	HostLocation *BookingHostProfileBulkUpdateHostLocation `json:"hostLocation,omitempty"`
+
+	// IsCompanyProfile `true`: a company profile (name + logo); `false`: a person.
+	IsCompanyProfile *bool `json:"isCompanyProfile,omitempty"`
+
+	// LanguagesSpoken Booking.com language codes; replaces the list, `[]` clears it.
+	//
+	// Example: ["en-gb","sv"]
+	LanguagesSpoken *[]string `json:"languagesSpoken,omitempty"`
+
+	// ListingIds Repull listing ids; each is resolved to its Booking.com property.
+	ListingIds *[]string `json:"listingIds,omitempty"`
+
+	// Messages Host messages by type, then language: `{ "aboutHost": { "en-gb": "…", "sv": "…" } }`. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language.
+	Messages *struct {
+		AboutHost     *map[string]*string `json:"aboutHost,omitempty"`
+		FamilyTips    *map[string]*string `json:"familyTips,omitempty"`
+		Neighbourhood *map[string]*string `json:"neighbourhood,omitempty"`
+		Welcome       *map[string]*string `json:"welcome,omitempty"`
+	} `json:"messages,omitempty"`
+
+	// NameOrCompany The host's name, or the company name. `""` clears it.
+	//
+	// Example: Acme Stays
+	NameOrCompany *string `json:"nameOrCompany,omitempty"`
+
+	// PhotoUrl http(s) URL of the host photo or logo (JPEG or PNG, up to 15 MB), downloaded by Repull and uploaded to Booking.com. `null` removes the photo.
+	PhotoUrl *string `json:"photoUrl,omitempty"`
+
+	// PropertyIds Booking.com hotel ids.
+	//
+	// Example: ["17319836"]
+	PropertyIds *[]string `json:"propertyIds,omitempty"`
+
+	// RenovatedDate YYYY-MM-DD.
+	RenovatedDate *openapi_types.Date `json:"renovatedDate,omitempty"`
+
+	// RentingSince YYYY-MM-DD.
+	RentingSince *openapi_types.Date `json:"rentingSince,omitempty"`
+}
+
+// BookingHostProfileBulkUpdateHostLocation defines model for BookingHostProfileBulkUpdate.HostLocation.
+type BookingHostProfileBulkUpdateHostLocation string
+
+// BookingHostProfileUpdate Body of `PUT /v1/channels/booking/properties/{id}/host-profile`. Every field is optional; fields (and message languages) you leave out stay as they are.
+type BookingHostProfileUpdate struct {
+	// BuiltDate YYYY-MM-DD. Booking.com cannot clear a date once set.
+	BuiltDate    *openapi_types.Date                   `json:"builtDate,omitempty"`
+	HostLocation *BookingHostProfileUpdateHostLocation `json:"hostLocation,omitempty"`
+
+	// IsCompanyProfile `true`: a company profile (name + logo); `false`: a person.
+	IsCompanyProfile *bool `json:"isCompanyProfile,omitempty"`
+
+	// LanguagesSpoken Booking.com language codes; replaces the list, `[]` clears it.
+	//
+	// Example: ["en-gb","sv"]
+	LanguagesSpoken *[]string `json:"languagesSpoken,omitempty"`
+
+	// Messages Host messages by type, then language: `{ "aboutHost": { "en-gb": "…", "sv": "…" } }`. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language.
+	Messages *struct {
+		AboutHost     *map[string]*string `json:"aboutHost,omitempty"`
+		FamilyTips    *map[string]*string `json:"familyTips,omitempty"`
+		Neighbourhood *map[string]*string `json:"neighbourhood,omitempty"`
+		Welcome       *map[string]*string `json:"welcome,omitempty"`
+	} `json:"messages,omitempty"`
+
+	// NameOrCompany The host's name, or the company name. `""` clears it.
+	//
+	// Example: Acme Stays
+	NameOrCompany *string `json:"nameOrCompany,omitempty"`
+
+	// PhotoUrl http(s) URL of the host photo or logo (JPEG or PNG, up to 15 MB), downloaded by Repull and uploaded to Booking.com. `null` removes the photo.
+	PhotoUrl *string `json:"photoUrl,omitempty"`
+
+	// RenovatedDate YYYY-MM-DD.
+	RenovatedDate *openapi_types.Date `json:"renovatedDate,omitempty"`
+
+	// RentingSince YYYY-MM-DD.
+	RentingSince *openapi_types.Date `json:"rentingSince,omitempty"`
+}
+
+// BookingHostProfileUpdateHostLocation defines model for BookingHostProfileUpdate.HostLocation.
+type BookingHostProfileUpdateHostLocation string
+
+// BookingHostProfileWriteResponse defines model for BookingHostProfileWriteResponse.
+type BookingHostProfileWriteResponse struct {
+	// BuiltDate Example: 2015-06-01
+	BuiltDate *openapi_types.Date `json:"builtDate,omitempty"`
+
+	// Changed What was written to Booking.com: `profile`, `languagesSpoken`, `photo`, `messages.<type>.<language>`. Empty when everything already matched.
+	//
+	// Example: ["messages.aboutHost.sv","profile"]
+	Changed *[]string `json:"changed,omitempty"`
+
+	// HostLocation Whether the host lives at or next to the property.
+	HostLocation *BookingHostProfileWriteResponseHostLocation `json:"hostLocation,omitempty"`
+
+	// HotelId Booking.com hotel id of the property.
+	//
+	// Example: 17319836
+	HotelId *string `json:"hotelId,omitempty"`
+
+	// IsCompanyProfile `true`: a company (name + logo); `false`: a person.
+	IsCompanyProfile *bool `json:"isCompanyProfile,omitempty"`
+
+	// LanguagesSpoken Booking.com language codes.
+	//
+	// Example: ["en-gb","sv"]
+	LanguagesSpoken *[]string `json:"languagesSpoken,omitempty"`
+
+	// ListingId Repull listing id echoed back.
+	//
+	// Example: 30084
+	ListingId *string `json:"listingId,omitempty"`
+
+	// Messages Host messages by type, then by Booking.com language code. `aboutHost` = Booking.com `owner_info` ("about the host" / "about the company"), `neighbourhood` = `neighborhood_info`, `welcome` = `welcome_message`, `familyTips` = Booking.com family tips. One message per type and language, at most 2,000 characters. Languages: ar, bg, ca, cs, da, de, el, en-gb, en-us, es, es-ar, es-mx, et, fi, fr, he, hi, hr, hu, id, is, it, ja, ka, ko, lt, lv, ms, nl, no, pl, pt-br, pt-pt, ro, ru, sk, sl, sr, sv, th, tl, tr, uk, vi, zh-cn, zh-tw.
+	Messages *BookingHostMessages `json:"messages,omitempty"`
+
+	// NameOrCompany The host's name, or the company name.
+	//
+	// Example: Acme Stays
+	NameOrCompany *string `json:"nameOrCompany,omitempty"`
+
+	// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
+	OtherHotelIds *[]string `json:"otherHotelIds,omitempty"`
+
+	// PhotoUrl Booking.com's copy of the host photo or logo.
+	PhotoUrl *string `json:"photoUrl,omitempty"`
+
+	// ProfileExists `false` when the property has no host profile on Booking.com yet; the fields below are then empty.
+	ProfileExists *bool `json:"profileExists,omitempty"`
+
+	// RenovatedDate Booking.com `renovating_date`.
+	RenovatedDate *openapi_types.Date `json:"renovatedDate,omitempty"`
+
+	// RentingSince Since when the property has been rented out (Booking.com `renting_date`).
+	RentingSince *openapi_types.Date `json:"rentingSince,omitempty"`
+}
+
+// BookingHostProfileWriteResponseHostLocation Whether the host lives at or next to the property.
+type BookingHostProfileWriteResponseHostLocation string
 
 // BookingOccupancyRule One occupancy rule: the price for a party of `persons`, relative to the leading-occupancy price. Send exactly one of `additional` or `percentage`.
 type BookingOccupancyRule struct {
@@ -23751,11 +24143,13 @@ type ListingPublishStatusConnection struct {
 	// Connected True when the link is active (not disconnected/suspended).
 	Connected *bool `json:"connected,omitempty"`
 
-	// LockedFields Fields the channel will not let this listing change. **Airbnb only** — present on the `airbnb` entry and absent on every other channel, because no other channel has the concept.
+	// LockedFields Fields the channel has locked from API updates on this listing. **Airbnb only** — present on the `airbnb` entry and absent on every other channel, because no other channel has the concept. Airbnb locks a field when the host edits it on Airbnb; pricing and availability are never locked.
 	//
 	// Airbnb does not refuse a write to a locked field: the request returns 200, reports the field as locked, and applies nothing. So a write to one of these looks exactly like a write that worked. Read this before you let a user edit — it is here, rather than only on `GET /v1/channels/airbnb/listings/{id}`, because this is the endpoint a listing editor already calls.
 	//
 	// Empty for a listing with nothing locked, and for one that has not synced since we began recording them — the two are not distinguished, because a caller acts the same way on both. This is what Airbnb last told us, not a promise: a lock can appear between syncs, which is why a publish result also reports `lockedFields`.
+	//
+	// The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
 	//
 	// Example: ["name","property_type_category"]
 	LockedFields *[]string `json:"lockedFields,omitempty"`
@@ -25774,7 +26168,7 @@ type PropertyListResponse struct {
 
 // PublishSectionError One section of a publish that did not reach Airbnb.
 type PublishSectionError struct {
-	// Code `locked` — Airbnb refuses to change these fields on this listing; retrying cannot succeed and `lockedFields` names them. `no_content` — there was nothing canonical to send; write the content, then publish again. `rejected` — Airbnb refused the section as sent; fix the content and publish again.
+	// Code `locked` — Airbnb has locked these fields on this listing because the host edited them on Airbnb; `lockedFields` names them. Retrying unchanged cannot succeed — the host unlocks them on Airbnb first (see `lockedFields`). `no_content` — there was nothing canonical to send; write the content, then publish again. `rejected` — Airbnb refused the section as sent; fix the content and publish again.
 	Code PublishSectionErrorCode `json:"code"`
 
 	// LockedFields For `code: locked` — the fields Airbnb dropped.
@@ -25787,7 +26181,7 @@ type PublishSectionError struct {
 	Section PublishSectionErrorSection `json:"section"`
 }
 
-// PublishSectionErrorCode `locked` — Airbnb refuses to change these fields on this listing; retrying cannot succeed and `lockedFields` names them. `no_content` — there was nothing canonical to send; write the content, then publish again. `rejected` — Airbnb refused the section as sent; fix the content and publish again.
+// PublishSectionErrorCode `locked` — Airbnb has locked these fields on this listing because the host edited them on Airbnb; `lockedFields` names them. Retrying unchanged cannot succeed — the host unlocks them on Airbnb first (see `lockedFields`). `no_content` — there was nothing canonical to send; write the content, then publish again. `rejected` — Airbnb refused the section as sent; fix the content and publish again.
 type PublishSectionErrorCode string
 
 // PublishSectionErrorSection Which part of the listing this failure is about.
@@ -31989,6 +32383,38 @@ type BookingPropertyActionParams struct {
 	// - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request.
 	// - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
 	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+}
+
+// GetBookingHostProfileParams defines parameters for GetBookingHostProfile.
+type GetBookingHostProfileParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in `otherHotelIds`); a write without it is refused with `409 ambiguous_booking_mapping`.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// UpdateBookingHostProfileParams defines parameters for UpdateBookingHostProfile.
+type UpdateBookingHostProfileParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in `otherHotelIds`); a write without it is refused with `409 ambiguous_booking_mapping`.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// DeleteBookingHostPhotoParams defines parameters for DeleteBookingHostPhoto.
+type DeleteBookingHostPhotoParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// UploadBookingHostPhotoJSONBody defines parameters for UploadBookingHostPhoto.
+type UploadBookingHostPhotoJSONBody struct {
+	// Url http(s) URL of the image.
+	//
+	// Example: https://example.com/host.jpg
+	Url string `json:"url"`
+}
+
+// UploadBookingHostPhotoParams defines parameters for UploadBookingHostPhoto.
+type UploadBookingHostPhotoParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
 }
 
 // ListBookingPropertyRoomsParams defines parameters for ListBookingPropertyRooms.
@@ -38306,6 +38732,9 @@ type UpdateBookingChargesJSONRequestBody UpdateBookingChargesJSONBody
 // UpdateBookingContentJSONRequestBody defines body for UpdateBookingContent for application/json ContentType.
 type UpdateBookingContentJSONRequestBody UpdateBookingContentJSONBody
 
+// BulkUpdateBookingHostProfileJSONRequestBody defines body for BulkUpdateBookingHostProfile for application/json ContentType.
+type BulkUpdateBookingHostProfileJSONRequestBody = BookingHostProfileBulkUpdate
+
 // MapBookingRoomJSONRequestBody defines body for MapBookingRoom for application/json ContentType.
 type MapBookingRoomJSONRequestBody = MapBookingRoomRequest
 
@@ -38317,6 +38746,12 @@ type SendBookingMessageJSONRequestBody SendBookingMessageJSONBody
 
 // BookingPropertyActionJSONRequestBody defines body for BookingPropertyAction for application/json ContentType.
 type BookingPropertyActionJSONRequestBody = BookingPropertyActionRequest
+
+// UpdateBookingHostProfileJSONRequestBody defines body for UpdateBookingHostProfile for application/json ContentType.
+type UpdateBookingHostProfileJSONRequestBody = BookingHostProfileUpdate
+
+// UploadBookingHostPhotoJSONRequestBody defines body for UploadBookingHostPhoto for application/json ContentType.
+type UploadBookingHostPhotoJSONRequestBody UploadBookingHostPhotoJSONBody
 
 // RenameBookingRoomJSONRequestBody defines body for RenameBookingRoom for application/json ContentType.
 type RenameBookingRoomJSONRequestBody = BookingRoomRenameRequest

@@ -865,7 +865,7 @@ type ClientInterface interface {
 	//
 	// `description` is not an accepted field: Airbnb composes the public description from the sections (`summary`, `space`, `access`, …) and ignores a directly-supplied one.
 	//
-	// **A 200 does not by itself mean the change was applied.** On an established listing Airbnb LOCKS host-managed description fields — the write returns 200, reports them as locked, and applies nothing for them. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
+	// **A 200 does not by itself mean the change was applied.** Airbnb LOCKS a description field from API updates once the host edits it on Airbnb — the write returns 200, reports it as locked, and applies nothing for it. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not and a `fix`. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
 	//
 	// This writes to AIRBNB. To write Repull's own canonical copy — the content a later publish distributes — use `PUT /v1/listings/{id}/content` with `locale`.
 	//
@@ -888,7 +888,7 @@ type ClientInterface interface {
 	//
 	// `description` is not an accepted field: Airbnb composes the public description from the sections (`summary`, `space`, `access`, …) and ignores a directly-supplied one.
 	//
-	// **A 200 does not by itself mean the change was applied.** On an established listing Airbnb LOCKS host-managed description fields — the write returns 200, reports them as locked, and applies nothing for them. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
+	// **A 200 does not by itself mean the change was applied.** Airbnb LOCKS a description field from API updates once the host edits it on Airbnb — the write returns 200, reports it as locked, and applies nothing for it. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not and a `fix`. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
 	//
 	// This writes to AIRBNB. To write Repull's own canonical copy — the content a later publish distributes — use `PUT /v1/listings/{id}/content` with `locale`.
 	//
@@ -905,11 +905,11 @@ type ClientInterface interface {
 
 	// GetAirbnbListingDetails Get Airbnb listing details
 	//
-	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb refuses to change on this listing**.
+	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 	//
 	// **Pure DB read** from the local mirror, one entry per Airbnb connection.
 	//
-	// Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. 1,180 of 5,917 synced listings carry at least one locked attribute.
+	// Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. Airbnb locks an attribute when the host edits it on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -2284,6 +2284,40 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/channels/booking/content (the `UpdateBookingContent` operationId).
 	UpdateBookingContent(ctx context.Context, body UpdateBookingContentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// BulkUpdateBookingHostProfileWithBody Set the Booking.com host profile on many properties
+	//
+	// Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:
+	//
+	// - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`);
+	// - `listingIds`: Repull listing ids, each resolved to its property;
+	// - `all: true`: every Booking.com property connected to this workspace.
+	//
+	// Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.
+	//
+	// The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/booking/host-profile (the `BulkUpdateBookingHostProfile` operationId).
+	BulkUpdateBookingHostProfileWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BulkUpdateBookingHostProfile Set the Booking.com host profile on many properties
+	//
+	// Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:
+	//
+	// - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`);
+	// - `listingIds`: Repull listing ids, each resolved to its property;
+	// - `all: true`: every Booking.com property connected to this workspace.
+	//
+	// Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.
+	//
+	// The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/booking/host-profile (the `BulkUpdateBookingHostProfile` operationId).
+	BulkUpdateBookingHostProfile(ctx context.Context, body BulkUpdateBookingHostProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// MapBookingRoomWithBody Map a Booking.com room to a Repull listing
 	//
 	// Link a Booking.com room to a canonical Repull listing — the API-key equivalent of the room mapping the hosted Connect flow performs, and the counterpart of `POST /v1/channels/airbnb/listings/map`.
@@ -2503,6 +2537,94 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/channels/booking/properties/{id} (the `BookingPropertyAction` operationId).
 	BookingPropertyAction(ctx context.Context, id int, params *BookingPropertyActionParams, body BookingPropertyActionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetBookingHostProfile Get a Booking.com property's host profile
+	//
+	// Read the host profile Booking.com shows on the property page, live from Booking.com: the host or company name, whether it is a company, whether the host lives on site, the built / renovated / renting-since dates, the host photo or logo, the languages spoken, and the host messages per language.
+	//
+	// `messages` is keyed by message type, then by Booking.com language code: `aboutHost` (Booking.com's `owner_info`, "about the host" or "about the company"), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`) and `familyTips` (Booking.com family tips). The shape is the same as the `PUT` body, so a read can be edited and sent back.
+	//
+	// A property with no host profile yet answers with `profileExists: false` and empty fields, not an error.
+	//
+	// The trader (professional host) declaration is not part of any Booking.com connectivity API; it is set in the Booking.com Extranet.
+	//
+	// Refusals: `403 listing_inactive`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property).
+	//
+	// Corresponds with GET /v1/channels/booking/properties/{id}/host-profile (the `GetBookingHostProfile` operationId).
+	GetBookingHostProfile(ctx context.Context, id int, params *GetBookingHostProfileParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateBookingHostProfileWithBody Set a Booking.com property's host profile
+	//
+	// Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.
+	//
+	// - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set).
+	// - `languagesSpoken`: Booking.com language codes, e.g. `["en-gb", "sv"]`. Replaces the list; `[]` clears it.
+	// - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo.
+	// - `messages`: `{ "aboutHost": { "en-gb": "…", "sv": "…" }, "neighbourhood": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.
+	//
+	// Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.
+	//
+	// To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.
+	//
+	// Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile (the `UpdateBookingHostProfile` operationId).
+	UpdateBookingHostProfileWithBody(ctx context.Context, id int, params *UpdateBookingHostProfileParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateBookingHostProfile Set a Booking.com property's host profile
+	//
+	// Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.
+	//
+	// - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set).
+	// - `languagesSpoken`: Booking.com language codes, e.g. `["en-gb", "sv"]`. Replaces the list; `[]` clears it.
+	// - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo.
+	// - `messages`: `{ "aboutHost": { "en-gb": "…", "sv": "…" }, "neighbourhood": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.
+	//
+	// Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.
+	//
+	// To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.
+	//
+	// Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile (the `UpdateBookingHostProfile` operationId).
+	UpdateBookingHostProfile(ctx context.Context, id int, params *UpdateBookingHostProfileParams, body UpdateBookingHostProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteBookingHostPhoto Remove a Booking.com host photo or company logo
+	//
+	// Remove the host photo or company logo from one Booking.com property's host profile. Nothing else in the profile changes. Removing a photo that is not there changes nothing (`changed: []`).
+	//
+	// Corresponds with DELETE /v1/channels/booking/properties/{id}/host-profile/photo (the `DeleteBookingHostPhoto` operationId).
+	DeleteBookingHostPhoto(ctx context.Context, id int, params *DeleteBookingHostPhotoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UploadBookingHostPhotoWithBody Upload a Booking.com host photo or company logo
+	//
+	// Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, "image pixel size too small"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.
+	//
+	// `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.
+	//
+	// The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile/photo (the `UploadBookingHostPhoto` operationId).
+	UploadBookingHostPhotoWithBody(ctx context.Context, id int, params *UploadBookingHostPhotoParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UploadBookingHostPhoto Upload a Booking.com host photo or company logo
+	//
+	// Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, "image pixel size too small"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.
+	//
+	// `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.
+	//
+	// The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile/photo (the `UploadBookingHostPhoto` operationId).
+	UploadBookingHostPhoto(ctx context.Context, id int, params *UploadBookingHostPhotoParams, body UploadBookingHostPhotoJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListBookingPropertyRooms List Booking.com rooms + rate-plan ids for a listing
 	//
@@ -7948,7 +8070,7 @@ type ClientInterface interface {
 	//
 	// `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.
 	//
-	// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
+	// `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 	//
 	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 	//
@@ -7973,7 +8095,7 @@ type ClientInterface interface {
 	//
 	// `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.
 	//
-	// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
+	// `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 	//
 	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 	//
@@ -10817,7 +10939,7 @@ func (c *Client) ListAirbnbListingDescriptions(ctx context.Context, id string, p
 //
 // `description` is not an accepted field: Airbnb composes the public description from the sections (`summary`, `space`, `access`, …) and ignores a directly-supplied one.
 //
-// **A 200 does not by itself mean the change was applied.** On an established listing Airbnb LOCKS host-managed description fields — the write returns 200, reports them as locked, and applies nothing for them. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
+// **A 200 does not by itself mean the change was applied.** Airbnb LOCKS a description field from API updates once the host edits it on Airbnb — the write returns 200, reports it as locked, and applies nothing for it. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not and a `fix`. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
 //
 // This writes to AIRBNB. To write Repull's own canonical copy — the content a later publish distributes — use `PUT /v1/listings/{id}/content` with `locale`.
 //
@@ -10850,7 +10972,7 @@ func (c *Client) UpdateAirbnbListingDescriptionWithBody(ctx context.Context, id 
 //
 // `description` is not an accepted field: Airbnb composes the public description from the sections (`summary`, `space`, `access`, …) and ignores a directly-supplied one.
 //
-// **A 200 does not by itself mean the change was applied.** On an established listing Airbnb LOCKS host-managed description fields — the write returns 200, reports them as locked, and applies nothing for them. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
+// **A 200 does not by itself mean the change was applied.** Airbnb LOCKS a description field from API updates once the host edits it on Airbnb — the write returns 200, reports it as locked, and applies nothing for it. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not and a `fix`. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
 //
 // This writes to AIRBNB. To write Repull's own canonical copy — the content a later publish distributes — use `PUT /v1/listings/{id}/content` with `locale`.
 //
@@ -10877,11 +10999,11 @@ func (c *Client) UpdateAirbnbListingDescription(ctx context.Context, id string, 
 
 // GetAirbnbListingDetails Get Airbnb listing details
 //
-// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb refuses to change on this listing**.
+// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 //
 // **Pure DB read** from the local mirror, one entry per Airbnb connection.
 //
-// Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. 1,180 of 5,917 synced listings carry at least one locked attribute.
+// Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. Airbnb locks an attribute when the host edits it on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -13116,6 +13238,60 @@ func (c *Client) UpdateBookingContent(ctx context.Context, body UpdateBookingCon
 	return c.Client.Do(req)
 }
 
+// BulkUpdateBookingHostProfileWithBody Set the Booking.com host profile on many properties
+//
+// Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:
+//
+// - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`);
+// - `listingIds`: Repull listing ids, each resolved to its property;
+// - `all: true`: every Booking.com property connected to this workspace.
+//
+// Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.
+//
+// The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/booking/host-profile (the `BulkUpdateBookingHostProfile` operationId).
+func (c *Client) BulkUpdateBookingHostProfileWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBulkUpdateBookingHostProfileRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BulkUpdateBookingHostProfile Set the Booking.com host profile on many properties
+//
+// Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:
+//
+// - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`);
+// - `listingIds`: Repull listing ids, each resolved to its property;
+// - `all: true`: every Booking.com property connected to this workspace.
+//
+// Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.
+//
+// The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/booking/host-profile (the `BulkUpdateBookingHostProfile` operationId).
+func (c *Client) BulkUpdateBookingHostProfile(ctx context.Context, body BulkUpdateBookingHostProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBulkUpdateBookingHostProfileRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // MapBookingRoomWithBody Map a Booking.com room to a Repull listing
 //
 // Link a Booking.com room to a canonical Repull listing — the API-key equivalent of the room mapping the hosted Connect flow performs, and the counterpart of `POST /v1/channels/airbnb/listings/map`.
@@ -13446,6 +13622,154 @@ func (c *Client) BookingPropertyActionWithBody(ctx context.Context, id int, para
 // Corresponds with POST /v1/channels/booking/properties/{id} (the `BookingPropertyAction` operationId).
 func (c *Client) BookingPropertyAction(ctx context.Context, id int, params *BookingPropertyActionParams, body BookingPropertyActionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewBookingPropertyActionRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetBookingHostProfile Get a Booking.com property's host profile
+//
+// Read the host profile Booking.com shows on the property page, live from Booking.com: the host or company name, whether it is a company, whether the host lives on site, the built / renovated / renting-since dates, the host photo or logo, the languages spoken, and the host messages per language.
+//
+// `messages` is keyed by message type, then by Booking.com language code: `aboutHost` (Booking.com's `owner_info`, "about the host" or "about the company"), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`) and `familyTips` (Booking.com family tips). The shape is the same as the `PUT` body, so a read can be edited and sent back.
+//
+// A property with no host profile yet answers with `profileExists: false` and empty fields, not an error.
+//
+// The trader (professional host) declaration is not part of any Booking.com connectivity API; it is set in the Booking.com Extranet.
+//
+// Refusals: `403 listing_inactive`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property).
+//
+// Corresponds with GET /v1/channels/booking/properties/{id}/host-profile (the `GetBookingHostProfile` operationId).
+func (c *Client) GetBookingHostProfile(ctx context.Context, id int, params *GetBookingHostProfileParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBookingHostProfileRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateBookingHostProfileWithBody Set a Booking.com property's host profile
+//
+// Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.
+//
+// - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set).
+// - `languagesSpoken`: Booking.com language codes, e.g. `["en-gb", "sv"]`. Replaces the list; `[]` clears it.
+// - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo.
+// - `messages`: `{ "aboutHost": { "en-gb": "…", "sv": "…" }, "neighbourhood": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.
+//
+// Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.
+//
+// To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.
+//
+// Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile (the `UpdateBookingHostProfile` operationId).
+func (c *Client) UpdateBookingHostProfileWithBody(ctx context.Context, id int, params *UpdateBookingHostProfileParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookingHostProfileRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateBookingHostProfile Set a Booking.com property's host profile
+//
+// Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.
+//
+// - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set).
+// - `languagesSpoken`: Booking.com language codes, e.g. `["en-gb", "sv"]`. Replaces the list; `[]` clears it.
+// - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo.
+// - `messages`: `{ "aboutHost": { "en-gb": "…", "sv": "…" }, "neighbourhood": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.
+//
+// Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.
+//
+// To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.
+//
+// Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile (the `UpdateBookingHostProfile` operationId).
+func (c *Client) UpdateBookingHostProfile(ctx context.Context, id int, params *UpdateBookingHostProfileParams, body UpdateBookingHostProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateBookingHostProfileRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteBookingHostPhoto Remove a Booking.com host photo or company logo
+//
+// Remove the host photo or company logo from one Booking.com property's host profile. Nothing else in the profile changes. Removing a photo that is not there changes nothing (`changed: []`).
+//
+// Corresponds with DELETE /v1/channels/booking/properties/{id}/host-profile/photo (the `DeleteBookingHostPhoto` operationId).
+func (c *Client) DeleteBookingHostPhoto(ctx context.Context, id int, params *DeleteBookingHostPhotoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteBookingHostPhotoRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UploadBookingHostPhotoWithBody Upload a Booking.com host photo or company logo
+//
+// Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, "image pixel size too small"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.
+//
+// `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.
+//
+// The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile/photo (the `UploadBookingHostPhoto` operationId).
+func (c *Client) UploadBookingHostPhotoWithBody(ctx context.Context, id int, params *UploadBookingHostPhotoParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadBookingHostPhotoRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UploadBookingHostPhoto Upload a Booking.com host photo or company logo
+//
+// Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, "image pixel size too small"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.
+//
+// `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.
+//
+// The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile/photo (the `UploadBookingHostPhoto` operationId).
+func (c *Client) UploadBookingHostPhoto(ctx context.Context, id int, params *UploadBookingHostPhotoParams, body UploadBookingHostPhotoJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadBookingHostPhotoRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -23294,7 +23618,7 @@ func (c *Client) GetListingPublishStatus(ctx context.Context, id int, reqEditors
 //
 // `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.
 //
-// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
+// `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 //
 // **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 //
@@ -23329,7 +23653,7 @@ func (c *Client) PublishListingToAirbnbWithBody(ctx context.Context, id int, par
 //
 // `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.
 //
-// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
+// `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 //
 // **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 //
@@ -30987,6 +31311,46 @@ func NewUpdateBookingContentRequestWithBody(server string, contentType string, b
 	return req, nil
 }
 
+// NewBulkUpdateBookingHostProfileRequest calls the generic BulkUpdateBookingHostProfile builder with application/json body
+func NewBulkUpdateBookingHostProfileRequest(server string, body BulkUpdateBookingHostProfileJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewBulkUpdateBookingHostProfileRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewBulkUpdateBookingHostProfileRequestWithBody constructs an http.Request for the BulkUpdateBookingHostProfile method, with any body, and a specified content type
+func NewBulkUpdateBookingHostProfileRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/booking/host-profile")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewMapBookingRoomRequest calls the generic MapBookingRoom builder with application/json body
 func NewMapBookingRoomRequest(server string, body MapBookingRoomJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -31450,6 +31814,276 @@ func NewBookingPropertyActionRequestWithBody(server string, id int, params *Book
 		}
 
 	}
+
+	return req, nil
+}
+
+// NewGetBookingHostProfileRequest constructs an http.Request for the GetBookingHostProfile method
+func NewGetBookingHostProfileRequest(server string, id int, params *GetBookingHostProfileParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/booking/properties/%s/host-profile", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotel_id", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateBookingHostProfileRequest calls the generic UpdateBookingHostProfile builder with application/json body
+func NewUpdateBookingHostProfileRequest(server string, id int, params *UpdateBookingHostProfileParams, body UpdateBookingHostProfileJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateBookingHostProfileRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewUpdateBookingHostProfileRequestWithBody constructs an http.Request for the UpdateBookingHostProfile method, with any body, and a specified content type
+func NewUpdateBookingHostProfileRequestWithBody(server string, id int, params *UpdateBookingHostProfileParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/booking/properties/%s/host-profile", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotel_id", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteBookingHostPhotoRequest constructs an http.Request for the DeleteBookingHostPhoto method
+func NewDeleteBookingHostPhotoRequest(server string, id int, params *DeleteBookingHostPhotoParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/booking/properties/%s/host-profile/photo", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotel_id", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUploadBookingHostPhotoRequest calls the generic UploadBookingHostPhoto builder with application/json body
+func NewUploadBookingHostPhotoRequest(server string, id int, params *UploadBookingHostPhotoParams, body UploadBookingHostPhotoJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUploadBookingHostPhotoRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewUploadBookingHostPhotoRequestWithBody constructs an http.Request for the UploadBookingHostPhoto method, with any body, and a specified content type
+func NewUploadBookingHostPhotoRequestWithBody(server string, id int, params *UploadBookingHostPhotoParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/booking/properties/%s/host-profile/photo", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotel_id", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -55388,7 +56022,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `description` is not an accepted field: Airbnb composes the public description from the sections (`summary`, `space`, `access`, …) and ignores a directly-supplied one.
 	//
-	// **A 200 does not by itself mean the change was applied.** On an established listing Airbnb LOCKS host-managed description fields — the write returns 200, reports them as locked, and applies nothing for them. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
+	// **A 200 does not by itself mean the change was applied.** Airbnb LOCKS a description field from API updates once the host edits it on Airbnb — the write returns 200, reports it as locked, and applies nothing for it. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not and a `fix`. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
 	//
 	// This writes to AIRBNB. To write Repull's own canonical copy — the content a later publish distributes — use `PUT /v1/listings/{id}/content` with `locale`.
 	//
@@ -55411,7 +56045,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `description` is not an accepted field: Airbnb composes the public description from the sections (`summary`, `space`, `access`, …) and ignores a directly-supplied one.
 	//
-	// **A 200 does not by itself mean the change was applied.** On an established listing Airbnb LOCKS host-managed description fields — the write returns 200, reports them as locked, and applies nothing for them. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
+	// **A 200 does not by itself mean the change was applied.** Airbnb LOCKS a description field from API updates once the host edits it on Airbnb — the write returns 200, reports it as locked, and applies nothing for it. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not and a `fix`. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
 	//
 	// This writes to AIRBNB. To write Repull's own canonical copy — the content a later publish distributes — use `PUT /v1/listings/{id}/content` with `locale`.
 	//
@@ -55428,11 +56062,11 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbListingDetailsWithResponse Get Airbnb listing details
 	//
-	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb refuses to change on this listing**.
+	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 	//
 	// **Pure DB read** from the local mirror, one entry per Airbnb connection.
 	//
-	// Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. 1,180 of 5,917 synced listings carry at least one locked attribute.
+	// Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. Airbnb locks an attribute when the host edits it on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -56871,6 +57505,40 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/channels/booking/content (the `UpdateBookingContent` operationId).
 	UpdateBookingContentWithResponse(ctx context.Context, body UpdateBookingContentJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookingContentClientResponse, error)
 
+	// BulkUpdateBookingHostProfileWithBodyWithResponse Set the Booking.com host profile on many properties
+	//
+	// Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:
+	//
+	// - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`);
+	// - `listingIds`: Repull listing ids, each resolved to its property;
+	// - `all: true`: every Booking.com property connected to this workspace.
+	//
+	// Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.
+	//
+	// The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/booking/host-profile (the `BulkUpdateBookingHostProfile` operationId).
+	BulkUpdateBookingHostProfileWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BulkUpdateBookingHostProfileClientResponse, error)
+
+	// BulkUpdateBookingHostProfileWithResponse Set the Booking.com host profile on many properties
+	//
+	// Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:
+	//
+	// - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`);
+	// - `listingIds`: Repull listing ids, each resolved to its property;
+	// - `all: true`: every Booking.com property connected to this workspace.
+	//
+	// Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.
+	//
+	// The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/booking/host-profile (the `BulkUpdateBookingHostProfile` operationId).
+	BulkUpdateBookingHostProfileWithResponse(ctx context.Context, body BulkUpdateBookingHostProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*BulkUpdateBookingHostProfileClientResponse, error)
+
 	// MapBookingRoomWithBodyWithResponse Map a Booking.com room to a Repull listing
 	//
 	// Link a Booking.com room to a canonical Repull listing — the API-key equivalent of the room mapping the hosted Connect flow performs, and the counterpart of `POST /v1/channels/airbnb/listings/map`.
@@ -57098,6 +57766,98 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/channels/booking/properties/{id} (the `BookingPropertyAction` operationId).
 	BookingPropertyActionWithResponse(ctx context.Context, id int, params *BookingPropertyActionParams, body BookingPropertyActionJSONRequestBody, reqEditors ...RequestEditorFn) (*BookingPropertyActionClientResponse, error)
+
+	// GetBookingHostProfileWithResponse Get a Booking.com property's host profile
+	//
+	// Read the host profile Booking.com shows on the property page, live from Booking.com: the host or company name, whether it is a company, whether the host lives on site, the built / renovated / renting-since dates, the host photo or logo, the languages spoken, and the host messages per language.
+	//
+	// `messages` is keyed by message type, then by Booking.com language code: `aboutHost` (Booking.com's `owner_info`, "about the host" or "about the company"), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`) and `familyTips` (Booking.com family tips). The shape is the same as the `PUT` body, so a read can be edited and sent back.
+	//
+	// A property with no host profile yet answers with `profileExists: false` and empty fields, not an error.
+	//
+	// The trader (professional host) declaration is not part of any Booking.com connectivity API; it is set in the Booking.com Extranet.
+	//
+	// Refusals: `403 listing_inactive`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/channels/booking/properties/{id}/host-profile (the `GetBookingHostProfile` operationId).
+	GetBookingHostProfileWithResponse(ctx context.Context, id int, params *GetBookingHostProfileParams, reqEditors ...RequestEditorFn) (*GetBookingHostProfileClientResponse, error)
+
+	// UpdateBookingHostProfileWithBodyWithResponse Set a Booking.com property's host profile
+	//
+	// Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.
+	//
+	// - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set).
+	// - `languagesSpoken`: Booking.com language codes, e.g. `["en-gb", "sv"]`. Replaces the list; `[]` clears it.
+	// - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo.
+	// - `messages`: `{ "aboutHost": { "en-gb": "…", "sv": "…" }, "neighbourhood": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.
+	//
+	// Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.
+	//
+	// To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.
+	//
+	// Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile (the `UpdateBookingHostProfile` operationId).
+	UpdateBookingHostProfileWithBodyWithResponse(ctx context.Context, id int, params *UpdateBookingHostProfileParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookingHostProfileClientResponse, error)
+
+	// UpdateBookingHostProfileWithResponse Set a Booking.com property's host profile
+	//
+	// Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.
+	//
+	// - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set).
+	// - `languagesSpoken`: Booking.com language codes, e.g. `["en-gb", "sv"]`. Replaces the list; `[]` clears it.
+	// - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo.
+	// - `messages`: `{ "aboutHost": { "en-gb": "…", "sv": "…" }, "neighbourhood": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.
+	//
+	// Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.
+	//
+	// To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.
+	//
+	// Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile (the `UpdateBookingHostProfile` operationId).
+	UpdateBookingHostProfileWithResponse(ctx context.Context, id int, params *UpdateBookingHostProfileParams, body UpdateBookingHostProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookingHostProfileClientResponse, error)
+
+	// DeleteBookingHostPhotoWithResponse Remove a Booking.com host photo or company logo
+	//
+	// Remove the host photo or company logo from one Booking.com property's host profile. Nothing else in the profile changes. Removing a photo that is not there changes nothing (`changed: []`).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/channels/booking/properties/{id}/host-profile/photo (the `DeleteBookingHostPhoto` operationId).
+	DeleteBookingHostPhotoWithResponse(ctx context.Context, id int, params *DeleteBookingHostPhotoParams, reqEditors ...RequestEditorFn) (*DeleteBookingHostPhotoClientResponse, error)
+
+	// UploadBookingHostPhotoWithBodyWithResponse Upload a Booking.com host photo or company logo
+	//
+	// Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, "image pixel size too small"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.
+	//
+	// `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.
+	//
+	// The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile/photo (the `UploadBookingHostPhoto` operationId).
+	UploadBookingHostPhotoWithBodyWithResponse(ctx context.Context, id int, params *UploadBookingHostPhotoParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadBookingHostPhotoClientResponse, error)
+
+	// UploadBookingHostPhotoWithResponse Upload a Booking.com host photo or company logo
+	//
+	// Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, "image pixel size too small"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.
+	//
+	// `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.
+	//
+	// The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile/photo (the `UploadBookingHostPhoto` operationId).
+	UploadBookingHostPhotoWithResponse(ctx context.Context, id int, params *UploadBookingHostPhotoParams, body UploadBookingHostPhotoJSONRequestBody, reqEditors ...RequestEditorFn) (*UploadBookingHostPhotoClientResponse, error)
 
 	// ListBookingPropertyRoomsWithResponse List Booking.com rooms + rate-plan ids for a listing
 	//
@@ -62849,7 +63609,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.
 	//
-	// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
+	// `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 	//
 	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 	//
@@ -62874,7 +63634,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.
 	//
-	// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
+	// `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 	//
 	// **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 	//
@@ -74366,6 +75126,68 @@ func (r UpdateBookingContentClientResponse) ContentType() string {
 	return ""
 }
 
+type BulkUpdateBookingHostProfileClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BookingHostProfileBulkResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r BulkUpdateBookingHostProfileClientResponse) GetJSON200() *BookingHostProfileBulkResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r BulkUpdateBookingHostProfileClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r BulkUpdateBookingHostProfileClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r BulkUpdateBookingHostProfileClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r BulkUpdateBookingHostProfileClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r BulkUpdateBookingHostProfileClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BulkUpdateBookingHostProfileClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r BulkUpdateBookingHostProfileClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type MapBookingRoomClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -74975,6 +75797,331 @@ func (r BookingPropertyActionClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r BookingPropertyActionClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetBookingHostProfileClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BookingHostProfile
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetBookingHostProfileClientResponse) GetJSON200() *BookingHostProfile {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetBookingHostProfileClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetBookingHostProfileClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetBookingHostProfileClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetBookingHostProfileClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetBookingHostProfileClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r GetBookingHostProfileClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBookingHostProfileClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBookingHostProfileClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetBookingHostProfileClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateBookingHostProfileClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BookingHostProfileWriteResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateBookingHostProfileClientResponse) GetJSON200() *BookingHostProfileWriteResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateBookingHostProfileClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateBookingHostProfileClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateBookingHostProfileClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateBookingHostProfileClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateBookingHostProfileClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateBookingHostProfileClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateBookingHostProfileClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateBookingHostProfileClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateBookingHostProfileClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateBookingHostProfileClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteBookingHostPhotoClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BookingHostPhotoResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteBookingHostPhotoClientResponse) GetJSON200() *BookingHostPhotoResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteBookingHostPhotoClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteBookingHostPhotoClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteBookingHostPhotoClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteBookingHostPhotoClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeleteBookingHostPhotoClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteBookingHostPhotoClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteBookingHostPhotoClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteBookingHostPhotoClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteBookingHostPhotoClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteBookingHostPhotoClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UploadBookingHostPhotoClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BookingHostPhotoResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UploadBookingHostPhotoClientResponse) GetJSON200() *BookingHostPhotoResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UploadBookingHostPhotoClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UploadBookingHostPhotoClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UploadBookingHostPhotoClientResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UploadBookingHostPhotoClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UploadBookingHostPhotoClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UploadBookingHostPhotoClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r UploadBookingHostPhotoClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UploadBookingHostPhotoClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UploadBookingHostPhotoClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UploadBookingHostPhotoClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -118793,7 +119940,7 @@ func (c *ClientWithResponses) ListAirbnbListingDescriptionsWithResponse(ctx cont
 //
 // `description` is not an accepted field: Airbnb composes the public description from the sections (`summary`, `space`, `access`, …) and ignores a directly-supplied one.
 //
-// **A 200 does not by itself mean the change was applied.** On an established listing Airbnb LOCKS host-managed description fields — the write returns 200, reports them as locked, and applies nothing for them. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
+// **A 200 does not by itself mean the change was applied.** Airbnb LOCKS a description field from API updates once the host edits it on Airbnb — the write returns 200, reports it as locked, and applies nothing for it. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not and a `fix`. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
 //
 // This writes to AIRBNB. To write Repull's own canonical copy — the content a later publish distributes — use `PUT /v1/listings/{id}/content` with `locale`.
 //
@@ -118822,7 +119969,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingDescriptionWithBodyWithResponse
 //
 // `description` is not an accepted field: Airbnb composes the public description from the sections (`summary`, `space`, `access`, …) and ignores a directly-supplied one.
 //
-// **A 200 does not by itself mean the change was applied.** On an established listing Airbnb LOCKS host-managed description fields — the write returns 200, reports them as locked, and applies nothing for them. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
+// **A 200 does not by itself mean the change was applied.** Airbnb LOCKS a description field from API updates once the host edits it on Airbnb — the write returns 200, reports it as locked, and applies nothing for it. The response reports `blockedFields`: the fields YOU sent that Airbnb dropped. `blockedFields: []` is what a landed write looks like; a non-empty list is still a 200 (the other fields really were written) with a `message` naming what was not and a `fix`. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. Reporting that as a clean success is the bug behind "the description does not push to Airbnb".
 //
 // This writes to AIRBNB. To write Repull's own canonical copy — the content a later publish distributes — use `PUT /v1/listings/{id}/content` with `locale`.
 //
@@ -118845,11 +119992,11 @@ func (c *ClientWithResponses) UpdateAirbnbListingDescriptionWithResponse(ctx con
 
 // GetAirbnbListingDetailsWithResponse Get Airbnb listing details
 //
-// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb refuses to change on this listing**.
+// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 //
 // **Pure DB read** from the local mirror, one entry per Airbnb connection.
 //
-// Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. 1,180 of 5,917 synced listings carry at least one locked attribute.
+// Read `lockedFields` before a content write. Airbnb does not refuse a write to a locked attribute: it returns 200, reports the attribute as locked, and applies nothing — which is why a write can look successful and change nothing. Airbnb locks an attribute when the host edits it on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -120807,6 +121954,52 @@ func (c *ClientWithResponses) UpdateBookingContentWithResponse(ctx context.Conte
 	return ParseUpdateBookingContentClientResponse(rsp)
 }
 
+// BulkUpdateBookingHostProfileWithBodyWithResponse Set the Booking.com host profile on many properties
+//
+// Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:
+//
+// - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`);
+// - `listingIds`: Repull listing ids, each resolved to its property;
+// - `all: true`: every Booking.com property connected to this workspace.
+//
+// Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.
+//
+// The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/booking/host-profile (the `BulkUpdateBookingHostProfile` operationId).
+func (c *ClientWithResponses) BulkUpdateBookingHostProfileWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BulkUpdateBookingHostProfileClientResponse, error) {
+	rsp, err := c.BulkUpdateBookingHostProfileWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBulkUpdateBookingHostProfileClientResponse(rsp)
+}
+
+// BulkUpdateBookingHostProfileWithResponse Set the Booking.com host profile on many properties
+//
+// Apply one host profile to several Booking.com properties, or to all of them, in one call. The body takes the same fields as `PUT /v1/channels/booking/properties/{id}/host-profile` (left-out fields stay as they are), plus exactly one of:
+//
+// - `propertyIds`: Booking.com hotel ids (`hotelId` in `GET /v1/channels/booking/properties`);
+// - `listingIds`: Repull listing ids, each resolved to its property;
+// - `all: true`: every Booking.com property connected to this workspace.
+//
+// Booking.com takes host profiles one property at a time, so Repull works on the properties in parallel and answers once all are done, with one result per property: `applied` (with `changed`, the parts written; `[]` when the property already matched), `failed` (with `errors`, Booking.com's reasons and request ids, and `changed`, what did land) or `skipped` (under `all: true`, a property Repull cannot change through the API: one connected through the Extranet login, or one with an inactive listing; `reason` says which). A property you named that cannot be changed is `failed`, not `skipped`.
+//
+// The call is idempotent: running it again sends only what still differs, so it is safe to retry after a timeout or to rerun after fixing a failed property. `photoUrl` is downloaded once and uploaded to every property; a bad URL is refused (`422 photo_fetch_failed`) before any property is touched. Invalid fields are refused the same way.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/booking/host-profile (the `BulkUpdateBookingHostProfile` operationId).
+func (c *ClientWithResponses) BulkUpdateBookingHostProfileWithResponse(ctx context.Context, body BulkUpdateBookingHostProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*BulkUpdateBookingHostProfileClientResponse, error) {
+	rsp, err := c.BulkUpdateBookingHostProfile(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBulkUpdateBookingHostProfileClientResponse(rsp)
+}
+
 // MapBookingRoomWithBodyWithResponse Map a Booking.com room to a Repull listing
 //
 // Link a Booking.com room to a canonical Repull listing — the API-key equivalent of the room mapping the hosted Connect flow performs, and the counterpart of `POST /v1/channels/airbnb/listings/map`.
@@ -121105,6 +122298,134 @@ func (c *ClientWithResponses) BookingPropertyActionWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseBookingPropertyActionClientResponse(rsp)
+}
+
+// GetBookingHostProfileWithResponse Get a Booking.com property's host profile
+//
+// Read the host profile Booking.com shows on the property page, live from Booking.com: the host or company name, whether it is a company, whether the host lives on site, the built / renovated / renting-since dates, the host photo or logo, the languages spoken, and the host messages per language.
+//
+// `messages` is keyed by message type, then by Booking.com language code: `aboutHost` (Booking.com's `owner_info`, "about the host" or "about the company"), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`) and `familyTips` (Booking.com family tips). The shape is the same as the `PUT` body, so a read can be edited and sent back.
+//
+// A property with no host profile yet answers with `profileExists: false` and empty fields, not an error.
+//
+// The trader (professional host) declaration is not part of any Booking.com connectivity API; it is set in the Booking.com Extranet.
+//
+// Refusals: `403 listing_inactive`, `422 not_available_on_extranet` (property connected through the Extranet login), `403 insufficient_access` (Booking.com refused Repull access to the property).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/channels/booking/properties/{id}/host-profile (the `GetBookingHostProfile` operationId).
+func (c *ClientWithResponses) GetBookingHostProfileWithResponse(ctx context.Context, id int, params *GetBookingHostProfileParams, reqEditors ...RequestEditorFn) (*GetBookingHostProfileClientResponse, error) {
+	rsp, err := c.GetBookingHostProfile(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBookingHostProfileClientResponse(rsp)
+}
+
+// UpdateBookingHostProfileWithBodyWithResponse Set a Booking.com property's host profile
+//
+// Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.
+//
+// - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set).
+// - `languagesSpoken`: Booking.com language codes, e.g. `["en-gb", "sv"]`. Replaces the list; `[]` clears it.
+// - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo.
+// - `messages`: `{ "aboutHost": { "en-gb": "…", "sv": "…" }, "neighbourhood": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.
+//
+// Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.
+//
+// To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.
+//
+// Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile (the `UpdateBookingHostProfile` operationId).
+func (c *ClientWithResponses) UpdateBookingHostProfileWithBodyWithResponse(ctx context.Context, id int, params *UpdateBookingHostProfileParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateBookingHostProfileClientResponse, error) {
+	rsp, err := c.UpdateBookingHostProfileWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateBookingHostProfileClientResponse(rsp)
+}
+
+// UpdateBookingHostProfileWithResponse Set a Booking.com property's host profile
+//
+// Change the host profile of one Booking.com property. Every field is optional: **fields you leave out stay as they are** on Booking.com, and so do message languages you leave out.
+//
+// - `nameOrCompany`, `isCompanyProfile`, `hostLocation` (`onsite` / `offsite`), `builtDate`, `renovatedDate`, `rentingSince` (dates as `YYYY-MM-DD`; Booking.com cannot clear a date once set).
+// - `languagesSpoken`: Booking.com language codes, e.g. `["en-gb", "sv"]`. Replaces the list; `[]` clears it.
+// - `photoUrl`: an image URL Repull downloads and uploads as the host photo or company logo; `null` removes the photo.
+// - `messages`: `{ "aboutHost": { "en-gb": "…", "sv": "…" }, "neighbourhood": { … } }`. Types: `aboutHost` (Booking.com `owner_info`), `neighbourhood` (`neighborhood_info`), `welcome` (`welcome_message`), `familyTips` (Booking.com family tips). One message per type and language, at most 2,000 characters. A language set to `null` or `""` removes that message; a type set to `null` removes it in every language. Languages are Booking.com codes: `en-gb` or `en-us`, not `en`.
+//
+// Only what differs from Booking.com's current profile is sent, so repeating a request changes nothing (`changed: []`). The answer is the profile as Booking.com holds it afterwards, plus `changed`, the parts that were written.
+//
+// To apply the same profile to many properties, or all of them, use `PUT /v1/channels/booking/host-profile`.
+//
+// Refusals: `422 invalid_params` (checked before anything is sent; `valid_values` lists the accepted language codes), `422 photo_fetch_failed` (the photo URL could not be downloaded), `422 booking_rejected` (Booking.com refused; `message` is its reason, `booking_ruid` its request id, `changed` what did land and `errors` each refused part), `403 listing_inactive`, `403 insufficient_access`, `409 ambiguous_booking_mapping` (pass `?hotel_id=`), `422 not_available_on_extranet`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile (the `UpdateBookingHostProfile` operationId).
+func (c *ClientWithResponses) UpdateBookingHostProfileWithResponse(ctx context.Context, id int, params *UpdateBookingHostProfileParams, body UpdateBookingHostProfileJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBookingHostProfileClientResponse, error) {
+	rsp, err := c.UpdateBookingHostProfile(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateBookingHostProfileClientResponse(rsp)
+}
+
+// DeleteBookingHostPhotoWithResponse Remove a Booking.com host photo or company logo
+//
+// Remove the host photo or company logo from one Booking.com property's host profile. Nothing else in the profile changes. Removing a photo that is not there changes nothing (`changed: []`).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/channels/booking/properties/{id}/host-profile/photo (the `DeleteBookingHostPhoto` operationId).
+func (c *ClientWithResponses) DeleteBookingHostPhotoWithResponse(ctx context.Context, id int, params *DeleteBookingHostPhotoParams, reqEditors ...RequestEditorFn) (*DeleteBookingHostPhotoClientResponse, error) {
+	rsp, err := c.DeleteBookingHostPhoto(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteBookingHostPhotoClientResponse(rsp)
+}
+
+// UploadBookingHostPhotoWithBodyWithResponse Upload a Booking.com host photo or company logo
+//
+// Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, "image pixel size too small"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.
+//
+// `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.
+//
+// The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile/photo (the `UploadBookingHostPhoto` operationId).
+func (c *ClientWithResponses) UploadBookingHostPhotoWithBodyWithResponse(ctx context.Context, id int, params *UploadBookingHostPhotoParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadBookingHostPhotoClientResponse, error) {
+	rsp, err := c.UploadBookingHostPhotoWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUploadBookingHostPhotoClientResponse(rsp)
+}
+
+// UploadBookingHostPhotoWithResponse Upload a Booking.com host photo or company logo
+//
+// Set the host photo (or company logo) on one Booking.com property's host profile. Send the image's URL: Repull downloads it and uploads it to Booking.com, replacing the current photo. JPEG or PNG at a public URL, up to 15 MB; Booking.com refuses images that are too small (`422 booking_rejected`, "image pixel size too small"). For a file on your machine, get a URL first with `POST /v1/listings/{id}/photos/upload-url`.
+//
+// `photoUrl` in the answer is Booking.com's own copy, resized by Booking.com.
+//
+// The same can be done with `photoUrl` on `PUT …/host-profile`, or for many properties with `PUT /v1/channels/booking/host-profile`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/booking/properties/{id}/host-profile/photo (the `UploadBookingHostPhoto` operationId).
+func (c *ClientWithResponses) UploadBookingHostPhotoWithResponse(ctx context.Context, id int, params *UploadBookingHostPhotoParams, body UploadBookingHostPhotoJSONRequestBody, reqEditors ...RequestEditorFn) (*UploadBookingHostPhotoClientResponse, error) {
+	rsp, err := c.UploadBookingHostPhoto(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUploadBookingHostPhotoClientResponse(rsp)
 }
 
 // ListBookingPropertyRoomsWithResponse List Booking.com rooms + rate-plan ids for a listing
@@ -129498,7 +130819,7 @@ func (c *ClientWithResponses) GetListingPublishStatusWithResponse(ctx context.Co
 //
 // `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.
 //
-// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
+// `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 //
 // **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 //
@@ -129529,7 +130850,7 @@ func (c *ClientWithResponses) PublishListingToAirbnbWithBodyWithResponse(ctx con
 //
 // `result.warnings[]` lists steps that failed WITHOUT failing the publish — optional work the push carried on past. They were previously swallowed, so the only sign of one was a listing that was somehow not quite right afterwards. A publish can be `published: true` and still carry warnings; read them before concluding nothing needs doing.
 //
-// `result.lockedFields` names the fields Airbnb will not let this listing change at all. They are not retryable by anyone: Airbnb answers 200 and applies nothing. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
+// `result.lockedFields` names the fields Airbnb has locked on this listing because the host edited them on Airbnb. Retrying unchanged does not help: Airbnb answers 200 and applies nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973. `GET /v1/channels/airbnb/listings/{id}` reports the same list up front.
 //
 // **Which fields this pushes** — title, description sections and house rules (English/primary locale), amenities, rooms and beds, photos, nightly price and fees, cancellation policy and guest controls, check-in/out times, quiet hours, property and room type, checkout tasks. Checkout tasks reach Airbnb as its before-checkout requests: a `lock_up` task becomes `lockUp`, and the other tasks (towels, trash, turning things off, keys, additional requests) become lines of `requestsBeforeCheckout` — `GET /v1/channels/airbnb/listings/{id}/checkout-guide` shows the result, `PUT …/checkout-guide` sets them directly. **Not pushed by this endpoint:** non-primary locales (`PUT /v1/channels/airbnb/listings/{id}/descriptions`), guest-safety disclosures (`PUT …/safety-disclosures`), check-in method (`PUT …/details`), permits (`PUT …/permits`), and the calendar (`PUT …/availability`).
 //
@@ -138981,6 +140302,53 @@ func ParseUpdateBookingContentClientResponse(rsp *http.Response) (*UpdateBooking
 	return response, nil
 }
 
+// ParseBulkUpdateBookingHostProfileClientResponse parses an HTTP response from a BulkUpdateBookingHostProfileWithResponse call
+func ParseBulkUpdateBookingHostProfileClientResponse(rsp *http.Response) (*BulkUpdateBookingHostProfileClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BulkUpdateBookingHostProfileClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BookingHostProfileBulkResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseMapBookingRoomClientResponse parses an HTTP response from a MapBookingRoomWithResponse call
 func ParseMapBookingRoomClientResponse(rsp *http.Response) (*MapBookingRoomClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -139476,6 +140844,286 @@ func ParseBookingPropertyActionClientResponse(rsp *http.Response) (*BookingPrope
 			return nil, err
 		}
 		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetBookingHostProfileClientResponse parses an HTTP response from a GetBookingHostProfileWithResponse call
+func ParseGetBookingHostProfileClientResponse(rsp *http.Response) (*GetBookingHostProfileClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBookingHostProfileClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BookingHostProfile
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateBookingHostProfileClientResponse parses an HTTP response from a UpdateBookingHostProfileWithResponse call
+func ParseUpdateBookingHostProfileClientResponse(rsp *http.Response) (*UpdateBookingHostProfileClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateBookingHostProfileClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BookingHostProfileWriteResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 429:
+		break // No content-type
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteBookingHostPhotoClientResponse parses an HTTP response from a DeleteBookingHostPhotoWithResponse call
+func ParseDeleteBookingHostPhotoClientResponse(rsp *http.Response) (*DeleteBookingHostPhotoClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteBookingHostPhotoClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BookingHostPhotoResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseUploadBookingHostPhotoClientResponse parses an HTTP response from a UploadBookingHostPhotoWithResponse call
+func ParseUploadBookingHostPhotoClientResponse(rsp *http.Response) (*UploadBookingHostPhotoClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UploadBookingHostPhotoClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BookingHostPhotoResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
 
 	}
 
