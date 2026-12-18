@@ -1783,6 +1783,81 @@ func (e BookingRestrictionWriteResponseApplied) Valid() bool {
 	}
 }
 
+// Defines values for BookingRoomRenameRequestBathroomDetailsLocation.
+const (
+	BookingRoomRenameRequestBathroomDetailsLocationDownTheHall     BookingRoomRenameRequestBathroomDetailsLocation = "down_the_hall"
+	BookingRoomRenameRequestBathroomDetailsLocationEnsuite         BookingRoomRenameRequestBathroomDetailsLocation = "ensuite"
+	BookingRoomRenameRequestBathroomDetailsLocationInTheHallway    BookingRoomRenameRequestBathroomDetailsLocation = "in_the_hallway"
+	BookingRoomRenameRequestBathroomDetailsLocationInsideTheUnit   BookingRoomRenameRequestBathroomDetailsLocation = "inside_the_unit"
+	BookingRoomRenameRequestBathroomDetailsLocationLessThannil     BookingRoomRenameRequestBathroomDetailsLocation = "<nil>"
+	BookingRoomRenameRequestBathroomDetailsLocationNextDoor        BookingRoomRenameRequestBathroomDetailsLocation = "next_door"
+	BookingRoomRenameRequestBathroomDetailsLocationOppositeTheRoom BookingRoomRenameRequestBathroomDetailsLocation = "opposite_the_room"
+	BookingRoomRenameRequestBathroomDetailsLocationOther           BookingRoomRenameRequestBathroomDetailsLocation = "other"
+)
+
+// Valid indicates whether the value is a known member of the BookingRoomRenameRequestBathroomDetailsLocation enum.
+func (e BookingRoomRenameRequestBathroomDetailsLocation) Valid() bool {
+	switch e {
+	case BookingRoomRenameRequestBathroomDetailsLocationDownTheHall:
+		return true
+	case BookingRoomRenameRequestBathroomDetailsLocationEnsuite:
+		return true
+	case BookingRoomRenameRequestBathroomDetailsLocationInTheHallway:
+		return true
+	case BookingRoomRenameRequestBathroomDetailsLocationInsideTheUnit:
+		return true
+	case BookingRoomRenameRequestBathroomDetailsLocationLessThannil:
+		return true
+	case BookingRoomRenameRequestBathroomDetailsLocationNextDoor:
+		return true
+	case BookingRoomRenameRequestBathroomDetailsLocationOppositeTheRoom:
+		return true
+	case BookingRoomRenameRequestBathroomDetailsLocationOther:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingRoomRenameRequestBathroomDetailsType.
+const (
+	BookingRoomRenameRequestBathroomDetailsTypePrivate BookingRoomRenameRequestBathroomDetailsType = "private"
+	BookingRoomRenameRequestBathroomDetailsTypeShared  BookingRoomRenameRequestBathroomDetailsType = "shared"
+)
+
+// Valid indicates whether the value is a known member of the BookingRoomRenameRequestBathroomDetailsType enum.
+func (e BookingRoomRenameRequestBathroomDetailsType) Valid() bool {
+	switch e {
+	case BookingRoomRenameRequestBathroomDetailsTypePrivate:
+		return true
+	case BookingRoomRenameRequestBathroomDetailsTypeShared:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingRoomSettingsResponseChanged.
+const (
+	BookingRoomSettingsResponseChangedBathrooms BookingRoomSettingsResponseChanged = "bathrooms"
+	BookingRoomSettingsResponseChangedName      BookingRoomSettingsResponseChanged = "name"
+	BookingRoomSettingsResponseChangedOccupancy BookingRoomSettingsResponseChanged = "occupancy"
+)
+
+// Valid indicates whether the value is a known member of the BookingRoomSettingsResponseChanged enum.
+func (e BookingRoomSettingsResponseChanged) Valid() bool {
+	switch e {
+	case BookingRoomSettingsResponseChangedBathrooms:
+		return true
+	case BookingRoomSettingsResponseChangedName:
+		return true
+	case BookingRoomSettingsResponseChangedOccupancy:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BookingRoomsRatesResponseSource.
 const (
 	BookingRoomsRatesResponseSourceBooking  BookingRoomsRatesResponseSource = "booking"
@@ -3202,6 +3277,60 @@ func (e ListingContentUpdateRequestDetailsRoomTypeCategory) Valid() bool {
 	case ListingContentUpdateRequestDetailsRoomTypeCategoryPrivateRoom:
 		return true
 	case ListingContentUpdateRequestDetailsRoomTypeCategorySharedRoom:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingContentUpdateRequestOccupancyBathroomDetailsLocation.
+const (
+	ListingContentUpdateRequestOccupancyBathroomDetailsLocationDownTheHall     ListingContentUpdateRequestOccupancyBathroomDetailsLocation = "down_the_hall"
+	ListingContentUpdateRequestOccupancyBathroomDetailsLocationEnsuite         ListingContentUpdateRequestOccupancyBathroomDetailsLocation = "ensuite"
+	ListingContentUpdateRequestOccupancyBathroomDetailsLocationInTheHallway    ListingContentUpdateRequestOccupancyBathroomDetailsLocation = "in_the_hallway"
+	ListingContentUpdateRequestOccupancyBathroomDetailsLocationInsideTheUnit   ListingContentUpdateRequestOccupancyBathroomDetailsLocation = "inside_the_unit"
+	ListingContentUpdateRequestOccupancyBathroomDetailsLocationLessThannil     ListingContentUpdateRequestOccupancyBathroomDetailsLocation = "<nil>"
+	ListingContentUpdateRequestOccupancyBathroomDetailsLocationNextDoor        ListingContentUpdateRequestOccupancyBathroomDetailsLocation = "next_door"
+	ListingContentUpdateRequestOccupancyBathroomDetailsLocationOppositeTheRoom ListingContentUpdateRequestOccupancyBathroomDetailsLocation = "opposite_the_room"
+	ListingContentUpdateRequestOccupancyBathroomDetailsLocationOther           ListingContentUpdateRequestOccupancyBathroomDetailsLocation = "other"
+)
+
+// Valid indicates whether the value is a known member of the ListingContentUpdateRequestOccupancyBathroomDetailsLocation enum.
+func (e ListingContentUpdateRequestOccupancyBathroomDetailsLocation) Valid() bool {
+	switch e {
+	case ListingContentUpdateRequestOccupancyBathroomDetailsLocationDownTheHall:
+		return true
+	case ListingContentUpdateRequestOccupancyBathroomDetailsLocationEnsuite:
+		return true
+	case ListingContentUpdateRequestOccupancyBathroomDetailsLocationInTheHallway:
+		return true
+	case ListingContentUpdateRequestOccupancyBathroomDetailsLocationInsideTheUnit:
+		return true
+	case ListingContentUpdateRequestOccupancyBathroomDetailsLocationLessThannil:
+		return true
+	case ListingContentUpdateRequestOccupancyBathroomDetailsLocationNextDoor:
+		return true
+	case ListingContentUpdateRequestOccupancyBathroomDetailsLocationOppositeTheRoom:
+		return true
+	case ListingContentUpdateRequestOccupancyBathroomDetailsLocationOther:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingContentUpdateRequestOccupancyBathroomDetailsType.
+const (
+	ListingContentUpdateRequestOccupancyBathroomDetailsTypePrivate ListingContentUpdateRequestOccupancyBathroomDetailsType = "private"
+	ListingContentUpdateRequestOccupancyBathroomDetailsTypeShared  ListingContentUpdateRequestOccupancyBathroomDetailsType = "shared"
+)
+
+// Valid indicates whether the value is a known member of the ListingContentUpdateRequestOccupancyBathroomDetailsType enum.
+func (e ListingContentUpdateRequestOccupancyBathroomDetailsType) Valid() bool {
+	switch e {
+	case ListingContentUpdateRequestOccupancyBathroomDetailsTypePrivate:
+		return true
+	case ListingContentUpdateRequestOccupancyBathroomDetailsTypeShared:
 		return true
 	default:
 		return false
@@ -4846,6 +4975,117 @@ func (e RatePlanMealPlan) Valid() bool {
 	}
 }
 
+// Defines values for RatePlanPricingType.
+const (
+	RatePlanPricingTypeLessThannil RatePlanPricingType = "<nil>"
+	RatePlanPricingTypeLos         RatePlanPricingType = "los"
+	RatePlanPricingTypeMixed       RatePlanPricingType = "mixed"
+	RatePlanPricingTypeObp         RatePlanPricingType = "obp"
+	RatePlanPricingTypeRlo         RatePlanPricingType = "rlo"
+	RatePlanPricingTypeStandard    RatePlanPricingType = "standard"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanPricingType enum.
+func (e RatePlanPricingType) Valid() bool {
+	switch e {
+	case RatePlanPricingTypeLessThannil:
+		return true
+	case RatePlanPricingTypeLos:
+		return true
+	case RatePlanPricingTypeMixed:
+		return true
+	case RatePlanPricingTypeObp:
+		return true
+	case RatePlanPricingTypeRlo:
+		return true
+	case RatePlanPricingTypeStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanPricingTypeChangeFrom.
+const (
+	RatePlanPricingTypeChangeFromLessThannil RatePlanPricingTypeChangeFrom = "<nil>"
+	RatePlanPricingTypeChangeFromLos         RatePlanPricingTypeChangeFrom = "los"
+	RatePlanPricingTypeChangeFromMixed       RatePlanPricingTypeChangeFrom = "mixed"
+	RatePlanPricingTypeChangeFromObp         RatePlanPricingTypeChangeFrom = "obp"
+	RatePlanPricingTypeChangeFromRlo         RatePlanPricingTypeChangeFrom = "rlo"
+	RatePlanPricingTypeChangeFromStandard    RatePlanPricingTypeChangeFrom = "standard"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanPricingTypeChangeFrom enum.
+func (e RatePlanPricingTypeChangeFrom) Valid() bool {
+	switch e {
+	case RatePlanPricingTypeChangeFromLessThannil:
+		return true
+	case RatePlanPricingTypeChangeFromLos:
+		return true
+	case RatePlanPricingTypeChangeFromMixed:
+		return true
+	case RatePlanPricingTypeChangeFromObp:
+		return true
+	case RatePlanPricingTypeChangeFromRlo:
+		return true
+	case RatePlanPricingTypeChangeFromStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanPricingTypeChangeTo.
+const (
+	RatePlanPricingTypeChangeToLos      RatePlanPricingTypeChangeTo = "los"
+	RatePlanPricingTypeChangeToObp      RatePlanPricingTypeChangeTo = "obp"
+	RatePlanPricingTypeChangeToRlo      RatePlanPricingTypeChangeTo = "rlo"
+	RatePlanPricingTypeChangeToStandard RatePlanPricingTypeChangeTo = "standard"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanPricingTypeChangeTo enum.
+func (e RatePlanPricingTypeChangeTo) Valid() bool {
+	switch e {
+	case RatePlanPricingTypeChangeToLos:
+		return true
+	case RatePlanPricingTypeChangeToObp:
+		return true
+	case RatePlanPricingTypeChangeToRlo:
+		return true
+	case RatePlanPricingTypeChangeToStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanRoomsPricingType.
+const (
+	RatePlanRoomsPricingTypeLessThannil RatePlanRoomsPricingType = "<nil>"
+	RatePlanRoomsPricingTypeLos         RatePlanRoomsPricingType = "los"
+	RatePlanRoomsPricingTypeObp         RatePlanRoomsPricingType = "obp"
+	RatePlanRoomsPricingTypeRlo         RatePlanRoomsPricingType = "rlo"
+	RatePlanRoomsPricingTypeStandard    RatePlanRoomsPricingType = "standard"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanRoomsPricingType enum.
+func (e RatePlanRoomsPricingType) Valid() bool {
+	switch e {
+	case RatePlanRoomsPricingTypeLessThannil:
+		return true
+	case RatePlanRoomsPricingTypeLos:
+		return true
+	case RatePlanRoomsPricingTypeObp:
+		return true
+	case RatePlanRoomsPricingTypeRlo:
+		return true
+	case RatePlanRoomsPricingTypeStandard:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RatePlanScope.
 const (
 	RatePlanScopeProperty RatePlanScope = "property"
@@ -5074,6 +5314,30 @@ func (e RatePlanUpdateRequestMealPlan) Valid() bool {
 	case RatePlanUpdateRequestMealPlanLunchAndDinner:
 		return true
 	case RatePlanUpdateRequestMealPlanNone:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanUpdateRequestPricingType.
+const (
+	RatePlanUpdateRequestPricingTypeLos      RatePlanUpdateRequestPricingType = "los"
+	RatePlanUpdateRequestPricingTypeObp      RatePlanUpdateRequestPricingType = "obp"
+	RatePlanUpdateRequestPricingTypeRlo      RatePlanUpdateRequestPricingType = "rlo"
+	RatePlanUpdateRequestPricingTypeStandard RatePlanUpdateRequestPricingType = "standard"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanUpdateRequestPricingType enum.
+func (e RatePlanUpdateRequestPricingType) Valid() bool {
+	switch e {
+	case RatePlanUpdateRequestPricingTypeLos:
+		return true
+	case RatePlanUpdateRequestPricingTypeObp:
+		return true
+	case RatePlanUpdateRequestPricingTypeRlo:
+		return true
+	case RatePlanUpdateRequestPricingTypeStandard:
 		return true
 	default:
 		return false
@@ -9097,6 +9361,48 @@ func (e BookingSetupJSONBodyAction) Valid() bool {
 	case BookingSetupJSONBodyActionSetContacts:
 		return true
 	case BookingSetupJSONBodyActionSetPolicies:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingSetupJSONBodyOccupancyBathroomDetailsType.
+const (
+	BookingSetupJSONBodyOccupancyBathroomDetailsTypePrivate BookingSetupJSONBodyOccupancyBathroomDetailsType = "private"
+	BookingSetupJSONBodyOccupancyBathroomDetailsTypeShared  BookingSetupJSONBodyOccupancyBathroomDetailsType = "shared"
+)
+
+// Valid indicates whether the value is a known member of the BookingSetupJSONBodyOccupancyBathroomDetailsType enum.
+func (e BookingSetupJSONBodyOccupancyBathroomDetailsType) Valid() bool {
+	switch e {
+	case BookingSetupJSONBodyOccupancyBathroomDetailsTypePrivate:
+		return true
+	case BookingSetupJSONBodyOccupancyBathroomDetailsTypeShared:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingSetupJSONBodyPricingType.
+const (
+	BookingSetupJSONBodyPricingTypeLos      BookingSetupJSONBodyPricingType = "los"
+	BookingSetupJSONBodyPricingTypeObp      BookingSetupJSONBodyPricingType = "obp"
+	BookingSetupJSONBodyPricingTypeRlo      BookingSetupJSONBodyPricingType = "rlo"
+	BookingSetupJSONBodyPricingTypeStandard BookingSetupJSONBodyPricingType = "standard"
+)
+
+// Valid indicates whether the value is a known member of the BookingSetupJSONBodyPricingType enum.
+func (e BookingSetupJSONBodyPricingType) Valid() bool {
+	switch e {
+	case BookingSetupJSONBodyPricingTypeLos:
+		return true
+	case BookingSetupJSONBodyPricingTypeObp:
+		return true
+	case BookingSetupJSONBodyPricingTypeRlo:
+		return true
+	case BookingSetupJSONBodyPricingTypeStandard:
 		return true
 	default:
 		return false
@@ -15198,25 +15504,35 @@ func (e GetVrboPublishJob200JSONResponseBodyMode) Valid() bool {
 
 // Defines values for PublishListingToVrboJSONBodySections.
 const (
+	PublishListingToVrboJSONBodySectionsAdditionalInfo  PublishListingToVrboJSONBodySections = "additional-info"
 	PublishListingToVrboJSONBodySectionsAmenities       PublishListingToVrboJSONBodySections = "amenities"
 	PublishListingToVrboJSONBodySectionsBookingSettings PublishListingToVrboJSONBodySections = "booking-settings"
 	PublishListingToVrboJSONBodySectionsCancellation    PublishListingToVrboJSONBodySections = "cancellation"
+	PublishListingToVrboJSONBodySectionsCheckinGuide    PublishListingToVrboJSONBodySections = "checkin-guide"
 	PublishListingToVrboJSONBodySectionsDescriptions    PublishListingToVrboJSONBodySections = "descriptions"
 	PublishListingToVrboJSONBodySectionsDetails         PublishListingToVrboJSONBodySections = "details"
 	PublishListingToVrboJSONBodySectionsFees            PublishListingToVrboJSONBodySections = "fees"
 	PublishListingToVrboJSONBodySectionsHouseRules      PublishListingToVrboJSONBodySections = "house-rules"
+	PublishListingToVrboJSONBodySectionsLocation        PublishListingToVrboJSONBodySections = "location"
 	PublishListingToVrboJSONBodySectionsPricing         PublishListingToVrboJSONBodySections = "pricing"
+	PublishListingToVrboJSONBodySectionsProtection      PublishListingToVrboJSONBodySections = "protection"
 	PublishListingToVrboJSONBodySectionsRates           PublishListingToVrboJSONBodySections = "rates"
+	PublishListingToVrboJSONBodySectionsRooms           PublishListingToVrboJSONBodySections = "rooms"
+	PublishListingToVrboJSONBodySectionsStory           PublishListingToVrboJSONBodySections = "story"
 )
 
 // Valid indicates whether the value is a known member of the PublishListingToVrboJSONBodySections enum.
 func (e PublishListingToVrboJSONBodySections) Valid() bool {
 	switch e {
+	case PublishListingToVrboJSONBodySectionsAdditionalInfo:
+		return true
 	case PublishListingToVrboJSONBodySectionsAmenities:
 		return true
 	case PublishListingToVrboJSONBodySectionsBookingSettings:
 		return true
 	case PublishListingToVrboJSONBodySectionsCancellation:
+		return true
+	case PublishListingToVrboJSONBodySectionsCheckinGuide:
 		return true
 	case PublishListingToVrboJSONBodySectionsDescriptions:
 		return true
@@ -15226,9 +15542,17 @@ func (e PublishListingToVrboJSONBodySections) Valid() bool {
 		return true
 	case PublishListingToVrboJSONBodySectionsHouseRules:
 		return true
+	case PublishListingToVrboJSONBodySectionsLocation:
+		return true
 	case PublishListingToVrboJSONBodySectionsPricing:
 		return true
+	case PublishListingToVrboJSONBodySectionsProtection:
+		return true
 	case PublishListingToVrboJSONBodySectionsRates:
+		return true
+	case PublishListingToVrboJSONBodySectionsRooms:
+		return true
+	case PublishListingToVrboJSONBodySectionsStory:
 		return true
 	default:
 		return false
@@ -19717,6 +20041,40 @@ type BookingPropertyOpenResult struct {
 // BookingPropertyOpenResultOutcome `opened`: Booking.com's check passed and the property is now open. `refused`: Booking.com's check did not pass — `blockers` has its own reasons — and nothing changed. `not_needed`: Booking.com already has the property past its build stage (open, or closed by you), so it was left alone; use the `open` action on `POST /v1/channels/booking/properties/{id}` to reopen a closed property. `listing_inactive`: another listing on the same property is still inactive. `no_listing`: no listing is mapped to the property. `failed`: Booking.com did not answer; nothing changed — send the request again.
 type BookingPropertyOpenResultOutcome string
 
+// BookingPropertyRenameRequest defines model for BookingPropertyRenameRequest.
+type BookingPropertyRenameRequest struct {
+	// Name The property name guests see on Booking.com. 3–255 characters, no emoji, none of `| < >`, not all capitals.
+	//
+	// Example: Maple Road Apartments
+	Name string `json:"name"`
+}
+
+// BookingPropertyRenameResponse defines model for BookingPropertyRenameResponse.
+type BookingPropertyRenameResponse struct {
+	// Changed `false`: the property already had this name; nothing was sent.
+	Changed *bool `json:"changed,omitempty"`
+
+	// HotelId Example: 17319836
+	HotelId *string `json:"hotelId,omitempty"`
+
+	// ListingId Example: 30084
+	ListingId *string `json:"listingId,omitempty"`
+
+	// Name The name Booking.com holds now, read back.
+	//
+	// Example: Maple Road Apartments
+	Name     *string `json:"name,omitempty"`
+	Previous *struct {
+		Name *string `json:"name,omitempty"`
+	} `json:"previous,omitempty"`
+
+	// Stored Repull's stored copy of the property name was updated.
+	Stored *bool `json:"stored,omitempty"`
+
+	// Verified The name was read back from Booking.com after the change.
+	Verified *bool `json:"verified,omitempty"`
+}
+
 // BookingPublishResult A publish is not one call to Booking.com: it is several independent Content API calls (details, description, amenities, rooms, photos, pricing), each of which can fail on its own. A PARTIAL publish is normal — what succeeded stays applied; there is no rollback. Fix the failing sections and publish again; re-publishing an unchanged section is harmless.
 //
 // A property whose Content API credentials do not cover a section answers 403 for that section alone — the rest still land, and the failure is reported here rather than swallowed.
@@ -20098,8 +20456,37 @@ type BookingRoomNamesResponse struct {
 	} `json:"unitTypes,omitempty"`
 }
 
-// BookingRoomRenameRequest Body of `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Send `unitNameId` or `name` (or both, naming the same name). Any other field is refused: prices, availability and restrictions are never sent from here.
+// BookingRoomRenameRequest Body of `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`. Send any of: a new name (`unitNameId` or `name`, optionally with `unitTypeId`); the room's occupancy (`maxGuests`, `maxAdults`, `maxChildren`); its bathrooms (`bathrooms` as a count, or `bathroomDetails` as the layout). Any other field is refused: prices, availability and restrictions are never sent from here.
 type BookingRoomRenameRequest struct {
+	// BathroomDetails The room's bathrooms, exactly: replaces what Booking.com has. `[]` removes them all. Send this or `bathrooms`.
+	//
+	// Example: [{"location":"ensuite","type":"private"},{"location":"inside_the_unit","type":"private"}]
+	BathroomDetails *[]struct {
+		// Location Optional. A shared bathroom cannot be `ensuite`. Booking.com allows some locations only for some room types and says so when it refuses one.
+		Location *BookingRoomRenameRequestBathroomDetailsLocation `json:"location,omitempty"`
+		Type     BookingRoomRenameRequestBathroomDetailsType      `json:"type"`
+	} `json:"bathroomDetails,omitempty"`
+
+	// Bathrooms How many bathrooms the room has. Booking.com's existing bathrooms (and where they are) are kept; private ones are added or the last ones removed to reach the count. Send this or `bathroomDetails`.
+	//
+	// Example: 2
+	Bathrooms *int `json:"bathrooms,omitempty"`
+
+	// MaxAdults Max adults, at most max guests. Booking.com prices an RLO rate for up to this many adults.
+	//
+	// Example: 4
+	MaxAdults *int `json:"maxAdults,omitempty"`
+
+	// MaxChildren Max children (ages 3-17), at most max guests. Infants are left as they are.
+	//
+	// Example: 2
+	MaxChildren *int `json:"maxChildren,omitempty"`
+
+	// MaxGuests Max guests in the room.
+	//
+	// Example: 6
+	MaxGuests *int `json:"maxGuests,omitempty"`
+
 	// Name The exact text of a Booking.com unit name (case-insensitive), resolved to its id.
 	//
 	// Example: One-Bedroom Apartment
@@ -20115,6 +20502,12 @@ type BookingRoomRenameRequest struct {
 	// Example: 29
 	UnitTypeId *int `json:"unitTypeId,omitempty"`
 }
+
+// BookingRoomRenameRequestBathroomDetailsLocation Optional. A shared bathroom cannot be `ensuite`. Booking.com allows some locations only for some room types and says so when it refuses one.
+type BookingRoomRenameRequestBathroomDetailsLocation string
+
+// BookingRoomRenameRequestBathroomDetailsType defines model for BookingRoomRenameRequest.BathroomDetails.Type.
+type BookingRoomRenameRequestBathroomDetailsType string
 
 // BookingRoomRenameResponse Returned by `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`: the room as Booking.com holds it after the change, read back from Booking.com.
 type BookingRoomRenameResponse struct {
@@ -20168,6 +20561,56 @@ type BookingRoomRenameResponse struct {
 	// UnitTypeName Example: Apartment
 	UnitTypeName *string `json:"unitTypeName,omitempty"`
 }
+
+// BookingRoomSettingsResponse A Booking.com room's occupancy and bathrooms, read live from Booking.com (after the change, on a PATCH).
+type BookingRoomSettingsResponse struct {
+	Bathrooms *[]struct {
+		Id *string `json:"id,omitempty"`
+
+		// Location Example: ensuite
+		Location *string `json:"location,omitempty"`
+
+		// Type Example: private
+		Type *string `json:"type,omitempty"`
+	} `json:"bathrooms,omitempty"`
+
+	// Changed PATCH only: what reached Booking.com. Empty when the room already had these values.
+	Changed *[]BookingRoomSettingsResponseChanged `json:"changed,omitempty"`
+
+	// Errors PATCH only: a part Booking.com refused while another part landed, with Booking.com's reason.
+	Errors *map[string]string `json:"errors,omitempty"`
+
+	// HotelId Example: 17319836
+	HotelId *string `json:"hotelId,omitempty"`
+
+	// ListingId Example: 30084
+	ListingId *string `json:"listingId,omitempty"`
+	Occupancy *struct {
+		// MaxAdults Example: 2
+		MaxAdults *int `json:"maxAdults,omitempty"`
+
+		// MaxChildren Example: 1
+		MaxChildren *int `json:"maxChildren,omitempty"`
+
+		// MaxGuests Example: 3
+		MaxGuests *int `json:"maxGuests,omitempty"`
+
+		// MaxInfants Example: 1
+		MaxInfants *int `json:"maxInfants,omitempty"`
+	} `json:"occupancy,omitempty"`
+
+	// Previous PATCH only: the occupancy and bathrooms before the change.
+	Previous *map[string]interface{} `json:"previous,omitempty"`
+
+	// RoomId Example: 1731983601
+	RoomId *string `json:"roomId,omitempty"`
+
+	// StoredOnListingId PATCH only: the listing that owns this room now stores the same values, so `POST /v1/listings/{id}/publish/booking` keeps them. Null when no listing in this workspace owns the room.
+	StoredOnListingId *string `json:"storedOnListingId,omitempty"`
+}
+
+// BookingRoomSettingsResponseChanged defines model for BookingRoomSettingsResponse.Changed.
+type BookingRoomSettingsResponseChanged string
 
 // BookingRoomsRatesResponse Returned by `GET /v1/channels/booking/properties/{id}/rooms`. Exposes the Booking.com room + rate-plan mapping ids for a listing so a caller can assemble a `PUT /v1/channels/booking/availability` restriction write (which requires `roomId` + `rateId` on every update). Read live from Booking's B.XML roomrates feed; `source` says so, and says when the answer came from the last import instead.
 type BookingRoomsRatesResponse struct {
@@ -23010,11 +23453,32 @@ type ListingContentUpdateRequest struct {
 	// Name Alias for `title`.
 	Name      *string `json:"name,omitempty"`
 	Occupancy *struct {
-		// Bathrooms Decimal, e.g. 1.5.
+		// BathroomDetails The bathrooms, one entry each. Booking.com: the room gets exactly these (it replaces Booking.com's list). `[]` = no bathrooms; `null` clears it, so only `bathrooms` (the count) is sent.
+		//
+		// Example: [{"location":"ensuite","type":"private"},{"location":"down_the_hall","type":"shared"}]
+		BathroomDetails *[]struct {
+			// Location Optional. A shared bathroom cannot be `ensuite`.
+			Location *ListingContentUpdateRequestOccupancyBathroomDetailsLocation `json:"location,omitempty"`
+			Type     ListingContentUpdateRequestOccupancyBathroomDetailsType      `json:"type"`
+		} `json:"bathroomDetails,omitempty"`
+
+		// Bathrooms Decimal, e.g. 1.5 (0 to 20, in halves). Booking.com: the room gets this many bathrooms (a half bathroom counts as one); when it already has that many, Booking.com's own bathrooms (and where they are) are left alone. Send `bathroomDetails` to say what they are.
+		//
+		// Example: 2
 		Bathrooms *float32 `json:"bathrooms,omitempty"`
 		Bedrooms  *int     `json:"bedrooms,omitempty"`
 		Beds      *int     `json:"beds,omitempty"`
-		MaxGuests *int     `json:"maxGuests,omitempty"`
+
+		// MaxAdults Max adults, at most `maxGuests`. Booking.com: the room's max adults (an RLO rate is priced for up to this many). `null`: same as `maxGuests`, which is what Booking.com gets when this is not set.
+		//
+		// Example: 4
+		MaxAdults *int `json:"maxAdults,omitempty"`
+
+		// MaxChildren Max children (ages 3-17), at most `maxGuests`. Booking.com: the room's max children. `null`: the Booking.com room keeps its own value.
+		//
+		// Example: 2
+		MaxChildren *int `json:"maxChildren,omitempty"`
+		MaxGuests   *int `json:"maxGuests,omitempty"`
 	} `json:"occupancy,omitempty"`
 
 	// Photos Photo set — full replacement by default (pass `photosMode: "append"` to add after existing photos, or `[]` to clear; omit to leave untouched). Each entry is a hosted image URL (string) or a structured ref. URL-ingest only: the URL is persisted and attached to the listing in order — the OTA push downloads it at publish time. Binary/multipart upload is a follow-up. A non-empty array with no valid http(s) URL is reported in `deferred` (existing photos left untouched).
@@ -23031,6 +23495,15 @@ type ListingContentUpdateRequest struct {
 
 		// Booking Booking.com-only policy overrides, applied to every Booking.com property the listing is mapped to. Airbnb and the other channels keep following the fields above.
 		Booking *struct {
+			// AdvanceBooking How far ahead guests can book on Booking.com. `minHours`: at least this many hours before arrival (0 to 8640). `maxDays`: at most this many days ahead (1 to 360, Booking.com's limit). A field you leave out keeps its value; `null` in a field clears it; `advanceBooking: null` clears both, so Booking.com follows the listing's Airbnb settings again. Sent by the next `POST /v1/listings/{id}/publish/booking` and kept by every calendar push after it.
+			AdvanceBooking *struct {
+				// MaxDays Example: 360
+				MaxDays *int `json:"maxDays,omitempty"`
+
+				// MinHours Example: 24
+				MinHours *int `json:"minHours,omitempty"`
+			} `json:"advanceBooking,omitempty"`
+
 			// AllowsPets `false` keeps pets — and the pet fee — off Booking.com while `allowsPets` stays true for Airbnb and the other channels. The next Booking.com publish sets the property to "pets not allowed" and removes any pet fee (`PETFEE`) from it. `true` allows pets on Booking.com only. `null` clears the override, so Booking.com follows `allowsPets` again.
 			//
 			// Example: false
@@ -23134,6 +23607,63 @@ type ListingContentUpdateRequest struct {
 
 	// Title Guest-facing title. Written to the listing name and the description row for `locale`.
 	Title *string `json:"title,omitempty"`
+
+	// Vrbo The fields only Vrbo shows, stored with the listing and sent by `POST /v1/listings/{id}/publish/vrbo` (a creation, or a push onto a listing already on Vrbo). Partial: a key you send replaces that field, `null` removes it, a key you leave out keeps its value; `amenities` and `roomDescriptions` are replaced whole. The whole object is checked before anything is written; a refusal names the field (`vrbo.amenities`, …). Field-by-field map: https://repull.dev/docs/channels/vrbo/listing-content#vrbo-field-map.
+	Vrbo *struct {
+		// AdditionalInfo Vrbo's "Additional info" texts.
+		AdditionalInfo *struct {
+			// Bathrooms Rooms and spaces › Bathrooms additional info.
+			Bathrooms *string `json:"bathrooms,omitempty"`
+
+			// Bedrooms Rooms and spaces › Bedrooms additional info.
+			Bedrooms *string `json:"bedrooms,omitempty"`
+
+			// Property Amenities › Additional info.
+			Property *string `json:"property,omitempty"`
+		} `json:"additionalInfo,omitempty"`
+
+		// Amenities Vrbo amenity fields by group and Vrbo field id — the ids Vrbo's own property editor uses, as `GET /v1/channels/vrbo/listings/{id}/amenities` lists them (`id`, `type`, `options`, `shownWhen`). A checkbox takes `true`/`false`; a choice one of its `options` (`"yes"`, `"no"`, `"free"`, `"8"`, …); a description box text. They win over what the listing's `amenities` map to: ticking one option of a Vrbo option group (e.g. `outdoorSpace:yes:outdoorAreasGroup:balcony`) un-ticks the options the mapping guessed in that group. Covers amenity descriptions (`garage:description`), location and view (`locationAndView`), local attractions, check-out instructions (`checkoutInstructions`), Wi-Fi speed, dining seats, emergency exit instructions (`homeSafety.instructions`) and the rest. Vrbo checks each id and value when it is written and answers per field in the publish job.
+		//
+		// Example: {"checkoutInstructions":{"instructionOne":"Please check your belongings before you leave.","lockTheDoors":true},"climateControl":{"fireplace":true,"fireplace:description":"Fireplace in the bright, open living area."},"outdoor":{"outdoorSpace":"yes","outdoorSpace:yes:outdoorAreasGroup:balcony":true,"outdoorSpace:yes:outdoorAreasGroup:balcony:description":"Two private balconies with mountain views."}}
+		Amenities *map[string]map[string]ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties `json:"amenities,omitempty"`
+
+		// CustomRules Vrbo's own house rules (at most 3, shown in Vrbo's house rules). The listing's full `policies.houseRules` text follows the Vrbo description under HOUSE RULES (Vrbo has no other free-text place for it), unless the description already contains it.
+		CustomRules *[]string `json:"customRules,omitempty"`
+
+		// Description The Vrbo description, when it differs from the listing's own `description` (at least 200 characters; a paragraph naming another platform is left out, as Vrbo refuses it). Without it Vrbo gets `description`, then the summary sections. `policies.houseRules` follows it under HOUSE RULES unless it already contains them.
+		Description *string `json:"description,omitempty"`
+
+		// MinimumAge Minimum age of the main guest. `null` removes it.
+		//
+		// Example: 18
+		MinimumAge *int `json:"minimumAge,omitempty"`
+
+		// ParkingDirections Parking directions in Vrbo's welcome guide.
+		ParkingDirections *string `json:"parkingDirections,omitempty"`
+
+		// PropertyName Vrbo's internal "Property name" — hosts see it, guests never do. Without it Vrbo gets the listing `title`.
+		//
+		// Example: 202 Creekside
+		PropertyName *string `json:"propertyName,omitempty"`
+
+		// RoomDescriptions Room description by room name (`rooms[].roomName`), shown on the Vrbo room of the same name. Vrbo can replace a room description but not clear it.
+		RoomDescriptions *map[string]string `json:"roomDescriptions,omitempty"`
+
+		// ShowExactLocation Show guests the exact location (else an area).
+		ShowExactLocation *bool `json:"showExactLocation,omitempty"`
+
+		// Story Vrbo's "Your story".
+		Story *struct {
+			// AboutYou "About you".
+			AboutYou *string `json:"aboutYou,omitempty"`
+
+			// UniqueBenefits "What makes it unique".
+			UniqueBenefits *string `json:"uniqueBenefits,omitempty"`
+
+			// WhyThisProperty "Why this neighbourhood / property".
+			WhyThisProperty *string `json:"whyThisProperty,omitempty"`
+		} `json:"story,omitempty"`
+	} `json:"vrbo,omitempty"`
 }
 
 // ListingContentUpdateRequestAmenities0 Example: ["wifi","kitchen","free_parking"]
@@ -23157,6 +23687,12 @@ type ListingContentUpdateRequestCheckoutTasksTaskType string
 
 // ListingContentUpdateRequestDetailsRoomTypeCategory What the guest gets of the property.
 type ListingContentUpdateRequestDetailsRoomTypeCategory string
+
+// ListingContentUpdateRequestOccupancyBathroomDetailsLocation Optional. A shared bathroom cannot be `ensuite`.
+type ListingContentUpdateRequestOccupancyBathroomDetailsLocation string
+
+// ListingContentUpdateRequestOccupancyBathroomDetailsType defines model for ListingContentUpdateRequest.Occupancy.BathroomDetails.Type.
+type ListingContentUpdateRequestOccupancyBathroomDetailsType string
 
 // ListingContentUpdateRequestPhotos0 Hosted image URL (http/https).
 //
@@ -23191,6 +23727,20 @@ type ListingContentUpdateRequestPhotosMode string
 
 // ListingContentUpdateRequestPoliciesCheckInMethod How the guest lets themselves in. Canonical storage only — distributing it to Airbnb is `PUT /v1/channels/airbnb/listings/{id}/details` with `check_in_option`.
 type ListingContentUpdateRequestPoliciesCheckInMethod string
+
+// ListingContentUpdateRequestVrboAmenities0 defines model for ListingContentUpdateRequest.Vrbo.Amenities.0.
+type ListingContentUpdateRequestVrboAmenities0 = bool
+
+// ListingContentUpdateRequestVrboAmenities1 defines model for ListingContentUpdateRequest.Vrbo.Amenities.1.
+type ListingContentUpdateRequestVrboAmenities1 = string
+
+// ListingContentUpdateRequestVrboAmenities2 defines model for ListingContentUpdateRequest.Vrbo.Amenities.2.
+type ListingContentUpdateRequestVrboAmenities2 = float32
+
+// ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties defines model for ListingContentUpdateRequest.Vrbo.Amenities.AdditionalProperties.
+type ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties struct {
+	union json.RawMessage
+}
 
 // ListingContentUpdateResponse defines model for ListingContentUpdateResponse.
 type ListingContentUpdateResponse struct {
@@ -26285,11 +26835,34 @@ type RatePlan struct {
 	MealPlan  *RatePlanMealPlan  `json:"mealPlan,omitempty"`
 	Name      *string            `json:"name,omitempty"`
 
+	// PricingType Booking.com: the pricing type of the plan's room-rates; `mixed` when its rooms differ, null when it is sold on none. Change it with PATCH `pricingType`.
+	PricingType *RatePlanPricingType `json:"pricingType,omitempty"`
+
+	// PricingTypeChange Only on the answer to a PATCH that sent `pricingType`: what changed on each room. Booking.com removes a room-rate's prices when its pricing type changes, so `pricesRemoved: true` means the prices must be sent again.
+	PricingTypeChange *struct {
+		From *RatePlanPricingTypeChangeFrom `json:"from,omitempty"`
+
+		// NextStep Example: Booking.com removed this rate plan's prices on the rooms that changed. Send the prices again: PUT /v1/availability/{propertyId} with the nights and prices, or change the calendar so Repull pushes it.
+		NextStep      *string `json:"nextStep,omitempty"`
+		PricesRemoved *bool   `json:"pricesRemoved,omitempty"`
+		Rooms         *[]struct {
+			Changed   *bool   `json:"changed,omitempty"`
+			From      *string `json:"from,omitempty"`
+			ListingId *string `json:"listingId,omitempty"`
+			RoomId    *string `json:"roomId,omitempty"`
+			To        *string `json:"to,omitempty"`
+		} `json:"rooms,omitempty"`
+		To *RatePlanPricingTypeChangeTo `json:"to,omitempty"`
+	} `json:"pricingTypeChange,omitempty"`
+
 	// PropertyId Booking.com Hotel ID / Expedia property id.
 	PropertyId *string `json:"propertyId,omitempty"`
 	Rooms      *[]struct {
 		ListingId *string `json:"listingId,omitempty"`
-		RoomId    *string `json:"roomId,omitempty"`
+
+		// PricingType Booking.com: how this room-rate is priced — `standard` (one price), `rlo` (one price with occupancy offsets), `obp` (a price per occupancy), `los` (a price per length of stay). Null when the plan is not sold on the room.
+		PricingType *RatePlanRoomsPricingType `json:"pricingType,omitempty"`
+		RoomId      *string                   `json:"roomId,omitempty"`
 
 		// Sellable The channel sells this plan on this room now.
 		Sellable *bool `json:"sellable,omitempty"`
@@ -26312,6 +26885,18 @@ type RatePlanManagedBy string
 
 // RatePlanMealPlan defines model for RatePlan.MealPlan.
 type RatePlanMealPlan string
+
+// RatePlanPricingType Booking.com: the pricing type of the plan's room-rates; `mixed` when its rooms differ, null when it is sold on none. Change it with PATCH `pricingType`.
+type RatePlanPricingType string
+
+// RatePlanPricingTypeChangeFrom defines model for RatePlan.PricingTypeChange.From.
+type RatePlanPricingTypeChangeFrom string
+
+// RatePlanPricingTypeChangeTo defines model for RatePlan.PricingTypeChange.To.
+type RatePlanPricingTypeChangeTo string
+
+// RatePlanRoomsPricingType Booking.com: how this room-rate is priced — `standard` (one price), `rlo` (one price with occupancy offsets), `obp` (a price per occupancy), `los` (a price per length of stay). Null when the plan is not sold on the room.
+type RatePlanRoomsPricingType string
 
 // RatePlanScope Booking.com plans belong to the property and are sold on the rooms in `rooms`; Expedia plans belong to one room type.
 type RatePlanScope string
@@ -26424,7 +27009,10 @@ type RatePlanUpdateRequest struct {
 	// Active `false` deactivates, `true` reactivates.
 	Active             *bool                                    `json:"active,omitempty"`
 	CancellationPolicy *RatePlanUpdateRequestCancellationPolicy `json:"cancellationPolicy,omitempty"`
-	Derived            *struct {
+
+	// Confirm Required as `true` with a `pricingType` that changes a room-rate: you accept that Booking.com removes its prices. Without it the request is refused with `422 confirmation_required` and nothing is sent.
+	Confirm *bool `json:"confirm,omitempty"`
+	Derived *struct {
 		AdjustPercent             *float32 `json:"adjustPercent,omitempty"`
 		FollowsCancellationPolicy *bool    `json:"followsCancellationPolicy,omitempty"`
 		FollowsClosed             *bool    `json:"followsClosed,omitempty"`
@@ -26433,11 +27021,21 @@ type RatePlanUpdateRequest struct {
 	} `json:"derived,omitempty"`
 
 	// ListingIds The full set of listings to sell the plan on.
-	ListingIds           *[]int                         `json:"listingIds,omitempty"`
-	MealPlan             *RatePlanUpdateRequestMealPlan `json:"mealPlan,omitempty"`
-	Name                 *string                        `json:"name,omitempty"`
-	PropertyId           *string                        `json:"propertyId,omitempty"`
-	AdditionalProperties map[string]interface{}         `json:"-"`
+	ListingIds *[]int `json:"listingIds,omitempty"`
+
+	// MaxOccupancy With `pricingType: "rlo"` only: the occupancy the single price is for (at most the room's max adults). Default: the room's max adults.
+	//
+	// Example: 2
+	MaxOccupancy *int                           `json:"maxOccupancy,omitempty"`
+	MealPlan     *RatePlanUpdateRequestMealPlan `json:"mealPlan,omitempty"`
+	Name         *string                        `json:"name,omitempty"`
+
+	// PricingType Booking.com: switch every room-rate of the plan to this pricing type. **Booking.com removes the existing prices of each room-rate that changes type** — send `confirm: true`, then send the prices again. `obp` and `los` work only where Booking.com has enabled them for the property.
+	//
+	// Example: standard
+	PricingType          *RatePlanUpdateRequestPricingType `json:"pricingType,omitempty"`
+	PropertyId           *string                           `json:"propertyId,omitempty"`
+	AdditionalProperties map[string]interface{}            `json:"-"`
 }
 
 // RatePlanUpdateRequestCancellationPolicy defines model for RatePlanUpdateRequest.CancellationPolicy.
@@ -26445,6 +27043,11 @@ type RatePlanUpdateRequestCancellationPolicy string
 
 // RatePlanUpdateRequestMealPlan defines model for RatePlanUpdateRequest.MealPlan.
 type RatePlanUpdateRequestMealPlan string
+
+// RatePlanUpdateRequestPricingType Booking.com: switch every room-rate of the plan to this pricing type. **Booking.com removes the existing prices of each room-rate that changes type** — send `confirm: true`, then send the prices again. `obp` and `los` work only where Booking.com has enabled them for the property.
+//
+// Example: standard
+type RatePlanUpdateRequestPricingType string
 
 // RecordAccount The connected account a record belongs to — keyed exactly like the webhook `account` block and `connect.session.completed`, so one `provider:externalAccountId` key routes reads and events to the same user. `null` when it cannot be resolved (never guessed). Until 2027-02-12 the `?account=` filter and connection handles also accept the old Extranet / Vrbo login ids (e.g. `booking_extranet:88`); they are never sent.
 type RecordAccount struct {
@@ -32385,6 +32988,12 @@ type ListBookingPropertiesParams struct {
 // ListBookingPropertiesParamsStatus defines parameters for ListBookingProperties.
 type ListBookingPropertiesParamsStatus string
 
+// RenameBookingPropertyParams defines parameters for RenameBookingProperty.
+type RenameBookingPropertyParams struct {
+	// HotelId Booking.com hotel id, when the listing is on more than one property.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
 // BookingPropertyActionParams defines parameters for BookingPropertyAction.
 type BookingPropertyActionParams struct {
 	// HotelId Booking.com property to act on, for a listing mapped to more than one. The query-string spelling of the body's `hotelId`; the body wins when both are sent.
@@ -32436,10 +33045,21 @@ type ListBookingPropertyRoomsParams struct {
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
 }
 
+// GetBookingRoomParams defines parameters for GetBookingRoom.
+type GetBookingRoomParams struct {
+	// HotelId Booking.com hotel id, when the listing is on more than one property.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
 // RenameBookingRoomParams defines parameters for RenameBookingRoom.
 type RenameBookingRoomParams struct {
 	// HotelId Booking.com hotel id, when the listing is published under more than one property. Without it such a listing is refused with `409 ambiguous_booking_mapping`.
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// RenameBookingRoom200JSONResponseBody defines parameters for RenameBookingRoom.
+type RenameBookingRoom200JSONResponseBody struct {
+	union json.RawMessage
 }
 
 // ListBookingRoomNamesParams defines parameters for ListBookingRoomNames.
@@ -32500,7 +33120,20 @@ type ReplyBookingReviewJSONBody struct {
 
 // BookingSetupJSONBody defines parameters for BookingSetup.
 type BookingSetupJSONBody struct {
-	Action BookingSetupJSONBodyAction `json:"action"`
+	// AcceptedPaymentTypes `create-property`: the payment methods the property accepts, as Booking.com payment type codes (developers.booking.com, "Booking.com payment type codes"); written to the property's settings (`accepted_payment_types`). The same block can be changed later with `POST /v1/channels/booking/content` `type: "settings"`. **Payments by Booking.com itself cannot be switched off through any Booking.com API** — only in the Extranet or by your Booking.com account manager. `acceptedPaymentTypes` is accepted as an alias.
+	//
+	// Example: [1,2,3]
+	AcceptedPaymentTypes *[]int                     `json:"accepted_payment_types,omitempty"`
+	Action               BookingSetupJSONBodyAction `json:"action"`
+
+	// AdvanceBooking `create-property`: how far ahead guests can book on Booking.com, saved on the listing (`policies.booking.advanceBooking`) and sent once the rate plan exists. `min_hours` 0–8640, `max_days` 1–360. `advanceBooking` (with `minHours` / `maxDays`) is accepted as an alias.
+	AdvanceBooking *struct {
+		// MaxDays Example: 360
+		MaxDays *int `json:"max_days,omitempty"`
+
+		// MinHours Example: 24
+		MinHours *int `json:"min_hours,omitempty"`
+	} `json:"advance_booking,omitempty"`
 
 	// Contacts Contacts payload for `set-contacts`.
 	Contacts *[]map[string]interface{} `json:"contacts,omitempty"`
@@ -32520,12 +33153,66 @@ type BookingSetupJSONBody struct {
 	// ListingId Repull listing id — required for `create-property`, `add-room` and `add-unit`. NOT a Booking.com Hotel ID. `listingId` is accepted as an alias.
 	ListingId *int `json:"listing_id,omitempty"`
 
+	// MaxOccupancy `create-property` with `pricing_type: "rlo"` only. `maxOccupancy` is accepted as an alias.
+	//
+	// Example: 4
+	MaxOccupancy *int `json:"max_occupancy,omitempty"`
+
+	// Name `create-property`: the property name guests see on Booking.com. Default: the listing's guest title. 3–255 characters, no emoji, none of `| < >`, not all capitals. Rename later with `PATCH /v1/channels/booking/properties/{id}`. `propertyName` is accepted as an alias.
+	//
+	// Example: Maple Road Apartments
+	Name *string `json:"name,omitempty"`
+
+	// Occupancy `create-property`: saved on the listing first (as `PUT /v1/listings/{id}/content` `occupancy` would), then the room is created from it. Same fields and rules as there.
+	Occupancy *struct {
+		// BathroomDetails Example: [{"location":"ensuite","type":"private"},{"location":"inside_the_unit","type":"private"}]
+		BathroomDetails *[]struct {
+			Location *string                                           `json:"location,omitempty"`
+			Type     *BookingSetupJSONBodyOccupancyBathroomDetailsType `json:"type,omitempty"`
+		} `json:"bathroomDetails,omitempty"`
+
+		// Bathrooms Example: 2
+		Bathrooms *float32 `json:"bathrooms,omitempty"`
+
+		// Bedrooms Example: 2
+		Bedrooms *int `json:"bedrooms,omitempty"`
+
+		// Beds Example: 3
+		Beds *int `json:"beds,omitempty"`
+
+		// MaxAdults At most `maxGuests`. Default: `maxGuests`.
+		//
+		// Example: 4
+		MaxAdults *int `json:"maxAdults,omitempty"`
+
+		// MaxChildren Example: 2
+		MaxChildren *int `json:"maxChildren,omitempty"`
+
+		// MaxGuests Example: 6
+		MaxGuests *int `json:"maxGuests,omitempty"`
+	} `json:"occupancy,omitempty"`
+
+	// PricingType `create-property`: pricing type of the first room-rate, set as it is created (no price exists yet, so nothing is lost). `rlo` = one price with occupancy offsets, for up to `max_occupancy` (default: the room's max adults). `obp` and `los` only where Booking.com has enabled them for the property. Default: Booking.com's (`standard`). Change it later with `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` `pricingType` (which removes that rate's prices). `pricingType` is accepted as an alias.
+	//
+	// Example: standard
+	PricingType *BookingSetupJSONBodyPricingType `json:"pricing_type,omitempty"`
+
+	// PropertyCategory `create-property`: Booking.com property category, e.g. 201 Apartment, 220 Holiday home, 213 Villa, 228 Chalet, 206 Resort. It decides the room's type (an Apartment property gets an Apartment room). Default: the category of the Booking.com property this listing is already on, else the listing's property type. `propertyCategory` is accepted as an alias.
+	//
+	// Example: 220
+	PropertyCategory *int `json:"property_category,omitempty"`
+
 	// PropertyId Booking.com Hotel ID — required for `add-room`, `add-unit`, `advance`, and the readiness/open/contacts/policies actions.
 	PropertyId *string `json:"property_id,omitempty"`
 
 	// RoomId Booking.com room id — required for `add-unit`. `GET /v1/channels/booking/properties/{listingId}/rooms` lists them. `roomId` is accepted as an alias.
-	RoomId               *int                   `json:"room_id,omitempty"`
-	AdditionalProperties map[string]interface{} `json:"-"`
+	RoomId *int `json:"room_id,omitempty"`
+
+	// Rooms `create-property`: the listing's rooms and the beds in each — what the Booking.com room's bedrooms and beds are built from. Saved on the listing first; same shape as `PUT /v1/listings/{id}/content` `rooms` (a full replacement).
+	//
+	// Example: [{"beds":[{"bedType":"queen_bed","quantity":1}],"roomType":"bedroom"},{"beds":[{"bedType":"single_bed","quantity":2}],"roomType":"bedroom"}]
+	Rooms                *[]map[string]interface{} `json:"rooms,omitempty"`
+	AdditionalProperties map[string]interface{}    `json:"-"`
 }
 
 // BookingSetupJSONBodyAction defines parameters for BookingSetup.
@@ -32540,6 +33227,12 @@ type BookingSetupJSONBody_LegalEntity struct {
 	LegalContactName     string                 `json:"legal_contact_name"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
+
+// BookingSetupJSONBodyOccupancyBathroomDetailsType defines parameters for BookingSetup.
+type BookingSetupJSONBodyOccupancyBathroomDetailsType string
+
+// BookingSetupJSONBodyPricingType defines parameters for BookingSetup.
+type BookingSetupJSONBodyPricingType string
 
 // ListBookingTransactionsParams defines parameters for ListBookingTransactions.
 type ListBookingTransactionsParams struct {
@@ -37644,7 +38337,7 @@ type PublishListingToVrboJSONBody struct {
 	// PropertyId Finish this unpublished Vrbo property (from a failed run's `job.propertyId`) instead of starting a new one.
 	PropertyId *string `json:"propertyId,omitempty"`
 
-	// Sections Update only: push just these sections (default: all of them).
+	// Sections Update only: push just these sections (default: all of them except `rooms`, which is pushed only when named).
 	Sections *[]PublishListingToVrboJSONBodySections `json:"sections,omitempty"`
 
 	// VrboListingNumber Update only: the Vrbo listing to push to, when the listing is linked to several.
@@ -38756,6 +39449,9 @@ type UpdateBookingListingPricingJSONRequestBody = BookingPricingUpdateRequest
 
 // SendBookingMessageJSONRequestBody defines body for SendBookingMessage for application/json ContentType.
 type SendBookingMessageJSONRequestBody SendBookingMessageJSONBody
+
+// RenameBookingPropertyJSONRequestBody defines body for RenameBookingProperty for application/json ContentType.
+type RenameBookingPropertyJSONRequestBody = BookingPropertyRenameRequest
 
 // BookingPropertyActionJSONRequestBody defines body for BookingPropertyAction for application/json ContentType.
 type BookingPropertyActionJSONRequestBody = BookingPropertyActionRequest
@@ -40989,6 +41685,14 @@ func (a *RatePlanUpdateRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "cancellationPolicy")
 	}
 
+	if raw, found := object["confirm"]; found {
+		err = json.Unmarshal(raw, &a.Confirm)
+		if err != nil {
+			return fmt.Errorf("error reading 'confirm': %w", err)
+		}
+		delete(object, "confirm")
+	}
+
 	if raw, found := object["derived"]; found {
 		err = json.Unmarshal(raw, &a.Derived)
 		if err != nil {
@@ -41005,6 +41709,14 @@ func (a *RatePlanUpdateRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "listingIds")
 	}
 
+	if raw, found := object["maxOccupancy"]; found {
+		err = json.Unmarshal(raw, &a.MaxOccupancy)
+		if err != nil {
+			return fmt.Errorf("error reading 'maxOccupancy': %w", err)
+		}
+		delete(object, "maxOccupancy")
+	}
+
 	if raw, found := object["mealPlan"]; found {
 		err = json.Unmarshal(raw, &a.MealPlan)
 		if err != nil {
@@ -41019,6 +41731,14 @@ func (a *RatePlanUpdateRequest) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'name': %w", err)
 		}
 		delete(object, "name")
+	}
+
+	if raw, found := object["pricingType"]; found {
+		err = json.Unmarshal(raw, &a.PricingType)
+		if err != nil {
+			return fmt.Errorf("error reading 'pricingType': %w", err)
+		}
+		delete(object, "pricingType")
 	}
 
 	if raw, found := object["propertyId"]; found {
@@ -41062,6 +41782,13 @@ func (a RatePlanUpdateRequest) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.Confirm != nil {
+		object["confirm"], err = json.Marshal(a.Confirm)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'confirm': %w", err)
+		}
+	}
+
 	if a.Derived != nil {
 		object["derived"], err = json.Marshal(a.Derived)
 		if err != nil {
@@ -41076,6 +41803,13 @@ func (a RatePlanUpdateRequest) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.MaxOccupancy != nil {
+		object["maxOccupancy"], err = json.Marshal(a.MaxOccupancy)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'maxOccupancy': %w", err)
+		}
+	}
+
 	if a.MealPlan != nil {
 		object["mealPlan"], err = json.Marshal(a.MealPlan)
 		if err != nil {
@@ -41087,6 +41821,13 @@ func (a RatePlanUpdateRequest) MarshalJSON() ([]byte, error) {
 		object["name"], err = json.Marshal(a.Name)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'name': %w", err)
+		}
+	}
+
+	if a.PricingType != nil {
+		object["pricingType"], err = json.Marshal(a.PricingType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'pricingType': %w", err)
 		}
 	}
 
@@ -42401,12 +43142,28 @@ func (a *BookingSetupJSONBody) UnmarshalJSON(b []byte) error {
 		return err
 	}
 
+	if raw, found := object["accepted_payment_types"]; found {
+		err = json.Unmarshal(raw, &a.AcceptedPaymentTypes)
+		if err != nil {
+			return fmt.Errorf("error reading 'accepted_payment_types': %w", err)
+		}
+		delete(object, "accepted_payment_types")
+	}
+
 	if raw, found := object["action"]; found {
 		err = json.Unmarshal(raw, &a.Action)
 		if err != nil {
 			return fmt.Errorf("error reading 'action': %w", err)
 		}
 		delete(object, "action")
+	}
+
+	if raw, found := object["advance_booking"]; found {
+		err = json.Unmarshal(raw, &a.AdvanceBooking)
+		if err != nil {
+			return fmt.Errorf("error reading 'advance_booking': %w", err)
+		}
+		delete(object, "advance_booking")
 	}
 
 	if raw, found := object["contacts"]; found {
@@ -42457,6 +43214,46 @@ func (a *BookingSetupJSONBody) UnmarshalJSON(b []byte) error {
 		delete(object, "listing_id")
 	}
 
+	if raw, found := object["max_occupancy"]; found {
+		err = json.Unmarshal(raw, &a.MaxOccupancy)
+		if err != nil {
+			return fmt.Errorf("error reading 'max_occupancy': %w", err)
+		}
+		delete(object, "max_occupancy")
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["occupancy"]; found {
+		err = json.Unmarshal(raw, &a.Occupancy)
+		if err != nil {
+			return fmt.Errorf("error reading 'occupancy': %w", err)
+		}
+		delete(object, "occupancy")
+	}
+
+	if raw, found := object["pricing_type"]; found {
+		err = json.Unmarshal(raw, &a.PricingType)
+		if err != nil {
+			return fmt.Errorf("error reading 'pricing_type': %w", err)
+		}
+		delete(object, "pricing_type")
+	}
+
+	if raw, found := object["property_category"]; found {
+		err = json.Unmarshal(raw, &a.PropertyCategory)
+		if err != nil {
+			return fmt.Errorf("error reading 'property_category': %w", err)
+		}
+		delete(object, "property_category")
+	}
+
 	if raw, found := object["property_id"]; found {
 		err = json.Unmarshal(raw, &a.PropertyId)
 		if err != nil {
@@ -42471,6 +43268,14 @@ func (a *BookingSetupJSONBody) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'room_id': %w", err)
 		}
 		delete(object, "room_id")
+	}
+
+	if raw, found := object["rooms"]; found {
+		err = json.Unmarshal(raw, &a.Rooms)
+		if err != nil {
+			return fmt.Errorf("error reading 'rooms': %w", err)
+		}
+		delete(object, "rooms")
 	}
 
 	if len(object) != 0 {
@@ -42492,9 +43297,23 @@ func (a BookingSetupJSONBody) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
 
+	if a.AcceptedPaymentTypes != nil {
+		object["accepted_payment_types"], err = json.Marshal(a.AcceptedPaymentTypes)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'accepted_payment_types': %w", err)
+		}
+	}
+
 	object["action"], err = json.Marshal(a.Action)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'action': %w", err)
+	}
+
+	if a.AdvanceBooking != nil {
+		object["advance_booking"], err = json.Marshal(a.AdvanceBooking)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'advance_booking': %w", err)
+		}
 	}
 
 	if a.Contacts != nil {
@@ -42539,6 +43358,41 @@ func (a BookingSetupJSONBody) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.MaxOccupancy != nil {
+		object["max_occupancy"], err = json.Marshal(a.MaxOccupancy)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'max_occupancy': %w", err)
+		}
+	}
+
+	if a.Name != nil {
+		object["name"], err = json.Marshal(a.Name)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'name': %w", err)
+		}
+	}
+
+	if a.Occupancy != nil {
+		object["occupancy"], err = json.Marshal(a.Occupancy)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'occupancy': %w", err)
+		}
+	}
+
+	if a.PricingType != nil {
+		object["pricing_type"], err = json.Marshal(a.PricingType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'pricing_type': %w", err)
+		}
+	}
+
+	if a.PropertyCategory != nil {
+		object["property_category"], err = json.Marshal(a.PropertyCategory)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'property_category': %w", err)
+		}
+	}
+
 	if a.PropertyId != nil {
 		object["property_id"], err = json.Marshal(a.PropertyId)
 		if err != nil {
@@ -42550,6 +43404,13 @@ func (a BookingSetupJSONBody) MarshalJSON() ([]byte, error) {
 		object["room_id"], err = json.Marshal(a.RoomId)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'room_id': %w", err)
+		}
+	}
+
+	if a.Rooms != nil {
+		object["rooms"], err = json.Marshal(a.Rooms)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'rooms': %w", err)
 		}
 	}
 
@@ -45240,6 +46101,94 @@ func (t ListingContentUpdateRequest_Photos_Item) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ListingContentUpdateRequest_Photos_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsListingContentUpdateRequestVrboAmenities0 returns the union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties as a ListingContentUpdateRequestVrboAmenities0
+func (t ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) AsListingContentUpdateRequestVrboAmenities0() (ListingContentUpdateRequestVrboAmenities0, error) {
+	var body ListingContentUpdateRequestVrboAmenities0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromListingContentUpdateRequestVrboAmenities0 overwrites any union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties as the provided ListingContentUpdateRequestVrboAmenities0
+func (t *ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) FromListingContentUpdateRequestVrboAmenities0(v ListingContentUpdateRequestVrboAmenities0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeListingContentUpdateRequestVrboAmenities0 performs a merge with any union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties, using the provided ListingContentUpdateRequestVrboAmenities0
+func (t *ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) MergeListingContentUpdateRequestVrboAmenities0(v ListingContentUpdateRequestVrboAmenities0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsListingContentUpdateRequestVrboAmenities1 returns the union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties as a ListingContentUpdateRequestVrboAmenities1
+func (t ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) AsListingContentUpdateRequestVrboAmenities1() (ListingContentUpdateRequestVrboAmenities1, error) {
+	var body ListingContentUpdateRequestVrboAmenities1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromListingContentUpdateRequestVrboAmenities1 overwrites any union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties as the provided ListingContentUpdateRequestVrboAmenities1
+func (t *ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) FromListingContentUpdateRequestVrboAmenities1(v ListingContentUpdateRequestVrboAmenities1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeListingContentUpdateRequestVrboAmenities1 performs a merge with any union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties, using the provided ListingContentUpdateRequestVrboAmenities1
+func (t *ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) MergeListingContentUpdateRequestVrboAmenities1(v ListingContentUpdateRequestVrboAmenities1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsListingContentUpdateRequestVrboAmenities2 returns the union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties as a ListingContentUpdateRequestVrboAmenities2
+func (t ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) AsListingContentUpdateRequestVrboAmenities2() (ListingContentUpdateRequestVrboAmenities2, error) {
+	var body ListingContentUpdateRequestVrboAmenities2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromListingContentUpdateRequestVrboAmenities2 overwrites any union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties as the provided ListingContentUpdateRequestVrboAmenities2
+func (t *ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) FromListingContentUpdateRequestVrboAmenities2(v ListingContentUpdateRequestVrboAmenities2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeListingContentUpdateRequestVrboAmenities2 performs a merge with any union data inside the ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties, using the provided ListingContentUpdateRequestVrboAmenities2
+func (t *ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) MergeListingContentUpdateRequestVrboAmenities2(v ListingContentUpdateRequestVrboAmenities2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -48687,6 +49636,68 @@ func (t UpdateBookingAvailability200JSONResponseBody) MarshalJSON() ([]byte, err
 }
 
 func (t *UpdateBookingAvailability200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBookingRoomRenameResponse returns the union data inside the RenameBookingRoom200JSONResponseBody as a BookingRoomRenameResponse
+func (t RenameBookingRoom200JSONResponseBody) AsBookingRoomRenameResponse() (BookingRoomRenameResponse, error) {
+	var body BookingRoomRenameResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingRoomRenameResponse overwrites any union data inside the RenameBookingRoom200JSONResponseBody as the provided BookingRoomRenameResponse
+func (t *RenameBookingRoom200JSONResponseBody) FromBookingRoomRenameResponse(v BookingRoomRenameResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingRoomRenameResponse performs a merge with any union data inside the RenameBookingRoom200JSONResponseBody, using the provided BookingRoomRenameResponse
+func (t *RenameBookingRoom200JSONResponseBody) MergeBookingRoomRenameResponse(v BookingRoomRenameResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingRoomSettingsResponse returns the union data inside the RenameBookingRoom200JSONResponseBody as a BookingRoomSettingsResponse
+func (t RenameBookingRoom200JSONResponseBody) AsBookingRoomSettingsResponse() (BookingRoomSettingsResponse, error) {
+	var body BookingRoomSettingsResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingRoomSettingsResponse overwrites any union data inside the RenameBookingRoom200JSONResponseBody as the provided BookingRoomSettingsResponse
+func (t *RenameBookingRoom200JSONResponseBody) FromBookingRoomSettingsResponse(v BookingRoomSettingsResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingRoomSettingsResponse performs a merge with any union data inside the RenameBookingRoom200JSONResponseBody, using the provided BookingRoomSettingsResponse
+func (t *RenameBookingRoom200JSONResponseBody) MergeBookingRoomSettingsResponse(v BookingRoomSettingsResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RenameBookingRoom200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RenameBookingRoom200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
