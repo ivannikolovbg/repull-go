@@ -9374,6 +9374,8 @@ type ClientInterface interface {
 	//
 	// **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 	//
+	// **Booking.com moderates replies.** Every reply is checked by Booking.com before guests see it. The answer (and `GET /v1/reviews/{id}` from then on) carries `response` as Booking.com holds it and `replyStatus`: `pending` (awaiting Booking.com's approval), `published` (approved) or `rejected`. Repull reads the review back from Booking.com right after the reply is sent, and the review sync keeps `replyStatus` current — no webhook needed. Before sending, Repull reads what Booking.com holds: a review that already has a reply (sent through Repull or straight on the Extranet) is `409 already_replied` carrying that reply, `replyStatus` and `replyStatusAt`; a review with a score but no written comment is `422 reply_not_allowed` (Booking.com takes no reply to it). When Booking.com **rejected** the reply, send the edited text with this same call: Repull sends it as an edit through the property's Booking.com Extranet login (Booking.com's Reviews API cannot change a reply), and the review goes back to `pending`. Without an Extranet login for the property the edit is `409 reply_edit_unavailable` — edit it in the Booking.com Extranet. Booking.com shows no reason per rejected reply, only its reply guidelines. Booking.com refusing the reply as sent is `422 booking_rejected` with Booking.com's own reason in `message` (resending the same text is refused again); Booking.com not completing the request (an outage or timeout on their side) is `502 booking_error` — retry with backoff.
+	//
 	// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 	//
 	// **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
@@ -9390,6 +9392,8 @@ type ClientInterface interface {
 	// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 	//
 	// **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
+	//
+	// **Booking.com moderates replies.** Every reply is checked by Booking.com before guests see it. The answer (and `GET /v1/reviews/{id}` from then on) carries `response` as Booking.com holds it and `replyStatus`: `pending` (awaiting Booking.com's approval), `published` (approved) or `rejected`. Repull reads the review back from Booking.com right after the reply is sent, and the review sync keeps `replyStatus` current — no webhook needed. Before sending, Repull reads what Booking.com holds: a review that already has a reply (sent through Repull or straight on the Extranet) is `409 already_replied` carrying that reply, `replyStatus` and `replyStatusAt`; a review with a score but no written comment is `422 reply_not_allowed` (Booking.com takes no reply to it). When Booking.com **rejected** the reply, send the edited text with this same call: Repull sends it as an edit through the property's Booking.com Extranet login (Booking.com's Reviews API cannot change a reply), and the review goes back to `pending`. Without an Extranet login for the property the edit is `409 reply_edit_unavailable` — edit it in the Booking.com Extranet. Booking.com shows no reason per rejected reply, only its reply guidelines. Booking.com refusing the reply as sent is `422 booking_rejected` with Booking.com's own reason in `message` (resending the same text is refused again); Booking.com not completing the request (an outage or timeout on their side) is `502 booking_error` — retry with backoff.
 	//
 	// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 	//
@@ -25781,6 +25785,8 @@ func (c *Client) SubmitGuestReview(ctx context.Context, id int, body SubmitGuest
 //
 // **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 //
+// **Booking.com moderates replies.** Every reply is checked by Booking.com before guests see it. The answer (and `GET /v1/reviews/{id}` from then on) carries `response` as Booking.com holds it and `replyStatus`: `pending` (awaiting Booking.com's approval), `published` (approved) or `rejected`. Repull reads the review back from Booking.com right after the reply is sent, and the review sync keeps `replyStatus` current — no webhook needed. Before sending, Repull reads what Booking.com holds: a review that already has a reply (sent through Repull or straight on the Extranet) is `409 already_replied` carrying that reply, `replyStatus` and `replyStatusAt`; a review with a score but no written comment is `422 reply_not_allowed` (Booking.com takes no reply to it). When Booking.com **rejected** the reply, send the edited text with this same call: Repull sends it as an edit through the property's Booking.com Extranet login (Booking.com's Reviews API cannot change a reply), and the review goes back to `pending`. Without an Extranet login for the property the edit is `409 reply_edit_unavailable` — edit it in the Booking.com Extranet. Booking.com shows no reason per rejected reply, only its reply guidelines. Booking.com refusing the reply as sent is `422 booking_rejected` with Booking.com's own reason in `message` (resending the same text is refused again); Booking.com not completing the request (an outage or timeout on their side) is `502 booking_error` — retry with backoff.
+//
 // To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 //
 // **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
@@ -25807,6 +25813,8 @@ func (c *Client) ReplyToReviewWithBody(ctx context.Context, id int, contentType 
 // Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 //
 // **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
+//
+// **Booking.com moderates replies.** Every reply is checked by Booking.com before guests see it. The answer (and `GET /v1/reviews/{id}` from then on) carries `response` as Booking.com holds it and `replyStatus`: `pending` (awaiting Booking.com's approval), `published` (approved) or `rejected`. Repull reads the review back from Booking.com right after the reply is sent, and the review sync keeps `replyStatus` current — no webhook needed. Before sending, Repull reads what Booking.com holds: a review that already has a reply (sent through Repull or straight on the Extranet) is `409 already_replied` carrying that reply, `replyStatus` and `replyStatusAt`; a review with a score but no written comment is `422 reply_not_allowed` (Booking.com takes no reply to it). When Booking.com **rejected** the reply, send the edited text with this same call: Repull sends it as an edit through the property's Booking.com Extranet login (Booking.com's Reviews API cannot change a reply), and the review goes back to `pending`. Without an Extranet login for the property the edit is `409 reply_edit_unavailable` — edit it in the Booking.com Extranet. Booking.com shows no reason per rejected reply, only its reply guidelines. Booking.com refusing the reply as sent is `422 booking_rejected` with Booking.com's own reason in `message` (resending the same text is refused again); Booking.com not completing the request (an outage or timeout on their side) is `502 booking_error` — retry with backoff.
 //
 // To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 //
@@ -65562,6 +65570,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 	//
+	// **Booking.com moderates replies.** Every reply is checked by Booking.com before guests see it. The answer (and `GET /v1/reviews/{id}` from then on) carries `response` as Booking.com holds it and `replyStatus`: `pending` (awaiting Booking.com's approval), `published` (approved) or `rejected`. Repull reads the review back from Booking.com right after the reply is sent, and the review sync keeps `replyStatus` current — no webhook needed. Before sending, Repull reads what Booking.com holds: a review that already has a reply (sent through Repull or straight on the Extranet) is `409 already_replied` carrying that reply, `replyStatus` and `replyStatusAt`; a review with a score but no written comment is `422 reply_not_allowed` (Booking.com takes no reply to it). When Booking.com **rejected** the reply, send the edited text with this same call: Repull sends it as an edit through the property's Booking.com Extranet login (Booking.com's Reviews API cannot change a reply), and the review goes back to `pending`. Without an Extranet login for the property the edit is `409 reply_edit_unavailable` — edit it in the Booking.com Extranet. Booking.com shows no reason per rejected reply, only its reply guidelines. Booking.com refusing the reply as sent is `422 booking_rejected` with Booking.com's own reason in `message` (resending the same text is refused again); Booking.com not completing the request (an outage or timeout on their side) is `502 booking_error` — retry with backoff.
+	//
 	// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 	//
 	// **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
@@ -65578,6 +65588,8 @@ type ClientWithResponsesInterface interface {
 	// Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 	//
 	// **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
+	//
+	// **Booking.com moderates replies.** Every reply is checked by Booking.com before guests see it. The answer (and `GET /v1/reviews/{id}` from then on) carries `response` as Booking.com holds it and `replyStatus`: `pending` (awaiting Booking.com's approval), `published` (approved) or `rejected`. Repull reads the review back from Booking.com right after the reply is sent, and the review sync keeps `replyStatus` current — no webhook needed. Before sending, Repull reads what Booking.com holds: a review that already has a reply (sent through Repull or straight on the Extranet) is `409 already_replied` carrying that reply, `replyStatus` and `replyStatusAt`; a review with a score but no written comment is `422 reply_not_allowed` (Booking.com takes no reply to it). When Booking.com **rejected** the reply, send the edited text with this same call: Repull sends it as an edit through the property's Booking.com Extranet login (Booking.com's Reviews API cannot change a reply), and the review goes back to `pending`. Without an Extranet login for the property the edit is `409 reply_edit_unavailable` — edit it in the Booking.com Extranet. Booking.com shows no reason per rejected reply, only its reply guidelines. Booking.com refusing the reply as sent is `422 booking_rejected` with Booking.com's own reason in `message` (resending the same text is refused again); Booking.com not completing the request (an outage or timeout on their side) is `502 booking_error` — retry with backoff.
 	//
 	// To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 	//
@@ -117305,14 +117317,24 @@ type ReplyToReviewClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *struct {
-		Id *string `json:"id,omitempty"`
+		// Edited Booking.com: `true` when the reply replaced one Booking.com had rejected (sent as an edit through the Extranet login).
+		Edited *bool   `json:"edited,omitempty"`
+		Id     *string `json:"id,omitempty"`
 
 		// JobId Expedia: the Partner Central job posting the reply.
 		JobId    *string `json:"jobId,omitempty"`
 		Platform *string `json:"platform,omitempty"`
 
 		// Pms The PMS the reply went through, when the review came from one.
-		Pms      *string `json:"pms,omitempty"`
+		Pms *string `json:"pms,omitempty"`
+
+		// ReplyStatus Booking.com: where the reply stands in Booking.com's moderation — `pending` right after sending (Booking.com approves replies before guests see them), `published` once approved. Same field as on `GET /v1/reviews/{id}`, which keeps it current.
+		ReplyStatus *ReplyToReview201JSONResponseBodyReplyStatus `json:"replyStatus,omitempty"`
+
+		// ReplyStatusAt Booking.com: when Booking.com recorded `replyStatus` (approval time for `published`, send time for `pending`).
+		ReplyStatusAt *time.Time `json:"replyStatusAt,omitempty"`
+
+		// Response The reply. Booking.com: as Booking.com holds it after the read-back.
 		Response *string `json:"response,omitempty"`
 
 		// Status Expedia: `queued` — the reply is being posted through Partner Central.
@@ -117324,6 +117346,8 @@ type ReplyToReviewClientResponse struct {
 	JSON403 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *AirbnbWriteRejected
 	// JSON429 the response for an HTTP 429 `application/json` response
@@ -117334,14 +117358,24 @@ type ReplyToReviewClientResponse struct {
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
 func (r ReplyToReviewClientResponse) GetJSON201() *struct {
-	Id *string `json:"id,omitempty"`
+	// Edited Booking.com: `true` when the reply replaced one Booking.com had rejected (sent as an edit through the Extranet login).
+	Edited *bool   `json:"edited,omitempty"`
+	Id     *string `json:"id,omitempty"`
 
 	// JobId Expedia: the Partner Central job posting the reply.
 	JobId    *string `json:"jobId,omitempty"`
 	Platform *string `json:"platform,omitempty"`
 
 	// Pms The PMS the reply went through, when the review came from one.
-	Pms      *string `json:"pms,omitempty"`
+	Pms *string `json:"pms,omitempty"`
+
+	// ReplyStatus Booking.com: where the reply stands in Booking.com's moderation — `pending` right after sending (Booking.com approves replies before guests see them), `published` once approved. Same field as on `GET /v1/reviews/{id}`, which keeps it current.
+	ReplyStatus *ReplyToReview201JSONResponseBodyReplyStatus `json:"replyStatus,omitempty"`
+
+	// ReplyStatusAt Booking.com: when Booking.com recorded `replyStatus` (approval time for `published`, send time for `pending`).
+	ReplyStatusAt *time.Time `json:"replyStatusAt,omitempty"`
+
+	// Response The reply. Booking.com: as Booking.com holds it after the read-back.
 	Response *string `json:"response,omitempty"`
 
 	// Status Expedia: `queued` — the reply is being posted through Partner Central.
@@ -117363,6 +117397,11 @@ func (r ReplyToReviewClientResponse) GetJSON403() *Error {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r ReplyToReviewClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ReplyToReviewClientResponse) GetJSON409() *Error {
+	return r.JSON409
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
@@ -133608,6 +133647,8 @@ func (c *ClientWithResponses) SubmitGuestReviewWithResponse(ctx context.Context,
 //
 // **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
 //
+// **Booking.com moderates replies.** Every reply is checked by Booking.com before guests see it. The answer (and `GET /v1/reviews/{id}` from then on) carries `response` as Booking.com holds it and `replyStatus`: `pending` (awaiting Booking.com's approval), `published` (approved) or `rejected`. Repull reads the review back from Booking.com right after the reply is sent, and the review sync keeps `replyStatus` current — no webhook needed. Before sending, Repull reads what Booking.com holds: a review that already has a reply (sent through Repull or straight on the Extranet) is `409 already_replied` carrying that reply, `replyStatus` and `replyStatusAt`; a review with a score but no written comment is `422 reply_not_allowed` (Booking.com takes no reply to it). When Booking.com **rejected** the reply, send the edited text with this same call: Repull sends it as an edit through the property's Booking.com Extranet login (Booking.com's Reviews API cannot change a reply), and the review goes back to `pending`. Without an Extranet login for the property the edit is `409 reply_edit_unavailable` — edit it in the Booking.com Extranet. Booking.com shows no reason per rejected reply, only its reply guidelines. Booking.com refusing the reply as sent is `422 booking_rejected` with Booking.com's own reason in `message` (resending the same text is refused again); Booking.com not completing the request (an outage or timeout on their side) is `502 booking_error` — retry with backoff.
+//
 // To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 //
 // **Inactive listings:** a review of an inactive listing returns `403 listing_inactive` and no reply reaches the channel. Activate the listing first.
@@ -133630,6 +133671,8 @@ func (c *ClientWithResponses) ReplyToReviewWithBodyWithResponse(ctx context.Cont
 // Replies work on Airbnb, Booking.com, VRBO and Expedia. Each channel accepts one reply per review (VRBO: a second is `409 already_replied`; a review VRBO no longer takes a response to is `409 reply_not_allowed`). On VRBO the response is signed with a name — the connected account's host name, or `name` if you send it. On Expedia the reply is posted through the connected Partner Central login as a job: the answer is `201` with `status: "queued"` and the job's `jobId`, and the reply appears on the review (`response` on `GET /v1/reviews/{id}`) after the next sync. Expedia refusing it is `422 invalid_params`; Partner Central not completing it is `502 expedia_error`. A review from a channel without a reply API returns `422 unsupported_channel` naming the channels that do work.
 //
 // **Reviews read from a PMS** (`pms` set on the review — Guesty, Hostaway, Hospitable, …) are answered through that PMS. Guesty and Hospitable reply on Airbnb and Booking.com reviews; Hospitable takes one response per review while the channel's window is open, and refuses otherwise with `422 pms_rejected` carrying its reason. A PMS whose API has no reply returns `422 pms_write_unsupported` naming it (Hostaway today); `GET /v1/connect/{provider}` → `capabilities.pms.reviews.reply` says so beforehand. A revoked PMS connection is `403 connection_reauth_required`.
+//
+// **Booking.com moderates replies.** Every reply is checked by Booking.com before guests see it. The answer (and `GET /v1/reviews/{id}` from then on) carries `response` as Booking.com holds it and `replyStatus`: `pending` (awaiting Booking.com's approval), `published` (approved) or `rejected`. Repull reads the review back from Booking.com right after the reply is sent, and the review sync keeps `replyStatus` current — no webhook needed. Before sending, Repull reads what Booking.com holds: a review that already has a reply (sent through Repull or straight on the Extranet) is `409 already_replied` carrying that reply, `replyStatus` and `replyStatusAt`; a review with a score but no written comment is `422 reply_not_allowed` (Booking.com takes no reply to it). When Booking.com **rejected** the reply, send the edited text with this same call: Repull sends it as an edit through the property's Booking.com Extranet login (Booking.com's Reviews API cannot change a reply), and the review goes back to `pending`. Without an Extranet login for the property the edit is `409 reply_edit_unavailable` — edit it in the Booking.com Extranet. Booking.com shows no reason per rejected reply, only its reply guidelines. Booking.com refusing the reply as sent is `422 booking_rejected` with Booking.com's own reason in `message` (resending the same text is refused again); Booking.com not completing the request (an outage or timeout on their side) is `502 booking_error` — retry with backoff.
 //
 // To review a guest (Airbnb, Vrbo and Expedia), use `POST /v1/reviews/{id}/guest-review`.
 //
@@ -170679,14 +170722,24 @@ func ParseReplyToReviewClientResponse(rsp *http.Response) (*ReplyToReviewClientR
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
 		var dest struct {
-			Id *string `json:"id,omitempty"`
+			// Edited Booking.com: `true` when the reply replaced one Booking.com had rejected (sent as an edit through the Extranet login).
+			Edited *bool   `json:"edited,omitempty"`
+			Id     *string `json:"id,omitempty"`
 
 			// JobId Expedia: the Partner Central job posting the reply.
 			JobId    *string `json:"jobId,omitempty"`
 			Platform *string `json:"platform,omitempty"`
 
 			// Pms The PMS the reply went through, when the review came from one.
-			Pms      *string `json:"pms,omitempty"`
+			Pms *string `json:"pms,omitempty"`
+
+			// ReplyStatus Booking.com: where the reply stands in Booking.com's moderation — `pending` right after sending (Booking.com approves replies before guests see them), `published` once approved. Same field as on `GET /v1/reviews/{id}`, which keeps it current.
+			ReplyStatus *ReplyToReview201JSONResponseBodyReplyStatus `json:"replyStatus,omitempty"`
+
+			// ReplyStatusAt Booking.com: when Booking.com recorded `replyStatus` (approval time for `published`, send time for `pending`).
+			ReplyStatusAt *time.Time `json:"replyStatusAt,omitempty"`
+
+			// Response The reply. Booking.com: as Booking.com holds it after the read-back.
 			Response *string `json:"response,omitempty"`
 
 			// Status Expedia: `queued` — the reply is being posted through Partner Central.
@@ -170717,6 +170770,13 @@ func ParseReplyToReviewClientResponse(rsp *http.Response) (*ReplyToReviewClientR
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest AirbnbWriteRejected

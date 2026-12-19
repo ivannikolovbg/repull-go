@@ -6343,6 +6343,30 @@ func (e ReviewPlatform) Valid() bool {
 	}
 }
 
+// Defines values for ReviewReplyStatus.
+const (
+	ReviewReplyStatusLessThannil ReviewReplyStatus = "<nil>"
+	ReviewReplyStatusPending     ReviewReplyStatus = "pending"
+	ReviewReplyStatusPublished   ReviewReplyStatus = "published"
+	ReviewReplyStatusRejected    ReviewReplyStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the ReviewReplyStatus enum.
+func (e ReviewReplyStatus) Valid() bool {
+	switch e {
+	case ReviewReplyStatusLessThannil:
+		return true
+	case ReviewReplyStatusPending:
+		return true
+	case ReviewReplyStatusPublished:
+		return true
+	case ReviewReplyStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReviewReviewerRole.
 const (
 	ReviewReviewerRoleGuest ReviewReviewerRole = "guest"
@@ -16759,6 +16783,30 @@ const (
 func (e SubmitGuestReview202JSONResponseBodyStatus) Valid() bool {
 	switch e {
 	case SubmitGuestReview202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReplyToReview201JSONResponseBodyReplyStatus.
+const (
+	ReplyToReview201JSONResponseBodyReplyStatusLessThannil ReplyToReview201JSONResponseBodyReplyStatus = "<nil>"
+	ReplyToReview201JSONResponseBodyReplyStatusPending     ReplyToReview201JSONResponseBodyReplyStatus = "pending"
+	ReplyToReview201JSONResponseBodyReplyStatusPublished   ReplyToReview201JSONResponseBodyReplyStatus = "published"
+	ReplyToReview201JSONResponseBodyReplyStatusRejected    ReplyToReview201JSONResponseBodyReplyStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the ReplyToReview201JSONResponseBodyReplyStatus enum.
+func (e ReplyToReview201JSONResponseBodyReplyStatus) Valid() bool {
+	switch e {
+	case ReplyToReview201JSONResponseBodyReplyStatusLessThannil:
+		return true
+	case ReplyToReview201JSONResponseBodyReplyStatusPending:
+		return true
+	case ReplyToReview201JSONResponseBodyReplyStatusPublished:
+		return true
+	case ReplyToReview201JSONResponseBodyReplyStatusRejected:
 		return true
 	default:
 		return false
@@ -30082,6 +30130,12 @@ type Review struct {
 	// Rating Overall rating on the platform's scale (typically 1..5). May be `null` for review types that lack a numeric overall score.
 	Rating *float32 `json:"rating,omitempty"`
 
+	// ReplyStatus Booking.com: where the reply in `response` stands in Booking.com's moderation — `pending` (sent, awaiting Booking.com's approval; guests do not see it yet), `published` (approved, shown on Booking.com) or `rejected` (Booking.com rejected it; send the edited text with `POST /v1/reviews/{id}/reply`). Booking.com gives no reason per rejected reply. Kept current by the review sync. `null` when there is no reply, or on channels that publish replies without moderation.
+	ReplyStatus *ReviewReplyStatus `json:"replyStatus,omitempty"`
+
+	// ReplyStatusAt When Booking.com recorded `replyStatus`: the approval time for `published`, the time the reply was sent for `pending` and `rejected`. `null` when `replyStatus` is.
+	ReplyStatusAt *time.Time `json:"replyStatusAt,omitempty"`
+
 	// ReservationConfirmationCode Channel-side confirmation code for the reservation being reviewed.
 	ReservationConfirmationCode *string         `json:"reservationConfirmationCode,omitempty"`
 	ReservationId               *string         `json:"reservationId,omitempty"`
@@ -30095,6 +30149,9 @@ type Review struct {
 
 // ReviewPlatform defines model for Review.Platform.
 type ReviewPlatform string
+
+// ReviewReplyStatus Booking.com: where the reply in `response` stands in Booking.com's moderation — `pending` (sent, awaiting Booking.com's approval; guests do not see it yet), `published` (approved, shown on Booking.com) or `rejected` (Booking.com rejected it; send the edited text with `POST /v1/reviews/{id}/reply`). Booking.com gives no reason per rejected reply. Kept current by the review sync. `null` when there is no reply, or on channels that publish replies without moderation.
+type ReviewReplyStatus string
 
 // ReviewReviewerRole Who wrote the review — `guest` (about the host/property) or `host` (about the guest).
 type ReviewReviewerRole string
@@ -39867,6 +39924,9 @@ type ReplyToReviewJSONBody struct {
 	// Name VRBO: the name the response is signed with (the connected account's host name otherwise). Ignored on other channels.
 	Name *string `json:"name,omitempty"`
 }
+
+// ReplyToReview201JSONResponseBodyReplyStatus defines parameters for ReplyToReview.
+type ReplyToReview201JSONResponseBodyReplyStatus string
 
 // GetSandbox200JSONResponseBodyDataIsDemo defines parameters for GetSandbox.
 type GetSandbox200JSONResponseBodyDataIsDemo bool
