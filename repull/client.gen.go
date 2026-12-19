@@ -149,6 +149,8 @@ type ClientInterface interface {
 	//
 	// **`source=channel`** reads Booking.com live for the listing's room instead of the stored calendar — the read `GET /v1/channels/booking/availability` makes, in one Booking.com call. Each day keeps the fields above and adds `roomsToSell`, `booked` and `rates`: per rate plan `ratePlanId` (`booking:<id>`), `price`, `occupancyPrices`, `closed`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, `closedToArrival`, `closedToDeparture`, `booked`. The read is room level by default; `room_level=false` asks Booking.com per rate plan. `include=channel_data` adds Booking.com's answer as it came. A listing whose Booking.com room is not mapped answers `422 channel_source_not_available`, naming `POST /v1/channels/booking/listings/map`. For several listings (a whole Booking.com property in one Booking.com call) use `GET /v1/availability?listing_ids=…`.
 	//
+	// On a **Vrbo** listing `source=channel` reads Vrbo's calendar live — the read `GET /v1/channels/vrbo/listings/{id}/availability` makes, one Vrbo read for the window: each day has the fields above (`maxNights` is always `null`, Vrbo has none) plus `availabilityType`, `blockedBy` (`reservation`, `block`, `ical`) and `reservationRef`. When Vrbo does not return the bookings and blocks, `available` is `null` and `warning` says so. `include=channel_data` adds Vrbo's answer. A listing on Booking.com and Vrbo needs `channel=booking` or `channel=vrbo` (`422 ambiguous_channel`).
+	//
 	// Corresponds with GET /v1/availability/{propertyId} (the `GetAvailability` operationId).
 	GetAvailability(ctx context.Context, propertyId int, params *GetAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -165,6 +167,8 @@ type ClientInterface interface {
 	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
 	//
 	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+	//
+	// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -185,10 +189,19 @@ type ClientInterface interface {
 	//
 	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 	//
+	// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
 	UpdateAvailability(ctx context.Context, propertyId int, body UpdateAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAvailabilityJob Get a channel calendar write job
+	//
+	// The status of a write `PUT /v1/availability/{propertyId}` with `channels: ["vrbo"]` queued — the URL is its `Location` header. Vrbo takes calendar writes at a pace of its own: `queued`, then `done`, `partial` (some nights not written; `stats` says which and why) or `failed`. Same answer as `GET /v1/channels/vrbo/listings/{id}/availability?jobId=`.
+	//
+	// Corresponds with GET /v1/availability/{propertyId}/jobs/{jobId} (the `GetAvailabilityJob` operationId).
+	GetAvailabilityJob(ctx context.Context, propertyId int, jobId string, params *GetAvailabilityJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetBilling Get plan and usage
 	//
@@ -4477,14 +4490,20 @@ type ClientInterface interface {
 
 	// GetVrboListingAvailability Get the Vrbo calendar
 	//
+	// **Deprecated** — use `GET /v1/availability/{id}?source=channel (a write job: GET /v1/availability/{id}/jobs/{jobId})`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
+	//
 	// The listing's calendar as Vrbo shows it, night by night — the counterpart of `GET /v1/channels/airbnb/listings/{id}/availability`: whether each night is `available`, what holds it (`blockedBy`: a `reservation`, a `block` or an imported `ical` calendar, with the booking's `reservationRef`), the nightly price, minimum stay and whether guests can arrive or leave that day.
 	//
 	// Read from Vrbo for each request (one Vrbo read for the range): `start_date`..`end_date`, at most 366 nights, default the next 30. `?jobId=` reads the status of a write instead.
 	//
 	// Corresponds with GET /v1/channels/vrbo/listings/{id}/availability (the `GetVrboListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetVrboListingAvailability(ctx context.Context, id string, params *GetVrboListingAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateVrboListingAvailabilityWithBody Update the Vrbo calendar
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with `channels: ["vrbo"]``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
 	//
 	// Write nights to Vrbo only — the counterpart of `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, with its operation fields: `daily_price`, `availability`, `min_nights`, `closed_to_arrival`, `closed_to_departure`.
 	//
@@ -4495,9 +4514,13 @@ type ClientInterface interface {
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/vrbo/listings/{id}/availability (the `UpdateVrboListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateVrboListingAvailabilityWithBody(ctx context.Context, id string, params *UpdateVrboListingAvailabilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateVrboListingAvailability Update the Vrbo calendar
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with `channels: ["vrbo"]``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
 	//
 	// Write nights to Vrbo only — the counterpart of `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, with its operation fields: `daily_price`, `availability`, `min_nights`, `closed_to_arrival`, `closed_to_departure`.
 	//
@@ -4508,6 +4531,8 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/channels/vrbo/listings/{id}/availability (the `UpdateVrboListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateVrboListingAvailability(ctx context.Context, id string, params *UpdateVrboListingAvailabilityParams, body UpdateVrboListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetVrboListingBookingSettings Get the Vrbo booking settings
@@ -5165,6 +5190,8 @@ type ClientInterface interface {
 
 	// GetVrboListingRates Get the Vrbo rates and stay discounts
 	//
+	// **Deprecated** — use `GET /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
+	//
 	// Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) discounts and the minimum stay. Vrbo offers only these two stay discounts, saved per night with the weekday prices.
 	//
 	// Read live from Vrbo on every request (a date range). **Cost:** 1 Vrbo calendar call (`?start=&end=`, default today + 13 days) on Vrbo, spaced ~3 s apart per account.
@@ -5172,9 +5199,13 @@ type ClientInterface interface {
 	// Works with messaging or full access. Returns `404` when the listing is not linked to Vrbo, and `403 listing_inactive` when the listing is inactive.
 	//
 	// Corresponds with GET /v1/channels/vrbo/listings/{id}/rates (the `GetVrboListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetVrboListingRates(ctx context.Context, id string, params *GetVrboListingRatesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateVrboListingRatesWithBody Update the Vrbo rates and stay discounts
+	//
+	// **Deprecated** — use `PUT /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
 	//
 	// Change the rates and stay discounts of the listing's existing Vrbo listing. **Partial:** send only the fields to change; a field you leave out is never changed on Vrbo, and a field sent as `null` means "none" (where the field can be cleared). Fields Vrbo can change but never empty once set are refused with `422 invalid_params` when sent empty or `null`, rather than answering OK while Vrbo keeps the old value. `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `nightlyRates` (`{sunday…saturday}`), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). A discount-only write keeps the current prices when each weekday has one price in the range; otherwise send `nightlyRates`. Nightly prices belong to the listing calendar (`PUT /v1/availability/{propertyId}`), whose push to Vrbo may put back a price set here; use this for the discounts and for prices on nights the calendar does not manage. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
 	//
@@ -5187,9 +5218,13 @@ type ClientInterface interface {
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/vrbo/listings/{id}/rates (the `UpdateVrboListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateVrboListingRatesWithBody(ctx context.Context, id string, params *UpdateVrboListingRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateVrboListingRates Update the Vrbo rates and stay discounts
+	//
+	// **Deprecated** — use `PUT /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
 	//
 	// Change the rates and stay discounts of the listing's existing Vrbo listing. **Partial:** send only the fields to change; a field you leave out is never changed on Vrbo, and a field sent as `null` means "none" (where the field can be cleared). Fields Vrbo can change but never empty once set are refused with `422 invalid_params` when sent empty or `null`, rather than answering OK while Vrbo keeps the old value. `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `nightlyRates` (`{sunday…saturday}`), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). A discount-only write keeps the current prices when each weekday has one price in the range; otherwise send `nightlyRates`. Nightly prices belong to the listing calendar (`PUT /v1/availability/{propertyId}`), whose push to Vrbo may put back a price set here; use this for the discounts and for prices on nights the calendar does not manage. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
 	//
@@ -5202,6 +5237,8 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/channels/vrbo/listings/{id}/rates (the `UpdateVrboListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateVrboListingRates(ctx context.Context, id string, params *UpdateVrboListingRatesParams, body UpdateVrboListingRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteVrboListingRoom Remove a Vrbo room
@@ -7540,6 +7577,31 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/listings/{id} (the `UpdateListingActive` operationId).
 	UpdateListingActive(ctx context.Context, id int, body UpdateListingActiveJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetListingBaseRates Get the listing's base rates (Vrbo)
+	//
+	// Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) stay discounts and the minimum stay, read live from Vrbo. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`.
+	//
+	// Corresponds with GET /v1/listings/{id}/base-rates (the `GetListingBaseRates` operationId).
+	GetListingBaseRates(ctx context.Context, id string, params *GetListingBaseRatesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingBaseRatesWithBody Set the listing's base rates (Vrbo)
+	//
+	// `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/listings/{id}/base-rates (the `UpdateListingBaseRates` operationId).
+	UpdateListingBaseRatesWithBody(ctx context.Context, id string, params *UpdateListingBaseRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingBaseRates Set the listing's base rates (Vrbo)
+	//
+	// `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/listings/{id}/base-rates (the `UpdateListingBaseRates` operationId).
+	UpdateListingBaseRates(ctx context.Context, id string, params *UpdateListingBaseRatesParams, body UpdateListingBaseRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetListingCalendarSettings Get a listing's calendar settings
 	//
 	// The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).
@@ -9867,6 +9929,8 @@ func (c *Client) BatchUpdateAvailability(ctx context.Context, body BatchUpdateAv
 //
 // **`source=channel`** reads Booking.com live for the listing's room instead of the stored calendar — the read `GET /v1/channels/booking/availability` makes, in one Booking.com call. Each day keeps the fields above and adds `roomsToSell`, `booked` and `rates`: per rate plan `ratePlanId` (`booking:<id>`), `price`, `occupancyPrices`, `closed`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, `closedToArrival`, `closedToDeparture`, `booked`. The read is room level by default; `room_level=false` asks Booking.com per rate plan. `include=channel_data` adds Booking.com's answer as it came. A listing whose Booking.com room is not mapped answers `422 channel_source_not_available`, naming `POST /v1/channels/booking/listings/map`. For several listings (a whole Booking.com property in one Booking.com call) use `GET /v1/availability?listing_ids=…`.
 //
+// On a **Vrbo** listing `source=channel` reads Vrbo's calendar live — the read `GET /v1/channels/vrbo/listings/{id}/availability` makes, one Vrbo read for the window: each day has the fields above (`maxNights` is always `null`, Vrbo has none) plus `availabilityType`, `blockedBy` (`reservation`, `block`, `ical`) and `reservationRef`. When Vrbo does not return the bookings and blocks, `available` is `null` and `warning` says so. `include=channel_data` adds Vrbo's answer. A listing on Booking.com and Vrbo needs `channel=booking` or `channel=vrbo` (`422 ambiguous_channel`).
+//
 // Corresponds with GET /v1/availability/{propertyId} (the `GetAvailability` operationId).
 func (c *Client) GetAvailability(ctx context.Context, propertyId int, params *GetAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAvailabilityRequest(c.Server, propertyId, params)
@@ -9893,6 +9957,8 @@ func (c *Client) GetAvailability(ctx context.Context, propertyId int, params *Ge
 // **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
 //
 // **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+//
+// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -9923,11 +9989,30 @@ func (c *Client) UpdateAvailabilityWithBody(ctx context.Context, propertyId int,
 //
 // **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 //
+// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+//
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
 func (c *Client) UpdateAvailability(ctx context.Context, propertyId int, body UpdateAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAvailabilityRequest(c.Server, propertyId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAvailabilityJob Get a channel calendar write job
+//
+// The status of a write `PUT /v1/availability/{propertyId}` with `channels: ["vrbo"]` queued — the URL is its `Location` header. Vrbo takes calendar writes at a pace of its own: `queued`, then `done`, `partial` (some nights not written; `stats` says which and why) or `failed`. Same answer as `GET /v1/channels/vrbo/listings/{id}/availability?jobId=`.
+//
+// Corresponds with GET /v1/availability/{propertyId}/jobs/{jobId} (the `GetAvailabilityJob` operationId).
+func (c *Client) GetAvailabilityJob(ctx context.Context, propertyId int, jobId string, params *GetAvailabilityJobParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAvailabilityJobRequest(c.Server, propertyId, jobId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -17405,11 +17490,14 @@ func (c *Client) UpdateVrboListingAmenities(ctx context.Context, id string, para
 
 // GetVrboListingAvailability Get the Vrbo calendar
 //
+// **Deprecated** — use `GET /v1/availability/{id}?source=channel (a write job: GET /v1/availability/{id}/jobs/{jobId})`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
+//
 // The listing's calendar as Vrbo shows it, night by night — the counterpart of `GET /v1/channels/airbnb/listings/{id}/availability`: whether each night is `available`, what holds it (`blockedBy`: a `reservation`, a `block` or an imported `ical` calendar, with the booking's `reservationRef`), the nightly price, minimum stay and whether guests can arrive or leave that day.
 //
 // Read from Vrbo for each request (one Vrbo read for the range): `start_date`..`end_date`, at most 366 nights, default the next 30. `?jobId=` reads the status of a write instead.
 //
 // Corresponds with GET /v1/channels/vrbo/listings/{id}/availability (the `GetVrboListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) GetVrboListingAvailability(ctx context.Context, id string, params *GetVrboListingAvailabilityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetVrboListingAvailabilityRequest(c.Server, id, params)
 	if err != nil {
@@ -17424,6 +17512,8 @@ func (c *Client) GetVrboListingAvailability(ctx context.Context, id string, para
 
 // UpdateVrboListingAvailabilityWithBody Update the Vrbo calendar
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with `channels: ["vrbo"]“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
+//
 // Write nights to Vrbo only — the counterpart of `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, with its operation fields: `daily_price`, `availability`, `min_nights`, `closed_to_arrival`, `closed_to_departure`.
 //
 // The writes are queued with the account's other Vrbo calendar writes, which Vrbo takes at a pace of its own, so this answers `202` with a `jobId`: read its status with `GET …/availability?jobId=`. The listing's own calendar is not changed, and its next push for the same nights puts its own values back (as on Airbnb). For a change on every channel use `PUT /v1/availability/{propertyId}`.
@@ -17433,6 +17523,7 @@ func (c *Client) GetVrboListingAvailability(ctx context.Context, id string, para
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/vrbo/listings/{id}/availability (the `UpdateVrboListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateVrboListingAvailabilityWithBody(ctx context.Context, id string, params *UpdateVrboListingAvailabilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateVrboListingAvailabilityRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
@@ -17447,6 +17538,8 @@ func (c *Client) UpdateVrboListingAvailabilityWithBody(ctx context.Context, id s
 
 // UpdateVrboListingAvailability Update the Vrbo calendar
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with `channels: ["vrbo"]“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
+//
 // Write nights to Vrbo only — the counterpart of `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, with its operation fields: `daily_price`, `availability`, `min_nights`, `closed_to_arrival`, `closed_to_departure`.
 //
 // The writes are queued with the account's other Vrbo calendar writes, which Vrbo takes at a pace of its own, so this answers `202` with a `jobId`: read its status with `GET …/availability?jobId=`. The listing's own calendar is not changed, and its next push for the same nights puts its own values back (as on Airbnb). For a change on every channel use `PUT /v1/availability/{propertyId}`.
@@ -17456,6 +17549,7 @@ func (c *Client) UpdateVrboListingAvailabilityWithBody(ctx context.Context, id s
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/channels/vrbo/listings/{id}/availability (the `UpdateVrboListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateVrboListingAvailability(ctx context.Context, id string, params *UpdateVrboListingAvailabilityParams, body UpdateVrboListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateVrboListingAvailabilityRequest(c.Server, id, params, body)
 	if err != nil {
@@ -18613,6 +18707,8 @@ func (c *Client) UpdateVrboListingProtection(ctx context.Context, id string, par
 
 // GetVrboListingRates Get the Vrbo rates and stay discounts
 //
+// **Deprecated** — use `GET /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
+//
 // Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) discounts and the minimum stay. Vrbo offers only these two stay discounts, saved per night with the weekday prices.
 //
 // Read live from Vrbo on every request (a date range). **Cost:** 1 Vrbo calendar call (`?start=&end=`, default today + 13 days) on Vrbo, spaced ~3 s apart per account.
@@ -18620,6 +18716,7 @@ func (c *Client) UpdateVrboListingProtection(ctx context.Context, id string, par
 // Works with messaging or full access. Returns `404` when the listing is not linked to Vrbo, and `403 listing_inactive` when the listing is inactive.
 //
 // Corresponds with GET /v1/channels/vrbo/listings/{id}/rates (the `GetVrboListingRates` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) GetVrboListingRates(ctx context.Context, id string, params *GetVrboListingRatesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetVrboListingRatesRequest(c.Server, id, params)
 	if err != nil {
@@ -18634,6 +18731,8 @@ func (c *Client) GetVrboListingRates(ctx context.Context, id string, params *Get
 
 // UpdateVrboListingRatesWithBody Update the Vrbo rates and stay discounts
 //
+// **Deprecated** — use `PUT /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
+//
 // Change the rates and stay discounts of the listing's existing Vrbo listing. **Partial:** send only the fields to change; a field you leave out is never changed on Vrbo, and a field sent as `null` means "none" (where the field can be cleared). Fields Vrbo can change but never empty once set are refused with `422 invalid_params` when sent empty or `null`, rather than answering OK while Vrbo keeps the old value. `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `nightlyRates` (`{sunday…saturday}`), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). A discount-only write keeps the current prices when each weekday has one price in the range; otherwise send `nightlyRates`. Nightly prices belong to the listing calendar (`PUT /v1/availability/{propertyId}`), whose push to Vrbo may put back a price set here; use this for the discounts and for prices on nights the calendar does not manage. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
 //
 // **Cost:** 1–2 calendar calls + 1 to read back (Vrbo's calendar quota, the one price pushes use) on Vrbo, spaced ~3 s apart per account. The answer comes once Vrbo has saved and the section has been read back.
@@ -18645,6 +18744,7 @@ func (c *Client) GetVrboListingRates(ctx context.Context, id string, params *Get
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/vrbo/listings/{id}/rates (the `UpdateVrboListingRates` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateVrboListingRatesWithBody(ctx context.Context, id string, params *UpdateVrboListingRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateVrboListingRatesRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
@@ -18659,6 +18759,8 @@ func (c *Client) UpdateVrboListingRatesWithBody(ctx context.Context, id string, 
 
 // UpdateVrboListingRates Update the Vrbo rates and stay discounts
 //
+// **Deprecated** — use `PUT /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
+//
 // Change the rates and stay discounts of the listing's existing Vrbo listing. **Partial:** send only the fields to change; a field you leave out is never changed on Vrbo, and a field sent as `null` means "none" (where the field can be cleared). Fields Vrbo can change but never empty once set are refused with `422 invalid_params` when sent empty or `null`, rather than answering OK while Vrbo keeps the old value. `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `nightlyRates` (`{sunday…saturday}`), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). A discount-only write keeps the current prices when each weekday has one price in the range; otherwise send `nightlyRates`. Nightly prices belong to the listing calendar (`PUT /v1/availability/{propertyId}`), whose push to Vrbo may put back a price set here; use this for the discounts and for prices on nights the calendar does not manage. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
 //
 // **Cost:** 1–2 calendar calls + 1 to read back (Vrbo's calendar quota, the one price pushes use) on Vrbo, spaced ~3 s apart per account. The answer comes once Vrbo has saved and the section has been read back.
@@ -18670,6 +18772,7 @@ func (c *Client) UpdateVrboListingRatesWithBody(ctx context.Context, id string, 
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/channels/vrbo/listings/{id}/rates (the `UpdateVrboListingRates` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateVrboListingRates(ctx context.Context, id string, params *UpdateVrboListingRatesParams, body UpdateVrboListingRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateVrboListingRatesRequest(c.Server, id, params, body)
 	if err != nil {
@@ -22807,6 +22910,61 @@ func (c *Client) UpdateListingActive(ctx context.Context, id int, body UpdateLis
 	return c.Client.Do(req)
 }
 
+// GetListingBaseRates Get the listing's base rates (Vrbo)
+//
+// Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) stay discounts and the minimum stay, read live from Vrbo. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`.
+//
+// Corresponds with GET /v1/listings/{id}/base-rates (the `GetListingBaseRates` operationId).
+func (c *Client) GetListingBaseRates(ctx context.Context, id string, params *GetListingBaseRatesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetListingBaseRatesRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingBaseRatesWithBody Set the listing's base rates (Vrbo)
+//
+// `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/listings/{id}/base-rates (the `UpdateListingBaseRates` operationId).
+func (c *Client) UpdateListingBaseRatesWithBody(ctx context.Context, id string, params *UpdateListingBaseRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingBaseRatesRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingBaseRates Set the listing's base rates (Vrbo)
+//
+// `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/listings/{id}/base-rates (the `UpdateListingBaseRates` operationId).
+func (c *Client) UpdateListingBaseRates(ctx context.Context, id string, params *UpdateListingBaseRatesParams, body UpdateListingBaseRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingBaseRatesRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetListingCalendarSettings Get a listing's calendar settings
 //
 // The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).
@@ -26732,6 +26890,18 @@ func NewListAvailabilityRequest(server string, params *ListAvailabilityParams) (
 
 		}
 
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -26885,6 +27055,30 @@ func NewGetAvailabilityRequest(server string, propertyId int, params *GetAvailab
 
 		}
 
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.VrboListingNumber != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "vrboListingNumber", *params.VrboListingNumber, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.HotelId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotel_id", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -26954,6 +27148,74 @@ func NewUpdateAvailabilityRequestWithBody(server string, propertyId int, content
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAvailabilityJobRequest constructs an http.Request for the GetAvailabilityJob method
+func NewGetAvailabilityJobRequest(server string, propertyId int, jobId string, params *GetAvailabilityJobParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "propertyId", propertyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/availability/%s/jobs/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.VrboListingNumber != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "vrboListingNumber", *params.VrboListingNumber, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -49055,6 +49317,189 @@ func NewUpdateListingActiveRequestWithBody(server string, id int, contentType st
 	return req, nil
 }
 
+// NewGetListingBaseRatesRequest constructs an http.Request for the GetListingBaseRates method
+func NewGetListingBaseRatesRequest(server string, id string, params *GetListingBaseRatesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/base-rates", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.VrboListingNumber != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "vrboListingNumber", *params.VrboListingNumber, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.From != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.To != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateListingBaseRatesRequest calls the generic UpdateListingBaseRates builder with application/json body
+func NewUpdateListingBaseRatesRequest(server string, id string, params *UpdateListingBaseRatesParams, body UpdateListingBaseRatesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateListingBaseRatesRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewUpdateListingBaseRatesRequestWithBody constructs an http.Request for the UpdateListingBaseRates method, with any body, and a specified content type
+func NewUpdateListingBaseRatesRequestWithBody(server string, id string, params *UpdateListingBaseRatesParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/base-rates", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.VrboListingNumber != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "vrboListingNumber", *params.VrboListingNumber, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetListingCalendarSettingsRequest constructs an http.Request for the GetListingCalendarSettings method
 func NewGetListingCalendarSettingsRequest(server string, id int) (*http.Request, error) {
 	var err error
@@ -55871,6 +56316,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// **`source=channel`** reads Booking.com live for the listing's room instead of the stored calendar — the read `GET /v1/channels/booking/availability` makes, in one Booking.com call. Each day keeps the fields above and adds `roomsToSell`, `booked` and `rates`: per rate plan `ratePlanId` (`booking:<id>`), `price`, `occupancyPrices`, `closed`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, `closedToArrival`, `closedToDeparture`, `booked`. The read is room level by default; `room_level=false` asks Booking.com per rate plan. `include=channel_data` adds Booking.com's answer as it came. A listing whose Booking.com room is not mapped answers `422 channel_source_not_available`, naming `POST /v1/channels/booking/listings/map`. For several listings (a whole Booking.com property in one Booking.com call) use `GET /v1/availability?listing_ids=…`.
 	//
+	// On a **Vrbo** listing `source=channel` reads Vrbo's calendar live — the read `GET /v1/channels/vrbo/listings/{id}/availability` makes, one Vrbo read for the window: each day has the fields above (`maxNights` is always `null`, Vrbo has none) plus `availabilityType`, `blockedBy` (`reservation`, `block`, `ical`) and `reservationRef`. When Vrbo does not return the bookings and blocks, `available` is `null` and `warning` says so. `include=channel_data` adds Vrbo's answer. A listing on Booking.com and Vrbo needs `channel=booking` or `channel=vrbo` (`422 ambiguous_channel`).
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/availability/{propertyId} (the `GetAvailability` operationId).
@@ -55889,6 +56336,8 @@ type ClientWithResponsesInterface interface {
 	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
 	//
 	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+	//
+	// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -55909,10 +56358,21 @@ type ClientWithResponsesInterface interface {
 	//
 	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 	//
+	// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
 	UpdateAvailabilityWithResponse(ctx context.Context, propertyId int, body UpdateAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAvailabilityClientResponse, error)
+
+	// GetAvailabilityJobWithResponse Get a channel calendar write job
+	//
+	// The status of a write `PUT /v1/availability/{propertyId}` with `channels: ["vrbo"]` queued — the URL is its `Location` header. Vrbo takes calendar writes at a pace of its own: `queued`, then `done`, `partial` (some nights not written; `stats` says which and why) or `failed`. Same answer as `GET /v1/channels/vrbo/listings/{id}/availability?jobId=`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/availability/{propertyId}/jobs/{jobId} (the `GetAvailabilityJob` operationId).
+	GetAvailabilityJobWithResponse(ctx context.Context, propertyId int, jobId string, params *GetAvailabilityJobParams, reqEditors ...RequestEditorFn) (*GetAvailabilityJobClientResponse, error)
 
 	// GetBillingWithResponse Get plan and usage
 	//
@@ -60421,6 +60881,8 @@ type ClientWithResponsesInterface interface {
 
 	// GetVrboListingAvailabilityWithResponse Get the Vrbo calendar
 	//
+	// **Deprecated** — use `GET /v1/availability/{id}?source=channel (a write job: GET /v1/availability/{id}/jobs/{jobId})`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
+	//
 	// The listing's calendar as Vrbo shows it, night by night — the counterpart of `GET /v1/channels/airbnb/listings/{id}/availability`: whether each night is `available`, what holds it (`blockedBy`: a `reservation`, a `block` or an imported `ical` calendar, with the booking's `reservationRef`), the nightly price, minimum stay and whether guests can arrive or leave that day.
 	//
 	// Read from Vrbo for each request (one Vrbo read for the range): `start_date`..`end_date`, at most 366 nights, default the next 30. `?jobId=` reads the status of a write instead.
@@ -60428,9 +60890,13 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/vrbo/listings/{id}/availability (the `GetVrboListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetVrboListingAvailabilityWithResponse(ctx context.Context, id string, params *GetVrboListingAvailabilityParams, reqEditors ...RequestEditorFn) (*GetVrboListingAvailabilityClientResponse, error)
 
 	// UpdateVrboListingAvailabilityWithBodyWithResponse Update the Vrbo calendar
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with `channels: ["vrbo"]``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
 	//
 	// Write nights to Vrbo only — the counterpart of `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, with its operation fields: `daily_price`, `availability`, `min_nights`, `closed_to_arrival`, `closed_to_departure`.
 	//
@@ -60441,9 +60907,13 @@ type ClientWithResponsesInterface interface {
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/vrbo/listings/{id}/availability (the `UpdateVrboListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateVrboListingAvailabilityWithBodyWithResponse(ctx context.Context, id string, params *UpdateVrboListingAvailabilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateVrboListingAvailabilityClientResponse, error)
 
 	// UpdateVrboListingAvailabilityWithResponse Update the Vrbo calendar
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with `channels: ["vrbo"]``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
 	//
 	// Write nights to Vrbo only — the counterpart of `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, with its operation fields: `daily_price`, `availability`, `min_nights`, `closed_to_arrival`, `closed_to_departure`.
 	//
@@ -60454,6 +60924,8 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/vrbo/listings/{id}/availability (the `UpdateVrboListingAvailability` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateVrboListingAvailabilityWithResponse(ctx context.Context, id string, params *UpdateVrboListingAvailabilityParams, body UpdateVrboListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateVrboListingAvailabilityClientResponse, error)
 
 	// GetVrboListingBookingSettingsWithResponse Get the Vrbo booking settings
@@ -61145,6 +61617,8 @@ type ClientWithResponsesInterface interface {
 
 	// GetVrboListingRatesWithResponse Get the Vrbo rates and stay discounts
 	//
+	// **Deprecated** — use `GET /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
+	//
 	// Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) discounts and the minimum stay. Vrbo offers only these two stay discounts, saved per night with the weekday prices.
 	//
 	// Read live from Vrbo on every request (a date range). **Cost:** 1 Vrbo calendar call (`?start=&end=`, default today + 13 days) on Vrbo, spaced ~3 s apart per account.
@@ -61154,9 +61628,13 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/vrbo/listings/{id}/rates (the `GetVrboListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	GetVrboListingRatesWithResponse(ctx context.Context, id string, params *GetVrboListingRatesParams, reqEditors ...RequestEditorFn) (*GetVrboListingRatesClientResponse, error)
 
 	// UpdateVrboListingRatesWithBodyWithResponse Update the Vrbo rates and stay discounts
+	//
+	// **Deprecated** — use `PUT /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
 	//
 	// Change the rates and stay discounts of the listing's existing Vrbo listing. **Partial:** send only the fields to change; a field you leave out is never changed on Vrbo, and a field sent as `null` means "none" (where the field can be cleared). Fields Vrbo can change but never empty once set are refused with `422 invalid_params` when sent empty or `null`, rather than answering OK while Vrbo keeps the old value. `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `nightlyRates` (`{sunday…saturday}`), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). A discount-only write keeps the current prices when each weekday has one price in the range; otherwise send `nightlyRates`. Nightly prices belong to the listing calendar (`PUT /v1/availability/{propertyId}`), whose push to Vrbo may put back a price set here; use this for the discounts and for prices on nights the calendar does not manage. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
 	//
@@ -61169,9 +61647,13 @@ type ClientWithResponsesInterface interface {
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/vrbo/listings/{id}/rates (the `UpdateVrboListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateVrboListingRatesWithBodyWithResponse(ctx context.Context, id string, params *UpdateVrboListingRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateVrboListingRatesClientResponse, error)
 
 	// UpdateVrboListingRatesWithResponse Update the Vrbo rates and stay discounts
+	//
+	// **Deprecated** — use `PUT /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
 	//
 	// Change the rates and stay discounts of the listing's existing Vrbo listing. **Partial:** send only the fields to change; a field you leave out is never changed on Vrbo, and a field sent as `null` means "none" (where the field can be cleared). Fields Vrbo can change but never empty once set are refused with `422 invalid_params` when sent empty or `null`, rather than answering OK while Vrbo keeps the old value. `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `nightlyRates` (`{sunday…saturday}`), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). A discount-only write keeps the current prices when each weekday has one price in the range; otherwise send `nightlyRates`. Nightly prices belong to the listing calendar (`PUT /v1/availability/{propertyId}`), whose push to Vrbo may put back a price set here; use this for the discounts and for prices on nights the calendar does not manage. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
 	//
@@ -61184,6 +61666,8 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/vrbo/listings/{id}/rates (the `UpdateVrboListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateVrboListingRatesWithResponse(ctx context.Context, id string, params *UpdateVrboListingRatesParams, body UpdateVrboListingRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateVrboListingRatesClientResponse, error)
 
 	// DeleteVrboListingRoomWithResponse Remove a Vrbo room
@@ -63647,6 +64131,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PATCH /v1/listings/{id} (the `UpdateListingActive` operationId).
 	UpdateListingActiveWithResponse(ctx context.Context, id int, body UpdateListingActiveJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingActiveClientResponse, error)
+
+	// GetListingBaseRatesWithResponse Get the listing's base rates (Vrbo)
+	//
+	// Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) stay discounts and the minimum stay, read live from Vrbo. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/listings/{id}/base-rates (the `GetListingBaseRates` operationId).
+	GetListingBaseRatesWithResponse(ctx context.Context, id string, params *GetListingBaseRatesParams, reqEditors ...RequestEditorFn) (*GetListingBaseRatesClientResponse, error)
+
+	// UpdateListingBaseRatesWithBodyWithResponse Set the listing's base rates (Vrbo)
+	//
+	// `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/listings/{id}/base-rates (the `UpdateListingBaseRates` operationId).
+	UpdateListingBaseRatesWithBodyWithResponse(ctx context.Context, id string, params *UpdateListingBaseRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingBaseRatesClientResponse, error)
+
+	// UpdateListingBaseRatesWithResponse Set the listing's base rates (Vrbo)
+	//
+	// `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/listings/{id}/base-rates (the `UpdateListingBaseRates` operationId).
+	UpdateListingBaseRatesWithResponse(ctx context.Context, id string, params *UpdateListingBaseRatesParams, body UpdateListingBaseRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingBaseRatesClientResponse, error)
 
 	// GetListingCalendarSettingsWithResponse Get a listing's calendar settings
 	//
@@ -66224,6 +66735,8 @@ type UpdateAvailabilityClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *UpdateAvailability200JSONResponseBody
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *VrboCalendarJobQueued
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -66239,6 +66752,11 @@ type UpdateAvailabilityClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r UpdateAvailabilityClientResponse) GetJSON200() *UpdateAvailability200JSONResponseBody {
 	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r UpdateAvailabilityClientResponse) GetJSON202() *VrboCalendarJobQueued {
+	return r.JSON202
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -66289,6 +66807,108 @@ func (r UpdateAvailabilityClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateAvailabilityClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAvailabilityJobClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			Error      *string                 `json:"error,omitempty"`
+			FinishedAt *string                 `json:"finishedAt,omitempty"`
+			JobId      *string                 `json:"jobId,omitempty"`
+			Nights     *int                    `json:"nights,omitempty"`
+			QueuedAt   *string                 `json:"queuedAt,omitempty"`
+			Stats      *map[string]interface{} `json:"stats,omitempty"`
+
+			// Status Example: done
+			Status *string `json:"status,omitempty"`
+		} `json:"data,omitempty"`
+		VrboListingNumber *string `json:"vrboListingNumber,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAvailabilityJobClientResponse) GetJSON200() *struct {
+	Data *struct {
+		Error      *string                 `json:"error,omitempty"`
+		FinishedAt *string                 `json:"finishedAt,omitempty"`
+		JobId      *string                 `json:"jobId,omitempty"`
+		Nights     *int                    `json:"nights,omitempty"`
+		QueuedAt   *string                 `json:"queuedAt,omitempty"`
+		Stats      *map[string]interface{} `json:"stats,omitempty"`
+
+		// Status Example: done
+		Status *string `json:"status,omitempty"`
+	} `json:"data,omitempty"`
+	VrboListingNumber *string `json:"vrboListingNumber,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAvailabilityJobClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAvailabilityJobClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAvailabilityJobClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetAvailabilityJobClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetAvailabilityJobClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAvailabilityJobClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAvailabilityJobClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAvailabilityJobClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAvailabilityJobClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -109097,6 +109717,380 @@ func (r UpdateListingActiveClientResponse) ContentType() string {
 	return ""
 }
 
+type GetListingBaseRatesClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Data The section as Vrbo has it.
+		Data struct {
+			Currency *string `json:"currency,omitempty"`
+			Days     *[]struct {
+				Date                   *openapi_types.Date `json:"date,omitempty"`
+				MinStay                *int                `json:"minStay,omitempty"`
+				MonthlyDiscountPercent *float32            `json:"monthlyDiscountPercent,omitempty"`
+				NightlyRate            *float32            `json:"nightlyRate,omitempty"`
+
+				// Weekday Example: friday
+				Weekday               *string  `json:"weekday,omitempty"`
+				WeeklyDiscountPercent *float32 `json:"weeklyDiscountPercent,omitempty"`
+			} `json:"days,omitempty"`
+			End   *string `json:"end,omitempty"`
+			Start *string `json:"start,omitempty"`
+		} `json:"data"`
+		DataFreshness struct {
+			Accounts []struct {
+				AccountId    *string `json:"accountId,omitempty"`
+				AccountName  *string `json:"accountName,omitempty"`
+				FixUrl       *string `json:"fixUrl,omitempty"`
+				LastSyncedAt *string `json:"lastSyncedAt,omitempty"`
+				Reason       *string `json:"reason,omitempty"`
+				Stale        *bool   `json:"stale,omitempty"`
+			} `json:"accounts"`
+			FixUrl *string `json:"fixUrl,omitempty"`
+
+			// LastSyncedAt When this data was read from Vrbo.
+			LastSyncedAt time.Time `json:"lastSyncedAt"`
+
+			// Reason `refreshing`: the copy is over 24 h old and is being refreshed now — the next read has the new one. `reconnect_required`: Vrbo signed the account out; reconnect it (`fixUrl`).
+			Reason GetListingBaseRates200JSONResponseBodyDataFreshnessReason `json:"reason"`
+
+			// Source `stored`: Repull's copy. `live`: read from Vrbo for this request.
+			Source GetListingBaseRates200JSONResponseBodyDataFreshnessSource `json:"source"`
+			Stale  bool                                                      `json:"stale"`
+		} `json:"dataFreshness"`
+
+		// VrboListingNumber The Vrbo listing number this is about.
+		VrboListingNumber string `json:"vrboListingNumber"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON200() *struct {
+	// Data The section as Vrbo has it.
+	Data struct {
+		Currency *string `json:"currency,omitempty"`
+		Days     *[]struct {
+			Date                   *openapi_types.Date `json:"date,omitempty"`
+			MinStay                *int                `json:"minStay,omitempty"`
+			MonthlyDiscountPercent *float32            `json:"monthlyDiscountPercent,omitempty"`
+			NightlyRate            *float32            `json:"nightlyRate,omitempty"`
+
+			// Weekday Example: friday
+			Weekday               *string  `json:"weekday,omitempty"`
+			WeeklyDiscountPercent *float32 `json:"weeklyDiscountPercent,omitempty"`
+		} `json:"days,omitempty"`
+		End   *string `json:"end,omitempty"`
+		Start *string `json:"start,omitempty"`
+	} `json:"data"`
+	DataFreshness struct {
+		Accounts []struct {
+			AccountId    *string `json:"accountId,omitempty"`
+			AccountName  *string `json:"accountName,omitempty"`
+			FixUrl       *string `json:"fixUrl,omitempty"`
+			LastSyncedAt *string `json:"lastSyncedAt,omitempty"`
+			Reason       *string `json:"reason,omitempty"`
+			Stale        *bool   `json:"stale,omitempty"`
+		} `json:"accounts"`
+		FixUrl *string `json:"fixUrl,omitempty"`
+
+		// LastSyncedAt When this data was read from Vrbo.
+		LastSyncedAt time.Time `json:"lastSyncedAt"`
+
+		// Reason `refreshing`: the copy is over 24 h old and is being refreshed now — the next read has the new one. `reconnect_required`: Vrbo signed the account out; reconnect it (`fixUrl`).
+		Reason GetListingBaseRates200JSONResponseBodyDataFreshnessReason `json:"reason"`
+
+		// Source `stored`: Repull's copy. `live`: read from Vrbo for this request.
+		Source GetListingBaseRates200JSONResponseBodyDataFreshnessSource `json:"source"`
+		Stale  bool                                                      `json:"stale"`
+	} `json:"dataFreshness"`
+
+	// VrboListingNumber The Vrbo listing number this is about.
+	VrboListingNumber string `json:"vrboListingNumber"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r GetListingBaseRatesClientResponse) GetJSON504() *Error {
+	return r.JSON504
+}
+
+// GetBody returns the raw response body bytes
+func (r GetListingBaseRatesClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetListingBaseRatesClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetListingBaseRatesClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetListingBaseRatesClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateListingBaseRatesClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Data What Vrbo has after the write, read back from Vrbo.
+		Data struct {
+			Currency *string `json:"currency,omitempty"`
+			Days     *[]struct {
+				Date                   *openapi_types.Date `json:"date,omitempty"`
+				MinStay                *int                `json:"minStay,omitempty"`
+				MonthlyDiscountPercent *float32            `json:"monthlyDiscountPercent,omitempty"`
+				NightlyRate            *float32            `json:"nightlyRate,omitempty"`
+
+				// Weekday Example: friday
+				Weekday               *string  `json:"weekday,omitempty"`
+				WeeklyDiscountPercent *float32 `json:"weeklyDiscountPercent,omitempty"`
+			} `json:"days,omitempty"`
+			End   *string `json:"end,omitempty"`
+			Start *string `json:"start,omitempty"`
+		} `json:"data"`
+		DataFreshness struct {
+			Accounts []struct {
+				AccountId    *string `json:"accountId,omitempty"`
+				AccountName  *string `json:"accountName,omitempty"`
+				FixUrl       *string `json:"fixUrl,omitempty"`
+				LastSyncedAt *string `json:"lastSyncedAt,omitempty"`
+				Reason       *string `json:"reason,omitempty"`
+				Stale        *bool   `json:"stale,omitempty"`
+			} `json:"accounts"`
+			FixUrl *string `json:"fixUrl,omitempty"`
+
+			// LastSyncedAt When this data was read from Vrbo.
+			LastSyncedAt time.Time `json:"lastSyncedAt"`
+
+			// Reason `refreshing`: the copy is over 24 h old and is being refreshed now — the next read has the new one. `reconnect_required`: Vrbo signed the account out; reconnect it (`fixUrl`).
+			Reason UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason `json:"reason"`
+
+			// Source `stored`: Repull's copy. `live`: read from Vrbo for this request.
+			Source UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource `json:"source"`
+			Stale  bool                                                         `json:"stale"`
+		} `json:"dataFreshness"`
+		VrboListingNumber string `json:"vrboListingNumber"`
+
+		// Written The fields this request sent.
+		Written []string `json:"written"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// JSON504 the response for an HTTP 504 `application/json` response
+	JSON504 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON200() *struct {
+	// Data What Vrbo has after the write, read back from Vrbo.
+	Data struct {
+		Currency *string `json:"currency,omitempty"`
+		Days     *[]struct {
+			Date                   *openapi_types.Date `json:"date,omitempty"`
+			MinStay                *int                `json:"minStay,omitempty"`
+			MonthlyDiscountPercent *float32            `json:"monthlyDiscountPercent,omitempty"`
+			NightlyRate            *float32            `json:"nightlyRate,omitempty"`
+
+			// Weekday Example: friday
+			Weekday               *string  `json:"weekday,omitempty"`
+			WeeklyDiscountPercent *float32 `json:"weeklyDiscountPercent,omitempty"`
+		} `json:"days,omitempty"`
+		End   *string `json:"end,omitempty"`
+		Start *string `json:"start,omitempty"`
+	} `json:"data"`
+	DataFreshness struct {
+		Accounts []struct {
+			AccountId    *string `json:"accountId,omitempty"`
+			AccountName  *string `json:"accountName,omitempty"`
+			FixUrl       *string `json:"fixUrl,omitempty"`
+			LastSyncedAt *string `json:"lastSyncedAt,omitempty"`
+			Reason       *string `json:"reason,omitempty"`
+			Stale        *bool   `json:"stale,omitempty"`
+		} `json:"accounts"`
+		FixUrl *string `json:"fixUrl,omitempty"`
+
+		// LastSyncedAt When this data was read from Vrbo.
+		LastSyncedAt time.Time `json:"lastSyncedAt"`
+
+		// Reason `refreshing`: the copy is over 24 h old and is being refreshed now — the next read has the new one. `reconnect_required`: Vrbo signed the account out; reconnect it (`fixUrl`).
+		Reason UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason `json:"reason"`
+
+		// Source `stored`: Repull's copy. `live`: read from Vrbo for this request.
+		Source UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource `json:"source"`
+		Stale  bool                                                         `json:"stale"`
+	} `json:"dataFreshness"`
+	VrboListingNumber string `json:"vrboListingNumber"`
+
+	// Written The fields this request sent.
+	Written []string `json:"written"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetJSON504 returns the response for an HTTP 504 `application/json` response
+func (r UpdateListingBaseRatesClientResponse) GetJSON504() *Error {
+	return r.JSON504
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateListingBaseRatesClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateListingBaseRatesClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateListingBaseRatesClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateListingBaseRatesClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetListingCalendarSettingsClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -119920,6 +120914,8 @@ func (c *ClientWithResponses) BatchUpdateAvailabilityWithResponse(ctx context.Co
 //
 // **`source=channel`** reads Booking.com live for the listing's room instead of the stored calendar — the read `GET /v1/channels/booking/availability` makes, in one Booking.com call. Each day keeps the fields above and adds `roomsToSell`, `booked` and `rates`: per rate plan `ratePlanId` (`booking:<id>`), `price`, `occupancyPrices`, `closed`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, `closedToArrival`, `closedToDeparture`, `booked`. The read is room level by default; `room_level=false` asks Booking.com per rate plan. `include=channel_data` adds Booking.com's answer as it came. A listing whose Booking.com room is not mapped answers `422 channel_source_not_available`, naming `POST /v1/channels/booking/listings/map`. For several listings (a whole Booking.com property in one Booking.com call) use `GET /v1/availability?listing_ids=…`.
 //
+// On a **Vrbo** listing `source=channel` reads Vrbo's calendar live — the read `GET /v1/channels/vrbo/listings/{id}/availability` makes, one Vrbo read for the window: each day has the fields above (`maxNights` is always `null`, Vrbo has none) plus `availabilityType`, `blockedBy` (`reservation`, `block`, `ical`) and `reservationRef`. When Vrbo does not return the bookings and blocks, `available` is `null` and `warning` says so. `include=channel_data` adds Vrbo's answer. A listing on Booking.com and Vrbo needs `channel=booking` or `channel=vrbo` (`422 ambiguous_channel`).
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/availability/{propertyId} (the `GetAvailability` operationId).
@@ -119944,6 +120940,8 @@ func (c *ClientWithResponses) GetAvailabilityWithResponse(ctx context.Context, p
 // **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
 //
 // **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+//
+// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -119970,6 +120968,8 @@ func (c *ClientWithResponses) UpdateAvailabilityWithBodyWithResponse(ctx context
 //
 // **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 //
+// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/availability/{propertyId} (the `UpdateAvailability` operationId).
@@ -119979,6 +120979,21 @@ func (c *ClientWithResponses) UpdateAvailabilityWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseUpdateAvailabilityClientResponse(rsp)
+}
+
+// GetAvailabilityJobWithResponse Get a channel calendar write job
+//
+// The status of a write `PUT /v1/availability/{propertyId}` with `channels: ["vrbo"]` queued — the URL is its `Location` header. Vrbo takes calendar writes at a pace of its own: `queued`, then `done`, `partial` (some nights not written; `stats` says which and why) or `failed`. Same answer as `GET /v1/channels/vrbo/listings/{id}/availability?jobId=`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/availability/{propertyId}/jobs/{jobId} (the `GetAvailabilityJob` operationId).
+func (c *ClientWithResponses) GetAvailabilityJobWithResponse(ctx context.Context, propertyId int, jobId string, params *GetAvailabilityJobParams, reqEditors ...RequestEditorFn) (*GetAvailabilityJobClientResponse, error) {
+	rsp, err := c.GetAvailabilityJob(ctx, propertyId, jobId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAvailabilityJobClientResponse(rsp)
 }
 
 // GetBillingWithResponse Get plan and usage
@@ -126406,6 +127421,8 @@ func (c *ClientWithResponses) UpdateVrboListingAmenitiesWithResponse(ctx context
 
 // GetVrboListingAvailabilityWithResponse Get the Vrbo calendar
 //
+// **Deprecated** — use `GET /v1/availability/{id}?source=channel (a write job: GET /v1/availability/{id}/jobs/{jobId})`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
+//
 // The listing's calendar as Vrbo shows it, night by night — the counterpart of `GET /v1/channels/airbnb/listings/{id}/availability`: whether each night is `available`, what holds it (`blockedBy`: a `reservation`, a `block` or an imported `ical` calendar, with the booking's `reservationRef`), the nightly price, minimum stay and whether guests can arrive or leave that day.
 //
 // Read from Vrbo for each request (one Vrbo read for the range): `start_date`..`end_date`, at most 366 nights, default the next 30. `?jobId=` reads the status of a write instead.
@@ -126413,6 +127430,8 @@ func (c *ClientWithResponses) UpdateVrboListingAmenitiesWithResponse(ctx context
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/vrbo/listings/{id}/availability (the `GetVrboListingAvailability` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) GetVrboListingAvailabilityWithResponse(ctx context.Context, id string, params *GetVrboListingAvailabilityParams, reqEditors ...RequestEditorFn) (*GetVrboListingAvailabilityClientResponse, error) {
 	rsp, err := c.GetVrboListingAvailability(ctx, id, params, reqEditors...)
 	if err != nil {
@@ -126423,6 +127442,8 @@ func (c *ClientWithResponses) GetVrboListingAvailabilityWithResponse(ctx context
 
 // UpdateVrboListingAvailabilityWithBodyWithResponse Update the Vrbo calendar
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with `channels: ["vrbo"]“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
+//
 // Write nights to Vrbo only — the counterpart of `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, with its operation fields: `daily_price`, `availability`, `min_nights`, `closed_to_arrival`, `closed_to_departure`.
 //
 // The writes are queued with the account's other Vrbo calendar writes, which Vrbo takes at a pace of its own, so this answers `202` with a `jobId`: read its status with `GET …/availability?jobId=`. The listing's own calendar is not changed, and its next push for the same nights puts its own values back (as on Airbnb). For a change on every channel use `PUT /v1/availability/{propertyId}`.
@@ -126432,6 +127453,8 @@ func (c *ClientWithResponses) GetVrboListingAvailabilityWithResponse(ctx context
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/vrbo/listings/{id}/availability (the `UpdateVrboListingAvailability` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateVrboListingAvailabilityWithBodyWithResponse(ctx context.Context, id string, params *UpdateVrboListingAvailabilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateVrboListingAvailabilityClientResponse, error) {
 	rsp, err := c.UpdateVrboListingAvailabilityWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
@@ -126442,6 +127465,8 @@ func (c *ClientWithResponses) UpdateVrboListingAvailabilityWithBodyWithResponse(
 
 // UpdateVrboListingAvailabilityWithResponse Update the Vrbo calendar
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with `channels: ["vrbo"]“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-availability). It is removed only once no one calls it.
+//
 // Write nights to Vrbo only — the counterpart of `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, with its operation fields: `daily_price`, `availability`, `min_nights`, `closed_to_arrival`, `closed_to_departure`.
 //
 // The writes are queued with the account's other Vrbo calendar writes, which Vrbo takes at a pace of its own, so this answers `202` with a `jobId`: read its status with `GET …/availability?jobId=`. The listing's own calendar is not changed, and its next push for the same nights puts its own values back (as on Airbnb). For a change on every channel use `PUT /v1/availability/{propertyId}`.
@@ -126451,6 +127476,7 @@ func (c *ClientWithResponses) UpdateVrboListingAvailabilityWithBodyWithResponse(
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/vrbo/listings/{id}/availability (the `UpdateVrboListingAvailability` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateVrboListingAvailabilityWithResponse(ctx context.Context, id string, params *UpdateVrboListingAvailabilityParams, body UpdateVrboListingAvailabilityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateVrboListingAvailabilityClientResponse, error) {
 	rsp, err := c.UpdateVrboListingAvailability(ctx, id, params, body, reqEditors...)
 	if err != nil {
@@ -127442,6 +128468,8 @@ func (c *ClientWithResponses) UpdateVrboListingProtectionWithResponse(ctx contex
 
 // GetVrboListingRatesWithResponse Get the Vrbo rates and stay discounts
 //
+// **Deprecated** — use `GET /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
+//
 // Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) discounts and the minimum stay. Vrbo offers only these two stay discounts, saved per night with the weekday prices.
 //
 // Read live from Vrbo on every request (a date range). **Cost:** 1 Vrbo calendar call (`?start=&end=`, default today + 13 days) on Vrbo, spaced ~3 s apart per account.
@@ -127451,6 +128479,8 @@ func (c *ClientWithResponses) UpdateVrboListingProtectionWithResponse(ctx contex
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/vrbo/listings/{id}/rates (the `GetVrboListingRates` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) GetVrboListingRatesWithResponse(ctx context.Context, id string, params *GetVrboListingRatesParams, reqEditors ...RequestEditorFn) (*GetVrboListingRatesClientResponse, error) {
 	rsp, err := c.GetVrboListingRates(ctx, id, params, reqEditors...)
 	if err != nil {
@@ -127460,6 +128490,8 @@ func (c *ClientWithResponses) GetVrboListingRatesWithResponse(ctx context.Contex
 }
 
 // UpdateVrboListingRatesWithBodyWithResponse Update the Vrbo rates and stay discounts
+//
+// **Deprecated** — use `PUT /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
 //
 // Change the rates and stay discounts of the listing's existing Vrbo listing. **Partial:** send only the fields to change; a field you leave out is never changed on Vrbo, and a field sent as `null` means "none" (where the field can be cleared). Fields Vrbo can change but never empty once set are refused with `422 invalid_params` when sent empty or `null`, rather than answering OK while Vrbo keeps the old value. `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `nightlyRates` (`{sunday…saturday}`), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). A discount-only write keeps the current prices when each weekday has one price in the range; otherwise send `nightlyRates`. Nightly prices belong to the listing calendar (`PUT /v1/availability/{propertyId}`), whose push to Vrbo may put back a price set here; use this for the discounts and for prices on nights the calendar does not manage. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
 //
@@ -127472,6 +128504,8 @@ func (c *ClientWithResponses) GetVrboListingRatesWithResponse(ctx context.Contex
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/vrbo/listings/{id}/rates (the `UpdateVrboListingRates` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateVrboListingRatesWithBodyWithResponse(ctx context.Context, id string, params *UpdateVrboListingRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateVrboListingRatesClientResponse, error) {
 	rsp, err := c.UpdateVrboListingRatesWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
@@ -127481,6 +128515,8 @@ func (c *ClientWithResponses) UpdateVrboListingRatesWithBodyWithResponse(ctx con
 }
 
 // UpdateVrboListingRatesWithResponse Update the Vrbo rates and stay discounts
+//
+// **Deprecated** — use `PUT /v1/listings/{id}/base-rates`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-rates). It is removed only once no one calls it.
 //
 // Change the rates and stay discounts of the listing's existing Vrbo listing. **Partial:** send only the fields to change; a field you leave out is never changed on Vrbo, and a field sent as `null` means "none" (where the field can be cleared). Fields Vrbo can change but never empty once set are refused with `422 invalid_params` when sent empty or `null`, rather than answering OK while Vrbo keeps the old value. `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `nightlyRates` (`{sunday…saturday}`), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). A discount-only write keeps the current prices when each weekday has one price in the range; otherwise send `nightlyRates`. Nightly prices belong to the listing calendar (`PUT /v1/availability/{propertyId}`), whose push to Vrbo may put back a price set here; use this for the discounts and for prices on nights the calendar does not manage. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
 //
@@ -127493,6 +128529,7 @@ func (c *ClientWithResponses) UpdateVrboListingRatesWithBodyWithResponse(ctx con
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/vrbo/listings/{id}/rates (the `UpdateVrboListingRates` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateVrboListingRatesWithResponse(ctx context.Context, id string, params *UpdateVrboListingRatesParams, body UpdateVrboListingRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateVrboListingRatesClientResponse, error) {
 	rsp, err := c.UpdateVrboListingRates(ctx, id, params, body, reqEditors...)
 	if err != nil {
@@ -131037,6 +132074,51 @@ func (c *ClientWithResponses) UpdateListingActiveWithResponse(ctx context.Contex
 	return ParseUpdateListingActiveClientResponse(rsp)
 }
 
+// GetListingBaseRatesWithResponse Get the listing's base rates (Vrbo)
+//
+// Per night over a date range: the nightly rate, its weekday, the weekly (7–27 nights) and monthly (28+ nights) stay discounts and the minimum stay, read live from Vrbo. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/listings/{id}/base-rates (the `GetListingBaseRates` operationId).
+func (c *ClientWithResponses) GetListingBaseRatesWithResponse(ctx context.Context, id string, params *GetListingBaseRatesParams, reqEditors ...RequestEditorFn) (*GetListingBaseRatesClientResponse, error) {
+	rsp, err := c.GetListingBaseRates(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetListingBaseRatesClientResponse(rsp)
+}
+
+// UpdateListingBaseRatesWithBodyWithResponse Set the listing's base rates (Vrbo)
+//
+// `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/listings/{id}/base-rates (the `UpdateListingBaseRates` operationId).
+func (c *ClientWithResponses) UpdateListingBaseRatesWithBodyWithResponse(ctx context.Context, id string, params *UpdateListingBaseRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingBaseRatesClientResponse, error) {
+	rsp, err := c.UpdateListingBaseRatesWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingBaseRatesClientResponse(rsp)
+}
+
+// UpdateListingBaseRatesWithResponse Set the listing's base rates (Vrbo)
+//
+// `startDate`, `endDate` (at most 3 years) and any of `nightlyRate` (one price), `weekdayPrices` (`{ sunday … saturday }`; `nightlyRates` is accepted), `weeklyDiscountPercent`, `monthlyDiscountPercent` (0–99). Written to Vrbo and read back. Nightly prices for every channel belong to `PUT /v1/availability/{propertyId}`, whose push to Vrbo may put back a price set here; use base rates for the weekday prices, the stay discounts and nights the calendar does not manage. Same Vrbo calls and the same answer as `/v1/channels/vrbo/listings/{id}/rates`. While the listing's calendar push is writing, the answer is `409 vrbo_calendar_busy` with `retry_after` and nothing is changed.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/listings/{id}/base-rates (the `UpdateListingBaseRates` operationId).
+func (c *ClientWithResponses) UpdateListingBaseRatesWithResponse(ctx context.Context, id string, params *UpdateListingBaseRatesParams, body UpdateListingBaseRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingBaseRatesClientResponse, error) {
+	rsp, err := c.UpdateListingBaseRates(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingBaseRatesClientResponse(rsp)
+}
+
 // GetListingCalendarSettingsWithResponse Get a listing's calendar settings
 //
 // The rules every date of the listing follows unless the date sets its own: default minimum and maximum stay, advance notice, booking window, preparation time, the weekdays a stay may start or end on, and minimum stay by weekday. These are Airbnb's per-listing rules, read from Repull's stored copy (refreshed by the Airbnb sync and by every `PATCH`). Replaces `GET /v1/channels/airbnb/listings/{id}/availability` without dates (`rules`).
@@ -134529,6 +135611,13 @@ func ParseUpdateAvailabilityClientResponse(rsp *http.Response) (*UpdateAvailabil
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest VrboCalendarJobQueued
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -134552,6 +135641,80 @@ func ParseUpdateAvailabilityClientResponse(rsp *http.Response) (*UpdateAvailabil
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAvailabilityJobClientResponse parses an HTTP response from a GetAvailabilityJobWithResponse call
+func ParseGetAvailabilityJobClientResponse(rsp *http.Response) (*GetAvailabilityJobClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAvailabilityJobClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				Error      *string                 `json:"error,omitempty"`
+				FinishedAt *string                 `json:"finishedAt,omitempty"`
+				JobId      *string                 `json:"jobId,omitempty"`
+				Nights     *int                    `json:"nights,omitempty"`
+				QueuedAt   *string                 `json:"queuedAt,omitempty"`
+				Stats      *map[string]interface{} `json:"stats,omitempty"`
+
+				// Status Example: done
+				Status *string `json:"status,omitempty"`
+			} `json:"data,omitempty"`
+			VrboListingNumber *string `json:"vrboListingNumber,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -164728,6 +165891,267 @@ func ParseUpdateListingActiveClientResponse(rsp *http.Response) (*UpdateListingA
 
 	case rsp.StatusCode == 502:
 		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetListingBaseRatesClientResponse parses an HTTP response from a GetListingBaseRatesWithResponse call
+func ParseGetListingBaseRatesClientResponse(rsp *http.Response) (*GetListingBaseRatesClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetListingBaseRatesClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The section as Vrbo has it.
+			Data struct {
+				Currency *string `json:"currency,omitempty"`
+				Days     *[]struct {
+					Date                   *openapi_types.Date `json:"date,omitempty"`
+					MinStay                *int                `json:"minStay,omitempty"`
+					MonthlyDiscountPercent *float32            `json:"monthlyDiscountPercent,omitempty"`
+					NightlyRate            *float32            `json:"nightlyRate,omitempty"`
+
+					// Weekday Example: friday
+					Weekday               *string  `json:"weekday,omitempty"`
+					WeeklyDiscountPercent *float32 `json:"weeklyDiscountPercent,omitempty"`
+				} `json:"days,omitempty"`
+				End   *string `json:"end,omitempty"`
+				Start *string `json:"start,omitempty"`
+			} `json:"data"`
+			DataFreshness struct {
+				Accounts []struct {
+					AccountId    *string `json:"accountId,omitempty"`
+					AccountName  *string `json:"accountName,omitempty"`
+					FixUrl       *string `json:"fixUrl,omitempty"`
+					LastSyncedAt *string `json:"lastSyncedAt,omitempty"`
+					Reason       *string `json:"reason,omitempty"`
+					Stale        *bool   `json:"stale,omitempty"`
+				} `json:"accounts"`
+				FixUrl *string `json:"fixUrl,omitempty"`
+
+				// LastSyncedAt When this data was read from Vrbo.
+				LastSyncedAt time.Time `json:"lastSyncedAt"`
+
+				// Reason `refreshing`: the copy is over 24 h old and is being refreshed now — the next read has the new one. `reconnect_required`: Vrbo signed the account out; reconnect it (`fixUrl`).
+				Reason GetListingBaseRates200JSONResponseBodyDataFreshnessReason `json:"reason"`
+
+				// Source `stored`: Repull's copy. `live`: read from Vrbo for this request.
+				Source GetListingBaseRates200JSONResponseBodyDataFreshnessSource `json:"source"`
+				Stale  bool                                                      `json:"stale"`
+			} `json:"dataFreshness"`
+
+			// VrboListingNumber The Vrbo listing number this is about.
+			VrboListingNumber string `json:"vrboListingNumber"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateListingBaseRatesClientResponse parses an HTTP response from a UpdateListingBaseRatesWithResponse call
+func ParseUpdateListingBaseRatesClientResponse(rsp *http.Response) (*UpdateListingBaseRatesClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateListingBaseRatesClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data What Vrbo has after the write, read back from Vrbo.
+			Data struct {
+				Currency *string `json:"currency,omitempty"`
+				Days     *[]struct {
+					Date                   *openapi_types.Date `json:"date,omitempty"`
+					MinStay                *int                `json:"minStay,omitempty"`
+					MonthlyDiscountPercent *float32            `json:"monthlyDiscountPercent,omitempty"`
+					NightlyRate            *float32            `json:"nightlyRate,omitempty"`
+
+					// Weekday Example: friday
+					Weekday               *string  `json:"weekday,omitempty"`
+					WeeklyDiscountPercent *float32 `json:"weeklyDiscountPercent,omitempty"`
+				} `json:"days,omitempty"`
+				End   *string `json:"end,omitempty"`
+				Start *string `json:"start,omitempty"`
+			} `json:"data"`
+			DataFreshness struct {
+				Accounts []struct {
+					AccountId    *string `json:"accountId,omitempty"`
+					AccountName  *string `json:"accountName,omitempty"`
+					FixUrl       *string `json:"fixUrl,omitempty"`
+					LastSyncedAt *string `json:"lastSyncedAt,omitempty"`
+					Reason       *string `json:"reason,omitempty"`
+					Stale        *bool   `json:"stale,omitempty"`
+				} `json:"accounts"`
+				FixUrl *string `json:"fixUrl,omitempty"`
+
+				// LastSyncedAt When this data was read from Vrbo.
+				LastSyncedAt time.Time `json:"lastSyncedAt"`
+
+				// Reason `refreshing`: the copy is over 24 h old and is being refreshed now — the next read has the new one. `reconnect_required`: Vrbo signed the account out; reconnect it (`fixUrl`).
+				Reason UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason `json:"reason"`
+
+				// Source `stored`: Repull's copy. `live`: read from Vrbo for this request.
+				Source UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource `json:"source"`
+				Stale  bool                                                         `json:"stale"`
+			} `json:"dataFreshness"`
+			VrboListingNumber string `json:"vrboListingNumber"`
+
+			// Written The fields this request sent.
+			Written []string `json:"written"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
 
 	}
 

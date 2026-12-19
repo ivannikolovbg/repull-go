@@ -6880,6 +6880,60 @@ func (e VrboCalendarAccessManagedBy) Valid() bool {
 	}
 }
 
+// Defines values for VrboChannelAvailabilityChannel.
+const (
+	VrboChannelAvailabilityChannelVrbo VrboChannelAvailabilityChannel = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the VrboChannelAvailabilityChannel enum.
+func (e VrboChannelAvailabilityChannel) Valid() bool {
+	switch e {
+	case VrboChannelAvailabilityChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VrboChannelAvailabilityDaysAvailabilityType.
+const (
+	VrboChannelAvailabilityDaysAvailabilityTypeAvailable   VrboChannelAvailabilityDaysAvailabilityType = "available"
+	VrboChannelAvailabilityDaysAvailabilityTypeBlocked     VrboChannelAvailabilityDaysAvailabilityType = "blocked"
+	VrboChannelAvailabilityDaysAvailabilityTypeBooked      VrboChannelAvailabilityDaysAvailabilityType = "booked"
+	VrboChannelAvailabilityDaysAvailabilityTypeLessThannil VrboChannelAvailabilityDaysAvailabilityType = "<nil>"
+)
+
+// Valid indicates whether the value is a known member of the VrboChannelAvailabilityDaysAvailabilityType enum.
+func (e VrboChannelAvailabilityDaysAvailabilityType) Valid() bool {
+	switch e {
+	case VrboChannelAvailabilityDaysAvailabilityTypeAvailable:
+		return true
+	case VrboChannelAvailabilityDaysAvailabilityTypeBlocked:
+		return true
+	case VrboChannelAvailabilityDaysAvailabilityTypeBooked:
+		return true
+	case VrboChannelAvailabilityDaysAvailabilityTypeLessThannil:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VrboChannelAvailabilitySource.
+const (
+	VrboChannelAvailabilitySourceChannel VrboChannelAvailabilitySource = "channel"
+)
+
+// Valid indicates whether the value is a known member of the VrboChannelAvailabilitySource enum.
+func (e VrboChannelAvailabilitySource) Valid() bool {
+	switch e {
+	case VrboChannelAvailabilitySourceChannel:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VrboImportStatusAccessType.
 const (
 	VrboImportStatusAccessTypeFullAccess VrboImportStatusAccessType = "full_access"
@@ -6937,6 +6991,21 @@ func (e VrboNotificationsState) Valid() bool {
 	case VrboNotificationsStateMissing:
 		return true
 	case VrboNotificationsStateUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VrboOnlyAvailabilityWriteChannels.
+const (
+	VrboOnlyAvailabilityWriteChannelsVrbo VrboOnlyAvailabilityWriteChannels = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the VrboOnlyAvailabilityWriteChannels enum.
+func (e VrboOnlyAvailabilityWriteChannels) Valid() bool {
+	switch e {
+	case VrboOnlyAvailabilityWriteChannelsVrbo:
 		return true
 	default:
 		return false
@@ -7228,6 +7297,24 @@ func (e ListAvailabilityParamsInclude) Valid() bool {
 	}
 }
 
+// Defines values for ListAvailabilityParamsChannel.
+const (
+	ListAvailabilityParamsChannelBooking ListAvailabilityParamsChannel = "booking"
+	ListAvailabilityParamsChannelVrbo    ListAvailabilityParamsChannel = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the ListAvailabilityParamsChannel enum.
+func (e ListAvailabilityParamsChannel) Valid() bool {
+	switch e {
+	case ListAvailabilityParamsChannelBooking:
+		return true
+	case ListAvailabilityParamsChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAvailabilityParamsSource.
 const (
 	GetAvailabilityParamsSourceChannel GetAvailabilityParamsSource = "channel"
@@ -7261,51 +7348,69 @@ func (e GetAvailabilityParamsInclude) Valid() bool {
 	}
 }
 
-// Defines values for UpdateAvailabilityJSONBody2BusySubtype.
+// Defines values for GetAvailabilityParamsChannel.
 const (
-	UpdateAvailabilityJSONBody2BusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody2BusySubtype = "BLOCKED_BY_HOST"
-	UpdateAvailabilityJSONBody2BusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody2BusySubtype = "OUTSIDE_RESERVATION"
+	GetAvailabilityParamsChannelBooking GetAvailabilityParamsChannel = "booking"
+	GetAvailabilityParamsChannelVrbo    GetAvailabilityParamsChannel = "vrbo"
 )
 
-// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody2BusySubtype enum.
-func (e UpdateAvailabilityJSONBody2BusySubtype) Valid() bool {
+// Valid indicates whether the value is a known member of the GetAvailabilityParamsChannel enum.
+func (e GetAvailabilityParamsChannel) Valid() bool {
 	switch e {
-	case UpdateAvailabilityJSONBody2BusySubtypeBLOCKEDBYHOST:
+	case GetAvailabilityParamsChannelBooking:
 		return true
-	case UpdateAvailabilityJSONBody2BusySubtypeOUTSIDERESERVATION:
+	case GetAvailabilityParamsChannelVrbo:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for UpdateAvailabilityJSONBody2Channels.
+// Defines values for UpdateAvailabilityJSONBody3BusySubtype.
 const (
-	UpdateAvailabilityJSONBody2ChannelsAirbnb UpdateAvailabilityJSONBody2Channels = "airbnb"
+	UpdateAvailabilityJSONBody3BusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody3BusySubtype = "BLOCKED_BY_HOST"
+	UpdateAvailabilityJSONBody3BusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody3BusySubtype = "OUTSIDE_RESERVATION"
 )
 
-// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody2Channels enum.
-func (e UpdateAvailabilityJSONBody2Channels) Valid() bool {
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody3BusySubtype enum.
+func (e UpdateAvailabilityJSONBody3BusySubtype) Valid() bool {
 	switch e {
-	case UpdateAvailabilityJSONBody2ChannelsAirbnb:
+	case UpdateAvailabilityJSONBody3BusySubtypeBLOCKEDBYHOST:
+		return true
+	case UpdateAvailabilityJSONBody3BusySubtypeOUTSIDERESERVATION:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for UpdateAvailabilityJSONBody2OperationsBusySubtype.
+// Defines values for UpdateAvailabilityJSONBody3Channels.
 const (
-	UpdateAvailabilityJSONBody2OperationsBusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody2OperationsBusySubtype = "BLOCKED_BY_HOST"
-	UpdateAvailabilityJSONBody2OperationsBusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody2OperationsBusySubtype = "OUTSIDE_RESERVATION"
+	UpdateAvailabilityJSONBody3ChannelsAirbnb UpdateAvailabilityJSONBody3Channels = "airbnb"
 )
 
-// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody2OperationsBusySubtype enum.
-func (e UpdateAvailabilityJSONBody2OperationsBusySubtype) Valid() bool {
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody3Channels enum.
+func (e UpdateAvailabilityJSONBody3Channels) Valid() bool {
 	switch e {
-	case UpdateAvailabilityJSONBody2OperationsBusySubtypeBLOCKEDBYHOST:
+	case UpdateAvailabilityJSONBody3ChannelsAirbnb:
 		return true
-	case UpdateAvailabilityJSONBody2OperationsBusySubtypeOUTSIDERESERVATION:
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAvailabilityJSONBody3OperationsBusySubtype.
+const (
+	UpdateAvailabilityJSONBody3OperationsBusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody3OperationsBusySubtype = "BLOCKED_BY_HOST"
+	UpdateAvailabilityJSONBody3OperationsBusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody3OperationsBusySubtype = "OUTSIDE_RESERVATION"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody3OperationsBusySubtype enum.
+func (e UpdateAvailabilityJSONBody3OperationsBusySubtype) Valid() bool {
+	switch e {
+	case UpdateAvailabilityJSONBody3OperationsBusySubtypeBLOCKEDBYHOST:
+		return true
+	case UpdateAvailabilityJSONBody3OperationsBusySubtypeOUTSIDERESERVATION:
 		return true
 	default:
 		return false
@@ -15145,6 +15250,114 @@ func (e ListListingsParamsStatus) Valid() bool {
 	case ListListingsParamsStatusArchived:
 		return true
 	case ListListingsParamsStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingBaseRatesParamsChannel.
+const (
+	GetListingBaseRatesParamsChannelVrbo GetListingBaseRatesParamsChannel = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the GetListingBaseRatesParamsChannel enum.
+func (e GetListingBaseRatesParamsChannel) Valid() bool {
+	switch e {
+	case GetListingBaseRatesParamsChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingBaseRates200JSONResponseBodyDataFreshnessReason.
+const (
+	GetListingBaseRates200JSONResponseBodyDataFreshnessReasonOk                GetListingBaseRates200JSONResponseBodyDataFreshnessReason = "ok"
+	GetListingBaseRates200JSONResponseBodyDataFreshnessReasonReconnectRequired GetListingBaseRates200JSONResponseBodyDataFreshnessReason = "reconnect_required"
+	GetListingBaseRates200JSONResponseBodyDataFreshnessReasonRefreshing        GetListingBaseRates200JSONResponseBodyDataFreshnessReason = "refreshing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingBaseRates200JSONResponseBodyDataFreshnessReason enum.
+func (e GetListingBaseRates200JSONResponseBodyDataFreshnessReason) Valid() bool {
+	switch e {
+	case GetListingBaseRates200JSONResponseBodyDataFreshnessReasonOk:
+		return true
+	case GetListingBaseRates200JSONResponseBodyDataFreshnessReasonReconnectRequired:
+		return true
+	case GetListingBaseRates200JSONResponseBodyDataFreshnessReasonRefreshing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingBaseRates200JSONResponseBodyDataFreshnessSource.
+const (
+	GetListingBaseRates200JSONResponseBodyDataFreshnessSourceLive   GetListingBaseRates200JSONResponseBodyDataFreshnessSource = "live"
+	GetListingBaseRates200JSONResponseBodyDataFreshnessSourceStored GetListingBaseRates200JSONResponseBodyDataFreshnessSource = "stored"
+)
+
+// Valid indicates whether the value is a known member of the GetListingBaseRates200JSONResponseBodyDataFreshnessSource enum.
+func (e GetListingBaseRates200JSONResponseBodyDataFreshnessSource) Valid() bool {
+	switch e {
+	case GetListingBaseRates200JSONResponseBodyDataFreshnessSourceLive:
+		return true
+	case GetListingBaseRates200JSONResponseBodyDataFreshnessSourceStored:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingBaseRatesParamsChannel.
+const (
+	UpdateListingBaseRatesParamsChannelVrbo UpdateListingBaseRatesParamsChannel = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingBaseRatesParamsChannel enum.
+func (e UpdateListingBaseRatesParamsChannel) Valid() bool {
+	switch e {
+	case UpdateListingBaseRatesParamsChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason.
+const (
+	UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonOk                UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason = "ok"
+	UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason = "reconnect_required"
+	UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason = "refreshing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason enum.
+func (e UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason) Valid() bool {
+	switch e {
+	case UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonOk:
+		return true
+	case UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonReconnectRequired:
+		return true
+	case UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonRefreshing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource.
+const (
+	UpdateListingBaseRates200JSONResponseBodyDataFreshnessSourceLive   UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource = "live"
+	UpdateListingBaseRates200JSONResponseBodyDataFreshnessSourceStored UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource = "stored"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource enum.
+func (e UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource) Valid() bool {
+	switch e {
+	case UpdateListingBaseRates200JSONResponseBodyDataFreshnessSourceLive:
+		return true
+	case UpdateListingBaseRates200JSONResponseBodyDataFreshnessSourceStored:
 		return true
 	default:
 		return false
@@ -31516,6 +31729,68 @@ type VrboCalendarAccess struct {
 // VrboCalendarAccessManagedBy `integrated_software`: Vrbo says connected software (such as a PMS) manages the calendar. `null`: Repull may manage it.
 type VrboCalendarAccessManagedBy string
 
+// VrboCalendarJobQueued defines model for VrboCalendarJobQueued.
+type VrboCalendarJobQueued struct {
+	Data *struct {
+		JobId  *string `json:"jobId,omitempty"`
+		Nights *int    `json:"nights,omitempty"`
+
+		// Status Example: queued
+		Status *string `json:"status,omitempty"`
+	} `json:"data,omitempty"`
+	VrboListingNumber *string `json:"vrboListingNumber,omitempty"`
+}
+
+// VrboChannelAvailability `GET /v1/availability/{propertyId}?source=channel` on a Vrbo listing: Vrbo's calendar, read live (one Vrbo read for the window).
+type VrboChannelAvailability struct {
+	Channel VrboChannelAvailabilityChannel `json:"channel"`
+
+	// ChannelData Only with `include=channel_data`: Vrbo's answer (`vrbo`).
+	ChannelData *map[string]interface{} `json:"channelData,omitempty"`
+
+	// Coverage How much of the requested window we actually hold calendar data for. Read this before treating an absent date as bookable — absence means "no data", not "available".
+	Coverage PropertyAvailabilityCoverage `json:"coverage"`
+
+	// Currency Example: USD
+	Currency *string `json:"currency,omitempty"`
+	Days     []struct {
+		AvailabilityType *VrboChannelAvailabilityDaysAvailabilityType `json:"availabilityType,omitempty"`
+
+		// Available Null when Vrbo did not return the bookings and blocks (`warning`).
+		Available      *bool `json:"available,omitempty"`
+		AvailableUnits *int  `json:"availableUnits,omitempty"`
+
+		// BlockedBy `reservation`, `block` or `ical`, as Vrbo reports it.
+		BlockedBy         *string             `json:"blockedBy,omitempty"`
+		ClosedToArrival   *bool               `json:"closedToArrival,omitempty"`
+		ClosedToDeparture *bool               `json:"closedToDeparture,omitempty"`
+		Date              *openapi_types.Date `json:"date,omitempty"`
+
+		// MaxNights Always null: Vrbo has no per-night maximum stay.
+		MaxNights      *int     `json:"maxNights,omitempty"`
+		MinNights      *int     `json:"minNights,omitempty"`
+		Price          *float32 `json:"price,omitempty"`
+		ReservationRef *string  `json:"reservationRef,omitempty"`
+	} `json:"days"`
+
+	// PropertyId Example: 50652
+	PropertyId string                        `json:"propertyId"`
+	Source     VrboChannelAvailabilitySource `json:"source"`
+
+	// VrboListingNumber Example: 5608138
+	VrboListingNumber string  `json:"vrboListingNumber"`
+	Warning           *string `json:"warning,omitempty"`
+}
+
+// VrboChannelAvailabilityChannel defines model for VrboChannelAvailability.Channel.
+type VrboChannelAvailabilityChannel string
+
+// VrboChannelAvailabilityDaysAvailabilityType defines model for VrboChannelAvailability.Days.AvailabilityType.
+type VrboChannelAvailabilityDaysAvailabilityType string
+
+// VrboChannelAvailabilitySource defines model for VrboChannelAvailability.Source.
+type VrboChannelAvailabilitySource string
+
 // VrboImportStatus Where a Vrbo account import stands. Nothing is imported until its unit mapping is confirmed; then upcoming bookings and the last 30 days of messages come first, and the whole account history after.
 type VrboImportStatus struct {
 	// AccessType `messaging`: bookings and messages only, the calendar is never pushed.
@@ -31574,6 +31849,38 @@ type VrboNotifications struct {
 
 // VrboNotificationsState `active`: notifications arrive for this account's guest messages. `missing`: Repull found new guest messages and no notification came for them — ask the host to add `address` on Vrbo (or turn its notifications back on). `unknown`: no guest messages yet to judge by.
 type VrboNotificationsState string
+
+// VrboOnlyAvailabilityWrite Vrbo only. Either `operations[]`, or one change at the top level.
+//
+// Example: {"channels":["vrbo"],"operations":[{"endDate":"2027-01-12","minNights":2,"price":240,"startDate":"2027-01-10"},{"available":false,"dates":["2027-02-14"]}]}
+type VrboOnlyAvailabilityWrite struct {
+	Available *bool `json:"available,omitempty"`
+
+	// Channels Example: ["vrbo"]
+	Channels          []VrboOnlyAvailabilityWriteChannels `json:"channels"`
+	ClosedToArrival   *bool                               `json:"closedToArrival,omitempty"`
+	ClosedToDeparture *bool                               `json:"closedToDeparture,omitempty"`
+	Dates             *[]string                           `json:"dates,omitempty"`
+	EndDate           *openapi_types.Date                 `json:"endDate,omitempty"`
+	MinNights         *int                                `json:"minNights,omitempty"`
+	Operations        *[]struct {
+		Available         *bool `json:"available,omitempty"`
+		ClosedToArrival   *bool `json:"closedToArrival,omitempty"`
+		ClosedToDeparture *bool `json:"closedToDeparture,omitempty"`
+
+		// Dates ISO dates, or inclusive ranges `YYYY-MM-DD:YYYY-MM-DD`.
+		Dates     *[]string           `json:"dates,omitempty"`
+		EndDate   *openapi_types.Date `json:"endDate,omitempty"`
+		MinNights *int                `json:"minNights,omitempty"`
+		Price     *float32            `json:"price,omitempty"`
+		StartDate *openapi_types.Date `json:"startDate,omitempty"`
+	} `json:"operations,omitempty"`
+	Price     *float32            `json:"price,omitempty"`
+	StartDate *openapi_types.Date `json:"startDate,omitempty"`
+}
+
+// VrboOnlyAvailabilityWriteChannels defines model for VrboOnlyAvailabilityWrite.Channels.
+type VrboOnlyAvailabilityWriteChannels string
 
 // VrboReservation A VRBO reservation.
 type VrboReservation struct {
@@ -31890,6 +32197,9 @@ type ListAvailabilityParams struct {
 
 	// HotelId With `source=channel`: the Booking.com property, when a listing is published under several.
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+
+	// Channel With `source=channel`: which channel to read for a listing on both Booking.com and Vrbo. Without it, such a listing is reported in `errors[]` (`ambiguous_channel`).
+	Channel *ListAvailabilityParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
 }
 
 // ListAvailabilityParamsSource defines parameters for ListAvailability.
@@ -31897,6 +32207,9 @@ type ListAvailabilityParamsSource string
 
 // ListAvailabilityParamsInclude defines parameters for ListAvailability.
 type ListAvailabilityParamsInclude string
+
+// ListAvailabilityParamsChannel defines parameters for ListAvailability.
+type ListAvailabilityParamsChannel string
 
 // BatchUpdateAvailabilityJSONBody defines parameters for BatchUpdateAvailability.
 type BatchUpdateAvailabilityJSONBody struct {
@@ -31928,6 +32241,12 @@ type GetAvailabilityParams struct {
 	// Include With `source=channel`, `include=channel_data` adds Booking.com's answer as it came, under `channelData`.
 	Include *GetAvailabilityParamsInclude `form:"include,omitempty" json:"include,omitempty"`
 
+	// Channel With `source=channel`: which channel to read, when the listing is on both Booking.com and Vrbo.
+	Channel *GetAvailabilityParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+
+	// VrboListingNumber With `source=channel` on Vrbo, and with `channels: ["vrbo"]` writes: the Vrbo listing number, when the listing is linked to more than one Vrbo unit.
+	VrboListingNumber *string `form:"vrboListingNumber,omitempty" json:"vrboListingNumber,omitempty"`
+
 	// HotelId With `source=channel`: the Booking.com property, when the listing is published under several.
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
 }
@@ -31937,6 +32256,9 @@ type GetAvailabilityParamsSource string
 
 // GetAvailabilityParamsInclude defines parameters for GetAvailability.
 type GetAvailabilityParamsInclude string
+
+// GetAvailabilityParamsChannel defines parameters for GetAvailability.
+type GetAvailabilityParamsChannel string
 
 // GetAvailability200JSONResponseBody defines parameters for GetAvailability.
 type GetAvailability200JSONResponseBody struct {
@@ -31948,14 +32270,14 @@ type UpdateAvailabilityJSONBody struct {
 	union json.RawMessage
 }
 
-// UpdateAvailabilityJSONBody2 defines parameters for UpdateAvailability.
-type UpdateAvailabilityJSONBody2 struct {
+// UpdateAvailabilityJSONBody3 defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody3 struct {
 	Available      *bool                                   `json:"available,omitempty"`
 	AvailableUnits *int                                    `json:"availableUnits,omitempty"`
-	BusySubtype    *UpdateAvailabilityJSONBody2BusySubtype `json:"busySubtype,omitempty"`
+	BusySubtype    *UpdateAvailabilityJSONBody3BusySubtype `json:"busySubtype,omitempty"`
 
 	// Channels Example: ["airbnb"]
-	Channels          []UpdateAvailabilityJSONBody2Channels `json:"channels"`
+	Channels          []UpdateAvailabilityJSONBody3Channels `json:"channels"`
 	ClosedToArrival   *bool                                 `json:"closedToArrival,omitempty"`
 	ClosedToDeparture *bool                                 `json:"closedToDeparture,omitempty"`
 
@@ -31974,7 +32296,7 @@ type UpdateAvailabilityJSONBody2 struct {
 		AvailableUnits *int `json:"availableUnits,omitempty"`
 
 		// BusySubtype Why a blocked night is blocked. Defaults to `BLOCKED_BY_HOST`.
-		BusySubtype       *UpdateAvailabilityJSONBody2OperationsBusySubtype `json:"busySubtype,omitempty"`
+		BusySubtype       *UpdateAvailabilityJSONBody3OperationsBusySubtype `json:"busySubtype,omitempty"`
 		ClosedToArrival   *bool                                             `json:"closedToArrival,omitempty"`
 		ClosedToDeparture *bool                                             `json:"closedToDeparture,omitempty"`
 
@@ -31999,14 +32321,14 @@ type UpdateAvailabilityJSONBody2 struct {
 	StartDate *openapi_types.Date `json:"startDate,omitempty"`
 }
 
-// UpdateAvailabilityJSONBody2BusySubtype defines parameters for UpdateAvailability.
-type UpdateAvailabilityJSONBody2BusySubtype string
+// UpdateAvailabilityJSONBody3BusySubtype defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody3BusySubtype string
 
-// UpdateAvailabilityJSONBody2Channels defines parameters for UpdateAvailability.
-type UpdateAvailabilityJSONBody2Channels string
+// UpdateAvailabilityJSONBody3Channels defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody3Channels string
 
-// UpdateAvailabilityJSONBody2OperationsBusySubtype defines parameters for UpdateAvailability.
-type UpdateAvailabilityJSONBody2OperationsBusySubtype string
+// UpdateAvailabilityJSONBody3OperationsBusySubtype defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody3OperationsBusySubtype string
 
 // UpdateAvailability200JSONResponseBody2 defines parameters for UpdateAvailability.
 type UpdateAvailability200JSONResponseBody2 struct {
@@ -32018,6 +32340,12 @@ type UpdateAvailability200JSONResponseBody2 struct {
 // UpdateAvailability200JSONResponseBody defines parameters for UpdateAvailability.
 type UpdateAvailability200JSONResponseBody struct {
 	union json.RawMessage
+}
+
+// GetAvailabilityJobParams defines parameters for GetAvailabilityJob.
+type GetAvailabilityJobParams struct {
+	// VrboListingNumber The Vrbo listing number, when the listing is linked to more than one Vrbo unit.
+	VrboListingNumber *string `form:"vrboListingNumber,omitempty" json:"vrboListingNumber,omitempty"`
 }
 
 // GetBillingParams defines parameters for GetBilling.
@@ -38825,6 +39153,86 @@ type GetListingParams struct {
 	XSchema *XSchemaHeader `json:"X-Schema,omitempty"`
 }
 
+// GetListingBaseRatesParams defines parameters for GetListingBaseRates.
+type GetListingBaseRatesParams struct {
+	// VrboListingNumber The Vrbo listing number to work on, when the listing is linked to more than one Vrbo unit.
+	VrboListingNumber *string `form:"vrboListingNumber,omitempty" json:"vrboListingNumber,omitempty"`
+
+	// From First night (default today). `start` is accepted.
+	From *openapi_types.Date `form:"from,omitempty" json:"from,omitempty"`
+
+	// To Last night (default today + 13 days; at most 3 years). `end` is accepted.
+	To *openapi_types.Date `form:"to,omitempty" json:"to,omitempty"`
+
+	// Channel The channel whose base rates to read or write. Weekday base rates and stay discounts are Vrbo's; any other value is `422 channel_not_supported`.
+	Channel *GetListingBaseRatesParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+}
+
+// GetListingBaseRatesParamsChannel defines parameters for GetListingBaseRates.
+type GetListingBaseRatesParamsChannel string
+
+// GetListingBaseRates200JSONResponseBodyDataFreshnessReason defines parameters for GetListingBaseRates.
+type GetListingBaseRates200JSONResponseBodyDataFreshnessReason string
+
+// GetListingBaseRates200JSONResponseBodyDataFreshnessSource defines parameters for GetListingBaseRates.
+type GetListingBaseRates200JSONResponseBodyDataFreshnessSource string
+
+// UpdateListingBaseRatesJSONBody defines parameters for UpdateListingBaseRates.
+type UpdateListingBaseRatesJSONBody struct {
+	// EndDate On or after `startDate`, at most 3 years later.
+	EndDate openapi_types.Date `json:"endDate"`
+
+	// MonthlyDiscountPercent Stays of 28 nights or more.
+	MonthlyDiscountPercent *float32 `json:"monthlyDiscountPercent,omitempty"`
+
+	// NightlyRate One price for every night in the range.
+	NightlyRate *float32 `json:"nightlyRate,omitempty"`
+
+	// NightlyRates A price per weekday; every weekday in the range needs one.
+	NightlyRates *struct {
+		Friday    *float32 `json:"friday,omitempty"`
+		Monday    *float32 `json:"monday,omitempty"`
+		Saturday  *float32 `json:"saturday,omitempty"`
+		Sunday    *float32 `json:"sunday,omitempty"`
+		Thursday  *float32 `json:"thursday,omitempty"`
+		Tuesday   *float32 `json:"tuesday,omitempty"`
+		Wednesday *float32 `json:"wednesday,omitempty"`
+	} `json:"nightlyRates,omitempty"`
+	StartDate openapi_types.Date `json:"startDate"`
+
+	// WeekdayPrices A price per weekday (`sunday` … `saturday`); every weekday in the range needs one. `nightlyRates` is the same field under its channel-route name; send one of them.
+	WeekdayPrices *struct {
+		Friday    *float32 `json:"friday,omitempty"`
+		Monday    *float32 `json:"monday,omitempty"`
+		Saturday  *float32 `json:"saturday,omitempty"`
+		Sunday    *float32 `json:"sunday,omitempty"`
+		Thursday  *float32 `json:"thursday,omitempty"`
+		Tuesday   *float32 `json:"tuesday,omitempty"`
+		Wednesday *float32 `json:"wednesday,omitempty"`
+	} `json:"weekdayPrices,omitempty"`
+
+	// WeeklyDiscountPercent Stays of 7–27 nights.
+	WeeklyDiscountPercent *float32 `json:"weeklyDiscountPercent,omitempty"`
+}
+
+// UpdateListingBaseRatesParams defines parameters for UpdateListingBaseRates.
+type UpdateListingBaseRatesParams struct {
+	// VrboListingNumber The Vrbo listing number to work on, when the listing is linked to more than one Vrbo unit.
+	VrboListingNumber *string `form:"vrboListingNumber,omitempty" json:"vrboListingNumber,omitempty"`
+
+	// Channel The channel whose base rates to read or write. Weekday base rates and stay discounts are Vrbo's; any other value is `422 channel_not_supported`.
+	Channel *UpdateListingBaseRatesParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+}
+
+// UpdateListingBaseRatesParamsChannel defines parameters for UpdateListingBaseRates.
+type UpdateListingBaseRatesParamsChannel string
+
+// UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason defines parameters for UpdateListingBaseRates.
+type UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason string
+
+// UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource defines parameters for UpdateListingBaseRates.
+type UpdateListingBaseRates200JSONResponseBodyDataFreshnessSource string
+
 // GetListingCalendarSettings200JSONResponseBodyChannel defines parameters for GetListingCalendarSettings.
 type GetListingCalendarSettings200JSONResponseBodyChannel string
 
@@ -40497,6 +40905,8 @@ type UpdateVrboListingAdditionalInfoJSONRequestBody UpdateVrboListingAdditionalI
 type UpdateVrboListingAmenitiesJSONRequestBody UpdateVrboListingAmenitiesJSONBody
 
 // UpdateVrboListingAvailabilityJSONRequestBody defines body for UpdateVrboListingAvailability for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type UpdateVrboListingAvailabilityJSONRequestBody UpdateVrboListingAvailabilityJSONBody
 
 // UpdateVrboListingBookingSettingsJSONRequestBody defines body for UpdateVrboListingBookingSettings for application/json ContentType.
@@ -40548,6 +40958,8 @@ type UpdateVrboListingPricingJSONRequestBody UpdateVrboListingPricingJSONBody
 type UpdateVrboListingProtectionJSONRequestBody UpdateVrboListingProtectionJSONBody
 
 // UpdateVrboListingRatesJSONRequestBody defines body for UpdateVrboListingRates for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type UpdateVrboListingRatesJSONRequestBody UpdateVrboListingRatesJSONBody
 
 // AddVrboListingRoomJSONRequestBody defines body for AddVrboListingRoom for application/json ContentType.
@@ -40723,6 +41135,9 @@ type SetListingsStatusJSONRequestBody = ListingStatusBatchRequest
 
 // UpdateListingActiveJSONRequestBody defines body for UpdateListingActive for application/json ContentType.
 type UpdateListingActiveJSONRequestBody = ListingActiveRequest
+
+// UpdateListingBaseRatesJSONRequestBody defines body for UpdateListingBaseRates for application/json ContentType.
+type UpdateListingBaseRatesJSONRequestBody UpdateListingBaseRatesJSONBody
 
 // UpdateListingCalendarSettingsJSONRequestBody defines body for UpdateListingCalendarSettings for application/json ContentType.
 type UpdateListingCalendarSettingsJSONRequestBody UpdateListingCalendarSettingsJSONBody
@@ -49116,6 +49531,32 @@ func (t *GetAvailability200JSONResponseBody) MergeChannelAvailability(v ChannelA
 	return err
 }
 
+// AsVrboChannelAvailability returns the union data inside the GetAvailability200JSONResponseBody as a VrboChannelAvailability
+func (t GetAvailability200JSONResponseBody) AsVrboChannelAvailability() (VrboChannelAvailability, error) {
+	var body VrboChannelAvailability
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromVrboChannelAvailability overwrites any union data inside the GetAvailability200JSONResponseBody as the provided VrboChannelAvailability
+func (t *GetAvailability200JSONResponseBody) FromVrboChannelAvailability(v VrboChannelAvailability) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeVrboChannelAvailability performs a merge with any union data inside the GetAvailability200JSONResponseBody, using the provided VrboChannelAvailability
+func (t *GetAvailability200JSONResponseBody) MergeVrboChannelAvailability(v VrboChannelAvailability) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t GetAvailability200JSONResponseBody) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -49178,22 +49619,48 @@ func (t *UpdateAvailabilityJSONBody) MergeRatePlanAvailabilityWriteRequest(v Rat
 	return err
 }
 
-// AsUpdateAvailabilityJSONBody2 returns the union data inside the UpdateAvailabilityJSONBody as a UpdateAvailabilityJSONBody2
-func (t UpdateAvailabilityJSONBody) AsUpdateAvailabilityJSONBody2() (UpdateAvailabilityJSONBody2, error) {
-	var body UpdateAvailabilityJSONBody2
+// AsVrboOnlyAvailabilityWrite returns the union data inside the UpdateAvailabilityJSONBody as a VrboOnlyAvailabilityWrite
+func (t UpdateAvailabilityJSONBody) AsVrboOnlyAvailabilityWrite() (VrboOnlyAvailabilityWrite, error) {
+	var body VrboOnlyAvailabilityWrite
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromUpdateAvailabilityJSONBody2 overwrites any union data inside the UpdateAvailabilityJSONBody as the provided UpdateAvailabilityJSONBody2
-func (t *UpdateAvailabilityJSONBody) FromUpdateAvailabilityJSONBody2(v UpdateAvailabilityJSONBody2) error {
+// FromVrboOnlyAvailabilityWrite overwrites any union data inside the UpdateAvailabilityJSONBody as the provided VrboOnlyAvailabilityWrite
+func (t *UpdateAvailabilityJSONBody) FromVrboOnlyAvailabilityWrite(v VrboOnlyAvailabilityWrite) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeUpdateAvailabilityJSONBody2 performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided UpdateAvailabilityJSONBody2
-func (t *UpdateAvailabilityJSONBody) MergeUpdateAvailabilityJSONBody2(v UpdateAvailabilityJSONBody2) error {
+// MergeVrboOnlyAvailabilityWrite performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided VrboOnlyAvailabilityWrite
+func (t *UpdateAvailabilityJSONBody) MergeVrboOnlyAvailabilityWrite(v VrboOnlyAvailabilityWrite) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAvailabilityJSONBody3 returns the union data inside the UpdateAvailabilityJSONBody as a UpdateAvailabilityJSONBody3
+func (t UpdateAvailabilityJSONBody) AsUpdateAvailabilityJSONBody3() (UpdateAvailabilityJSONBody3, error) {
+	var body UpdateAvailabilityJSONBody3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAvailabilityJSONBody3 overwrites any union data inside the UpdateAvailabilityJSONBody as the provided UpdateAvailabilityJSONBody3
+func (t *UpdateAvailabilityJSONBody) FromUpdateAvailabilityJSONBody3(v UpdateAvailabilityJSONBody3) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAvailabilityJSONBody3 performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided UpdateAvailabilityJSONBody3
+func (t *UpdateAvailabilityJSONBody) MergeUpdateAvailabilityJSONBody3(v UpdateAvailabilityJSONBody3) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
