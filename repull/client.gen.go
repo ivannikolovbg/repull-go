@@ -7296,6 +7296,13 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/health/auth (the `GetAuthHealth` operationId).
 	GetAuthHealth(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetChannelLoginsHealth Channel sign-in health
+	//
+	// Component-level probe for hosts signing in to Vrbo and Booking.com through Repull, from real sign-in attempts in the last 60 minutes. Returns 503 when a sign-in stopped on a screen the connector does not recognise, or when sign-ins failing on Repull's or the channel's side reach 3 accounts or 30% of attempts (with at least 3 attempts). Wrong passwords and wrong or expired codes never count. Counts only — no account data. No auth required.
+	//
+	// Corresponds with GET /v1/health/channel-logins (the `GetChannelLoginsHealth` operationId).
+	GetChannelLoginsHealth(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetChannelHealth Per-channel connectivity health
 	//
 	// Reports reachability and auth state for one channel (`airbnb`, `booking`, `vrbo`). Use it to tell "the channel is down" apart from "this workspace's connection expired". `200` when `status` is `ok`, `503` when `degraded` or `down` (the body's `status` and `message` say which and why). `unknown` (`200`) means the health numbers could not be read at that moment; `message` gives the reason.
@@ -22373,6 +22380,23 @@ func (c *Client) GetHealth(ctx context.Context, reqEditors ...RequestEditorFn) (
 // Corresponds with GET /v1/health/auth (the `GetAuthHealth` operationId).
 func (c *Client) GetAuthHealth(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetAuthHealthRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetChannelLoginsHealth Channel sign-in health
+//
+// Component-level probe for hosts signing in to Vrbo and Booking.com through Repull, from real sign-in attempts in the last 60 minutes. Returns 503 when a sign-in stopped on a screen the connector does not recognise, or when sign-ins failing on Repull's or the channel's side reach 3 accounts or 30% of attempts (with at least 3 attempts). Wrong passwords and wrong or expired codes never count. Counts only — no account data. No auth required.
+//
+// Corresponds with GET /v1/health/channel-logins (the `GetChannelLoginsHealth` operationId).
+func (c *Client) GetChannelLoginsHealth(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetChannelLoginsHealthRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -48268,6 +48292,33 @@ func NewGetAuthHealthRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetChannelLoginsHealthRequest constructs an http.Request for the GetChannelLoginsHealth method
+func NewGetChannelLoginsHealthRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/health/channel-logins")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetChannelHealthRequest constructs an http.Request for the GetChannelHealth method
 func NewGetChannelHealthRequest(server string, channel GetChannelHealthParamsChannel) (*http.Request, error) {
 	var err error
@@ -63832,6 +63883,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/health/auth (the `GetAuthHealth` operationId).
 	GetAuthHealthWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAuthHealthClientResponse, error)
+
+	// GetChannelLoginsHealthWithResponse Channel sign-in health
+	//
+	// Component-level probe for hosts signing in to Vrbo and Booking.com through Repull, from real sign-in attempts in the last 60 minutes. Returns 503 when a sign-in stopped on a screen the connector does not recognise, or when sign-ins failing on Repull's or the channel's side reach 3 accounts or 30% of attempts (with at least 3 attempts). Wrong passwords and wrong or expired codes never count. Counts only — no account data. No auth required.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/health/channel-logins (the `GetChannelLoginsHealth` operationId).
+	GetChannelLoginsHealthWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetChannelLoginsHealthClientResponse, error)
 
 	// GetChannelHealthWithResponse Per-channel connectivity health
 	//
@@ -108277,6 +108337,54 @@ func (r GetAuthHealthClientResponse) ContentType() string {
 	return ""
 }
 
+type GetChannelLoginsHealthClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *map[string]interface{}
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *map[string]interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetChannelLoginsHealthClientResponse) GetJSON200() *map[string]interface{} {
+	return r.JSON200
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetChannelLoginsHealthClientResponse) GetJSON503() *map[string]interface{} {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetChannelLoginsHealthClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetChannelLoginsHealthClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetChannelLoginsHealthClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetChannelLoginsHealthClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetChannelHealthClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -131627,6 +131735,21 @@ func (c *ClientWithResponses) GetAuthHealthWithResponse(ctx context.Context, req
 		return nil, err
 	}
 	return ParseGetAuthHealthClientResponse(rsp)
+}
+
+// GetChannelLoginsHealthWithResponse Channel sign-in health
+//
+// Component-level probe for hosts signing in to Vrbo and Booking.com through Repull, from real sign-in attempts in the last 60 minutes. Returns 503 when a sign-in stopped on a screen the connector does not recognise, or when sign-ins failing on Repull's or the channel's side reach 3 accounts or 30% of attempts (with at least 3 attempts). Wrong passwords and wrong or expired codes never count. Counts only — no account data. No auth required.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/health/channel-logins (the `GetChannelLoginsHealth` operationId).
+func (c *ClientWithResponses) GetChannelLoginsHealthWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetChannelLoginsHealthClientResponse, error) {
+	rsp, err := c.GetChannelLoginsHealth(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetChannelLoginsHealthClientResponse(rsp)
 }
 
 // GetChannelHealthWithResponse Per-channel connectivity health
@@ -164909,6 +165032,39 @@ func ParseGetAuthHealthClientResponse(rsp *http.Response) (*GetAuthHealthClientR
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetChannelLoginsHealthClientResponse parses an HTTP response from a GetChannelLoginsHealthWithResponse call
+func ParseGetChannelLoginsHealthClientResponse(rsp *http.Response) (*GetChannelLoginsHealthClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetChannelLoginsHealthClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest map[string]interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 

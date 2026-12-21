@@ -26822,7 +26822,7 @@ type PayoutCompletedEvent struct {
 	// ApiVersion Example: 2026-04
 	ApiVersion string `json:"apiVersion"`
 
-	// Data Payload for `payout.completed`: one payout a channel made to the host and every line it paid. Sent for Airbnb, Vrbo and Booking.com (Payments by Booking.com) payouts; `platform` says which. `lines` are exactly that channel's ledger rows for the payout — `AirbnbTransaction` (`GET /v1/channels/airbnb/transactions?payout_id=`), `VrboTransaction` (`GET /v1/channels/vrbo/transactions?payout_id=`) or `Transaction` (`GET /v1/channels/booking/transactions`, rows with that `payout.payoutId`) — ids included, so you can deduplicate on `transactionId` across webhooks and reads. `payout` is the payout's own row (Airbnb, Vrbo) or, for Booking.com, the bank transfer summed over the bookings sent (`transactionId` = `payout.payoutId`). The lines' signed `amount`s sum to `payout.payout.paidOutAmount`. Payouts stored before Vrbo and Booking.com events existed (2026-12-22) are never sent.
+	// Data Payload for `payout.completed`: one payout a channel made to the host and every line it paid. Sent for Airbnb, Vrbo and Booking.com (Payments by Booking.com) payouts; `platform` says which. `lines` are exactly that channel's ledger rows for the payout — `AirbnbTransaction` (`GET /v1/channels/airbnb/transactions?payout_id=`), `VrboTransaction` (`GET /v1/channels/vrbo/transactions?payout_id=`) or `Transaction` (`GET /v1/channels/booking/transactions`, rows with that `payout.payoutId`) — ids included, so you can deduplicate on `transactionId` across webhooks and reads. `payout` is the payout's own row (Airbnb, Vrbo) or, for Booking.com, the bank transfer summed over the bookings sent (`transactionId` = `payout.payoutId`). The lines' signed `amount`s sum to `payout.payout.paidOutAmount`. Payouts stored before Vrbo and Booking.com events existed (2026-12-21) are never sent.
 	Data PayoutCompletedPayload `json:"data"`
 
 	// Event The event name. This field is `event`, not `type`.
@@ -26843,7 +26843,7 @@ type PayoutCompletedEvent struct {
 // PayoutCompletedEventEvent The event name. This field is `event`, not `type`.
 type PayoutCompletedEventEvent string
 
-// PayoutCompletedPayload Payload for `payout.completed`: one payout a channel made to the host and every line it paid. Sent for Airbnb, Vrbo and Booking.com (Payments by Booking.com) payouts; `platform` says which. `lines` are exactly that channel's ledger rows for the payout — `AirbnbTransaction` (`GET /v1/channels/airbnb/transactions?payout_id=`), `VrboTransaction` (`GET /v1/channels/vrbo/transactions?payout_id=`) or `Transaction` (`GET /v1/channels/booking/transactions`, rows with that `payout.payoutId`) — ids included, so you can deduplicate on `transactionId` across webhooks and reads. `payout` is the payout's own row (Airbnb, Vrbo) or, for Booking.com, the bank transfer summed over the bookings sent (`transactionId` = `payout.payoutId`). The lines' signed `amount`s sum to `payout.payout.paidOutAmount`. Payouts stored before Vrbo and Booking.com events existed (2026-12-22) are never sent.
+// PayoutCompletedPayload Payload for `payout.completed`: one payout a channel made to the host and every line it paid. Sent for Airbnb, Vrbo and Booking.com (Payments by Booking.com) payouts; `platform` says which. `lines` are exactly that channel's ledger rows for the payout — `AirbnbTransaction` (`GET /v1/channels/airbnb/transactions?payout_id=`), `VrboTransaction` (`GET /v1/channels/vrbo/transactions?payout_id=`) or `Transaction` (`GET /v1/channels/booking/transactions`, rows with that `payout.payoutId`) — ids included, so you can deduplicate on `transactionId` across webhooks and reads. `payout` is the payout's own row (Airbnb, Vrbo) or, for Booking.com, the bank transfer summed over the bookings sent (`transactionId` = `payout.payoutId`). The lines' signed `amount`s sum to `payout.payout.paidOutAmount`. Payouts stored before Vrbo and Booking.com events existed (2026-12-21) are never sent.
 type PayoutCompletedPayload struct {
 	// AccountId The account that was paid: the Airbnb host id; the Vrbo account (`vrbo:…`, as `GET /v1/channels/vrbo/connection` names it); the Booking.com property (hotel) id, `null` when unknown.
 	//
@@ -26860,7 +26860,7 @@ type PayoutCompletedPayload struct {
 	// Payout `AirbnbTransaction` when `platform` is `airbnb`, `VrboTransaction` for `vrbo`, `Transaction` for `booking`.
 	Payout PayoutCompletedPayload_Payout `json:"payout"`
 
-	// Platform The channel that paid, as `GET /v1/transactions` names it (`booking` = Booking.com, however it is connected). Additive (2026-12-22): Airbnb events carry it too.
+	// Platform The channel that paid, as `GET /v1/transactions` names it (`booking` = Booking.com, however it is connected). Additive (2026-12-21): Airbnb events carry it too.
 	Platform PayoutCompletedPayloadPlatform `json:"platform"`
 }
 
@@ -26877,7 +26877,7 @@ type PayoutCompletedPayload_Payout struct {
 	union json.RawMessage
 }
 
-// PayoutCompletedPayloadPlatform The channel that paid, as `GET /v1/transactions` names it (`booking` = Booking.com, however it is connected). Additive (2026-12-22): Airbnb events carry it too.
+// PayoutCompletedPayloadPlatform The channel that paid, as `GET /v1/transactions` names it (`booking` = Booking.com, however it is connected). Additive (2026-12-21): Airbnb events carry it too.
 type PayoutCompletedPayloadPlatform string
 
 // PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
