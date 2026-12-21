@@ -4500,13 +4500,40 @@ func (e PayoutCompletedEventEvent) Valid() bool {
 
 // Defines values for PayoutCompletedPayloadChannel.
 const (
-	PayoutCompletedPayloadChannelAirbnb PayoutCompletedPayloadChannel = "airbnb"
+	PayoutCompletedPayloadChannelAirbnb  PayoutCompletedPayloadChannel = "airbnb"
+	PayoutCompletedPayloadChannelBooking PayoutCompletedPayloadChannel = "booking"
+	PayoutCompletedPayloadChannelVrbo    PayoutCompletedPayloadChannel = "vrbo"
 )
 
 // Valid indicates whether the value is a known member of the PayoutCompletedPayloadChannel enum.
 func (e PayoutCompletedPayloadChannel) Valid() bool {
 	switch e {
 	case PayoutCompletedPayloadChannelAirbnb:
+		return true
+	case PayoutCompletedPayloadChannelBooking:
+		return true
+	case PayoutCompletedPayloadChannelVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PayoutCompletedPayloadPlatform.
+const (
+	PayoutCompletedPayloadPlatformAirbnb  PayoutCompletedPayloadPlatform = "airbnb"
+	PayoutCompletedPayloadPlatformBooking PayoutCompletedPayloadPlatform = "booking"
+	PayoutCompletedPayloadPlatformVrbo    PayoutCompletedPayloadPlatform = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the PayoutCompletedPayloadPlatform enum.
+func (e PayoutCompletedPayloadPlatform) Valid() bool {
+	switch e {
+	case PayoutCompletedPayloadPlatformAirbnb:
+		return true
+	case PayoutCompletedPayloadPlatformBooking:
+		return true
+	case PayoutCompletedPayloadPlatformVrbo:
 		return true
 	default:
 		return false
@@ -7006,6 +7033,24 @@ const (
 func (e VrboOnlyAvailabilityWriteChannels) Valid() bool {
 	switch e {
 	case VrboOnlyAvailabilityWriteChannelsVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VrboTransactionStatus.
+const (
+	VrboTransactionStatusCOMPLETED VrboTransactionStatus = "COMPLETED"
+	VrboTransactionStatusUPCOMING  VrboTransactionStatus = "UPCOMING"
+)
+
+// Valid indicates whether the value is a known member of the VrboTransactionStatus enum.
+func (e VrboTransactionStatus) Valid() bool {
+	switch e {
+	case VrboTransactionStatusCOMPLETED:
+		return true
+	case VrboTransactionStatusUPCOMING:
 		return true
 	default:
 		return false
@@ -18598,6 +18643,8 @@ type AirbnbListingDetailsResponse struct {
 	// HasAvailability Whether the Airbnb listing is live. `false` means unlisted on Airbnb — unrelated to the Repull record being active.
 	HasAvailability *bool   `json:"hasAvailability,omitempty"`
 	ListingAirbnbId *string `json:"listingAirbnbId,omitempty"`
+
+	// ListingNickname The listing's internal name in Airbnb — host-only, never shown to guests. Set it with `PUT …/details` and `listing_nickname`.
 	ListingNickname *string `json:"listingNickname,omitempty"`
 
 	// LockedFields Attributes Airbnb has locked from API updates on this listing, because the host edited them on Airbnb. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
@@ -18610,7 +18657,7 @@ type AirbnbListingDetailsResponse struct {
 	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
 }
 
-// AirbnbListingDetailsWriteRequest Update what kind of property this is, when the quiet hours are, how the guest gets in, the house manual, directions or Wi-Fi details. At least one field required. These are among the attributes Airbnb locks on established listings — see `blockedFields` on the response.
+// AirbnbListingDetailsWriteRequest Update what kind of property this is, when the quiet hours are, how the guest gets in, the house manual, directions, Wi-Fi details or the host-only listing nickname. At least one field required. These are among the attributes Airbnb locks on established listings — see `blockedFields` on the response.
 type AirbnbListingDetailsWriteRequest struct {
 	// CheckInOption How the guest lets themselves in — Airbnb's `check_in_option`. `instruction` is the arrival instructions the guest sees.
 	CheckInOption *struct {
@@ -18623,6 +18670,11 @@ type AirbnbListingDetailsWriteRequest struct {
 
 	// HouseManual The house manual guests see after booking.
 	HouseManual *string `json:"house_manual,omitempty"`
+
+	// ListingNickname The listing's internal name in Airbnb — shown only to the host (in the listings list, calendar and reservations), never to guests. 1-40 characters; Airbnb refuses longer. Not the guest-facing title, which is `name` on `PUT …/descriptions`. Read it back as `listingNickname` on `GET …/details`.
+	//
+	// Example: Storgatan 12
+	ListingNickname *string `json:"listing_nickname,omitempty"`
 
 	// PropertyTypeCategory The specific type inside the group, e.g. `apartment`, `condominium`, `townhouse`, `guesthouse`. Airbnb validates it against the group, so send both when you are changing the kind of property.
 	PropertyTypeCategory *string `json:"property_type_category,omitempty"`
@@ -26770,7 +26822,7 @@ type PayoutCompletedEvent struct {
 	// ApiVersion Example: 2026-04
 	ApiVersion string `json:"apiVersion"`
 
-	// Data Payload for `payout.completed`: one Airbnb payout and every line it paid. `payout` and each of `lines` are `AirbnbTransaction` objects, identical — ids included — to what `GET /v1/channels/airbnb/transactions?payout_id=` returns, so you can deduplicate on `transactionId` across webhooks and reads. The lines' signed `amount`s sum to `payout.payout.paidOutAmount`.
+	// Data Payload for `payout.completed`: one payout a channel made to the host and every line it paid. Sent for Airbnb, Vrbo and Booking.com (Payments by Booking.com) payouts; `platform` says which. `lines` are exactly that channel's ledger rows for the payout — `AirbnbTransaction` (`GET /v1/channels/airbnb/transactions?payout_id=`), `VrboTransaction` (`GET /v1/channels/vrbo/transactions?payout_id=`) or `Transaction` (`GET /v1/channels/booking/transactions`, rows with that `payout.payoutId`) — ids included, so you can deduplicate on `transactionId` across webhooks and reads. `payout` is the payout's own row (Airbnb, Vrbo) or, for Booking.com, the bank transfer summed over the bookings sent (`transactionId` = `payout.payoutId`). The lines' signed `amount`s sum to `payout.payout.paidOutAmount`. Payouts stored before Vrbo and Booking.com events existed (2026-12-22) are never sent.
 	Data PayoutCompletedPayload `json:"data"`
 
 	// Event The event name. This field is `event`, not `type`.
@@ -26791,24 +26843,42 @@ type PayoutCompletedEvent struct {
 // PayoutCompletedEventEvent The event name. This field is `event`, not `type`.
 type PayoutCompletedEventEvent string
 
-// PayoutCompletedPayload Payload for `payout.completed`: one Airbnb payout and every line it paid. `payout` and each of `lines` are `AirbnbTransaction` objects, identical — ids included — to what `GET /v1/channels/airbnb/transactions?payout_id=` returns, so you can deduplicate on `transactionId` across webhooks and reads. The lines' signed `amount`s sum to `payout.payout.paidOutAmount`.
+// PayoutCompletedPayload Payload for `payout.completed`: one payout a channel made to the host and every line it paid. Sent for Airbnb, Vrbo and Booking.com (Payments by Booking.com) payouts; `platform` says which. `lines` are exactly that channel's ledger rows for the payout — `AirbnbTransaction` (`GET /v1/channels/airbnb/transactions?payout_id=`), `VrboTransaction` (`GET /v1/channels/vrbo/transactions?payout_id=`) or `Transaction` (`GET /v1/channels/booking/transactions`, rows with that `payout.payoutId`) — ids included, so you can deduplicate on `transactionId` across webhooks and reads. `payout` is the payout's own row (Airbnb, Vrbo) or, for Booking.com, the bank transfer summed over the bookings sent (`transactionId` = `payout.payoutId`). The lines' signed `amount`s sum to `payout.payout.paidOutAmount`. Payouts stored before Vrbo and Booking.com events existed (2026-12-22) are never sent.
 type PayoutCompletedPayload struct {
-	// AccountId The Airbnb account (host id) that was paid.
+	// AccountId The account that was paid: the Airbnb host id; the Vrbo account (`vrbo:…`, as `GET /v1/channels/vrbo/connection` names it); the Booking.com property (hotel) id, `null` when unknown.
 	//
 	// Example: 10000001
-	AccountId   string                        `json:"accountId"`
-	AccountName *string                       `json:"accountName,omitempty"`
-	Channel     PayoutCompletedPayloadChannel `json:"channel"`
+	AccountId   *string `json:"accountId"`
+	AccountName *string `json:"accountName,omitempty"`
 
-	// Lines In payout order (`payout.lineIndex`).
-	Lines []AirbnbTransaction `json:"lines"`
+	// Channel Same as `platform`.
+	Channel PayoutCompletedPayloadChannel `json:"channel"`
 
-	// Payout One line of the Airbnb settlement ledger: a Payout row (`isPayout: true`) or a line it paid. Money is in the payout currency; `amount` is signed (negative = taken back, e.g. an adjustment offset against this payout). A payout's lines sum to its `payout.paidOutAmount`. Nothing about a listing inactive in Repull is served: its lines are left out, a payout that paid only such lines is left out, and a payout that also paid active listings carries the sum of its active lines as its `amount` / `paidOutAmount`.
-	Payout AirbnbTransaction `json:"payout"`
+	// Lines In payout order (`payout.lineIndex`) for Airbnb and Vrbo. Same type as `payout`.
+	Lines []PayoutCompletedPayload_Lines_Item `json:"lines"`
+
+	// Payout `AirbnbTransaction` when `platform` is `airbnb`, `VrboTransaction` for `vrbo`, `Transaction` for `booking`.
+	Payout PayoutCompletedPayload_Payout `json:"payout"`
+
+	// Platform The channel that paid, as `GET /v1/transactions` names it (`booking` = Booking.com, however it is connected). Additive (2026-12-22): Airbnb events carry it too.
+	Platform PayoutCompletedPayloadPlatform `json:"platform"`
 }
 
-// PayoutCompletedPayloadChannel defines model for PayoutCompletedPayload.Channel.
+// PayoutCompletedPayloadChannel Same as `platform`.
 type PayoutCompletedPayloadChannel string
+
+// PayoutCompletedPayload_Lines_Item defines model for PayoutCompletedPayload.lines.Item.
+type PayoutCompletedPayload_Lines_Item struct {
+	union json.RawMessage
+}
+
+// PayoutCompletedPayload_Payout `AirbnbTransaction` when `platform` is `airbnb`, `VrboTransaction` for `vrbo`, `Transaction` for `booking`.
+type PayoutCompletedPayload_Payout struct {
+	union json.RawMessage
+}
+
+// PayoutCompletedPayloadPlatform The channel that paid, as `GET /v1/transactions` names it (`booking` = Booking.com, however it is connected). Additive (2026-12-22): Airbnb events carry it too.
+type PayoutCompletedPayloadPlatform string
 
 // PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
 type PlanNotice struct {
@@ -31898,6 +31968,58 @@ type VrboReservationListResponse struct {
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *Pagination `json:"pagination,omitempty"`
 }
+
+// VrboTransaction One line of the Vrbo payout ledger (`GET /v1/channels/vrbo/transactions`): a bank deposit (`isPayout: true`) or a booking it paid. A deposit's lines' signed `amount`s sum to its `payout.paidOutAmount`.
+type VrboTransaction struct {
+	AccountId   *string `json:"accountId,omitempty"`
+	AccountName *string `json:"accountName,omitempty"`
+
+	// Amount Signed: what this line adds to its deposit. On a Payout row, the amount deposited.
+	Amount *float32 `json:"amount,omitempty"`
+
+	// CollapsedLineCount Deprecated: always `null`. Lines on inactive listings are no longer summed into one line.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	CollapsedLineCount *int                `json:"collapsedLineCount,omitempty"`
+	ConfirmationCode   *string             `json:"confirmationCode,omitempty"`
+	Currency           *string             `json:"currency,omitempty"`
+	Date               *openapi_types.Date `json:"date,omitempty"`
+	GuestName          *string             `json:"guestName,omitempty"`
+	IsPayout           *bool               `json:"isPayout,omitempty"`
+	ListingId          *int                `json:"listingId,omitempty"`
+
+	// OnInactiveListing Deprecated: always `false`. Lines on listings inactive in Repull are never served, so no line is on one.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	OnInactiveListing *bool `json:"onInactiveListing,omitempty"`
+	Payout            *struct {
+		// BankDestination The bank account, as Vrbo shows it (masked).
+		BankDestination *string             `json:"bankDestination,omitempty"`
+		LineIndex       *int                `json:"lineIndex,omitempty"`
+		PaidOutAmount   *float32            `json:"paidOutAmount,omitempty"`
+		PayoutDate      *openapi_types.Date `json:"payoutDate,omitempty"`
+		PayoutId        *string             `json:"payoutId,omitempty"`
+	} `json:"payout,omitempty"`
+
+	// ReservationId The Repull reservation, when the booking is in the workspace.
+	ReservationId *int                   `json:"reservationId,omitempty"`
+	Status        *VrboTransactionStatus `json:"status,omitempty"`
+	SyncedAt      *string                `json:"syncedAt,omitempty"`
+
+	// TransactionId Stable: the deposit's reference number on a Payout row; `<reference>:<confirmationCode>:<n>` on a line; `upcoming:<confirmationCode>:<n>` on a scheduled payout.
+	TransactionId *string `json:"transactionId,omitempty"`
+
+	// Type `Payout` (the bank deposit), `Reservation` (a booking it paid), `Adjustment` (money taken back from it), or `inactive_listings` (its bookings on inactive listings, summed — see `onInactiveListing`).
+	//
+	// Example: Reservation
+	Type              *string   `json:"type,omitempty"`
+	UnavailableFields *[]string `json:"unavailableFields,omitempty"`
+
+	// UpcomingStatus On an UPCOMING line: Vrbo's status for the payout (`Scheduled`, `Blocked`, …).
+	UpcomingStatus    *string `json:"upcomingStatus,omitempty"`
+	VrboListingNumber *string `json:"vrboListingNumber,omitempty"`
+}
+
+// VrboTransactionStatus defines model for VrboTransaction.Status.
+type VrboTransactionStatus string
 
 // WebhookDelivery A single delivery attempt for a webhook event. The actual `WebhookEvent` envelope POSTed to the subscription URL is captured on `WebhookDeliveryDetail.payload` (this list view omits the body for size).
 type WebhookDelivery struct {
@@ -47558,6 +47680,182 @@ func (t ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) Marshal
 }
 
 func (t *ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAirbnbTransaction returns the union data inside the PayoutCompletedPayload_Lines_Item as a AirbnbTransaction
+func (t PayoutCompletedPayload_Lines_Item) AsAirbnbTransaction() (AirbnbTransaction, error) {
+	var body AirbnbTransaction
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAirbnbTransaction overwrites any union data inside the PayoutCompletedPayload_Lines_Item as the provided AirbnbTransaction
+func (t *PayoutCompletedPayload_Lines_Item) FromAirbnbTransaction(v AirbnbTransaction) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAirbnbTransaction performs a merge with any union data inside the PayoutCompletedPayload_Lines_Item, using the provided AirbnbTransaction
+func (t *PayoutCompletedPayload_Lines_Item) MergeAirbnbTransaction(v AirbnbTransaction) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsVrboTransaction returns the union data inside the PayoutCompletedPayload_Lines_Item as a VrboTransaction
+func (t PayoutCompletedPayload_Lines_Item) AsVrboTransaction() (VrboTransaction, error) {
+	var body VrboTransaction
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromVrboTransaction overwrites any union data inside the PayoutCompletedPayload_Lines_Item as the provided VrboTransaction
+func (t *PayoutCompletedPayload_Lines_Item) FromVrboTransaction(v VrboTransaction) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeVrboTransaction performs a merge with any union data inside the PayoutCompletedPayload_Lines_Item, using the provided VrboTransaction
+func (t *PayoutCompletedPayload_Lines_Item) MergeVrboTransaction(v VrboTransaction) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTransaction returns the union data inside the PayoutCompletedPayload_Lines_Item as a Transaction
+func (t PayoutCompletedPayload_Lines_Item) AsTransaction() (Transaction, error) {
+	var body Transaction
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTransaction overwrites any union data inside the PayoutCompletedPayload_Lines_Item as the provided Transaction
+func (t *PayoutCompletedPayload_Lines_Item) FromTransaction(v Transaction) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTransaction performs a merge with any union data inside the PayoutCompletedPayload_Lines_Item, using the provided Transaction
+func (t *PayoutCompletedPayload_Lines_Item) MergeTransaction(v Transaction) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PayoutCompletedPayload_Lines_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PayoutCompletedPayload_Lines_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAirbnbTransaction returns the union data inside the PayoutCompletedPayload_Payout as a AirbnbTransaction
+func (t PayoutCompletedPayload_Payout) AsAirbnbTransaction() (AirbnbTransaction, error) {
+	var body AirbnbTransaction
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAirbnbTransaction overwrites any union data inside the PayoutCompletedPayload_Payout as the provided AirbnbTransaction
+func (t *PayoutCompletedPayload_Payout) FromAirbnbTransaction(v AirbnbTransaction) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAirbnbTransaction performs a merge with any union data inside the PayoutCompletedPayload_Payout, using the provided AirbnbTransaction
+func (t *PayoutCompletedPayload_Payout) MergeAirbnbTransaction(v AirbnbTransaction) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsVrboTransaction returns the union data inside the PayoutCompletedPayload_Payout as a VrboTransaction
+func (t PayoutCompletedPayload_Payout) AsVrboTransaction() (VrboTransaction, error) {
+	var body VrboTransaction
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromVrboTransaction overwrites any union data inside the PayoutCompletedPayload_Payout as the provided VrboTransaction
+func (t *PayoutCompletedPayload_Payout) FromVrboTransaction(v VrboTransaction) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeVrboTransaction performs a merge with any union data inside the PayoutCompletedPayload_Payout, using the provided VrboTransaction
+func (t *PayoutCompletedPayload_Payout) MergeVrboTransaction(v VrboTransaction) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTransaction returns the union data inside the PayoutCompletedPayload_Payout as a Transaction
+func (t PayoutCompletedPayload_Payout) AsTransaction() (Transaction, error) {
+	var body Transaction
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTransaction overwrites any union data inside the PayoutCompletedPayload_Payout as the provided Transaction
+func (t *PayoutCompletedPayload_Payout) FromTransaction(v Transaction) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTransaction performs a merge with any union data inside the PayoutCompletedPayload_Payout, using the provided Transaction
+func (t *PayoutCompletedPayload_Payout) MergeTransaction(v Transaction) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PayoutCompletedPayload_Payout) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PayoutCompletedPayload_Payout) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

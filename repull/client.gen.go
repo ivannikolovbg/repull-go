@@ -937,7 +937,7 @@ type ClientInterface interface {
 
 	// GetAirbnbListingDetails Get Airbnb listing details
 	//
-	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
+	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 	//
 	// **Pure DB read** from the local mirror, one entry per Airbnb connection.
 	//
@@ -948,9 +948,9 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/details (the `GetAirbnbListingDetails` operationId).
 	GetAirbnbListingDetails(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateAirbnbListingDetailsWithBody Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+	// UpdateAirbnbListingDetailsWithBody Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 	//
-	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 	//
 	// This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 	//
@@ -959,6 +959,8 @@ type ClientInterface interface {
 	// Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 	//
 	// Send `Idempotency-Key` to make a retry safe.
+	//
+	// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
@@ -967,9 +969,9 @@ type ClientInterface interface {
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/details (the `UpdateAirbnbListingDetails` operationId).
 	UpdateAirbnbListingDetailsWithBody(ctx context.Context, id string, params *UpdateAirbnbListingDetailsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateAirbnbListingDetails Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+	// UpdateAirbnbListingDetails Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 	//
-	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 	//
 	// This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 	//
@@ -978,6 +980,8 @@ type ClientInterface interface {
 	// Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 	//
 	// Send `Idempotency-Key` to make a retry safe.
+	//
+	// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
@@ -11234,7 +11238,7 @@ func (c *Client) UpdateAirbnbListingDescription(ctx context.Context, id string, 
 
 // GetAirbnbListingDetails Get Airbnb listing details
 //
-// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
+// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 //
 // **Pure DB read** from the local mirror, one entry per Airbnb connection.
 //
@@ -11255,9 +11259,9 @@ func (c *Client) GetAirbnbListingDetails(ctx context.Context, id string, reqEdit
 	return c.Client.Do(req)
 }
 
-// UpdateAirbnbListingDetailsWithBody Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+// UpdateAirbnbListingDetailsWithBody Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 //
-// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 //
 // This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 //
@@ -11266,6 +11270,8 @@ func (c *Client) GetAirbnbListingDetails(ctx context.Context, id string, reqEdit
 // Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 //
 // Send `Idempotency-Key` to make a retry safe.
+//
+// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
@@ -11284,9 +11290,9 @@ func (c *Client) UpdateAirbnbListingDetailsWithBody(ctx context.Context, id stri
 	return c.Client.Do(req)
 }
 
-// UpdateAirbnbListingDetails Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+// UpdateAirbnbListingDetails Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 //
-// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 //
 // This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 //
@@ -11295,6 +11301,8 @@ func (c *Client) UpdateAirbnbListingDetailsWithBody(ctx context.Context, id stri
 // Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 //
 // Send `Idempotency-Key` to make a retry safe.
+//
+// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
@@ -57140,7 +57148,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbListingDetailsWithResponse Get Airbnb listing details
 	//
-	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
+	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 	//
 	// **Pure DB read** from the local mirror, one entry per Airbnb connection.
 	//
@@ -57153,9 +57161,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/details (the `GetAirbnbListingDetails` operationId).
 	GetAirbnbListingDetailsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbListingDetailsClientResponse, error)
 
-	// UpdateAirbnbListingDetailsWithBodyWithResponse Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+	// UpdateAirbnbListingDetailsWithBodyWithResponse Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 	//
-	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 	//
 	// This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 	//
@@ -57164,6 +57172,8 @@ type ClientWithResponsesInterface interface {
 	// Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 	//
 	// Send `Idempotency-Key` to make a retry safe.
+	//
+	// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
@@ -57172,9 +57182,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/details (the `UpdateAirbnbListingDetails` operationId).
 	UpdateAirbnbListingDetailsWithBodyWithResponse(ctx context.Context, id string, params *UpdateAirbnbListingDetailsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingDetailsClientResponse, error)
 
-	// UpdateAirbnbListingDetailsWithResponse Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+	// UpdateAirbnbListingDetailsWithResponse Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 	//
-	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 	//
 	// This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 	//
@@ -57183,6 +57193,8 @@ type ClientWithResponsesInterface interface {
 	// Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 	//
 	// Send `Idempotency-Key` to make a retry safe.
+	//
+	// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
@@ -122049,7 +122061,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingDescriptionWithResponse(ctx con
 
 // GetAirbnbListingDetailsWithResponse Get Airbnb listing details
 //
-// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
+// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 //
 // **Pure DB read** from the local mirror, one entry per Airbnb connection.
 //
@@ -122068,9 +122080,9 @@ func (c *ClientWithResponses) GetAirbnbListingDetailsWithResponse(ctx context.Co
 	return ParseGetAirbnbListingDetailsClientResponse(rsp)
 }
 
-// UpdateAirbnbListingDetailsWithBodyWithResponse Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+// UpdateAirbnbListingDetailsWithBodyWithResponse Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 //
-// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 //
 // This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 //
@@ -122079,6 +122091,8 @@ func (c *ClientWithResponses) GetAirbnbListingDetailsWithResponse(ctx context.Co
 // Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 //
 // Send `Idempotency-Key` to make a retry safe.
+//
+// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
@@ -122093,9 +122107,9 @@ func (c *ClientWithResponses) UpdateAirbnbListingDetailsWithBodyWithResponse(ctx
 	return ParseUpdateAirbnbListingDetailsClientResponse(rsp)
 }
 
-// UpdateAirbnbListingDetailsWithResponse Update property type, quiet hours, check-in method, house manual, directions or Wi-Fi
+// UpdateAirbnbListingDetailsWithResponse Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
 //
-// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, or the Wi-Fi network and password. Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 //
 // This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 //
@@ -122104,6 +122118,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingDetailsWithBodyWithResponse(ctx
 // Canonical property type (the value Repull keeps and republishes) is set with `PUT /v1/listings/{id}/content` under `details`; this endpoint writes straight to Airbnb.
 //
 // Send `Idempotency-Key` to make a retry safe.
+//
+// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
