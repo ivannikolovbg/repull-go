@@ -2033,6 +2033,8 @@ type ClientInterface interface {
 
 	// ListAirbnbTransactions List Airbnb transactions (settlement ledger)
 	//
+	// **Deprecated** — use `GET /v1/transactions?platform=airbnb (account_id, start_date, end_date, status, type, payout_id, confirmation_code; Airbnb fields in `details.airbnb`)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
+	//
 	// The Airbnb settlement ledger for this workspace: every payout Airbnb sent to the host, each followed by the lines it paid — reservations and their installments, adjustments, resolution payouts and adjustments, cancellation fees. A payout's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly, negative lines included (an adjustment offset against a later payout appears under that payout). Lines not paid out yet belong to no payout: `status: RELEASED` lines were released by Airbnb (their date has passed) and are waiting for a payout — a held payout, or one accumulating toward the host's payout threshold or schedule; `status: UPCOMING` lines are not released yet. When a line is paid it appears as `COMPLETED` under its payout and its unpaid line goes away.
 	//
 	// **Ids are stable.** Airbnb sends no line id and no payout id on lines, so Repull derives them deterministically: a Payout row's id is Airbnb's payout id; a line's is `<payoutId>:<type>:<confirmationCode>:<n>`. The same line has the same id on every refresh and every page, so you can upsert on `transactionId`. A payout that nets to $0.00 has no Airbnb id; it gets a derived `Z-<date>-<hash>` id with `payout.payoutIdSynthetic: true`.
@@ -2048,24 +2050,34 @@ type ClientInterface interface {
 	// **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 	//
 	// Corresponds with GET /v1/channels/airbnb/transactions (the `ListAirbnbTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListAirbnbTransactions(ctx context.Context, params *ListAirbnbTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SyncAirbnbTransactionsWithBody Refresh Airbnb transactions
+	//
+	// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "airbnb"``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
 	//
 	// Pull the transaction history from Airbnb into the ledger `GET` serves. Every connected Airbnb account is refreshed, or only `?account_id=`. Without dates: settled lines from the last 12 months, and every line not paid out yet from 12 months back to 12 months ahead — released lines that are held or accumulating keep their past release date, so the window reaches back for them. Safe to repeat: settled lines are upserted on their stable ids, never duplicated or removed; the unpaid lines inside the fetched window are replaced, so a line that has since been paid out moves to its payout. Each account reports its own outcome in `accounts[]`: one account Airbnb refuses (a revoked host, a listing Airbnb no longer serves) is reported there with Airbnb's reason and does not stop the others. When every account fails, the response is Airbnb's answer with its usual code.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/channels/airbnb/transactions (the `SyncAirbnbTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SyncAirbnbTransactionsWithBody(ctx context.Context, params *SyncAirbnbTransactionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SyncAirbnbTransactions Refresh Airbnb transactions
+	//
+	// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "airbnb"``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
 	//
 	// Pull the transaction history from Airbnb into the ledger `GET` serves. Every connected Airbnb account is refreshed, or only `?account_id=`. Without dates: settled lines from the last 12 months, and every line not paid out yet from 12 months back to 12 months ahead — released lines that are held or accumulating keep their past release date, so the window reaches back for them. Safe to repeat: settled lines are upserted on their stable ids, never duplicated or removed; the unpaid lines inside the fetched window are replaced, so a line that has since been paid out moves to its payout. Each account reports its own outcome in `accounts[]`: one account Airbnb refuses (a revoked host, a listing Airbnb no longer serves) is reported there with Airbnb's reason and does not stop the others. When every account fails, the response is Airbnb's answer with its usual code.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/channels/airbnb/transactions (the `SyncAirbnbTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SyncAirbnbTransactions(ctx context.Context, params *SyncAirbnbTransactionsParams, body SyncAirbnbTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetBookingAvailability Read current Booking.com rates/availability/restrictions
@@ -3023,9 +3035,13 @@ type ClientInterface interface {
 
 	// ListBookingTransactions List Booking.com transactions (settlement ledger)
 	//
+	// **Deprecated** — use `GET /v1/transactions?platform=booking`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#booking-transactions). It is removed only once no one calls it.
+	//
 	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 	//
 	// Corresponds with GET /v1/channels/booking/transactions (the `ListBookingTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListBookingTransactions(ctx context.Context, params *ListBookingTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteBookingWebhook Unsubscribe from a Booking.com notification
@@ -4071,9 +4087,13 @@ type ClientInterface interface {
 
 	// ListExpediaTransactions Payments from Expedia
 	//
+	// **Deprecated** — use `GET /v1/transactions?platform=expedia (read again with POST /v1/transactions/refresh)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-transactions). It is removed only once no one calls it.
+	//
 	// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
 	//
 	// Corresponds with GET /v1/channels/expedia/transactions (the `ListExpediaTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListExpediaTransactions(ctx context.Context, params *ListExpediaTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTiketAvailability Read tiket.com rates, availability and restrictions
@@ -5685,6 +5705,8 @@ type ClientInterface interface {
 
 	// ListVrboTransactions List Vrbo transactions (payout ledger)
 	//
+	// **Deprecated** — use `GET /v1/transactions?platform=vrbo (Vrbo fields in `details.vrbo`)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
+	//
 	// The Vrbo payout ledger for this workspace — the counterpart of `GET /v1/channels/airbnb/transactions`: every bank deposit Vrbo made to the host, each followed by the bookings it paid. A deposit's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly; a negative line (`type: Adjustment`) is money taken back from that deposit. `status: UPCOMING` lines are payouts Vrbo has scheduled and not made yet, with Vrbo's `upcomingStatus` (`Scheduled`, `Blocked`).
 	//
 	// **Ids are stable**, so you can upsert on `transactionId`: a Payout row's id is Vrbo's deposit reference number; a line's is `<reference>:<confirmationCode>:<n>`.
@@ -5696,24 +5718,34 @@ type ClientInterface interface {
 	// Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its bookings and scheduled payouts are left out; a deposit that paid only such bookings is left out; a deposit that also paid active listings shows only those bookings, and its `amount` / `payout.paidOutAmount` are their sum, not the bank deposit. A line on no listing is served only when its Vrbo account has an active listing. Activate the listings to see their lines. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 	//
 	// Corresponds with GET /v1/channels/vrbo/transactions (the `ListVrboTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListVrboTransactions(ctx context.Context, params *ListVrboTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SyncVrboTransactionsWithBody Refresh the Vrbo payout ledger
+	//
+	// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "vrbo"``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
 	//
 	// Read the ledger from Vrbo now — every connected Vrbo account, or the one in `?account_id=` — and keep it; then read it with GET. Body (optional): `start_date` / `end_date` (YYYY-MM-DD) for the deposits to read; without them, the last 12 months. The payouts Vrbo has scheduled are always read again. One account failing never stops the others: it carries `error` in `accounts[]`. About 15 seconds per account.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/channels/vrbo/transactions (the `SyncVrboTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SyncVrboTransactionsWithBody(ctx context.Context, params *SyncVrboTransactionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SyncVrboTransactions Refresh the Vrbo payout ledger
+	//
+	// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "vrbo"``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
 	//
 	// Read the ledger from Vrbo now — every connected Vrbo account, or the one in `?account_id=` — and keep it; then read it with GET. Body (optional): `start_date` / `end_date` (YYYY-MM-DD) for the deposits to read; without them, the last 12 months. The payouts Vrbo has scheduled are always read again. One account failing never stops the others: it carries `error` in `accounts[]`. About 15 seconds per account.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/channels/vrbo/transactions (the `SyncVrboTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SyncVrboTransactions(ctx context.Context, params *SyncVrboTransactionsParams, body SyncVrboTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListConnections List PMS/OTA connections
@@ -9558,10 +9590,56 @@ type ClientInterface interface {
 
 	// ListTransactions List transactions & payments (unified ledger)
 	//
-	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
+	// Every channel's money in one ledger: payouts that reached the host, the lines each payout paid (reservations, adjustments, resolutions, cancellation fees), reservation charges, refunds, unpaid lines and Expedia invoices — across Airbnb, Booking.com, Vrbo and Expedia. This is the one transactions read: the per-channel `/v1/channels/{airbnb,booking,vrbo,expedia}/transactions` endpoints are deprecated and return the same rows in their old shapes.
+	//
+	// **Platform.** Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them.
+	//
+	// **Channel fields.** Every row carries `details` with one block per channel — `airbnb`, `booking`, `vrbo`, `expedia` — and only the row's own channel is set (the others are `null`): Airbnb's host service fee, cleaning fee, guest, nights and line position; Booking.com's commission, payments service fee, statement and Payments API breakdown; Vrbo's property number, guest and bank account; Expedia's payment method and invoice balance. `account` is the connected account the row belongs to, the same block as on reservations and webhooks.
+	//
+	// **Payouts.** A payout row's `amount` is the net the host received; the lines it paid share its `payout.payoutId` (group on it to reconcile a deposit). Airbnb and Vrbo lines sum to their payout exactly. `status`: `COMPLETED` (paid out), `RELEASED` (Airbnb released it, not paid out yet — the payout is held or accumulating) or `UPCOMING` (not released yet).
+	//
+	// **Order and paging.** Newest first by the row's filed date (its payout's date when settled), then by channel, each payout followed by its lines. Cursor-paginated; `pagination.total` counts every row the filters match (`include_total=false` to skip it). `dataFreshness` says when each connected account's ledger was last refreshed; refresh with `POST /v1/transactions/refresh`.
+	//
+	// Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`), and an Expedia property that sells an inactive listing is not served (its statements cannot be redacted). Activate the listings to see their rows.
 	//
 	// Corresponds with GET /v1/transactions (the `ListTransactions` operationId).
 	ListTransactions(ctx context.Context, params *ListTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefreshTransactionsWithBody Refresh the transactions ledger from the channels
+	//
+	// Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.
+	//
+	// Each account reports one `status`:
+	//
+	// - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request).
+	// - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands.
+	// - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone).
+	// - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.
+	//
+	// Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/transactions/refresh (the `RefreshTransactions` operationId).
+	RefreshTransactionsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefreshTransactions Refresh the transactions ledger from the channels
+	//
+	// Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.
+	//
+	// Each account reports one `status`:
+	//
+	// - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request).
+	// - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands.
+	// - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone).
+	// - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.
+	//
+	// Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/transactions/refresh (the `RefreshTransactions` operationId).
+	RefreshTransactions(ctx context.Context, body RefreshTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTransactionStatement Download the original payout statement
 	//
@@ -13080,6 +13158,8 @@ func (c *Client) AirbnbSetup(ctx context.Context, params *AirbnbSetupParams, bod
 
 // ListAirbnbTransactions List Airbnb transactions (settlement ledger)
 //
+// **Deprecated** — use `GET /v1/transactions?platform=airbnb (account_id, start_date, end_date, status, type, payout_id, confirmation_code; Airbnb fields in `details.airbnb`)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
+//
 // The Airbnb settlement ledger for this workspace: every payout Airbnb sent to the host, each followed by the lines it paid — reservations and their installments, adjustments, resolution payouts and adjustments, cancellation fees. A payout's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly, negative lines included (an adjustment offset against a later payout appears under that payout). Lines not paid out yet belong to no payout: `status: RELEASED` lines were released by Airbnb (their date has passed) and are waiting for a payout — a held payout, or one accumulating toward the host's payout threshold or schedule; `status: UPCOMING` lines are not released yet. When a line is paid it appears as `COMPLETED` under its payout and its unpaid line goes away.
 //
 // **Ids are stable.** Airbnb sends no line id and no payout id on lines, so Repull derives them deterministically: a Payout row's id is Airbnb's payout id; a line's is `<payoutId>:<type>:<confirmationCode>:<n>`. The same line has the same id on every refresh and every page, so you can upsert on `transactionId`. A payout that nets to $0.00 has no Airbnb id; it gets a derived `Z-<date>-<hash>` id with `payout.payoutIdSynthetic: true`.
@@ -13095,6 +13175,7 @@ func (c *Client) AirbnbSetup(ctx context.Context, params *AirbnbSetupParams, bod
 // **Not in Airbnb's transaction history** (listed in `unavailableFields`): taxes Airbnb collects and remits itself, and the guest-paid total (see the reservation's financial breakdown); pass-through occupancy tax paid to the host does appear, as its own `Pass Through Tot` lines, the original line a refund or reversal reverses (it names the stay and the resolution), and currency-conversion amounts (only the payout currency is reported).
 //
 // Corresponds with GET /v1/channels/airbnb/transactions (the `ListAirbnbTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListAirbnbTransactions(ctx context.Context, params *ListAirbnbTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListAirbnbTransactionsRequest(c.Server, params)
 	if err != nil {
@@ -13109,11 +13190,14 @@ func (c *Client) ListAirbnbTransactions(ctx context.Context, params *ListAirbnbT
 
 // SyncAirbnbTransactionsWithBody Refresh Airbnb transactions
 //
+// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "airbnb"“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
+//
 // Pull the transaction history from Airbnb into the ledger `GET` serves. Every connected Airbnb account is refreshed, or only `?account_id=`. Without dates: settled lines from the last 12 months, and every line not paid out yet from 12 months back to 12 months ahead — released lines that are held or accumulating keep their past release date, so the window reaches back for them. Safe to repeat: settled lines are upserted on their stable ids, never duplicated or removed; the unpaid lines inside the fetched window are replaced, so a line that has since been paid out moves to its payout. Each account reports its own outcome in `accounts[]`: one account Airbnb refuses (a revoked host, a listing Airbnb no longer serves) is reported there with Airbnb's reason and does not stop the others. When every account fails, the response is Airbnb's answer with its usual code.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/channels/airbnb/transactions (the `SyncAirbnbTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) SyncAirbnbTransactionsWithBody(ctx context.Context, params *SyncAirbnbTransactionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSyncAirbnbTransactionsRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
@@ -13128,11 +13212,14 @@ func (c *Client) SyncAirbnbTransactionsWithBody(ctx context.Context, params *Syn
 
 // SyncAirbnbTransactions Refresh Airbnb transactions
 //
+// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "airbnb"“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
+//
 // Pull the transaction history from Airbnb into the ledger `GET` serves. Every connected Airbnb account is refreshed, or only `?account_id=`. Without dates: settled lines from the last 12 months, and every line not paid out yet from 12 months back to 12 months ahead — released lines that are held or accumulating keep their past release date, so the window reaches back for them. Safe to repeat: settled lines are upserted on their stable ids, never duplicated or removed; the unpaid lines inside the fetched window are replaced, so a line that has since been paid out moves to its payout. Each account reports its own outcome in `accounts[]`: one account Airbnb refuses (a revoked host, a listing Airbnb no longer serves) is reported there with Airbnb's reason and does not stop the others. When every account fails, the response is Airbnb's answer with its usual code.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /v1/channels/airbnb/transactions (the `SyncAirbnbTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) SyncAirbnbTransactions(ctx context.Context, params *SyncAirbnbTransactionsParams, body SyncAirbnbTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSyncAirbnbTransactionsRequest(c.Server, params, body)
 	if err != nil {
@@ -14539,9 +14626,12 @@ func (c *Client) BookingSetup(ctx context.Context, body BookingSetupJSONRequestB
 
 // ListBookingTransactions List Booking.com transactions (settlement ledger)
 //
+// **Deprecated** — use `GET /v1/transactions?platform=booking`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#booking-transactions). It is removed only once no one calls it.
+//
 // The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 //
 // Corresponds with GET /v1/channels/booking/transactions (the `ListBookingTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListBookingTransactions(ctx context.Context, params *ListBookingTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListBookingTransactionsRequest(c.Server, params)
 	if err != nil {
@@ -16752,9 +16842,12 @@ func (c *Client) RequestExpediaReview(ctx context.Context, id int, params *Reque
 
 // ListExpediaTransactions Payments from Expedia
 //
+// **Deprecated** — use `GET /v1/transactions?platform=expedia (read again with POST /v1/transactions/refresh)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-transactions). It is removed only once no one calls it.
+//
 // Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
 //
 // Corresponds with GET /v1/channels/expedia/transactions (the `ListExpediaTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListExpediaTransactions(ctx context.Context, params *ListExpediaTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListExpediaTransactionsRequest(c.Server, params)
 	if err != nil {
@@ -19599,6 +19692,8 @@ func (c *Client) SubmitVrboGuestReview(ctx context.Context, id string, body Subm
 
 // ListVrboTransactions List Vrbo transactions (payout ledger)
 //
+// **Deprecated** — use `GET /v1/transactions?platform=vrbo (Vrbo fields in `details.vrbo`)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
+//
 // The Vrbo payout ledger for this workspace — the counterpart of `GET /v1/channels/airbnb/transactions`: every bank deposit Vrbo made to the host, each followed by the bookings it paid. A deposit's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly; a negative line (`type: Adjustment`) is money taken back from that deposit. `status: UPCOMING` lines are payouts Vrbo has scheduled and not made yet, with Vrbo's `upcomingStatus` (`Scheduled`, `Blocked`).
 //
 // **Ids are stable**, so you can upsert on `transactionId`: a Payout row's id is Vrbo's deposit reference number; a line's is `<reference>:<confirmationCode>:<n>`.
@@ -19610,6 +19705,7 @@ func (c *Client) SubmitVrboGuestReview(ctx context.Context, id string, body Subm
 // Nothing about a listing that is inactive in Repull (not billed) is served — no lines, no counts, no totals: its bookings and scheduled payouts are left out; a deposit that paid only such bookings is left out; a deposit that also paid active listings shows only those bookings, and its `amount` / `payout.paidOutAmount` are their sum, not the bank deposit. A line on no listing is served only when its Vrbo account has an active listing. Activate the listings to see their lines. **Not in Vrbo's payout reports** (`unavailableFields`): the fee split per booking, taxes, and the stay's nights and dates — see the reservation for those.
 //
 // Corresponds with GET /v1/channels/vrbo/transactions (the `ListVrboTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) ListVrboTransactions(ctx context.Context, params *ListVrboTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListVrboTransactionsRequest(c.Server, params)
 	if err != nil {
@@ -19624,11 +19720,14 @@ func (c *Client) ListVrboTransactions(ctx context.Context, params *ListVrboTrans
 
 // SyncVrboTransactionsWithBody Refresh the Vrbo payout ledger
 //
+// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "vrbo"“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
+//
 // Read the ledger from Vrbo now — every connected Vrbo account, or the one in `?account_id=` — and keep it; then read it with GET. Body (optional): `start_date` / `end_date` (YYYY-MM-DD) for the deposits to read; without them, the last 12 months. The payouts Vrbo has scheduled are always read again. One account failing never stops the others: it carries `error` in `accounts[]`. About 15 seconds per account.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/channels/vrbo/transactions (the `SyncVrboTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) SyncVrboTransactionsWithBody(ctx context.Context, params *SyncVrboTransactionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSyncVrboTransactionsRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
@@ -19643,11 +19742,14 @@ func (c *Client) SyncVrboTransactionsWithBody(ctx context.Context, params *SyncV
 
 // SyncVrboTransactions Refresh the Vrbo payout ledger
 //
+// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "vrbo"“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
+//
 // Read the ledger from Vrbo now — every connected Vrbo account, or the one in `?account_id=` — and keep it; then read it with GET. Body (optional): `start_date` / `end_date` (YYYY-MM-DD) for the deposits to read; without them, the last 12 months. The payouts Vrbo has scheduled are always read again. One account failing never stops the others: it carries `error` in `accounts[]`. About 15 seconds per account.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /v1/channels/vrbo/transactions (the `SyncVrboTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) SyncVrboTransactions(ctx context.Context, params *SyncVrboTransactionsParams, body SyncVrboTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSyncVrboTransactionsRequest(c.Server, params, body)
 	if err != nil {
@@ -26196,11 +26298,77 @@ func (c *Client) UpdateCustomSchema(ctx context.Context, id openapi_types.UUID, 
 
 // ListTransactions List transactions & payments (unified ledger)
 //
-// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
+// Every channel's money in one ledger: payouts that reached the host, the lines each payout paid (reservations, adjustments, resolutions, cancellation fees), reservation charges, refunds, unpaid lines and Expedia invoices — across Airbnb, Booking.com, Vrbo and Expedia. This is the one transactions read: the per-channel `/v1/channels/{airbnb,booking,vrbo,expedia}/transactions` endpoints are deprecated and return the same rows in their old shapes.
+//
+// **Platform.** Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them.
+//
+// **Channel fields.** Every row carries `details` with one block per channel — `airbnb`, `booking`, `vrbo`, `expedia` — and only the row's own channel is set (the others are `null`): Airbnb's host service fee, cleaning fee, guest, nights and line position; Booking.com's commission, payments service fee, statement and Payments API breakdown; Vrbo's property number, guest and bank account; Expedia's payment method and invoice balance. `account` is the connected account the row belongs to, the same block as on reservations and webhooks.
+//
+// **Payouts.** A payout row's `amount` is the net the host received; the lines it paid share its `payout.payoutId` (group on it to reconcile a deposit). Airbnb and Vrbo lines sum to their payout exactly. `status`: `COMPLETED` (paid out), `RELEASED` (Airbnb released it, not paid out yet — the payout is held or accumulating) or `UPCOMING` (not released yet).
+//
+// **Order and paging.** Newest first by the row's filed date (its payout's date when settled), then by channel, each payout followed by its lines. Cursor-paginated; `pagination.total` counts every row the filters match (`include_total=false` to skip it). `dataFreshness` says when each connected account's ledger was last refreshed; refresh with `POST /v1/transactions/refresh`.
+//
+// Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`), and an Expedia property that sells an inactive listing is not served (its statements cannot be redacted). Activate the listings to see their rows.
 //
 // Corresponds with GET /v1/transactions (the `ListTransactions` operationId).
 func (c *Client) ListTransactions(ctx context.Context, params *ListTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListTransactionsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RefreshTransactionsWithBody Refresh the transactions ledger from the channels
+//
+// Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.
+//
+// Each account reports one `status`:
+//
+// - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request).
+// - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands.
+// - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone).
+// - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.
+//
+// Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/transactions/refresh (the `RefreshTransactions` operationId).
+func (c *Client) RefreshTransactionsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefreshTransactionsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RefreshTransactions Refresh the transactions ledger from the channels
+//
+// Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.
+//
+// Each account reports one `status`:
+//
+// - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request).
+// - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands.
+// - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone).
+// - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.
+//
+// Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/transactions/refresh (the `RefreshTransactions` operationId).
+func (c *Client) RefreshTransactions(ctx context.Context, body RefreshTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefreshTransactionsRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -54921,9 +55089,45 @@ func NewListTransactionsRequest(server string, params *ListTransactionsParams) (
 
 		}
 
-		if params.Type != nil {
+		if params.Account != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "account", *params.Account, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AccountId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "account_id", *params.AccountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.StartDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_date", *params.StartDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EndDate != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end_date", *params.EndDate, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date"}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -54945,9 +55149,45 @@ func NewListTransactionsRequest(server string, params *ListTransactionsParams) (
 
 		}
 
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.IsPayout != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "is_payout", *params.IsPayout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PayoutId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "payout_id", *params.PayoutId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ConfirmationCode != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirmation_code", *params.ConfirmationCode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -54981,6 +55221,18 @@ func NewListTransactionsRequest(server string, params *ListTransactionsParams) (
 
 		}
 
+		if params.IncludeTotal != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include_total", *params.IncludeTotal, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -54991,6 +55243,46 @@ func NewListTransactionsRequest(server string, params *ListTransactionsParams) (
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewRefreshTransactionsRequest calls the generic RefreshTransactions builder with application/json body
+func NewRefreshTransactionsRequest(server string, body RefreshTransactionsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRefreshTransactionsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewRefreshTransactionsRequestWithBody constructs an http.Request for the RefreshTransactions method, with any body, and a specified content type
+func NewRefreshTransactionsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/transactions/refresh")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -58351,6 +58643,8 @@ type ClientWithResponsesInterface interface {
 
 	// ListAirbnbTransactionsWithResponse List Airbnb transactions (settlement ledger)
 	//
+	// **Deprecated** — use `GET /v1/transactions?platform=airbnb (account_id, start_date, end_date, status, type, payout_id, confirmation_code; Airbnb fields in `details.airbnb`)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
+	//
 	// The Airbnb settlement ledger for this workspace: every payout Airbnb sent to the host, each followed by the lines it paid — reservations and their installments, adjustments, resolution payouts and adjustments, cancellation fees. A payout's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly, negative lines included (an adjustment offset against a later payout appears under that payout). Lines not paid out yet belong to no payout: `status: RELEASED` lines were released by Airbnb (their date has passed) and are waiting for a payout — a held payout, or one accumulating toward the host's payout threshold or schedule; `status: UPCOMING` lines are not released yet. When a line is paid it appears as `COMPLETED` under its payout and its unpaid line goes away.
 	//
 	// **Ids are stable.** Airbnb sends no line id and no payout id on lines, so Repull derives them deterministically: a Payout row's id is Airbnb's payout id; a line's is `<payoutId>:<type>:<confirmationCode>:<n>`. The same line has the same id on every refresh and every page, so you can upsert on `transactionId`. A payout that nets to $0.00 has no Airbnb id; it gets a derived `Z-<date>-<hash>` id with `payout.payoutIdSynthetic: true`.
@@ -58368,24 +58662,34 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/airbnb/transactions (the `ListAirbnbTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListAirbnbTransactionsWithResponse(ctx context.Context, params *ListAirbnbTransactionsParams, reqEditors ...RequestEditorFn) (*ListAirbnbTransactionsClientResponse, error)
 
 	// SyncAirbnbTransactionsWithBodyWithResponse Refresh Airbnb transactions
+	//
+	// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "airbnb"``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
 	//
 	// Pull the transaction history from Airbnb into the ledger `GET` serves. Every connected Airbnb account is refreshed, or only `?account_id=`. Without dates: settled lines from the last 12 months, and every line not paid out yet from 12 months back to 12 months ahead — released lines that are held or accumulating keep their past release date, so the window reaches back for them. Safe to repeat: settled lines are upserted on their stable ids, never duplicated or removed; the unpaid lines inside the fetched window are replaced, so a line that has since been paid out moves to its payout. Each account reports its own outcome in `accounts[]`: one account Airbnb refuses (a revoked host, a listing Airbnb no longer serves) is reported there with Airbnb's reason and does not stop the others. When every account fails, the response is Airbnb's answer with its usual code.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/airbnb/transactions (the `SyncAirbnbTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SyncAirbnbTransactionsWithBodyWithResponse(ctx context.Context, params *SyncAirbnbTransactionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SyncAirbnbTransactionsClientResponse, error)
 
 	// SyncAirbnbTransactionsWithResponse Refresh Airbnb transactions
+	//
+	// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "airbnb"``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
 	//
 	// Pull the transaction history from Airbnb into the ledger `GET` serves. Every connected Airbnb account is refreshed, or only `?account_id=`. Without dates: settled lines from the last 12 months, and every line not paid out yet from 12 months back to 12 months ahead — released lines that are held or accumulating keep their past release date, so the window reaches back for them. Safe to repeat: settled lines are upserted on their stable ids, never duplicated or removed; the unpaid lines inside the fetched window are replaced, so a line that has since been paid out moves to its payout. Each account reports its own outcome in `accounts[]`: one account Airbnb refuses (a revoked host, a listing Airbnb no longer serves) is reported there with Airbnb's reason and does not stop the others. When every account fails, the response is Airbnb's answer with its usual code.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/airbnb/transactions (the `SyncAirbnbTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SyncAirbnbTransactionsWithResponse(ctx context.Context, params *SyncAirbnbTransactionsParams, body SyncAirbnbTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*SyncAirbnbTransactionsClientResponse, error)
 
 	// GetBookingAvailabilityWithResponse Read current Booking.com rates/availability/restrictions
@@ -59371,11 +59675,15 @@ type ClientWithResponsesInterface interface {
 
 	// ListBookingTransactionsWithResponse List Booking.com transactions (settlement ledger)
 	//
+	// **Deprecated** — use `GET /v1/transactions?platform=booking`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#booking-transactions). It is removed only once no one calls it.
+	//
 	// The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/booking/transactions (the `ListBookingTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListBookingTransactionsWithResponse(ctx context.Context, params *ListBookingTransactionsParams, reqEditors ...RequestEditorFn) (*ListBookingTransactionsClientResponse, error)
 
 	// DeleteBookingWebhookWithResponse Unsubscribe from a Booking.com notification
@@ -60495,11 +60803,15 @@ type ClientWithResponsesInterface interface {
 
 	// ListExpediaTransactionsWithResponse Payments from Expedia
 	//
+	// **Deprecated** — use `GET /v1/transactions?platform=expedia (read again with POST /v1/transactions/refresh)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-transactions). It is removed only once no one calls it.
+	//
 	// Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/expedia/transactions (the `ListExpediaTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListExpediaTransactionsWithResponse(ctx context.Context, params *ListExpediaTransactionsParams, reqEditors ...RequestEditorFn) (*ListExpediaTransactionsClientResponse, error)
 
 	// GetTiketAvailabilityWithResponse Read tiket.com rates, availability and restrictions
@@ -62205,6 +62517,8 @@ type ClientWithResponsesInterface interface {
 
 	// ListVrboTransactionsWithResponse List Vrbo transactions (payout ledger)
 	//
+	// **Deprecated** — use `GET /v1/transactions?platform=vrbo (Vrbo fields in `details.vrbo`)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
+	//
 	// The Vrbo payout ledger for this workspace — the counterpart of `GET /v1/channels/airbnb/transactions`: every bank deposit Vrbo made to the host, each followed by the bookings it paid. A deposit's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly; a negative line (`type: Adjustment`) is money taken back from that deposit. `status: UPCOMING` lines are payouts Vrbo has scheduled and not made yet, with Vrbo's `upcomingStatus` (`Scheduled`, `Blocked`).
 	//
 	// **Ids are stable**, so you can upsert on `transactionId`: a Payout row's id is Vrbo's deposit reference number; a line's is `<reference>:<confirmationCode>:<n>`.
@@ -62218,24 +62532,34 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/vrbo/transactions (the `ListVrboTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	ListVrboTransactionsWithResponse(ctx context.Context, params *ListVrboTransactionsParams, reqEditors ...RequestEditorFn) (*ListVrboTransactionsClientResponse, error)
 
 	// SyncVrboTransactionsWithBodyWithResponse Refresh the Vrbo payout ledger
+	//
+	// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "vrbo"``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
 	//
 	// Read the ledger from Vrbo now — every connected Vrbo account, or the one in `?account_id=` — and keep it; then read it with GET. Body (optional): `start_date` / `end_date` (YYYY-MM-DD) for the deposits to read; without them, the last 12 months. The payouts Vrbo has scheduled are always read again. One account failing never stops the others: it carries `error` in `accounts[]`. About 15 seconds per account.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/vrbo/transactions (the `SyncVrboTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SyncVrboTransactionsWithBodyWithResponse(ctx context.Context, params *SyncVrboTransactionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SyncVrboTransactionsClientResponse, error)
 
 	// SyncVrboTransactionsWithResponse Refresh the Vrbo payout ledger
+	//
+	// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "vrbo"``, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
 	//
 	// Read the ledger from Vrbo now — every connected Vrbo account, or the one in `?account_id=` — and keep it; then read it with GET. Body (optional): `start_date` / `end_date` (YYYY-MM-DD) for the deposits to read; without them, the last 12 months. The payouts Vrbo has scheduled are always read again. One account failing never stops the others: it carries `error` in `accounts[]`. About 15 seconds per account.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/vrbo/transactions (the `SyncVrboTransactions` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	SyncVrboTransactionsWithResponse(ctx context.Context, params *SyncVrboTransactionsParams, body SyncVrboTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*SyncVrboTransactionsClientResponse, error)
 
 	// ListConnectionsWithResponse List PMS/OTA connections
@@ -66274,12 +66598,58 @@ type ClientWithResponsesInterface interface {
 
 	// ListTransactionsWithResponse List transactions & payments (unified ledger)
 	//
-	// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
+	// Every channel's money in one ledger: payouts that reached the host, the lines each payout paid (reservations, adjustments, resolutions, cancellation fees), reservation charges, refunds, unpaid lines and Expedia invoices — across Airbnb, Booking.com, Vrbo and Expedia. This is the one transactions read: the per-channel `/v1/channels/{airbnb,booking,vrbo,expedia}/transactions` endpoints are deprecated and return the same rows in their old shapes.
+	//
+	// **Platform.** Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them.
+	//
+	// **Channel fields.** Every row carries `details` with one block per channel — `airbnb`, `booking`, `vrbo`, `expedia` — and only the row's own channel is set (the others are `null`): Airbnb's host service fee, cleaning fee, guest, nights and line position; Booking.com's commission, payments service fee, statement and Payments API breakdown; Vrbo's property number, guest and bank account; Expedia's payment method and invoice balance. `account` is the connected account the row belongs to, the same block as on reservations and webhooks.
+	//
+	// **Payouts.** A payout row's `amount` is the net the host received; the lines it paid share its `payout.payoutId` (group on it to reconcile a deposit). Airbnb and Vrbo lines sum to their payout exactly. `status`: `COMPLETED` (paid out), `RELEASED` (Airbnb released it, not paid out yet — the payout is held or accumulating) or `UPCOMING` (not released yet).
+	//
+	// **Order and paging.** Newest first by the row's filed date (its payout's date when settled), then by channel, each payout followed by its lines. Cursor-paginated; `pagination.total` counts every row the filters match (`include_total=false` to skip it). `dataFreshness` says when each connected account's ledger was last refreshed; refresh with `POST /v1/transactions/refresh`.
+	//
+	// Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`), and an Expedia property that sells an inactive listing is not served (its statements cannot be redacted). Activate the listings to see their rows.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/transactions (the `ListTransactions` operationId).
 	ListTransactionsWithResponse(ctx context.Context, params *ListTransactionsParams, reqEditors ...RequestEditorFn) (*ListTransactionsClientResponse, error)
+
+	// RefreshTransactionsWithBodyWithResponse Refresh the transactions ledger from the channels
+	//
+	// Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.
+	//
+	// Each account reports one `status`:
+	//
+	// - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request).
+	// - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands.
+	// - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone).
+	// - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.
+	//
+	// Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/transactions/refresh (the `RefreshTransactions` operationId).
+	RefreshTransactionsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RefreshTransactionsClientResponse, error)
+
+	// RefreshTransactionsWithResponse Refresh the transactions ledger from the channels
+	//
+	// Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.
+	//
+	// Each account reports one `status`:
+	//
+	// - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request).
+	// - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands.
+	// - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone).
+	// - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.
+	//
+	// Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/transactions/refresh (the `RefreshTransactions` operationId).
+	RefreshTransactionsWithResponse(ctx context.Context, body RefreshTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*RefreshTransactionsClientResponse, error)
 
 	// GetTransactionStatementWithResponse Download the original payout statement
 	//
@@ -119221,19 +119591,32 @@ type ListTransactionsClientResponse struct {
 	JSON200 *struct {
 		Data *[]Transaction `json:"data,omitempty"`
 
+		// DataFreshness When each connected account's transactions were last read from its channel. `stale` is `true` only when every account is; `reason` is `partial_account_staleness` when some are — read `accounts[]`.
+		DataFreshness *LedgerFreshness `json:"dataFreshness,omitempty"`
+
 		// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 		Pagination *CursorPagination `json:"pagination,omitempty"`
 	}
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ListTransactionsClientResponse) GetJSON200() *struct {
 	Data *[]Transaction `json:"data,omitempty"`
 
+	// DataFreshness When each connected account's transactions were last read from its channel. `stale` is `true` only when every account is; `reason` is `partial_account_staleness` when some are — read `accounts[]`.
+	DataFreshness *LedgerFreshness `json:"dataFreshness,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *CursorPagination `json:"pagination,omitempty"`
 } {
 	return r.JSON200
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListTransactionsClientResponse) GetJSON422() *Error {
+	return r.JSON422
 }
 
 // GetBody returns the raw response body bytes
@@ -119259,6 +119642,65 @@ func (r ListTransactionsClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListTransactionsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RefreshTransactionsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Accounts []LedgerRefreshAccount `json:"accounts"`
+	}
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RefreshTransactionsClientResponse) GetJSON200() *struct {
+	Accounts []LedgerRefreshAccount `json:"accounts"`
+} {
+	return r.JSON200
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r RefreshTransactionsClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RefreshTransactionsClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r RefreshTransactionsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RefreshTransactionsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefreshTransactionsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RefreshTransactionsClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -123768,6 +124210,8 @@ func (c *ClientWithResponses) AirbnbSetupWithResponse(ctx context.Context, param
 
 // ListAirbnbTransactionsWithResponse List Airbnb transactions (settlement ledger)
 //
+// **Deprecated** — use `GET /v1/transactions?platform=airbnb (account_id, start_date, end_date, status, type, payout_id, confirmation_code; Airbnb fields in `details.airbnb`)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
+//
 // The Airbnb settlement ledger for this workspace: every payout Airbnb sent to the host, each followed by the lines it paid — reservations and their installments, adjustments, resolution payouts and adjustments, cancellation fees. A payout's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly, negative lines included (an adjustment offset against a later payout appears under that payout). Lines not paid out yet belong to no payout: `status: RELEASED` lines were released by Airbnb (their date has passed) and are waiting for a payout — a held payout, or one accumulating toward the host's payout threshold or schedule; `status: UPCOMING` lines are not released yet. When a line is paid it appears as `COMPLETED` under its payout and its unpaid line goes away.
 //
 // **Ids are stable.** Airbnb sends no line id and no payout id on lines, so Repull derives them deterministically: a Payout row's id is Airbnb's payout id; a line's is `<payoutId>:<type>:<confirmationCode>:<n>`. The same line has the same id on every refresh and every page, so you can upsert on `transactionId`. A payout that nets to $0.00 has no Airbnb id; it gets a derived `Z-<date>-<hash>` id with `payout.payoutIdSynthetic: true`.
@@ -123785,6 +124229,8 @@ func (c *ClientWithResponses) AirbnbSetupWithResponse(ctx context.Context, param
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/airbnb/transactions (the `ListAirbnbTransactions` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListAirbnbTransactionsWithResponse(ctx context.Context, params *ListAirbnbTransactionsParams, reqEditors ...RequestEditorFn) (*ListAirbnbTransactionsClientResponse, error) {
 	rsp, err := c.ListAirbnbTransactions(ctx, params, reqEditors...)
 	if err != nil {
@@ -123795,11 +124241,15 @@ func (c *ClientWithResponses) ListAirbnbTransactionsWithResponse(ctx context.Con
 
 // SyncAirbnbTransactionsWithBodyWithResponse Refresh Airbnb transactions
 //
+// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "airbnb"“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
+//
 // Pull the transaction history from Airbnb into the ledger `GET` serves. Every connected Airbnb account is refreshed, or only `?account_id=`. Without dates: settled lines from the last 12 months, and every line not paid out yet from 12 months back to 12 months ahead — released lines that are held or accumulating keep their past release date, so the window reaches back for them. Safe to repeat: settled lines are upserted on their stable ids, never duplicated or removed; the unpaid lines inside the fetched window are replaced, so a line that has since been paid out moves to its payout. Each account reports its own outcome in `accounts[]`: one account Airbnb refuses (a revoked host, a listing Airbnb no longer serves) is reported there with Airbnb's reason and does not stop the others. When every account fails, the response is Airbnb's answer with its usual code.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/channels/airbnb/transactions (the `SyncAirbnbTransactions` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) SyncAirbnbTransactionsWithBodyWithResponse(ctx context.Context, params *SyncAirbnbTransactionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SyncAirbnbTransactionsClientResponse, error) {
 	rsp, err := c.SyncAirbnbTransactionsWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
@@ -123810,11 +124260,14 @@ func (c *ClientWithResponses) SyncAirbnbTransactionsWithBodyWithResponse(ctx con
 
 // SyncAirbnbTransactionsWithResponse Refresh Airbnb transactions
 //
+// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "airbnb"“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#airbnb-transactions). It is removed only once no one calls it.
+//
 // Pull the transaction history from Airbnb into the ledger `GET` serves. Every connected Airbnb account is refreshed, or only `?account_id=`. Without dates: settled lines from the last 12 months, and every line not paid out yet from 12 months back to 12 months ahead — released lines that are held or accumulating keep their past release date, so the window reaches back for them. Safe to repeat: settled lines are upserted on their stable ids, never duplicated or removed; the unpaid lines inside the fetched window are replaced, so a line that has since been paid out moves to its payout. Each account reports its own outcome in `accounts[]`: one account Airbnb refuses (a revoked host, a listing Airbnb no longer serves) is reported there with Airbnb's reason and does not stop the others. When every account fails, the response is Airbnb's answer with its usual code.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/channels/airbnb/transactions (the `SyncAirbnbTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) SyncAirbnbTransactionsWithResponse(ctx context.Context, params *SyncAirbnbTransactionsParams, body SyncAirbnbTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*SyncAirbnbTransactionsClientResponse, error) {
 	rsp, err := c.SyncAirbnbTransactions(ctx, params, body, reqEditors...)
 	if err != nil {
@@ -125071,11 +125524,15 @@ func (c *ClientWithResponses) BookingSetupWithResponse(ctx context.Context, body
 
 // ListBookingTransactionsWithResponse List Booking.com transactions (settlement ledger)
 //
+// **Deprecated** — use `GET /v1/transactions?platform=booking`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#booking-transactions). It is removed only once no one calls it.
+//
 // The Booking.com settlement ledger for this workspace: every payout (Payments by Booking.com → bank transfer) and reservation charge, with the gross the guest paid, Booking's commission and payments service fee, and the net paid out, each tied to its reservation. Official Connectivity-API and extranet-connected accounts are returned together as one Booking.com — there is no `booking_extranet` distinction and nothing extra to request. Cursor-paginated, newest first. (For all channels at once, use `/v1/transactions`.) Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/booking/transactions (the `ListBookingTransactions` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListBookingTransactionsWithResponse(ctx context.Context, params *ListBookingTransactionsParams, reqEditors ...RequestEditorFn) (*ListBookingTransactionsClientResponse, error) {
 	rsp, err := c.ListBookingTransactions(ctx, params, reqEditors...)
 	if err != nil {
@@ -126898,11 +127355,15 @@ func (c *ClientWithResponses) RequestExpediaReviewWithResponse(ctx context.Conte
 
 // ListExpediaTransactionsWithResponse Payments from Expedia
 //
+// **Deprecated** — use `GET /v1/transactions?platform=expedia (read again with POST /v1/transactions/refresh)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-transactions). It is removed only once no one calls it.
+//
 // Payments, invoices and statements from Partner Central's accounting pages (default: the last 12 months), read live. Pass `propertyId` when the workspace has several Expedia properties. They are Expedia's own documents and cannot be redacted, so the call answers `403 listing_inactive` while the property sells a listing that is inactive in Repull — activate it to read them.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/expedia/transactions (the `ListExpediaTransactions` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListExpediaTransactionsWithResponse(ctx context.Context, params *ListExpediaTransactionsParams, reqEditors ...RequestEditorFn) (*ListExpediaTransactionsClientResponse, error) {
 	rsp, err := c.ListExpediaTransactions(ctx, params, reqEditors...)
 	if err != nil {
@@ -129350,6 +129811,8 @@ func (c *ClientWithResponses) SubmitVrboGuestReviewWithResponse(ctx context.Cont
 
 // ListVrboTransactionsWithResponse List Vrbo transactions (payout ledger)
 //
+// **Deprecated** — use `GET /v1/transactions?platform=vrbo (Vrbo fields in `details.vrbo`)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
+//
 // The Vrbo payout ledger for this workspace — the counterpart of `GET /v1/channels/airbnb/transactions`: every bank deposit Vrbo made to the host, each followed by the bookings it paid. A deposit's lines' signed `amount`s sum to its `payout.paidOutAmount` exactly; a negative line (`type: Adjustment`) is money taken back from that deposit. `status: UPCOMING` lines are payouts Vrbo has scheduled and not made yet, with Vrbo's `upcomingStatus` (`Scheduled`, `Blocked`).
 //
 // **Ids are stable**, so you can upsert on `transactionId`: a Payout row's id is Vrbo's deposit reference number; a line's is `<reference>:<confirmationCode>:<n>`.
@@ -129363,6 +129826,8 @@ func (c *ClientWithResponses) SubmitVrboGuestReviewWithResponse(ctx context.Cont
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/channels/vrbo/transactions (the `ListVrboTransactions` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) ListVrboTransactionsWithResponse(ctx context.Context, params *ListVrboTransactionsParams, reqEditors ...RequestEditorFn) (*ListVrboTransactionsClientResponse, error) {
 	rsp, err := c.ListVrboTransactions(ctx, params, reqEditors...)
 	if err != nil {
@@ -129373,11 +129838,15 @@ func (c *ClientWithResponses) ListVrboTransactionsWithResponse(ctx context.Conte
 
 // SyncVrboTransactionsWithBodyWithResponse Refresh the Vrbo payout ledger
 //
+// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "vrbo"“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
+//
 // Read the ledger from Vrbo now — every connected Vrbo account, or the one in `?account_id=` — and keep it; then read it with GET. Body (optional): `start_date` / `end_date` (YYYY-MM-DD) for the deposits to read; without them, the last 12 months. The payouts Vrbo has scheduled are always read again. One account failing never stops the others: it carries `error` in `accounts[]`. About 15 seconds per account.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/channels/vrbo/transactions (the `SyncVrboTransactions` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) SyncVrboTransactionsWithBodyWithResponse(ctx context.Context, params *SyncVrboTransactionsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SyncVrboTransactionsClientResponse, error) {
 	rsp, err := c.SyncVrboTransactionsWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
@@ -129388,11 +129857,14 @@ func (c *ClientWithResponses) SyncVrboTransactionsWithBodyWithResponse(ctx conte
 
 // SyncVrboTransactionsWithResponse Refresh the Vrbo payout ledger
 //
+// **Deprecated** — use `POST /v1/transactions/refresh with `platform: "vrbo"“, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#vrbo-transactions). It is removed only once no one calls it.
+//
 // Read the ledger from Vrbo now — every connected Vrbo account, or the one in `?account_id=` — and keep it; then read it with GET. Body (optional): `start_date` / `end_date` (YYYY-MM-DD) for the deposits to read; without them, the last 12 months. The payouts Vrbo has scheduled are always read again. One account failing never stops the others: it carries `error` in `accounts[]`. About 15 seconds per account.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/channels/vrbo/transactions (the `SyncVrboTransactions` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) SyncVrboTransactionsWithResponse(ctx context.Context, params *SyncVrboTransactionsParams, body SyncVrboTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*SyncVrboTransactionsClientResponse, error) {
 	rsp, err := c.SyncVrboTransactions(ctx, params, body, reqEditors...)
 	if err != nil {
@@ -135055,7 +135527,17 @@ func (c *ClientWithResponses) UpdateCustomSchemaWithResponse(ctx context.Context
 
 // ListTransactionsWithResponse List transactions & payments (unified ledger)
 //
-// Every channel's money in one ledger: payouts that reached the host, reservation charges, refunds and adjustments, across Airbnb, Booking.com and Vrbo. Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them. A payout row's `amount` is the net the host received; `grossAmount` is what the guest paid and `fees` the deductions (commission, payments service fee, processing fee). Cursor-paginated, newest first. Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; an Airbnb payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`). Activate the listings to see their rows.
+// Every channel's money in one ledger: payouts that reached the host, the lines each payout paid (reservations, adjustments, resolutions, cancellation fees), reservation charges, refunds, unpaid lines and Expedia invoices — across Airbnb, Booking.com, Vrbo and Expedia. This is the one transactions read: the per-channel `/v1/channels/{airbnb,booking,vrbo,expedia}/transactions` endpoints are deprecated and return the same rows in their old shapes.
+//
+// **Platform.** Each row carries a normalized `platform` — `booking` always means Booking.com however the account was connected (official API or extranet); there is no `booking_extranet`, and `?platform=booking` matches all of them.
+//
+// **Channel fields.** Every row carries `details` with one block per channel — `airbnb`, `booking`, `vrbo`, `expedia` — and only the row's own channel is set (the others are `null`): Airbnb's host service fee, cleaning fee, guest, nights and line position; Booking.com's commission, payments service fee, statement and Payments API breakdown; Vrbo's property number, guest and bank account; Expedia's payment method and invoice balance. `account` is the connected account the row belongs to, the same block as on reservations and webhooks.
+//
+// **Payouts.** A payout row's `amount` is the net the host received; the lines it paid share its `payout.payoutId` (group on it to reconcile a deposit). Airbnb and Vrbo lines sum to their payout exactly. `status`: `COMPLETED` (paid out), `RELEASED` (Airbnb released it, not paid out yet — the payout is held or accumulating) or `UPCOMING` (not released yet).
+//
+// **Order and paging.** Newest first by the row's filed date (its payout's date when settled), then by channel, each payout followed by its lines. Cursor-paginated; `pagination.total` counts every row the filters match (`include_total=false` to skip it). `dataFreshness` says when each connected account's ledger was last refreshed; refresh with `POST /v1/transactions/refresh`.
+//
+// Nothing about a listing that is inactive in Repull (not billed) is served — no rows, no counts, no totals: rows on inactive listings are left out; a payout whose lines are all on inactive listings is left out; a payout that also paid active listings shows only those lines, and its `amount` / `payout.paidOutAmount` are their sum, not the bank transfer. A row tied to no listing (an account-level adjustment) is served only when its account has an active listing. A payout statement that lists a booking not served is not linked (`payout.statementUnavailableReason: "covers_inactive_listings"`), and an Expedia property that sells an inactive listing is not served (its statements cannot be redacted). Activate the listings to see their rows.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -135066,6 +135548,54 @@ func (c *ClientWithResponses) ListTransactionsWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseListTransactionsClientResponse(rsp)
+}
+
+// RefreshTransactionsWithBodyWithResponse Refresh the transactions ledger from the channels
+//
+// Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.
+//
+// Each account reports one `status`:
+//
+// - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request).
+// - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands.
+// - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone).
+// - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.
+//
+// Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/transactions/refresh (the `RefreshTransactions` operationId).
+func (c *ClientWithResponses) RefreshTransactionsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RefreshTransactionsClientResponse, error) {
+	rsp, err := c.RefreshTransactionsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefreshTransactionsClientResponse(rsp)
+}
+
+// RefreshTransactionsWithResponse Refresh the transactions ledger from the channels
+//
+// Read every connected account's transactions again from its channel — or one channel (`platform`) or one account (`account` / `account_id`) — and say per account what happened. The ledger `GET /v1/transactions` serves is kept up to date automatically (Airbnb hourly, Vrbo daily, Booking.com as payouts arrive); call this after a payout you expect has not shown up yet.
+//
+// Each account reports one `status`:
+//
+// - `refreshed` — read now, the ledger is current (Airbnb: its transactions API, inside this request).
+// - `queued` — a browser read of the channel's payout pages was started and takes minutes (Vrbo, Booking.com Extranet, Expedia; Expedia returns its `jobId`). Read `GET /v1/transactions` again later; `dataFreshness` moves when it lands.
+// - `skipped` — nothing to do, with the `reason`: `updated_by_booking` (Booking.com connectivity-API hotels: Booking.com sends payout changes as they happen), `reconnect_required` (the account's connection needs to be renewed), `listing_inactive` (an Expedia property that sells a listing inactive in Repull — its statements cannot be redacted), `no_mapped_hotels`, or `time_budget` (this request ran out of time before reaching the account — refresh it alone).
+// - `failed` — the channel refused, with its `error` (`connection_reauth_required`, `airbnb_rate_limited`, …). One account failing never stops the others.
+//
+// Body and query take the same fields; all are optional. `start_date` / `end_date` bound what is read (default: the last 12 months, and every unpaid line).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/transactions/refresh (the `RefreshTransactions` operationId).
+func (c *ClientWithResponses) RefreshTransactionsWithResponse(ctx context.Context, body RefreshTransactionsJSONRequestBody, reqEditors ...RequestEditorFn) (*RefreshTransactionsClientResponse, error) {
+	rsp, err := c.RefreshTransactions(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefreshTransactionsClientResponse(rsp)
 }
 
 // GetTransactionStatementWithResponse Download the original payout statement
@@ -172870,6 +173400,9 @@ func ParseListTransactionsClientResponse(rsp *http.Response) (*ListTransactionsC
 		var dest struct {
 			Data *[]Transaction `json:"data,omitempty"`
 
+			// DataFreshness When each connected account's transactions were last read from its channel. `stale` is `true` only when every account is; `reason` is `partial_account_staleness` when some are — read `accounts[]`.
+			DataFreshness *LedgerFreshness `json:"dataFreshness,omitempty"`
+
 			// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 			Pagination *CursorPagination `json:"pagination,omitempty"`
 		}
@@ -172877,6 +173410,55 @@ func ParseListTransactionsClientResponse(rsp *http.Response) (*ListTransactionsC
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefreshTransactionsClientResponse parses an HTTP response from a RefreshTransactionsWithResponse call
+func ParseRefreshTransactionsClientResponse(rsp *http.Response) (*RefreshTransactionsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefreshTransactionsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Accounts []LedgerRefreshAccount `json:"accounts"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	}
 

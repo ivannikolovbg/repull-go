@@ -3097,6 +3097,78 @@ func (e KeptClosedNightReason) Valid() bool {
 	}
 }
 
+// Defines values for LedgerFreshnessAccountsPlatform.
+const (
+	LedgerFreshnessAccountsPlatformAirbnb  LedgerFreshnessAccountsPlatform = "airbnb"
+	LedgerFreshnessAccountsPlatformBooking LedgerFreshnessAccountsPlatform = "booking"
+	LedgerFreshnessAccountsPlatformExpedia LedgerFreshnessAccountsPlatform = "expedia"
+	LedgerFreshnessAccountsPlatformVrbo    LedgerFreshnessAccountsPlatform = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the LedgerFreshnessAccountsPlatform enum.
+func (e LedgerFreshnessAccountsPlatform) Valid() bool {
+	switch e {
+	case LedgerFreshnessAccountsPlatformAirbnb:
+		return true
+	case LedgerFreshnessAccountsPlatformBooking:
+		return true
+	case LedgerFreshnessAccountsPlatformExpedia:
+		return true
+	case LedgerFreshnessAccountsPlatformVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LedgerRefreshAccountPlatform.
+const (
+	LedgerRefreshAccountPlatformAirbnb  LedgerRefreshAccountPlatform = "airbnb"
+	LedgerRefreshAccountPlatformBooking LedgerRefreshAccountPlatform = "booking"
+	LedgerRefreshAccountPlatformExpedia LedgerRefreshAccountPlatform = "expedia"
+	LedgerRefreshAccountPlatformVrbo    LedgerRefreshAccountPlatform = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the LedgerRefreshAccountPlatform enum.
+func (e LedgerRefreshAccountPlatform) Valid() bool {
+	switch e {
+	case LedgerRefreshAccountPlatformAirbnb:
+		return true
+	case LedgerRefreshAccountPlatformBooking:
+		return true
+	case LedgerRefreshAccountPlatformExpedia:
+		return true
+	case LedgerRefreshAccountPlatformVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LedgerRefreshAccountStatus.
+const (
+	LedgerRefreshAccountStatusFailed    LedgerRefreshAccountStatus = "failed"
+	LedgerRefreshAccountStatusQueued    LedgerRefreshAccountStatus = "queued"
+	LedgerRefreshAccountStatusRefreshed LedgerRefreshAccountStatus = "refreshed"
+	LedgerRefreshAccountStatusSkipped   LedgerRefreshAccountStatus = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the LedgerRefreshAccountStatus enum.
+func (e LedgerRefreshAccountStatus) Valid() bool {
+	switch e {
+	case LedgerRefreshAccountStatusFailed:
+		return true
+	case LedgerRefreshAccountStatusQueued:
+		return true
+	case LedgerRefreshAccountStatusRefreshed:
+		return true
+	case LedgerRefreshAccountStatusSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LengthOfStayCapabilitiesDiscountMinNightsAirbnb.
 const (
 	LengthOfStayCapabilitiesDiscountMinNightsAirbnbAny LengthOfStayCapabilitiesDiscountMinNightsAirbnb = "any"
@@ -6814,6 +6886,24 @@ func (e TransactionPayoutStatementUnavailableReason) Valid() bool {
 	case TransactionPayoutStatementUnavailableReasonCoversInactiveListings:
 		return true
 	case TransactionPayoutStatementUnavailableReasonLessThannil:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TransactionDetailsExpediaKind.
+const (
+	Invoice TransactionDetailsExpediaKind = "invoice"
+	Payment TransactionDetailsExpediaKind = "payment"
+)
+
+// Valid indicates whether the value is a known member of the TransactionDetailsExpediaKind enum.
+func (e TransactionDetailsExpediaKind) Valid() bool {
+	switch e {
+	case Invoice:
+		return true
+	case Payment:
 		return true
 	default:
 		return false
@@ -17150,6 +17240,7 @@ func (e CreateSandbox201JSONResponseBodyDataIsDemo) Valid() bool {
 const (
 	ListTransactionsParamsPlatformAirbnb  ListTransactionsParamsPlatform = "airbnb"
 	ListTransactionsParamsPlatformBooking ListTransactionsParamsPlatform = "booking"
+	ListTransactionsParamsPlatformExpedia ListTransactionsParamsPlatform = "expedia"
 	ListTransactionsParamsPlatformVrbo    ListTransactionsParamsPlatform = "vrbo"
 )
 
@@ -17160,7 +17251,33 @@ func (e ListTransactionsParamsPlatform) Valid() bool {
 		return true
 	case ListTransactionsParamsPlatformBooking:
 		return true
+	case ListTransactionsParamsPlatformExpedia:
+		return true
 	case ListTransactionsParamsPlatformVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RefreshTransactionsJSONBodyPlatform.
+const (
+	RefreshTransactionsJSONBodyPlatformAirbnb  RefreshTransactionsJSONBodyPlatform = "airbnb"
+	RefreshTransactionsJSONBodyPlatformBooking RefreshTransactionsJSONBodyPlatform = "booking"
+	RefreshTransactionsJSONBodyPlatformExpedia RefreshTransactionsJSONBodyPlatform = "expedia"
+	RefreshTransactionsJSONBodyPlatformVrbo    RefreshTransactionsJSONBodyPlatform = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the RefreshTransactionsJSONBodyPlatform enum.
+func (e RefreshTransactionsJSONBodyPlatform) Valid() bool {
+	switch e {
+	case RefreshTransactionsJSONBodyPlatformAirbnb:
+		return true
+	case RefreshTransactionsJSONBodyPlatformBooking:
+		return true
+	case RefreshTransactionsJSONBodyPlatformExpedia:
+		return true
+	case RefreshTransactionsJSONBodyPlatformVrbo:
 		return true
 	default:
 		return false
@@ -23534,6 +23651,56 @@ type KeptClosedNight struct {
 
 // KeptClosedNightReason `reservation_holds_night`: a reservation sits on this night (its check-out day is not held).
 type KeptClosedNightReason string
+
+// LedgerFreshness When each connected account's transactions were last read from its channel. `stale` is `true` only when every account is; `reason` is `partial_account_staleness` when some are — read `accounts[]`.
+type LedgerFreshness struct {
+	Accounts *[]struct {
+		// AccountId Airbnb host id, `vrbo:…` handle, or Expedia property id. Null for Booking.com, whose payouts arrive for the workspace as a whole.
+		AccountId    *string                          `json:"accountId,omitempty"`
+		AccountName  *string                          `json:"accountName,omitempty"`
+		FixUrl       *string                          `json:"fixUrl,omitempty"`
+		LastSyncedAt *time.Time                       `json:"lastSyncedAt,omitempty"`
+		Platform     *LedgerFreshnessAccountsPlatform `json:"platform,omitempty"`
+		Reason       *string                          `json:"reason,omitempty"`
+		Stale        *bool                            `json:"stale,omitempty"`
+	} `json:"accounts,omitempty"`
+	LastSyncedAt *time.Time `json:"lastSyncedAt,omitempty"`
+
+	// Reason `ok`, `partial_account_staleness`, `no_accounts`, or the reason of the stale accounts (`never_synced`, `refreshing`, `reconnect_required`, `sync_lag_>_24h`, …).
+	Reason *string `json:"reason,omitempty"`
+	Stale  *bool   `json:"stale,omitempty"`
+}
+
+// LedgerFreshnessAccountsPlatform defines model for LedgerFreshness.Accounts.Platform.
+type LedgerFreshnessAccountsPlatform string
+
+// LedgerRefreshAccount defines model for LedgerRefreshAccount.
+type LedgerRefreshAccount struct {
+	// AccountId Airbnb host id, `vrbo:…` / `booking_extranet:…` handle, or Expedia property id.
+	AccountId   *string `json:"accountId,omitempty"`
+	AccountName *string `json:"accountName,omitempty"`
+
+	// Count Lines written (refreshed accounts).
+	Count *int `json:"count,omitempty"`
+	Error *struct {
+		Code    *string `json:"code,omitempty"`
+		Message *string `json:"message,omitempty"`
+	} `json:"error,omitempty"`
+
+	// JobId The background read (queued accounts, when the channel gives one).
+	JobId    *string                      `json:"jobId,omitempty"`
+	Platform LedgerRefreshAccountPlatform `json:"platform"`
+
+	// Reason Why it was skipped: `updated_by_booking`, `reconnect_required`, `listing_inactive`, `no_mapped_hotels`, `time_budget`.
+	Reason *string                    `json:"reason,omitempty"`
+	Status LedgerRefreshAccountStatus `json:"status"`
+}
+
+// LedgerRefreshAccountPlatform defines model for LedgerRefreshAccount.Platform.
+type LedgerRefreshAccountPlatform string
+
+// LedgerRefreshAccountStatus defines model for LedgerRefreshAccount.Status.
+type LedgerRefreshAccountStatus string
 
 // LengthOfStayCapabilities Length-of-stay pricing for this listing. `discounts`: the channels `PUT /v1/listings/{id}/pricing/length-of-stay` writes to (the listing is connected there). `discountMinNights`: which tiers each channel takes — Airbnb any (2–90 nights), Booking.com up to 30 nights, Vrbo only 7 and 28. `prices`: whole-stay prices (`PUT /v1/listings/{id}/pricing/length-of-stay/prices`, beta) — `enabled` is false until your workspace is on the beta.
 type LengthOfStayCapabilities struct {
@@ -31416,8 +31583,11 @@ type TiketSyncResponse struct {
 // TiketSyncResponseResultsStep defines model for TiketSyncResponse.Results.Step.
 type TiketSyncResponseResultsStep string
 
-// Transaction One row of the unified transactions & payments ledger: a payout (`isPayout: true`) or a reservation charge / refund, on any channel. `platform` is normalized — `booking` is Booking.com however the account was connected (never `booking_extranet`). For a payout, `amount` is the net the host received, `grossAmount` the guest-paid gross, and `fees` the deductions (commission, payments service fee, processing fee).
+// Transaction One row of the unified transactions & payments ledger: a payout (`isPayout: true`), a line it paid, a reservation charge / refund, an unpaid line or an Expedia invoice, on any channel. `platform` is normalized — `booking` is Booking.com however the account was connected (never `booking_extranet`). For a payout, `amount` is the net the host received, `grossAmount` the guest-paid gross (Booking.com), and `fees` the deductions (commission, payments service fee, processing fee). The channel's own fields are in `details`.
 type Transaction struct {
+	// Account The connected account this row belongs to — the same block as on reservations and webhooks (Airbnb: the host; Booking.com: the hotel's account; Vrbo: the sign-in; Expedia: the Partner Central login, `hotelId` the property). Filter on it with `?account=`. Null when it cannot be resolved.
+	Account *RecordAccount `json:"account,omitempty"`
+
 	// Amount Net amount; for a payout, what the host received.
 	//
 	// Example: 18597.12
@@ -31530,11 +31700,14 @@ type Transaction struct {
 	// Currency Example: NOK
 	Currency *string `json:"currency,omitempty"`
 
-	// Date Transaction / payout date (the channel's display form or ISO).
+	// Date Transaction / payout date: `YYYY-MM-DD`, an ISO timestamp (Airbnb), or Booking.com's display form.
 	//
 	// Example: 27 Aug 2026
 	Date *string `json:"date,omitempty"`
-	Fees struct {
+
+	// Details The channel's own fields (always on `GET /v1/transactions`; not on the deprecated per-channel endpoints).
+	Details *TransactionDetails `json:"details,omitempty"`
+	Fees    struct {
 		// Commission Channel commission deducted.
 		//
 		// Example: 3340.8
@@ -31571,7 +31744,7 @@ type Transaction struct {
 		PaidOutAmount *float32 `json:"paidOutAmount"`
 		PayoutDate    *string  `json:"payoutDate"`
 
-		// PayoutId Reference of the payout this row belongs to.
+		// PayoutId Reference of the payout this row belongs to. A payout row carries its own reference, so a payout and the lines it paid share one value (group on it to reconcile a deposit).
 		//
 		// Example: gkvDj0Jm9ZaA6IiO
 		PayoutId *string `json:"payoutId"`
@@ -31588,19 +31761,19 @@ type Transaction struct {
 		StatementUrl *string `json:"statementUrl,omitempty"`
 	} `json:"payout"`
 
-	// Platform Normalized channel: `airbnb`, `booking` (Booking.com, however connected — never `booking_extranet`), or `vrbo`.
+	// Platform Normalized channel: `airbnb`, `booking` (Booking.com, however connected — never `booking_extranet`), `vrbo` or `expedia` (other sources, such as website payments, pass through as stored).
 	//
 	// Example: booking
 	Platform      *string `json:"platform"`
 	ReservationId *int    `json:"reservationId,omitempty"`
 
-	// Status Normalized settlement status (`COMPLETED` / `UPCOMING`; the raw value passes through when it maps to neither).
+	// Status Normalized settlement status: `COMPLETED` (paid out), `RELEASED` (Airbnb released it and has not paid it out yet — the payout is held or accumulating toward the next one; it becomes `COMPLETED` under its payout), `UPCOMING` (not released / scheduled). The stored value passes through when it maps to none.
 	//
 	// Example: COMPLETED
 	Status   *string    `json:"status,omitempty"`
 	SyncedAt *time.Time `json:"syncedAt,omitempty"`
 
-	// TransactionId Stable id of the transaction (the underlying payment id). Upsert on it.
+	// TransactionId Stable id of the transaction. Upsert on it. Airbnb rows: `c<workspace>:<the line's Airbnb ledger id>` (the ledger id alone is `details.airbnb.transactionId`); Expedia rows: `expedia:<property id>:payment:<id>` / `…:invoice:<number>`.
 	//
 	// Example: booking_payout_5463377687_bank_transfer
 	TransactionId *string `json:"transactionId"`
@@ -31619,6 +31792,101 @@ type TransactionBookingPaymentsApiSource string
 
 // TransactionPayoutStatementUnavailableReason Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement also lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
 type TransactionPayoutStatementUnavailableReason string
+
+// TransactionDetails The channel's own fields for this row: exactly one block is set — the row's `platform` — and the others are `null`. Always present.
+type TransactionDetails struct {
+	// Airbnb Airbnb settlement-ledger fields (as `GET /v1/channels/airbnb/transactions` served them).
+	Airbnb *struct {
+		AccountName *string `json:"accountName,omitempty"`
+
+		// AirbnbListingId Airbnb listing id (`listingId` on the row is the Repull listing).
+		AirbnbListingId *string `json:"airbnbListingId,omitempty"`
+
+		// CleaningFee Cleaning fee included in the line's gross.
+		CleaningFee *float32 `json:"cleaningFee,omitempty"`
+
+		// Description Airbnb's description: the stay dates, the resolution, or on a payout the payout method.
+		Description *string `json:"description,omitempty"`
+
+		// GrossAmount Before Airbnb's host service fee: `amount - hostServiceFee`.
+		//
+		// Example: 48.05
+		GrossAmount *float32 `json:"grossAmount,omitempty"`
+		GuestName   *string  `json:"guestName,omitempty"`
+
+		// HostServiceFee Airbnb's host service fee, as a deduction (negative). Already taken out of `amount`.
+		//
+		// Example: -7.45
+		HostServiceFee *float32 `json:"hostServiceFee,omitempty"`
+
+		// LineIndex Position within the payout, from 1. Null on the payout row, unpaid lines, and history Repull read before its own ledger.
+		LineIndex   *int    `json:"lineIndex,omitempty"`
+		ListingName *string `json:"listingName,omitempty"`
+		Nights      *int    `json:"nights,omitempty"`
+
+		// PayoutIdSynthetic `true` when Airbnb sent no payout id (a payout netting to $0.00) and Repull derived a stable one.
+		PayoutIdSynthetic *bool `json:"payoutIdSynthetic,omitempty"`
+
+		// Reference The resolution id on resolution payouts and adjustments.
+		Reference            *string             `json:"reference,omitempty"`
+		ReservationStartDate *openapi_types.Date `json:"reservationStartDate,omitempty"`
+
+		// TransactionId The line's id on the Airbnb ledger: the payout id for a payout, `<payoutId>:<type>:<confirmationCode>:<n>` for a line.
+		//
+		// Example: M-HQLLNSWKUWK7R:reservation:HMRQ8FC4YN:1
+		TransactionId *string `json:"transactionId,omitempty"`
+
+		// UnavailableFields What Airbnb's transaction history does not carry: `taxes` (those Airbnb remits itself), `guest_paid_total`, `original_transaction_id`, `currency_conversion`, `management_fee`.
+		UnavailableFields *[]string `json:"unavailableFields,omitempty"`
+	} `json:"airbnb"`
+	Booking *struct {
+		// BankDestination Masked bank account the payout was sent to.
+		BankDestination *string `json:"bankDestination,omitempty"`
+
+		// Commission Booking.com commission deducted.
+		Commission *float32 `json:"commission,omitempty"`
+
+		// PaymentServiceFee Payments by Booking.com service fee deducted.
+		PaymentServiceFee *float32 `json:"paymentServiceFee,omitempty"`
+
+		// PaymentsApi The same breakdown as the row's `bookingPaymentsApi`.
+		PaymentsApi   *map[string]interface{} `json:"paymentsApi,omitempty"`
+		ProcessingFee *float32                `json:"processingFee,omitempty"`
+
+		// StatementId Booking.com's own statement id.
+		StatementId *string `json:"statementId,omitempty"`
+	} `json:"booking"`
+	Expedia *struct {
+		// BalanceDue On an invoice: what is still owed.
+		BalanceDue *float32 `json:"balanceDue,omitempty"`
+
+		// Kind `payment`: Expedia paid the property. `invoice`: the property owes Expedia (stays it collected itself).
+		Kind          *TransactionDetailsExpediaKind `json:"kind,omitempty"`
+		PaymentMethod *string                        `json:"paymentMethod,omitempty"`
+		PropertyId    *string                        `json:"propertyId,omitempty"`
+	} `json:"expedia"`
+	Vrbo *struct {
+		AccountName *string `json:"accountName,omitempty"`
+
+		// BankDestination The bank account, as Vrbo shows it (masked).
+		BankDestination *string `json:"bankDestination,omitempty"`
+		GuestName       *string `json:"guestName,omitempty"`
+		LineIndex       *int    `json:"lineIndex,omitempty"`
+
+		// TransactionId The line's id on the Vrbo ledger (the same as the row's `transactionId`).
+		TransactionId *string `json:"transactionId,omitempty"`
+
+		// UnavailableFields What Vrbo's payout reports do not carry: the fee split per booking, taxes, the stay's nights and dates.
+		UnavailableFields *[]string `json:"unavailableFields,omitempty"`
+
+		// UpcomingStatus On a scheduled payout: Vrbo's status (`Scheduled`, `Blocked`, …).
+		UpcomingStatus    *string `json:"upcomingStatus,omitempty"`
+		VrboListingNumber *string `json:"vrboListingNumber,omitempty"`
+	} `json:"vrbo"`
+}
+
+// TransactionDetailsExpediaKind `payment`: Expedia paid the property. `invoice`: the property owes Expedia (stays it collected itself).
+type TransactionDetailsExpediaKind string
 
 // UnitBlock Units out of sale for a date range, in one property.
 type UnitBlock struct {
@@ -40475,27 +40743,73 @@ type CreateSandbox201JSONResponseBodyDataIsDemo bool
 
 // ListTransactionsParams defines parameters for ListTransactions.
 type ListTransactionsParams struct {
-	// Platform Filter to one channel: `airbnb`, `booking` (Booking.com, however connected), or `vrbo`. Omit for all channels.
+	// Platform Filter to one channel: `airbnb`, `booking` (Booking.com, however connected), `vrbo` or `expedia`. Omit for all channels.
 	Platform *ListTransactionsParamsPlatform `form:"platform,omitempty" json:"platform,omitempty"`
 
-	// Type Filter by transaction type, e.g. `Payout`, `Reservation`, `Refund`.
-	Type *string `form:"type,omitempty" json:"type,omitempty"`
+	// Account One connected account, `provider:externalAccountId` — as in `account` on each row: `airbnb:<host id>`, `booking:<hotel id>`, `booking_extranet:<account id>`, `vrbo:<account id>`, `expedia:<property id>`. Implies its platform.
+	Account *string `form:"account,omitempty" json:"account,omitempty"`
 
-	// Status Filter by raw status.
+	// AccountId The same as `account`. A bare id (e.g. an Airbnb host id, as `/v1/channels/airbnb/transactions` took it) needs `platform`.
+	AccountId *string `form:"account_id,omitempty" json:"account_id,omitempty"`
+
+	// StartDate Inclusive lower bound on the row's filed date — its payout's date when settled, its own date otherwise. YYYY-MM-DD.
+	StartDate *openapi_types.Date `form:"start_date,omitempty" json:"start_date,omitempty"`
+
+	// EndDate Inclusive upper bound, as `start_date`.
+	EndDate *openapi_types.Date `form:"end_date,omitempty" json:"end_date,omitempty"`
+
+	// Status `COMPLETED`, `RELEASED` or `UPCOMING` (any case). Any other value matches the stored status exactly, as this filter did before.
 	Status *string `form:"status,omitempty" json:"status,omitempty"`
 
-	// IsPayout When `true`, only payout rows (money that reached the host).
+	// Type Transaction type, any case — e.g. `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Refund`, `Invoice`.
+	Type *string `form:"type,omitempty" json:"type,omitempty"`
+
+	// IsPayout When `true`, only payout rows (money that reached the host); `false` leaves them out.
 	IsPayout *bool `form:"is_payout,omitempty" json:"is_payout,omitempty"`
+
+	// PayoutId One payout: its payout row and every line it paid.
+	PayoutId *string `form:"payout_id,omitempty" json:"payout_id,omitempty"`
+
+	// ConfirmationCode Every row for one reservation — each installment, adjustment and resolution — by the channel's confirmation code.
+	ConfirmationCode *string `form:"confirmation_code,omitempty" json:"confirmation_code,omitempty"`
 
 	// Limit Page size (default 100, max 500).
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Opaque pagination cursor from a previous `pagination.nextCursor`.
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// IncludeTotal `false` skips counting `pagination.total`. Default `true`.
+	IncludeTotal *bool `form:"include_total,omitempty" json:"include_total,omitempty"`
 }
 
 // ListTransactionsParamsPlatform defines parameters for ListTransactions.
 type ListTransactionsParamsPlatform string
+
+// RefreshTransactionsJSONBody defines parameters for RefreshTransactions.
+type RefreshTransactionsJSONBody struct {
+	// Account Only this account, `provider:externalAccountId` (as `account` on a transaction).
+	//
+	// Example: airbnb:10000001
+	Account *string `json:"account,omitempty"`
+
+	// AccountId The same as `account`; a bare id needs `platform`.
+	//
+	// Example: 10000001
+	AccountId *string `json:"account_id,omitempty"`
+
+	// EndDate Inclusive upper bound (YYYY-MM-DD).
+	EndDate *openapi_types.Date `json:"end_date,omitempty"`
+
+	// Platform Only this channel. Omit for every connected channel.
+	Platform *RefreshTransactionsJSONBodyPlatform `json:"platform,omitempty"`
+
+	// StartDate Inclusive lower bound of what is read (YYYY-MM-DD).
+	StartDate *openapi_types.Date `json:"start_date,omitempty"`
+}
+
+// RefreshTransactionsJSONBodyPlatform defines parameters for RefreshTransactions.
+type RefreshTransactionsJSONBodyPlatform string
 
 // GetTransactionStatementParams defines parameters for GetTransactionStatement.
 type GetTransactionStatementParams struct {
@@ -40817,6 +41131,8 @@ type RespondAirbnbReviewJSONRequestBody RespondAirbnbReviewJSONBody
 type AirbnbSetupJSONRequestBody AirbnbSetupJSONBody
 
 // SyncAirbnbTransactionsJSONRequestBody defines body for SyncAirbnbTransactions for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type SyncAirbnbTransactionsJSONRequestBody SyncAirbnbTransactionsJSONBody
 
 // UpdateBookingAvailabilityJSONRequestBody defines body for UpdateBookingAvailability for application/json ContentType.
@@ -41115,6 +41431,8 @@ type VrboReservationActionJSONRequestBody VrboReservationActionJSONBody
 type SubmitVrboGuestReviewJSONRequestBody SubmitVrboGuestReviewJSONBody
 
 // SyncVrboTransactionsJSONRequestBody defines body for SyncVrboTransactions for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type SyncVrboTransactionsJSONRequestBody SyncVrboTransactionsJSONBody
 
 // CreateConnectSessionJSONRequestBody defines body for CreateConnectSession for application/json ContentType.
@@ -41374,6 +41692,9 @@ type CreateCustomSchemaJSONRequestBody = CustomSchemaCreate
 
 // UpdateCustomSchemaJSONRequestBody defines body for UpdateCustomSchema for application/json ContentType.
 type UpdateCustomSchemaJSONRequestBody = CustomSchemaUpdate
+
+// RefreshTransactionsJSONRequestBody defines body for RefreshTransactions for application/json ContentType.
+type RefreshTransactionsJSONRequestBody RefreshTransactionsJSONBody
 
 // CreateUnitBlockJSONRequestBody defines body for CreateUnitBlock for application/json ContentType.
 type CreateUnitBlockJSONRequestBody = UnitBlockCreateRequest
