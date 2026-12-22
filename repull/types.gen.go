@@ -7582,6 +7582,24 @@ func (e GetBillingParamsInclude) Valid() bool {
 	}
 }
 
+// Defines values for GetBilling200JSONResponseBodyBillableByListingConnectivity.
+const (
+	GetBilling200JSONResponseBodyBillableByListingConnectivityOta GetBilling200JSONResponseBodyBillableByListingConnectivity = "ota"
+	GetBilling200JSONResponseBodyBillableByListingConnectivityPms GetBilling200JSONResponseBodyBillableByListingConnectivity = "pms"
+)
+
+// Valid indicates whether the value is a known member of the GetBilling200JSONResponseBodyBillableByListingConnectivity enum.
+func (e GetBilling200JSONResponseBodyBillableByListingConnectivity) Valid() bool {
+	switch e {
+	case GetBilling200JSONResponseBodyBillableByListingConnectivityOta:
+		return true
+	case GetBilling200JSONResponseBodyBillableByListingConnectivityPms:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetBilling200JSONResponseBodyBillableUnit.
 const (
 	GetBilling200JSONResponseBodyBillableUnitListing GetBilling200JSONResponseBodyBillableUnit = "listing"
@@ -32767,6 +32785,9 @@ type GetBillingParams struct {
 
 // GetBillingParamsInclude defines parameters for GetBilling.
 type GetBillingParamsInclude string
+
+// GetBilling200JSONResponseBodyBillableByListingConnectivity defines parameters for GetBilling.
+type GetBilling200JSONResponseBodyBillableByListingConnectivity string
 
 // GetBilling200JSONResponseBodyBillableUnit defines parameters for GetBilling.
 type GetBilling200JSONResponseBodyBillableUnit string

@@ -205,7 +205,7 @@ type ClientInterface interface {
 
 	// GetBilling Get plan and usage
 	//
-	// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
+	// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. `billable.ota` and `billable.pms` split that count into channel-connected and PMS-only listings. Add `?include=listings` to see each billable listing, its rooms and how it is connected. Same numbers as `GET /v1/usage/tier`.
 	//
 	// Corresponds with GET /v1/billing (the `GetBilling` operationId).
 	GetBilling(ctx context.Context, params *GetBillingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -10118,7 +10118,7 @@ func (c *Client) GetAvailabilityJob(ctx context.Context, propertyId int, jobId s
 
 // GetBilling Get plan and usage
 //
-// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
+// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. `billable.ota` and `billable.pms` split that count into channel-connected and PMS-only listings. Add `?include=listings` to see each billable listing, its rooms and how it is connected. Same numbers as `GET /v1/usage/tier`.
 //
 // Corresponds with GET /v1/billing (the `GetBilling` operationId).
 func (c *Client) GetBilling(ctx context.Context, params *GetBillingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -56735,7 +56735,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetBillingWithResponse Get plan and usage
 	//
-	// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
+	// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. `billable.ota` and `billable.pms` split that count into channel-connected and PMS-only listings. Add `?include=listings` to see each billable listing, its rooms and how it is connected. Same numbers as `GET /v1/usage/tier`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -67378,6 +67378,9 @@ type GetBillingClientResponse struct {
 		Billable *struct {
 			// ByListing Only with `?include=listings`: each billable listing and the rooms it counts for. A sub-workspace sees its own listings; the plan owner sees every listing on the plan.
 			ByListing *[]struct {
+				// Connectivity `ota` when the listing is connected to a booking channel (even if also to a PMS), `pms` when only a PMS connects it.
+				Connectivity *GetBilling200JSONResponseBodyBillableByListingConnectivity `json:"connectivity,omitempty"`
+
 				// ListingId Example: 34488
 				ListingId *string `json:"listingId,omitempty"`
 				Name      *string `json:"name,omitempty"`
@@ -67391,6 +67394,16 @@ type GetBillingClientResponse struct {
 			// Example: 62
 			Listings *int `json:"listings,omitempty"`
 
+			// Ota Of `quantity`, the count (in `unit`) for listings connected to at least one booking channel (Airbnb, Booking.com, Vrbo, Expedia and other OTAs). A listing on both a channel and a PMS counts here.
+			//
+			// Example: 48
+			Ota *int `json:"ota,omitempty"`
+
+			// Pms Of `quantity`, the count (in `unit`) for listings connected through a PMS only, with no booking channel. `ota + pms = quantity`.
+			//
+			// Example: 14
+			Pms *int `json:"pms,omitempty"`
+
 			// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
 			//
 			// Example: 62
@@ -67400,6 +67413,24 @@ type GetBillingClientResponse struct {
 			//
 			// Example: 109
 			Rooms *int `json:"rooms,omitempty"`
+
+			// Split Only when the plan bills channel-connected and PMS-only listings separately; otherwise `null`. Counts in `unit`. The included listings are free whichever kind they are.
+			Split *struct {
+				// IncludedListings Count (in `unit`) the plan includes at no extra charge.
+				//
+				// Example: 10
+				IncludedListings *int `json:"includedListings,omitempty"`
+
+				// OtaBilled Channel-connected count billed after the included ones.
+				//
+				// Example: 38
+				OtaBilled *int `json:"otaBilled,omitempty"`
+
+				// PmsBilled PMS-only count billed after the included ones.
+				//
+				// Example: 14
+				PmsBilled *int `json:"pmsBilled,omitempty"`
+			} `json:"split,omitempty"`
 
 			// Unit Same as `billingUnit`.
 			Unit *GetBilling200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
@@ -67434,6 +67465,9 @@ func (r GetBillingClientResponse) GetJSON200() *struct {
 	Billable *struct {
 		// ByListing Only with `?include=listings`: each billable listing and the rooms it counts for. A sub-workspace sees its own listings; the plan owner sees every listing on the plan.
 		ByListing *[]struct {
+			// Connectivity `ota` when the listing is connected to a booking channel (even if also to a PMS), `pms` when only a PMS connects it.
+			Connectivity *GetBilling200JSONResponseBodyBillableByListingConnectivity `json:"connectivity,omitempty"`
+
 			// ListingId Example: 34488
 			ListingId *string `json:"listingId,omitempty"`
 			Name      *string `json:"name,omitempty"`
@@ -67447,6 +67481,16 @@ func (r GetBillingClientResponse) GetJSON200() *struct {
 		// Example: 62
 		Listings *int `json:"listings,omitempty"`
 
+		// Ota Of `quantity`, the count (in `unit`) for listings connected to at least one booking channel (Airbnb, Booking.com, Vrbo, Expedia and other OTAs). A listing on both a channel and a PMS counts here.
+		//
+		// Example: 48
+		Ota *int `json:"ota,omitempty"`
+
+		// Pms Of `quantity`, the count (in `unit`) for listings connected through a PMS only, with no booking channel. `ota + pms = quantity`.
+		//
+		// Example: 14
+		Pms *int `json:"pms,omitempty"`
+
 		// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
 		//
 		// Example: 62
@@ -67456,6 +67500,24 @@ func (r GetBillingClientResponse) GetJSON200() *struct {
 		//
 		// Example: 109
 		Rooms *int `json:"rooms,omitempty"`
+
+		// Split Only when the plan bills channel-connected and PMS-only listings separately; otherwise `null`. Counts in `unit`. The included listings are free whichever kind they are.
+		Split *struct {
+			// IncludedListings Count (in `unit`) the plan includes at no extra charge.
+			//
+			// Example: 10
+			IncludedListings *int `json:"includedListings,omitempty"`
+
+			// OtaBilled Channel-connected count billed after the included ones.
+			//
+			// Example: 38
+			OtaBilled *int `json:"otaBilled,omitempty"`
+
+			// PmsBilled PMS-only count billed after the included ones.
+			//
+			// Example: 14
+			PmsBilled *int `json:"pmsBilled,omitempty"`
+		} `json:"split,omitempty"`
 
 		// Unit Same as `billingUnit`.
 		Unit *GetBilling200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
@@ -121593,7 +121655,7 @@ func (c *ClientWithResponses) GetAvailabilityJobWithResponse(ctx context.Context
 
 // GetBillingWithResponse Get plan and usage
 //
-// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. Add `?include=listings` to see each billable listing and its rooms. Same numbers as `GET /v1/usage/tier`.
+// The workspace's plan, its request limits, usage this period, where the owner manages the plan, and what the plan counts: `billingUnit` says whether the workspace is billed per listing or per room, and `billable` gives the count in that unit. `billable.ota` and `billable.pms` split that count into channel-connected and PMS-only listings. Add `?include=listings` to see each billable listing, its rooms and how it is connected. Same numbers as `GET /v1/usage/tier`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -136458,6 +136520,9 @@ func ParseGetBillingClientResponse(rsp *http.Response) (*GetBillingClientRespons
 			Billable *struct {
 				// ByListing Only with `?include=listings`: each billable listing and the rooms it counts for. A sub-workspace sees its own listings; the plan owner sees every listing on the plan.
 				ByListing *[]struct {
+					// Connectivity `ota` when the listing is connected to a booking channel (even if also to a PMS), `pms` when only a PMS connects it.
+					Connectivity *GetBilling200JSONResponseBodyBillableByListingConnectivity `json:"connectivity,omitempty"`
+
 					// ListingId Example: 34488
 					ListingId *string `json:"listingId,omitempty"`
 					Name      *string `json:"name,omitempty"`
@@ -136471,6 +136536,16 @@ func ParseGetBillingClientResponse(rsp *http.Response) (*GetBillingClientRespons
 				// Example: 62
 				Listings *int `json:"listings,omitempty"`
 
+				// Ota Of `quantity`, the count (in `unit`) for listings connected to at least one booking channel (Airbnb, Booking.com, Vrbo, Expedia and other OTAs). A listing on both a channel and a PMS counts here.
+				//
+				// Example: 48
+				Ota *int `json:"ota,omitempty"`
+
+				// Pms Of `quantity`, the count (in `unit`) for listings connected through a PMS only, with no booking channel. `ota + pms = quantity`.
+				//
+				// Example: 14
+				Pms *int `json:"pms,omitempty"`
+
 				// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
 				//
 				// Example: 62
@@ -136480,6 +136555,24 @@ func ParseGetBillingClientResponse(rsp *http.Response) (*GetBillingClientRespons
 				//
 				// Example: 109
 				Rooms *int `json:"rooms,omitempty"`
+
+				// Split Only when the plan bills channel-connected and PMS-only listings separately; otherwise `null`. Counts in `unit`. The included listings are free whichever kind they are.
+				Split *struct {
+					// IncludedListings Count (in `unit`) the plan includes at no extra charge.
+					//
+					// Example: 10
+					IncludedListings *int `json:"includedListings,omitempty"`
+
+					// OtaBilled Channel-connected count billed after the included ones.
+					//
+					// Example: 38
+					OtaBilled *int `json:"otaBilled,omitempty"`
+
+					// PmsBilled PMS-only count billed after the included ones.
+					//
+					// Example: 14
+					PmsBilled *int `json:"pmsBilled,omitempty"`
+				} `json:"split,omitempty"`
 
 				// Unit Same as `billingUnit`.
 				Unit *GetBilling200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
