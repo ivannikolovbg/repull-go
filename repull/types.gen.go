@@ -795,19 +795,19 @@ func (e AirbnbPricingWriteRequestFeesChargeType) Valid() bool {
 
 // Defines values for AirbnbPricingWriteRequestModelType.
 const (
-	LOSRECORD AirbnbPricingWriteRequestModelType = "LOS_RECORD"
-	RATEPLAN  AirbnbPricingWriteRequestModelType = "RATE_PLAN"
-	STANDARD  AirbnbPricingWriteRequestModelType = "STANDARD"
+	AirbnbPricingWriteRequestModelTypeLOSRECORD AirbnbPricingWriteRequestModelType = "LOS_RECORD"
+	AirbnbPricingWriteRequestModelTypeRATEPLAN  AirbnbPricingWriteRequestModelType = "RATE_PLAN"
+	AirbnbPricingWriteRequestModelTypeSTANDARD  AirbnbPricingWriteRequestModelType = "STANDARD"
 )
 
 // Valid indicates whether the value is a known member of the AirbnbPricingWriteRequestModelType enum.
 func (e AirbnbPricingWriteRequestModelType) Valid() bool {
 	switch e {
-	case LOSRECORD:
+	case AirbnbPricingWriteRequestModelTypeLOSRECORD:
 		return true
-	case RATEPLAN:
+	case AirbnbPricingWriteRequestModelTypeRATEPLAN:
 		return true
-	case STANDARD:
+	case AirbnbPricingWriteRequestModelTypeSTANDARD:
 		return true
 	default:
 		return false
@@ -7546,6 +7546,21 @@ func (e UpdateAvailabilityJSONBody3OperationsBusySubtype) Valid() bool {
 	case UpdateAvailabilityJSONBody3OperationsBusySubtypeBLOCKEDBYHOST:
 		return true
 	case UpdateAvailabilityJSONBody3OperationsBusySubtypeOUTSIDERESERVATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAvailability200JSONResponseBody2PricingModelSet.
+const (
+	UpdateAvailability200JSONResponseBody2PricingModelSetSTANDARD UpdateAvailability200JSONResponseBody2PricingModelSet = "STANDARD"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAvailability200JSONResponseBody2PricingModelSet enum.
+func (e UpdateAvailability200JSONResponseBody2PricingModelSet) Valid() bool {
+	switch e {
+	case UpdateAvailability200JSONResponseBody2PricingModelSetSTANDARD:
 		return true
 	default:
 		return false
@@ -32723,9 +32738,15 @@ type UpdateAvailabilityJSONBody3OperationsBusySubtype string
 // UpdateAvailability200JSONResponseBody2 defines parameters for UpdateAvailability.
 type UpdateAvailability200JSONResponseBody2 struct {
 	KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
-	Success    *bool              `json:"success,omitempty"`
-	Warning    *string            `json:"warning,omitempty"`
+
+	// PricingModelSet Present only when Airbnb refused the write because the listing had no pricing model, and Repull set this model (Full access only) and applied the write.
+	PricingModelSet *UpdateAvailability200JSONResponseBody2PricingModelSet `json:"pricingModelSet,omitempty"`
+	Success         *bool                                                  `json:"success,omitempty"`
+	Warning         *string                                                `json:"warning,omitempty"`
 }
+
+// UpdateAvailability200JSONResponseBody2PricingModelSet defines parameters for UpdateAvailability.
+type UpdateAvailability200JSONResponseBody2PricingModelSet string
 
 // UpdateAvailability200JSONResponseBody defines parameters for UpdateAvailability.
 type UpdateAvailability200JSONResponseBody struct {
