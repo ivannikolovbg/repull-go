@@ -21517,7 +21517,7 @@ type CalendarResponse struct {
 	Data *[]CalendarDay `json:"data,omitempty"`
 }
 
-// ChannelAvailability `GET /v1/availability/{propertyId}?source=channel`: the calendar Booking.com holds right now for the listing's room, read live in one Booking.com call. Each day has the same fields as the stored calendar, plus `roomsToSell`, `booked` and one entry per rate plan in `rates`.
+// ChannelAvailability `GET /v1/availability/{propertyId}?source=channel`: the calendar Booking.com holds right now for the listing's room, read live (one Booking.com call per 31 days of the window — Booking.com answers at most 31 days per read). Each day has the same fields as the stored calendar, plus `roomsToSell`, `booked` and one entry per rate plan in `rates`.
 type ChannelAvailability struct {
 	Channel ChannelAvailabilityChannel `json:"channel"`
 
@@ -34427,10 +34427,10 @@ type GetBookingAvailabilityParams struct {
 	// PropertyId Booking.com hotel/property id.
 	PropertyId string `form:"property_id" json:"property_id"`
 
-	// StartDate Window start (ISO YYYY-MM-DD).
+	// StartDate Window start (ISO YYYY-MM-DD). Without it the window starts today.
 	StartDate *openapi_types.Date `form:"start_date,omitempty" json:"start_date,omitempty"`
 
-	// NumberOfDays Window length in days.
+	// NumberOfDays Window length in days, 1 to 366. Booking.com itself answers at most 31 days per read: a longer window is read in consecutive 31-day Booking.com calls and merged, so `result` has every night of it in the same shape as a short read (each room once, its nights in date order). More than 366 returns `400 invalid_params`.
 	NumberOfDays *int `form:"number_of_days,omitempty" json:"number_of_days,omitempty"`
 
 	// RoomId Restrict to a single Booking.com room id.
@@ -34525,9 +34525,11 @@ type UpdateBookingContentJSONBodyType string
 
 // GetBookingListingPricingParams defines parameters for GetBookingListingPricing.
 type GetBookingListingPricingParams struct {
-	StartDate    *openapi_types.Date `form:"startDate,omitempty" json:"startDate,omitempty"`
-	NumberOfDays *int                `form:"number_of_days,omitempty" json:"number_of_days,omitempty"`
-	RoomId       *string             `form:"room_id,omitempty" json:"room_id,omitempty"`
+	StartDate *openapi_types.Date `form:"startDate,omitempty" json:"startDate,omitempty"`
+
+	// NumberOfDays Window length in days, 1 to 366. Booking.com answers at most 31 days per read: a longer window is read in consecutive 31-day Booking.com calls and merged into one answer. More than 366 returns `400 invalid_params`.
+	NumberOfDays *int    `form:"number_of_days,omitempty" json:"number_of_days,omitempty"`
+	RoomId       *string `form:"room_id,omitempty" json:"room_id,omitempty"`
 
 	// RoomLevel Defaults to `true`: availability per room, which is how Booking.com keeps inventory. Send `false` for the per-rate read — its `roomsToSell` is often 0 for rooms that are on sale.
 	RoomLevel *bool `form:"room_level,omitempty" json:"room_level,omitempty"`
