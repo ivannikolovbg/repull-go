@@ -17805,10 +17805,10 @@ type AccountImport struct {
 	Id             *openapi_types.UUID `json:"id,omitempty"`
 	LastActivityAt *time.Time          `json:"lastActivityAt,omitempty"`
 
-	// Outcome `completed` imports only: `partial` when some units failed (see `stages`).
+	// Outcome `completed` imports only: `partial` when some units failed (see `stages`), or when bookings it pulled wait for units to be mapped (`reason: needs_mapping`, `counts.unplacedReservations`).
 	Outcome *AccountImportOutcome `json:"outcome,omitempty"`
 
-	// Reason `failed` imports only: why it stopped — e.g. `needs_permissions`, `duplicate_account`, `stalled` (stopped reporting progress), `did_not_start` (queued, but no worker picked it up within 10 minutes: start it again with `POST /v1/connections/{id}/imports`), `queue_failed` (could not be queued).
+	// Reason `partial` imports: why it is not complete — `units_failed`, or `needs_mapping` (bookings wait for units to be mapped; finish the mapping through the connection's `fixUrl`). `failed` imports: why it stopped — e.g. `needs_permissions`, `duplicate_account`, `stalled` (stopped reporting progress), `did_not_start` (queued, but no worker picked it up within 10 minutes: start it again with `POST /v1/connections/{id}/imports`), `queue_failed` (could not be queued).
 	Reason    *string               `json:"reason,omitempty"`
 	Stages    *[]AccountImportStage `json:"stages,omitempty"`
 	StartedAt *time.Time            `json:"startedAt,omitempty"`
@@ -17816,7 +17816,7 @@ type AccountImport struct {
 	Trigger   *AccountImportTrigger `json:"trigger,omitempty"`
 }
 
-// AccountImportOutcome `completed` imports only: `partial` when some units failed (see `stages`).
+// AccountImportOutcome `completed` imports only: `partial` when some units failed (see `stages`), or when bookings it pulled wait for units to be mapped (`reason: needs_mapping`, `counts.unplacedReservations`).
 type AccountImportOutcome string
 
 // AccountImportStatus defines model for AccountImport.Status.
@@ -17860,6 +17860,9 @@ type AccountImportCounts struct {
 	Payments      *int `json:"payments,omitempty"`
 	Reservations  *int `json:"reservations,omitempty"`
 	Reviews       *int `json:"reviews,omitempty"`
+
+	// UnplacedReservations Expedia: bookings the import pulled that are on no listing yet because their units are not mapped (the import is then `partial` with reason `needs_mapping`). They land on their listings once the units are mapped. Not counted in `reservations`.
+	UnplacedReservations *int `json:"unplacedReservations,omitempty"`
 }
 
 // AccountImportFailedEvent An account import stopped before finishing; `data.reason` says why.
@@ -17898,7 +17901,7 @@ type AccountImportFinishedPayload struct {
 	ImportId *openapi_types.UUID                  `json:"importId,omitempty"`
 	Outcome  *AccountImportFinishedPayloadOutcome `json:"outcome,omitempty"`
 
-	// Reason `account.import.failed` only.
+	// Reason `account.import.failed`: why it stopped. `account.import.completed` with `outcome: partial`: why it is not complete (`units_failed`, `needs_mapping`).
 	Reason    *string                              `json:"reason,omitempty"`
 	Stages    *[]AccountImportStage                `json:"stages,omitempty"`
 	StartedAt *time.Time                           `json:"startedAt,omitempty"`
@@ -22234,7 +22237,7 @@ type Connection struct {
 	// AccessType What this connection may do: `read_only`, `messaging` or `full_access` (see `ConnectionAccessType` for the meaning per provider). Airbnb: the tier of the host in `externalAccountId`. `null` when unknown.
 	AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units; `required` is false when only some Vrbo units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet: `reason: reconnect_required` while Booking.com refuses the user's sign-in; `fixUrl` opens a screen with the user's login to sign in once at Booking.com, or to invite a new user. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
+	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units, Expedia units; `required` is false when only some Vrbo or Expedia units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet: `reason: reconnect_required` while Booking.com refuses the user's sign-in; `fixUrl` opens a screen with the user's login to sign in once at Booking.com, or to invite a new user. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
 	Action    *ConnectionAction `json:"action,omitempty"`
 	CreatedAt *time.Time        `json:"createdAt,omitempty"`
 
