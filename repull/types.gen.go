@@ -40031,8 +40031,8 @@ type PublishListingTiketJSONBody struct {
 
 // GetVrboPublishJobParams defines parameters for GetVrboPublishJob.
 type GetVrboPublishJobParams struct {
-	// JobId `job.jobId` from the POST.
-	JobId string `form:"jobId" json:"jobId"`
+	// JobId `job.jobId` from the POST. Leave it out to get the listing's latest creation, including one re-run after a failure, whose job id differs from the one you started (`404` when the listing was never sent to Vrbo). A push (`vrbo_push_…`) always needs its `jobId`.
+	JobId *string `form:"jobId,omitempty" json:"jobId,omitempty"`
 }
 
 // GetVrboPublishJob200JSONResponseBodyChannel defines parameters for GetVrboPublishJob.
