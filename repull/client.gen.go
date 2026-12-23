@@ -120538,6 +120538,16 @@ type GetUsageTierClientResponse struct {
 			// Example: 62
 			Listings *int `json:"listings,omitempty"`
 
+			// Ota Of `quantity`, the count (in `unit`) for listings connected to at least one booking channel (Airbnb, Booking.com, Vrbo, Expedia and other OTAs). A listing on both a channel and a PMS counts here.
+			//
+			// Example: 48
+			Ota *int `json:"ota,omitempty"`
+
+			// Pms Of `quantity`, the count (in `unit`) for listings connected through a PMS only, with no booking channel. `ota + pms = quantity`.
+			//
+			// Example: 14
+			Pms *int `json:"pms,omitempty"`
+
 			// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
 			//
 			// Example: 62
@@ -120547,6 +120557,24 @@ type GetUsageTierClientResponse struct {
 			//
 			// Example: 109
 			Rooms *int `json:"rooms,omitempty"`
+
+			// Split Only when the plan bills channel-connected and PMS-only listings separately; otherwise `null`. Counts in `unit`. The included listings are free whichever kind they are.
+			Split *struct {
+				// IncludedListings Count (in `unit`) the plan includes at no extra charge.
+				//
+				// Example: 10
+				IncludedListings *int `json:"includedListings,omitempty"`
+
+				// OtaBilled Channel-connected count billed after the included ones.
+				//
+				// Example: 38
+				OtaBilled *int `json:"otaBilled,omitempty"`
+
+				// PmsBilled PMS-only count billed after the included ones.
+				//
+				// Example: 14
+				PmsBilled *int `json:"pmsBilled,omitempty"`
+			} `json:"split,omitempty"`
 
 			// Unit Same as `billingUnit`.
 			Unit *GetUsageTier200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
@@ -120591,6 +120619,16 @@ func (r GetUsageTierClientResponse) GetJSON200() *struct {
 		// Example: 62
 		Listings *int `json:"listings,omitempty"`
 
+		// Ota Of `quantity`, the count (in `unit`) for listings connected to at least one booking channel (Airbnb, Booking.com, Vrbo, Expedia and other OTAs). A listing on both a channel and a PMS counts here.
+		//
+		// Example: 48
+		Ota *int `json:"ota,omitempty"`
+
+		// Pms Of `quantity`, the count (in `unit`) for listings connected through a PMS only, with no booking channel. `ota + pms = quantity`.
+		//
+		// Example: 14
+		Pms *int `json:"pms,omitempty"`
+
 		// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
 		//
 		// Example: 62
@@ -120600,6 +120638,24 @@ func (r GetUsageTierClientResponse) GetJSON200() *struct {
 		//
 		// Example: 109
 		Rooms *int `json:"rooms,omitempty"`
+
+		// Split Only when the plan bills channel-connected and PMS-only listings separately; otherwise `null`. Counts in `unit`. The included listings are free whichever kind they are.
+		Split *struct {
+			// IncludedListings Count (in `unit`) the plan includes at no extra charge.
+			//
+			// Example: 10
+			IncludedListings *int `json:"includedListings,omitempty"`
+
+			// OtaBilled Channel-connected count billed after the included ones.
+			//
+			// Example: 38
+			OtaBilled *int `json:"otaBilled,omitempty"`
+
+			// PmsBilled PMS-only count billed after the included ones.
+			//
+			// Example: 14
+			PmsBilled *int `json:"pmsBilled,omitempty"`
+		} `json:"split,omitempty"`
 
 		// Unit Same as `billingUnit`.
 		Unit *GetUsageTier200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
@@ -174153,6 +174209,16 @@ func ParseGetUsageTierClientResponse(rsp *http.Response) (*GetUsageTierClientRes
 				// Example: 62
 				Listings *int `json:"listings,omitempty"`
 
+				// Ota Of `quantity`, the count (in `unit`) for listings connected to at least one booking channel (Airbnb, Booking.com, Vrbo, Expedia and other OTAs). A listing on both a channel and a PMS counts here.
+				//
+				// Example: 48
+				Ota *int `json:"ota,omitempty"`
+
+				// Pms Of `quantity`, the count (in `unit`) for listings connected through a PMS only, with no booking channel. `ota + pms = quantity`.
+				//
+				// Example: 14
+				Pms *int `json:"pms,omitempty"`
+
 				// Quantity The billed count in `unit`: `rooms` when billed per room, otherwise `listings`.
 				//
 				// Example: 62
@@ -174162,6 +174228,24 @@ func ParseGetUsageTierClientResponse(rsp *http.Response) (*GetUsageTierClientRes
 				//
 				// Example: 109
 				Rooms *int `json:"rooms,omitempty"`
+
+				// Split Only when the plan bills channel-connected and PMS-only listings separately; otherwise `null`. Counts in `unit`. The included listings are free whichever kind they are.
+				Split *struct {
+					// IncludedListings Count (in `unit`) the plan includes at no extra charge.
+					//
+					// Example: 10
+					IncludedListings *int `json:"includedListings,omitempty"`
+
+					// OtaBilled Channel-connected count billed after the included ones.
+					//
+					// Example: 38
+					OtaBilled *int `json:"otaBilled,omitempty"`
+
+					// PmsBilled PMS-only count billed after the included ones.
+					//
+					// Example: 14
+					PmsBilled *int `json:"pmsBilled,omitempty"`
+				} `json:"split,omitempty"`
 
 				// Unit Same as `billingUnit`.
 				Unit *GetUsageTier200JSONResponseBodyBillableUnit `json:"unit,omitempty"`
