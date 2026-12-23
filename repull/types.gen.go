@@ -10537,6 +10537,21 @@ func (e ListExpediaListingPhotos202JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for UpdateExpediaListingPhotoJSONBodyRoomCover.
+const (
+	UpdateExpediaListingPhotoJSONBodyRoomCoverTrue UpdateExpediaListingPhotoJSONBodyRoomCover = true
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingPhotoJSONBodyRoomCover enum.
+func (e UpdateExpediaListingPhotoJSONBodyRoomCover) Valid() bool {
+	switch e {
+	case UpdateExpediaListingPhotoJSONBodyRoomCoverTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateExpediaListingPhoto202JSONResponseBodyStatus.
 const (
 	UpdateExpediaListingPhoto202JSONResponseBodyStatusRunning UpdateExpediaListingPhoto202JSONResponseBodyStatus = "running"
@@ -34988,7 +35003,7 @@ type UpdateExpediaListingAvailabilityJSONBody struct {
 	MaxNights         *int                 `json:"maxNights,omitempty"`
 	MinNights         *int                 `json:"minNights,omitempty"`
 
-	// Price Nightly base price.
+	// Price Nightly base price. Expedia is sent it plus the property's Expedia markup.
 	Price *float32 `json:"price,omitempty"`
 }
 
@@ -35441,10 +35456,11 @@ type ListExpediaListingPhotos202JSONResponseBodyStatus string
 
 // UpdateExpediaListingPhotoJSONBody defines parameters for UpdateExpediaListingPhoto.
 type UpdateExpediaListingPhotoJSONBody struct {
-	Caption     *string   `json:"caption,omitempty"`
-	Label       *string   `json:"label,omitempty"`
-	PhotoId     string    `json:"photo_id"`
-	RoomTypeIds *[]string `json:"room_type_ids,omitempty"`
+	Caption     *string                                     `json:"caption,omitempty"`
+	Label       *string                                     `json:"label,omitempty"`
+	PhotoId     string                                      `json:"photo_id"`
+	RoomCover   *UpdateExpediaListingPhotoJSONBodyRoomCover `json:"room_cover,omitempty"`
+	RoomTypeIds *[]string                                   `json:"room_type_ids,omitempty"`
 }
 
 // UpdateExpediaListingPhotoParams defines parameters for UpdateExpediaListingPhoto.
@@ -35452,6 +35468,9 @@ type UpdateExpediaListingPhotoParams struct {
 	// Wait `false`: queue the Partner Central job and answer 202 at once.
 	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
 }
+
+// UpdateExpediaListingPhotoJSONBodyRoomCover defines parameters for UpdateExpediaListingPhoto.
+type UpdateExpediaListingPhotoJSONBodyRoomCover bool
 
 // UpdateExpediaListingPhoto202JSONResponseBodyStatus defines parameters for UpdateExpediaListingPhoto.
 type UpdateExpediaListingPhoto202JSONResponseBodyStatus string
@@ -35539,7 +35558,7 @@ type UpdateExpediaListingPricingJSONBody struct {
 	MaxNights *int                 `json:"maxNights,omitempty"`
 	MinNights *int                 `json:"minNights,omitempty"`
 
-	// Price Nightly base price.
+	// Price Nightly base price. Expedia is sent it plus the property's Expedia markup.
 	Price *float32 `json:"price,omitempty"`
 }
 

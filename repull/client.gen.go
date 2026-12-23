@@ -3521,7 +3521,7 @@ type ClientInterface interface {
 
 	// UpdateExpediaListingPhotoWithBody Update a photo
 	//
-	// Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+	// Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3530,7 +3530,7 @@ type ClientInterface interface {
 
 	// UpdateExpediaListingPhoto Update a photo
 	//
-	// Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+	// Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -15668,7 +15668,7 @@ func (c *Client) ListExpediaListingPhotos(ctx context.Context, id int, params *L
 
 // UpdateExpediaListingPhotoWithBody Update a photo
 //
-// Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+// Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 //
 // Takes any type of body and a specified content type.
 //
@@ -15687,7 +15687,7 @@ func (c *Client) UpdateExpediaListingPhotoWithBody(ctx context.Context, id int, 
 
 // UpdateExpediaListingPhoto Update a photo
 //
-// Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+// Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -60217,7 +60217,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateExpediaListingPhotoWithBodyWithResponse Update a photo
 	//
-	// Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+	// Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -60226,7 +60226,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateExpediaListingPhotoWithResponse Update a photo
 	//
-	// Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+	// Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -79606,8 +79606,10 @@ type GetExpediaListingAvailabilityClientResponse struct {
 		Currency *string `json:"currency,omitempty"`
 		Days     *[]struct {
 			// Available The unit is free (counts toward the room type's units on Expedia).
-			Available         *bool               `json:"available,omitempty"`
-			AvailableUnits    *int                `json:"availableUnits,omitempty"`
+			Available      *bool `json:"available,omitempty"`
+			AvailableUnits *int  `json:"availableUnits,omitempty"`
+
+			// BasePrice The calendar's nightly base price, before the Expedia markup.
 			BasePrice         *float32            `json:"basePrice,omitempty"`
 			ClosedToArrival   *bool               `json:"closedToArrival,omitempty"`
 			ClosedToDeparture *bool               `json:"closedToDeparture,omitempty"`
@@ -79615,7 +79617,7 @@ type GetExpediaListingAvailabilityClientResponse struct {
 			MaxNights         *int                `json:"maxNights,omitempty"`
 			MinNights         *int                `json:"minNights,omitempty"`
 
-			// Price The price Expedia gets for this unit: the listing's Expedia price when set, else its base price.
+			// Price The price Expedia sells this unit's night at, as the Expedia push sends it: the listing's Expedia price when set, else its base price plus the property's Expedia markup (a 177 base with an 18% markup is 208.86).
 			Price *float32 `json:"price,omitempty"`
 		} `json:"days,omitempty"`
 
@@ -79661,8 +79663,10 @@ func (r GetExpediaListingAvailabilityClientResponse) GetJSON200() *struct {
 	Currency *string `json:"currency,omitempty"`
 	Days     *[]struct {
 		// Available The unit is free (counts toward the room type's units on Expedia).
-		Available         *bool               `json:"available,omitempty"`
-		AvailableUnits    *int                `json:"availableUnits,omitempty"`
+		Available      *bool `json:"available,omitempty"`
+		AvailableUnits *int  `json:"availableUnits,omitempty"`
+
+		// BasePrice The calendar's nightly base price, before the Expedia markup.
 		BasePrice         *float32            `json:"basePrice,omitempty"`
 		ClosedToArrival   *bool               `json:"closedToArrival,omitempty"`
 		ClosedToDeparture *bool               `json:"closedToDeparture,omitempty"`
@@ -79670,7 +79674,7 @@ func (r GetExpediaListingAvailabilityClientResponse) GetJSON200() *struct {
 		MaxNights         *int                `json:"maxNights,omitempty"`
 		MinNights         *int                `json:"minNights,omitempty"`
 
-		// Price The price Expedia gets for this unit: the listing's Expedia price when set, else its base price.
+		// Price The price Expedia sells this unit's night at, as the Expedia push sends it: the listing's Expedia price when set, else its base price plus the property's Expedia markup (a 177 base with an 18% markup is 208.86).
 		Price *float32 `json:"price,omitempty"`
 	} `json:"days,omitempty"`
 
@@ -84464,11 +84468,14 @@ type GetExpediaListingPricingClientResponse struct {
 		} `json:"coverage,omitempty"`
 		Currency *string `json:"currency,omitempty"`
 		Days     *[]struct {
+			// BasePrice The calendar's nightly base price, before the Expedia markup.
 			BasePrice *float32            `json:"basePrice,omitempty"`
 			Date      *openapi_types.Date `json:"date,omitempty"`
 			MaxNights *int                `json:"maxNights,omitempty"`
 			MinNights *int                `json:"minNights,omitempty"`
-			Price     *float32            `json:"price,omitempty"`
+
+			// Price The price Expedia sells this unit's night at, as the Expedia push sends it: the listing's Expedia price when set, else its base price plus the property's Expedia markup (a 177 base with an 18% markup is 208.86).
+			Price *float32 `json:"price,omitempty"`
 		} `json:"days,omitempty"`
 
 		// Expedia The Expedia room type this listing is a unit of.
@@ -84512,11 +84519,14 @@ func (r GetExpediaListingPricingClientResponse) GetJSON200() *struct {
 	} `json:"coverage,omitempty"`
 	Currency *string `json:"currency,omitempty"`
 	Days     *[]struct {
+		// BasePrice The calendar's nightly base price, before the Expedia markup.
 		BasePrice *float32            `json:"basePrice,omitempty"`
 		Date      *openapi_types.Date `json:"date,omitempty"`
 		MaxNights *int                `json:"maxNights,omitempty"`
 		MinNights *int                `json:"minNights,omitempty"`
-		Price     *float32            `json:"price,omitempty"`
+
+		// Price The price Expedia sells this unit's night at, as the Expedia push sends it: the listing's Expedia price when set, else its base price plus the property's Expedia markup (a 177 base with an 18% markup is 208.86).
+		Price *float32 `json:"price,omitempty"`
 	} `json:"days,omitempty"`
 
 	// Expedia The Expedia room type this listing is a unit of.
@@ -126487,7 +126497,7 @@ func (c *ClientWithResponses) ListExpediaListingPhotosWithResponse(ctx context.C
 
 // UpdateExpediaListingPhotoWithBodyWithResponse Update a photo
 //
-// Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+// Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -126502,7 +126512,7 @@ func (c *ClientWithResponses) UpdateExpediaListingPhotoWithBodyWithResponse(ctx 
 
 // UpdateExpediaListingPhotoWithResponse Update a photo
 //
-// Caption (alt text), label (`labels` id; null clears) and the room types the photo is on (`room_type_ids`; [] takes it off every room).
+// Caption (alt text), label (`labels` id; null clears), the room types the photo is on (`room_type_ids`; [] takes it off every room) and `room_cover: true` — the photo becomes the cover of this listing's room type (`rooms[].roomCover` in GET), and is put on the room type if it is not on it yet.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -145518,8 +145528,10 @@ func ParseGetExpediaListingAvailabilityClientResponse(rsp *http.Response) (*GetE
 			Currency *string `json:"currency,omitempty"`
 			Days     *[]struct {
 				// Available The unit is free (counts toward the room type's units on Expedia).
-				Available         *bool               `json:"available,omitempty"`
-				AvailableUnits    *int                `json:"availableUnits,omitempty"`
+				Available      *bool `json:"available,omitempty"`
+				AvailableUnits *int  `json:"availableUnits,omitempty"`
+
+				// BasePrice The calendar's nightly base price, before the Expedia markup.
 				BasePrice         *float32            `json:"basePrice,omitempty"`
 				ClosedToArrival   *bool               `json:"closedToArrival,omitempty"`
 				ClosedToDeparture *bool               `json:"closedToDeparture,omitempty"`
@@ -145527,7 +145539,7 @@ func ParseGetExpediaListingAvailabilityClientResponse(rsp *http.Response) (*GetE
 				MaxNights         *int                `json:"maxNights,omitempty"`
 				MinNights         *int                `json:"minNights,omitempty"`
 
-				// Price The price Expedia gets for this unit: the listing's Expedia price when set, else its base price.
+				// Price The price Expedia sells this unit's night at, as the Expedia push sends it: the listing's Expedia price when set, else its base price plus the property's Expedia markup (a 177 base with an 18% markup is 208.86).
 				Price *float32 `json:"price,omitempty"`
 			} `json:"days,omitempty"`
 
@@ -148906,11 +148918,14 @@ func ParseGetExpediaListingPricingClientResponse(rsp *http.Response) (*GetExpedi
 			} `json:"coverage,omitempty"`
 			Currency *string `json:"currency,omitempty"`
 			Days     *[]struct {
+				// BasePrice The calendar's nightly base price, before the Expedia markup.
 				BasePrice *float32            `json:"basePrice,omitempty"`
 				Date      *openapi_types.Date `json:"date,omitempty"`
 				MaxNights *int                `json:"maxNights,omitempty"`
 				MinNights *int                `json:"minNights,omitempty"`
-				Price     *float32            `json:"price,omitempty"`
+
+				// Price The price Expedia sells this unit's night at, as the Expedia push sends it: the listing's Expedia price when set, else its base price plus the property's Expedia markup (a 177 base with an 18% markup is 208.86).
+				Price *float32 `json:"price,omitempty"`
 			} `json:"days,omitempty"`
 
 			// Expedia The Expedia room type this listing is a unit of.
