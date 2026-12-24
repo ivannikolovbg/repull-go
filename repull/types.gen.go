@@ -24614,6 +24614,11 @@ type ListingContentUpdateRequest struct {
 		// CheckOutTime e.g. "11" (11am).
 		CheckOutTime *string `json:"checkOutTime,omitempty"`
 
+		// ChildrenNotAllowedDetails Why the place is not suitable for children or infants. Airbnb requires it when `allowsChildren` or `allowsInfants` is false, and the Airbnb publish sends it with that setting. `null` clears it.
+		//
+		// Example: Unfenced pool and steep stairs.
+		ChildrenNotAllowedDetails *string `json:"childrenNotAllowedDetails,omitempty"`
+
 		// DamageDeposit Damage deposit, sent to Booking.com as its damage policy (Booking.com takes at most 300). The Airbnb security deposit is `pricing.securityDeposit`.
 		//
 		// Example: 200
