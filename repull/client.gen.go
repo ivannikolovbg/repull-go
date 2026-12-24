@@ -2951,7 +2951,7 @@ type ClientInterface interface {
 	//
 	// The property category comes from `property_category`, else the listing's existing Booking.com property, else the listing's property type (Apartment when it has none; Holiday home, Villa or Chalet when it says so). The initial room count is 1. Latitude and longitude come from the listing and are adjusted slightly to clear Booking.com's duplicate detection — send the property's true position on the listing and do not pre-adjust it yourself.
 	//
-	// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, currency, capacity and price come from the listing. Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
+	// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, capacity and price come from the listing; the currency is `currency`, else the listing's (see Currencies across channels: https://repull.dev/docs/currencies). Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
 	//
 	// ## Guards
 	//
@@ -3018,7 +3018,7 @@ type ClientInterface interface {
 	//
 	// The property category comes from `property_category`, else the listing's existing Booking.com property, else the listing's property type (Apartment when it has none; Holiday home, Villa or Chalet when it says so). The initial room count is 1. Latitude and longitude come from the listing and are adjusted slightly to clear Booking.com's duplicate detection — send the property's true position on the listing and do not pre-adjust it yourself.
 	//
-	// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, currency, capacity and price come from the listing. Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
+	// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, capacity and price come from the listing; the currency is `currency`, else the listing's (see Currencies across channels: https://repull.dev/docs/currencies). Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
 	//
 	// ## Guards
 	//
@@ -7795,7 +7795,7 @@ type ClientInterface interface {
 
 	// GetListingMarkups Get a listing's channel markups
 	//
-	// The markup each channel adds to this listing's price.
+	// The markup each channel adds to this listing's price, with the listing's `currency`, each channel's `channelCurrency` and its `fx` setting.
 	//
 	// A listing's price on a channel is its own nightly price plus the channel's markup: a $200 night with a 35% Airbnb markup is sent to Airbnb as $270. The calendar keeps the listing's own price (`GET /v1/availability/{propertyId}` returns it); the markup is added only when a price is sent to the channel.
 	//
@@ -7804,6 +7804,12 @@ type ClientInterface interface {
 	// - **Booking.com** — one markup per **property**, shared by every listing priced through it (`listingIds` names them).
 	//
 	// Returns `404 not_found` for a listing that does not exist or is not in this workspace, and `403 listing_inactive` for an inactive one.
+	//
+	// ## Currencies (FX conversion)
+	//
+	// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+	//
+	// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
 	//
 	// Corresponds with GET /v1/listings/{id}/markups (the `GetListingMarkups` operationId).
 	GetListingMarkups(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7825,6 +7831,14 @@ type ClientInterface interface {
 	// On Airbnb and Vrbo the markup belongs to the listing: setting it reprices this listing only (`affectedListingIds`), and other listings on the same Airbnb or Vrbo account keep their own. A listing not linked to Vrbo is `409 listing_not_on_vrbo`.
 	//
 	// `markupPercent` is a percentage above -100 and below 100 — `15` for +15%, `-2` for 2% below the listing's price (a $200 night is sent to the channel as $196). A value is kept to a whole percent, so one that rounds to -100 or less (it would send a price of zero or less) or to 100 or more is refused. A value between -1 and 1 other than 0 is refused as a probable fraction, with the number to send instead.
+	//
+	// ## Currencies (FX conversion)
+	//
+	// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+	//
+	// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
+	//
+	// Send `markupPercent`, `fx`, or both. `fx` alone changes only the FX setting.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -7848,6 +7862,14 @@ type ClientInterface interface {
 	// On Airbnb and Vrbo the markup belongs to the listing: setting it reprices this listing only (`affectedListingIds`), and other listings on the same Airbnb or Vrbo account keep their own. A listing not linked to Vrbo is `409 listing_not_on_vrbo`.
 	//
 	// `markupPercent` is a percentage above -100 and below 100 — `15` for +15%, `-2` for 2% below the listing's price (a $200 night is sent to the channel as $196). A value is kept to a whole percent, so one that rounds to -100 or less (it would send a price of zero or less) or to 100 or more is refused. A value between -1 and 1 other than 0 is refused as a probable fraction, with the number to send instead.
+	//
+	// ## Currencies (FX conversion)
+	//
+	// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+	//
+	// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
+	//
+	// Send `markupPercent`, `fx`, or both. `fx` alone changes only the FX setting.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -14525,7 +14547,7 @@ func (c *Client) ReplyBookingReview(ctx context.Context, body ReplyBookingReview
 //
 // The property category comes from `property_category`, else the listing's existing Booking.com property, else the listing's property type (Apartment when it has none; Holiday home, Villa or Chalet when it says so). The initial room count is 1. Latitude and longitude come from the listing and are adjusted slightly to clear Booking.com's duplicate detection — send the property's true position on the listing and do not pre-adjust it yourself.
 //
-// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, currency, capacity and price come from the listing. Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
+// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, capacity and price come from the listing; the currency is `currency`, else the listing's (see Currencies across channels: https://repull.dev/docs/currencies). Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
 //
 // ## Guards
 //
@@ -14603,7 +14625,7 @@ func (c *Client) BookingSetupWithBody(ctx context.Context, contentType string, b
 //
 // The property category comes from `property_category`, else the listing's existing Booking.com property, else the listing's property type (Apartment when it has none; Holiday home, Villa or Chalet when it says so). The initial room count is 1. Latitude and longitude come from the listing and are adjusted slightly to clear Booking.com's duplicate detection — send the property's true position on the listing and do not pre-adjust it yourself.
 //
-// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, currency, capacity and price come from the listing. Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
+// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, capacity and price come from the listing; the currency is `currency`, else the listing's (see Currencies across channels: https://repull.dev/docs/currencies). Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
 //
 // ## Guards
 //
@@ -23353,7 +23375,7 @@ func (c *Client) GetListingIcal(ctx context.Context, id int, reqEditors ...Reque
 
 // GetListingMarkups Get a listing's channel markups
 //
-// The markup each channel adds to this listing's price.
+// The markup each channel adds to this listing's price, with the listing's `currency`, each channel's `channelCurrency` and its `fx` setting.
 //
 // A listing's price on a channel is its own nightly price plus the channel's markup: a $200 night with a 35% Airbnb markup is sent to Airbnb as $270. The calendar keeps the listing's own price (`GET /v1/availability/{propertyId}` returns it); the markup is added only when a price is sent to the channel.
 //
@@ -23362,6 +23384,12 @@ func (c *Client) GetListingIcal(ctx context.Context, id int, reqEditors ...Reque
 // - **Booking.com** — one markup per **property**, shared by every listing priced through it (`listingIds` names them).
 //
 // Returns `404 not_found` for a listing that does not exist or is not in this workspace, and `403 listing_inactive` for an inactive one.
+//
+// ## Currencies (FX conversion)
+//
+// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+//
+// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
 //
 // Corresponds with GET /v1/listings/{id}/markups (the `GetListingMarkups` operationId).
 func (c *Client) GetListingMarkups(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23393,6 +23421,14 @@ func (c *Client) GetListingMarkups(ctx context.Context, id string, reqEditors ..
 // On Airbnb and Vrbo the markup belongs to the listing: setting it reprices this listing only (`affectedListingIds`), and other listings on the same Airbnb or Vrbo account keep their own. A listing not linked to Vrbo is `409 listing_not_on_vrbo`.
 //
 // `markupPercent` is a percentage above -100 and below 100 — `15` for +15%, `-2` for 2% below the listing's price (a $200 night is sent to the channel as $196). A value is kept to a whole percent, so one that rounds to -100 or less (it would send a price of zero or less) or to 100 or more is refused. A value between -1 and 1 other than 0 is refused as a probable fraction, with the number to send instead.
+//
+// ## Currencies (FX conversion)
+//
+// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+//
+// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
+//
+// Send `markupPercent`, `fx`, or both. `fx` alone changes only the FX setting.
 //
 // Takes any type of body and a specified content type.
 //
@@ -23426,6 +23462,14 @@ func (c *Client) SetListingMarkupWithBody(ctx context.Context, id string, conten
 // On Airbnb and Vrbo the markup belongs to the listing: setting it reprices this listing only (`affectedListingIds`), and other listings on the same Airbnb or Vrbo account keep their own. A listing not linked to Vrbo is `409 listing_not_on_vrbo`.
 //
 // `markupPercent` is a percentage above -100 and below 100 — `15` for +15%, `-2` for 2% below the listing's price (a $200 night is sent to the channel as $196). A value is kept to a whole percent, so one that rounds to -100 or less (it would send a price of zero or less) or to 100 or more is refused. A value between -1 and 1 other than 0 is refused as a probable fraction, with the number to send instead.
+//
+// ## Currencies (FX conversion)
+//
+// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+//
+// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
+//
+// Send `markupPercent`, `fx`, or both. `fx` alone changes only the FX setting.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -59603,7 +59647,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// The property category comes from `property_category`, else the listing's existing Booking.com property, else the listing's property type (Apartment when it has none; Holiday home, Villa or Chalet when it says so). The initial room count is 1. Latitude and longitude come from the listing and are adjusted slightly to clear Booking.com's duplicate detection — send the property's true position on the listing and do not pre-adjust it yourself.
 	//
-	// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, currency, capacity and price come from the listing. Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
+	// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, capacity and price come from the listing; the currency is `currency`, else the listing's (see Currencies across channels: https://repull.dev/docs/currencies). Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
 	//
 	// ## Guards
 	//
@@ -59670,7 +59714,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// The property category comes from `property_category`, else the listing's existing Booking.com property, else the listing's property type (Apartment when it has none; Holiday home, Villa or Chalet when it says so). The initial room count is 1. Latitude and longitude come from the listing and are adjusted slightly to clear Booking.com's duplicate detection — send the property's true position on the listing and do not pre-adjust it yourself.
 	//
-	// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, currency, capacity and price come from the listing. Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
+	// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, capacity and price come from the listing; the currency is `currency`, else the listing's (see Currencies across channels: https://repull.dev/docs/currencies). Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
 	//
 	// ## Guards
 	//
@@ -64725,7 +64769,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetListingMarkupsWithResponse Get a listing's channel markups
 	//
-	// The markup each channel adds to this listing's price.
+	// The markup each channel adds to this listing's price, with the listing's `currency`, each channel's `channelCurrency` and its `fx` setting.
 	//
 	// A listing's price on a channel is its own nightly price plus the channel's markup: a $200 night with a 35% Airbnb markup is sent to Airbnb as $270. The calendar keeps the listing's own price (`GET /v1/availability/{propertyId}` returns it); the markup is added only when a price is sent to the channel.
 	//
@@ -64734,6 +64778,12 @@ type ClientWithResponsesInterface interface {
 	// - **Booking.com** — one markup per **property**, shared by every listing priced through it (`listingIds` names them).
 	//
 	// Returns `404 not_found` for a listing that does not exist or is not in this workspace, and `403 listing_inactive` for an inactive one.
+	//
+	// ## Currencies (FX conversion)
+	//
+	// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+	//
+	// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -64758,6 +64808,14 @@ type ClientWithResponsesInterface interface {
 	//
 	// `markupPercent` is a percentage above -100 and below 100 — `15` for +15%, `-2` for 2% below the listing's price (a $200 night is sent to the channel as $196). A value is kept to a whole percent, so one that rounds to -100 or less (it would send a price of zero or less) or to 100 or more is refused. A value between -1 and 1 other than 0 is refused as a probable fraction, with the number to send instead.
 	//
+	// ## Currencies (FX conversion)
+	//
+	// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+	//
+	// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
+	//
+	// Send `markupPercent`, `fx`, or both. `fx` alone changes only the FX setting.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/listings/{id}/markups (the `SetListingMarkup` operationId).
@@ -64780,6 +64838,14 @@ type ClientWithResponsesInterface interface {
 	// On Airbnb and Vrbo the markup belongs to the listing: setting it reprices this listing only (`affectedListingIds`), and other listings on the same Airbnb or Vrbo account keep their own. A listing not linked to Vrbo is `409 listing_not_on_vrbo`.
 	//
 	// `markupPercent` is a percentage above -100 and below 100 — `15` for +15%, `-2` for 2% below the listing's price (a $200 night is sent to the channel as $196). A value is kept to a whole percent, so one that rounds to -100 or less (it would send a price of zero or less) or to 100 or more is refused. A value between -1 and 1 other than 0 is refused as a probable fraction, with the number to send instead.
+	//
+	// ## Currencies (FX conversion)
+	//
+	// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+	//
+	// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
+	//
+	// Send `markupPercent`, `fx`, or both. `fx` alone changes only the FX setting.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -67064,7 +67130,7 @@ type BatchUpdateAvailabilityClientResponse struct {
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *Error
 	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *UnprocessableEntity
+	JSON422 *Error
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -67093,7 +67159,7 @@ func (r BatchUpdateAvailabilityClientResponse) GetJSON409() *Error {
 }
 
 // GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r BatchUpdateAvailabilityClientResponse) GetJSON422() *UnprocessableEntity {
+func (r BatchUpdateAvailabilityClientResponse) GetJSON422() *Error {
 	return r.JSON422
 }
 
@@ -111592,12 +111658,44 @@ type GetListingMarkupsClientResponse struct {
 			// AirbnbId Airbnb listing id.
 			AirbnbId *string `json:"airbnbId,omitempty"`
 
+			// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+			//
+			// Example: EUR
+			ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+			// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+			Fx *struct {
+				// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+				Enabled *bool `json:"enabled,omitempty"`
+
+				// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+				//
+				// Example: 2
+				MarkupPct *float32 `json:"markupPct,omitempty"`
+			} `json:"fx,omitempty"`
+
 			// MarkupPercent Percent added to the listing's price on Airbnb. 35 = +35%; negative = below the listing's price. `null` = none.
 			//
 			// Example: 35
 			MarkupPercent *float32 `json:"markupPercent,omitempty"`
 		} `json:"airbnb,omitempty"`
 		Booking *[]struct {
+			// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+			//
+			// Example: EUR
+			ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+			// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+			Fx *struct {
+				// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+				Enabled *bool `json:"enabled,omitempty"`
+
+				// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+				//
+				// Example: 2
+				MarkupPct *float32 `json:"markupPct,omitempty"`
+			} `json:"fx,omitempty"`
+
 			// HotelId Booking.com property id.
 			HotelId *string `json:"hotelId,omitempty"`
 
@@ -111610,8 +111708,29 @@ type GetListingMarkupsClientResponse struct {
 			MarkupPercent *float32 `json:"markupPercent,omitempty"`
 		} `json:"booking,omitempty"`
 
+		// Currency The listing's currency — what its calendar prices are in.
+		//
+		// Example: USD
+		Currency *string `json:"currency,omitempty"`
+
 		// Expedia Expedia markups (Beta) — one per Expedia property, shared by every listing priced through it (like Booking.com).
 		Expedia *[]struct {
+			// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+			//
+			// Example: EUR
+			ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+			// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+			Fx *struct {
+				// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+				Enabled *bool `json:"enabled,omitempty"`
+
+				// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+				//
+				// Example: 2
+				MarkupPct *float32 `json:"markupPct,omitempty"`
+			} `json:"fx,omitempty"`
+
 			// ListingIds Listings in this workspace priced through this property — all share this markup.
 			ListingIds *[]string `json:"listingIds,omitempty"`
 
@@ -111629,6 +111748,22 @@ type GetListingMarkupsClientResponse struct {
 		Vrbo *[]struct {
 			// AccountId The Vrbo account this listing's Vrbo unit is on, as its handle `vrbo:{Vrbo account id}`. `null` until Vrbo's account id is captured for the sign-in.
 			AccountId *string `json:"accountId,omitempty"`
+
+			// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+			//
+			// Example: EUR
+			ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+			// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+			Fx *struct {
+				// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+				Enabled *bool `json:"enabled,omitempty"`
+
+				// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+				//
+				// Example: 2
+				MarkupPct *float32 `json:"markupPct,omitempty"`
+			} `json:"fx,omitempty"`
 
 			// ListingIds The listing this markup applies to — always just this listing, since a Vrbo markup is per listing.
 			ListingIds *[]string `json:"listingIds,omitempty"`
@@ -111656,12 +111791,44 @@ func (r GetListingMarkupsClientResponse) GetJSON200() *struct {
 		// AirbnbId Airbnb listing id.
 		AirbnbId *string `json:"airbnbId,omitempty"`
 
+		// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+		//
+		// Example: EUR
+		ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+		// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+		Fx *struct {
+			// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+			Enabled *bool `json:"enabled,omitempty"`
+
+			// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+			//
+			// Example: 2
+			MarkupPct *float32 `json:"markupPct,omitempty"`
+		} `json:"fx,omitempty"`
+
 		// MarkupPercent Percent added to the listing's price on Airbnb. 35 = +35%; negative = below the listing's price. `null` = none.
 		//
 		// Example: 35
 		MarkupPercent *float32 `json:"markupPercent,omitempty"`
 	} `json:"airbnb,omitempty"`
 	Booking *[]struct {
+		// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+		//
+		// Example: EUR
+		ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+		// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+		Fx *struct {
+			// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+			Enabled *bool `json:"enabled,omitempty"`
+
+			// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+			//
+			// Example: 2
+			MarkupPct *float32 `json:"markupPct,omitempty"`
+		} `json:"fx,omitempty"`
+
 		// HotelId Booking.com property id.
 		HotelId *string `json:"hotelId,omitempty"`
 
@@ -111674,8 +111841,29 @@ func (r GetListingMarkupsClientResponse) GetJSON200() *struct {
 		MarkupPercent *float32 `json:"markupPercent,omitempty"`
 	} `json:"booking,omitempty"`
 
+	// Currency The listing's currency — what its calendar prices are in.
+	//
+	// Example: USD
+	Currency *string `json:"currency,omitempty"`
+
 	// Expedia Expedia markups (Beta) — one per Expedia property, shared by every listing priced through it (like Booking.com).
 	Expedia *[]struct {
+		// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+		//
+		// Example: EUR
+		ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+		// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+		Fx *struct {
+			// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+			Enabled *bool `json:"enabled,omitempty"`
+
+			// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+			//
+			// Example: 2
+			MarkupPct *float32 `json:"markupPct,omitempty"`
+		} `json:"fx,omitempty"`
+
 		// ListingIds Listings in this workspace priced through this property — all share this markup.
 		ListingIds *[]string `json:"listingIds,omitempty"`
 
@@ -111693,6 +111881,22 @@ func (r GetListingMarkupsClientResponse) GetJSON200() *struct {
 	Vrbo *[]struct {
 		// AccountId The Vrbo account this listing's Vrbo unit is on, as its handle `vrbo:{Vrbo account id}`. `null` until Vrbo's account id is captured for the sign-in.
 		AccountId *string `json:"accountId,omitempty"`
+
+		// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+		//
+		// Example: EUR
+		ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+		// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+		Fx *struct {
+			// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+			Enabled *bool `json:"enabled,omitempty"`
+
+			// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+			//
+			// Example: 2
+			MarkupPct *float32 `json:"markupPct,omitempty"`
+		} `json:"fx,omitempty"`
 
 		// ListingIds The listing this markup applies to — always just this listing, since a Vrbo markup is per listing.
 		ListingIds *[]string `json:"listingIds,omitempty"`
@@ -125592,7 +125796,7 @@ func (c *ClientWithResponses) ReplyBookingReviewWithResponse(ctx context.Context
 //
 // The property category comes from `property_category`, else the listing's existing Booking.com property, else the listing's property type (Apartment when it has none; Holiday home, Villa or Chalet when it says so). The initial room count is 1. Latitude and longitude come from the listing and are adjusted slightly to clear Booking.com's duplicate detection — send the property's true position on the listing and do not pre-adjust it yourself.
 //
-// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, currency, capacity and price come from the listing. Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
+// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, capacity and price come from the listing; the currency is `currency`, else the listing's (see Currencies across channels: https://repull.dev/docs/currencies). Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
 //
 // ## Guards
 //
@@ -125666,7 +125870,7 @@ func (c *ClientWithResponses) BookingSetupWithBodyWithResponse(ctx context.Conte
 //
 // The property category comes from `property_category`, else the listing's existing Booking.com property, else the listing's property type (Apartment when it has none; Holiday home, Villa or Chalet when it says so). The initial room count is 1. Latitude and longitude come from the listing and are adjusted slightly to clear Booking.com's duplicate detection — send the property's true position on the listing and do not pre-adjust it yourself.
 //
-// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, currency, capacity and price come from the listing. Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
+// The property name comes from `name`, else the listing's guest title. Check-in/check-out times, capacity and price come from the listing; the currency is `currency`, else the listing's (see Currencies across channels: https://repull.dev/docs/currencies). Its postal code is taken from the listing's own `postalCode`; when the listing has none, it falls back to a connected Airbnb listing. A listing with neither is created without a postal code, so set `postalCode` on the listing first.
 //
 // ## Guards
 //
@@ -133113,7 +133317,7 @@ func (c *ClientWithResponses) GetListingIcalWithResponse(ctx context.Context, id
 
 // GetListingMarkupsWithResponse Get a listing's channel markups
 //
-// The markup each channel adds to this listing's price.
+// The markup each channel adds to this listing's price, with the listing's `currency`, each channel's `channelCurrency` and its `fx` setting.
 //
 // A listing's price on a channel is its own nightly price plus the channel's markup: a $200 night with a 35% Airbnb markup is sent to Airbnb as $270. The calendar keeps the listing's own price (`GET /v1/availability/{propertyId}` returns it); the markup is added only when a price is sent to the channel.
 //
@@ -133122,6 +133326,12 @@ func (c *ClientWithResponses) GetListingIcalWithResponse(ctx context.Context, id
 // - **Booking.com** — one markup per **property**, shared by every listing priced through it (`listingIds` names them).
 //
 // Returns `404 not_found` for a listing that does not exist or is not in this workspace, and `403 listing_inactive` for an inactive one.
+//
+// ## Currencies (FX conversion)
+//
+// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+//
+// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -133152,6 +133362,14 @@ func (c *ClientWithResponses) GetListingMarkupsWithResponse(ctx context.Context,
 //
 // `markupPercent` is a percentage above -100 and below 100 — `15` for +15%, `-2` for 2% below the listing's price (a $200 night is sent to the channel as $196). A value is kept to a whole percent, so one that rounds to -100 or less (it would send a price of zero or less) or to 100 or more is refused. A value between -1 and 1 other than 0 is refused as a probable fraction, with the number to send instead.
 //
+// ## Currencies (FX conversion)
+//
+// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+//
+// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
+//
+// Send `markupPercent`, `fx`, or both. `fx` alone changes only the FX setting.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/listings/{id}/markups (the `SetListingMarkup` operationId).
@@ -133180,6 +133398,14 @@ func (c *ClientWithResponses) SetListingMarkupWithBodyWithResponse(ctx context.C
 // On Airbnb and Vrbo the markup belongs to the listing: setting it reprices this listing only (`affectedListingIds`), and other listings on the same Airbnb or Vrbo account keep their own. A listing not linked to Vrbo is `409 listing_not_on_vrbo`.
 //
 // `markupPercent` is a percentage above -100 and below 100 — `15` for +15%, `-2` for 2% below the listing's price (a $200 night is sent to the channel as $196). A value is kept to a whole percent, so one that rounds to -100 or less (it would send a price of zero or less) or to 100 or more is refused. A value between -1 and 1 other than 0 is refused as a probable fraction, with the number to send instead.
+//
+// ## Currencies (FX conversion)
+//
+// A channel reads every price in **its own currency** — Booking.com ignores any currency sent with a price. When the listing's `currency` and a channel's `channelCurrency` differ, no price is sent to that channel unless FX conversion is on for this listing and channel: a price write answers `422 currency_mismatch` for those dates, and availability and restrictions are still sent. Nothing is converted automatically.
+//
+// Turn it on with `fx`: `{ "channel": "booking", "fx": { "enabled": true, "markupPct": 2 } }`. Prices are then converted when they are sent, with the day's ECB euro reference rate (cached daily), plus `markupPct` (0-20, default 0) on top; each push reports `currency`, `sourceCurrency`, `fxRate`, `fxRateDate` and `fxMarkupPct`. With no rate for the pair (the ECB publishes about 30 currencies — not, e.g., TND, MAD or UAH), prices are refused with `422 currency_conversion_unavailable`, never sent wrong. `fx` belongs to the listing + channel (on Booking.com too, unlike the markup). Saving it re-sends nothing: send the prices again. `channelCurrency` is `null` where the channel's currency is not known (e.g. Vrbo); those channels are not guarded. See https://repull.dev/docs/currencies.
+//
+// Send `markupPercent`, `fx`, or both. `fx` alone changes only the FX setting.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -136370,7 +136596,7 @@ func ParseBatchUpdateAvailabilityClientResponse(rsp *http.Response) (*BatchUpdat
 		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntity
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -167678,12 +167904,44 @@ func ParseGetListingMarkupsClientResponse(rsp *http.Response) (*GetListingMarkup
 				// AirbnbId Airbnb listing id.
 				AirbnbId *string `json:"airbnbId,omitempty"`
 
+				// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+				//
+				// Example: EUR
+				ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+				// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+				Fx *struct {
+					// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+					Enabled *bool `json:"enabled,omitempty"`
+
+					// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+					//
+					// Example: 2
+					MarkupPct *float32 `json:"markupPct,omitempty"`
+				} `json:"fx,omitempty"`
+
 				// MarkupPercent Percent added to the listing's price on Airbnb. 35 = +35%; negative = below the listing's price. `null` = none.
 				//
 				// Example: 35
 				MarkupPercent *float32 `json:"markupPercent,omitempty"`
 			} `json:"airbnb,omitempty"`
 			Booking *[]struct {
+				// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+				//
+				// Example: EUR
+				ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+				// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+				Fx *struct {
+					// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+					Enabled *bool `json:"enabled,omitempty"`
+
+					// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+					//
+					// Example: 2
+					MarkupPct *float32 `json:"markupPct,omitempty"`
+				} `json:"fx,omitempty"`
+
 				// HotelId Booking.com property id.
 				HotelId *string `json:"hotelId,omitempty"`
 
@@ -167696,8 +167954,29 @@ func ParseGetListingMarkupsClientResponse(rsp *http.Response) (*GetListingMarkup
 				MarkupPercent *float32 `json:"markupPercent,omitempty"`
 			} `json:"booking,omitempty"`
 
+			// Currency The listing's currency — what its calendar prices are in.
+			//
+			// Example: USD
+			Currency *string `json:"currency,omitempty"`
+
 			// Expedia Expedia markups (Beta) — one per Expedia property, shared by every listing priced through it (like Booking.com).
 			Expedia *[]struct {
+				// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+				//
+				// Example: EUR
+				ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+				// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+				Fx *struct {
+					// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+					Enabled *bool `json:"enabled,omitempty"`
+
+					// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+					//
+					// Example: 2
+					MarkupPct *float32 `json:"markupPct,omitempty"`
+				} `json:"fx,omitempty"`
+
 				// ListingIds Listings in this workspace priced through this property — all share this markup.
 				ListingIds *[]string `json:"listingIds,omitempty"`
 
@@ -167715,6 +167994,22 @@ func ParseGetListingMarkupsClientResponse(rsp *http.Response) (*GetListingMarkup
 			Vrbo *[]struct {
 				// AccountId The Vrbo account this listing's Vrbo unit is on, as its handle `vrbo:{Vrbo account id}`. `null` until Vrbo's account id is captured for the sign-in.
 				AccountId *string `json:"accountId,omitempty"`
+
+				// ChannelCurrency The channel's currency — every price is read in it. `null` when not known (e.g. Vrbo).
+				//
+				// Example: EUR
+				ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
+				// Fx FX conversion for this listing on this channel. Off unless `enabled`.
+				Fx *struct {
+					// Enabled Convert prices to the channel's currency when they are sent. Off: a price for a channel in another currency is refused (`422 currency_mismatch`).
+					Enabled *bool `json:"enabled,omitempty"`
+
+					// MarkupPct Percent added on top of the converted price, 0-20. Default 0.
+					//
+					// Example: 2
+					MarkupPct *float32 `json:"markupPct,omitempty"`
+				} `json:"fx,omitempty"`
 
 				// ListingIds The listing this markup applies to — always just this listing, since a Vrbo markup is per listing.
 				ListingIds *[]string `json:"listingIds,omitempty"`

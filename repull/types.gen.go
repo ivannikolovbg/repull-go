@@ -1030,6 +1030,24 @@ func (e AppConnectionHealthStatus) Valid() bool {
 	}
 }
 
+// Defines values for AvailabilityWriteResultSyncedChannelsPriceRefusedCode.
+const (
+	CurrencyConversionUnavailable AvailabilityWriteResultSyncedChannelsPriceRefusedCode = "currency_conversion_unavailable"
+	CurrencyMismatch              AvailabilityWriteResultSyncedChannelsPriceRefusedCode = "currency_mismatch"
+)
+
+// Valid indicates whether the value is a known member of the AvailabilityWriteResultSyncedChannelsPriceRefusedCode enum.
+func (e AvailabilityWriteResultSyncedChannelsPriceRefusedCode) Valid() bool {
+	switch e {
+	case CurrencyConversionUnavailable:
+		return true
+	case CurrencyMismatch:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AvailabilityWriteResultSyncedChannelsStatus.
 const (
 	AvailabilityWriteResultSyncedChannelsStatusAccepted AvailabilityWriteResultSyncedChannelsStatus = "accepted"
@@ -19757,8 +19775,45 @@ type AvailabilityWriteResult struct {
 
 			// ChannelListingId The channel's own id for the listing or room.
 			ChannelListingId *string `json:"channelListingId,omitempty"`
-			Error            *string `json:"error,omitempty"`
-			ListingId        *string `json:"listingId,omitempty"`
+
+			// Currency FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
+			//
+			// Example: EUR
+			Currency *string `json:"currency,omitempty"`
+			Error    *string `json:"error,omitempty"`
+
+			// FxMarkupPct Percent added on top of the converted price (`fx.markupPct`).
+			//
+			// Example: 0
+			FxMarkupPct *float32 `json:"fxMarkupPct,omitempty"`
+
+			// FxRate Units of `currency` per 1 `sourceCurrency` — the ECB euro reference rate used, before the markup.
+			//
+			// Example: 0.961538
+			FxRate *float32 `json:"fxRate,omitempty"`
+
+			// FxRateDate The ECB reference date of `fxRate`.
+			//
+			// Example: 2026-12-23
+			FxRateDate *openapi_types.Date `json:"fxRateDate,omitempty"`
+			ListingId  *string             `json:"listingId,omitempty"`
+
+			// PriceRefused The price was NOT sent to this channel because the channel's currency differs from the listing's; availability and restrictions were. The response is then `422 currency_mismatch` / `currency_conversion_unavailable`.
+			PriceRefused *struct {
+				// ChannelCurrency Example: EUR
+				ChannelCurrency *string                                                `json:"channelCurrency,omitempty"`
+				Code            *AvailabilityWriteResultSyncedChannelsPriceRefusedCode `json:"code,omitempty"`
+				Dates           *[]openapi_types.Date                                  `json:"dates,omitempty"`
+
+				// ListingCurrency Example: USD
+				ListingCurrency *string `json:"listingCurrency,omitempty"`
+				Message         *string `json:"message,omitempty"`
+			} `json:"priceRefused,omitempty"`
+
+			// SourceCurrency FX conversion on: the listing's currency the price was set in.
+			//
+			// Example: USD
+			SourceCurrency *string `json:"sourceCurrency,omitempty"`
 
 			// Status `accepted`: the channel took the write in this request. `queued` (Vrbo): sent within minutes and read back; `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused it; see `error`.
 			Status *AvailabilityWriteResultSyncedChannelsStatus `json:"status,omitempty"`
@@ -19770,6 +19825,9 @@ type AvailabilityWriteResult struct {
 	// Warning Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
 	Warning *string `json:"warning,omitempty"`
 }
+
+// AvailabilityWriteResultSyncedChannelsPriceRefusedCode defines model for AvailabilityWriteResult.Synced.Channels.PriceRefused.Code.
+type AvailabilityWriteResultSyncedChannelsPriceRefusedCode string
 
 // AvailabilityWriteResultSyncedChannelsStatus `accepted`: the channel took the write in this request. `queued` (Vrbo): sent within minutes and read back; `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused it; see `error`.
 type AvailabilityWriteResultSyncedChannelsStatus string
@@ -23903,6 +23961,11 @@ type Listing struct {
 	Content   *ListingContent `json:"content,omitempty"`
 	CreatedAt *time.Time      `json:"createdAt,omitempty"`
 
+	// Currency `GET /v1/listings/{id}` only. The listing's currency — what its calendar prices are in. Each channel reads prices in its own `channels[].channelCurrency`; when they differ, prices reach that channel only with FX conversion on (`channels[].fx`). See https://repull.dev/docs/currencies.
+	//
+	// Example: USD
+	Currency *string `json:"currency,omitempty"`
+
 	// Details **Only present when the caller passes `?include=details`.** Sourced from `listings_details`. `null` when the listing has no details row stored (vs the field being absent — that signals the caller did not opt into the expansion).
 	Details *ListingDetails `json:"details,omitempty"`
 
@@ -24106,8 +24169,22 @@ type ListingChannel struct {
 	Account *RecordAccount `json:"account,omitempty"`
 	Active  *bool          `json:"active,omitempty"`
 
+	// ChannelCurrency `GET /v1/listings/{id}` only. The channel's currency — the channel reads every price in it. When it differs from the listing's `currency`, prices reach this channel only with `fx.enabled` (otherwise `422 currency_mismatch`). `null` when the channel's currency is not known (e.g. Vrbo, PMS links). See https://repull.dev/docs/currencies.
+	//
+	// Example: EUR
+	ChannelCurrency *string `json:"channelCurrency,omitempty"`
+
 	// ExternalId ID in the platform (Airbnb listing id, Booking room id, etc.)
 	ExternalId *string `json:"externalId,omitempty"`
+
+	// Fx `GET /v1/listings/{id}` only. FX conversion for this listing on this channel. Change it with `PUT /v1/listings/{id}/markups` `fx`.
+	Fx *struct {
+		// Enabled Prices are converted to `channelCurrency` with the day's ECB reference rate when sent.
+		Enabled *bool `json:"enabled,omitempty"`
+
+		// MarkupPct Percent added on top of the converted price.
+		MarkupPct *float32 `json:"markupPct,omitempty"`
+	} `json:"fx,omitempty"`
 
 	// Platform Example: airbnb
 	Platform    *string `json:"platform,omitempty"`
@@ -34821,6 +34898,11 @@ type BookingSetupJSONBody struct {
 	// CopyFees `create-property` only. `false` creates the property without copying the listing's fees (cleaning fee, pet fee) as Booking.com charges, now or on later publishes; set them with `PUT /v1/channels/booking/charges`. Default `true`. `copyFees` is accepted as an alias.
 	CopyFees *bool `json:"copy_fees,omitempty"`
 
+	// Currency `create-property` only. The currency the Booking.com property runs in (ISO 4217, e.g. `EUR`). Default: the listing's currency — never chosen for you. Booking.com allows only its listed currencies for the property's country (one, or two in its dual-currency countries, e.g. Tunisia: EUR or TND) and the currency can't be changed after the property is created, so it is checked before anything is created: one Booking.com doesn't allow is refused with `422 currency_not_allowed` naming the ones it does (`valid_values`). When it differs from the listing's currency, prices reach Booking.com only once FX conversion is on for this listing (`PUT /v1/listings/{id}/markups` with `fx`); see `nextSteps`.
+	//
+	// Example: EUR
+	Currency *string `json:"currency,omitempty"`
+
 	// LegalEntity Used by `create-property` ONLY when this workspace has no legal entity yet — one is registered with Booking.com from these details and used for the property. Ignored when the workspace already has one, so a second is never registered.
 	LegalEntity *BookingSetupJSONBody_LegalEntity `json:"legal_entity,omitempty"`
 
@@ -39812,11 +39894,17 @@ type SetListingMarkupJSONBody struct {
 	AccountId *string                         `json:"accountId,omitempty"`
 	Channel   SetListingMarkupJSONBodyChannel `json:"channel"`
 
+	// Fx FX conversion for this listing on this channel: `{ "enabled": true, "markupPct": 2 }`. `markupPct` 0-20; omitted, the stored value is kept (0 the first time).
+	Fx *struct {
+		Enabled   bool     `json:"enabled"`
+		MarkupPct *float32 `json:"markupPct,omitempty"`
+	} `json:"fx,omitempty"`
+
 	// HotelId Booking.com property — required when the listing is on more than one.
 	HotelId *string `json:"hotelId,omitempty"`
 
-	// MarkupPercent 15 = +15%; -2 = 2% below the listing's price. Above -100 and below 100. `null` removes the markup.
-	MarkupPercent *float32 `json:"markupPercent"`
+	// MarkupPercent 15 = +15%; -2 = 2% below the listing's price. Above -100 and below 100. `null` removes the markup. Required unless `fx` is sent.
+	MarkupPercent *float32 `json:"markupPercent,omitempty"`
 
 	// PropertyId The Expedia property whose markup to set (or the property on another channel whose markup belongs to a property, other than Booking.com) — required when the listing is on more than one (refused otherwise with `409` listing the candidates).
 	PropertyId *string `json:"propertyId,omitempty"`
@@ -45041,6 +45129,14 @@ func (a *BookingSetupJSONBody) UnmarshalJSON(b []byte) error {
 		delete(object, "copy_fees")
 	}
 
+	if raw, found := object["currency"]; found {
+		err = json.Unmarshal(raw, &a.Currency)
+		if err != nil {
+			return fmt.Errorf("error reading 'currency': %w", err)
+		}
+		delete(object, "currency")
+	}
+
 	if raw, found := object["legal_entity"]; found {
 		err = json.Unmarshal(raw, &a.LegalEntity)
 		if err != nil {
@@ -45186,6 +45282,13 @@ func (a BookingSetupJSONBody) MarshalJSON() ([]byte, error) {
 		object["copy_fees"], err = json.Marshal(a.CopyFees)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'copy_fees': %w", err)
+		}
+	}
+
+	if a.Currency != nil {
+		object["currency"], err = json.Marshal(a.Currency)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'currency': %w", err)
 		}
 	}
 
