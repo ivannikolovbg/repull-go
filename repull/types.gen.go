@@ -2617,6 +2617,21 @@ func (e ErrorErrorUpgradePlan) Valid() bool {
 	}
 }
 
+// Defines values for ErrorErrorUpstreamProvider.
+const (
+	ErrorErrorUpstreamProviderBooking ErrorErrorUpstreamProvider = "booking"
+)
+
+// Valid indicates whether the value is a known member of the ErrorErrorUpstreamProvider enum.
+func (e ErrorErrorUpstreamProvider) Valid() bool {
+	switch e {
+	case ErrorErrorUpstreamProviderBooking:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours.
 const (
 	ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHoursN24 ExpediaCreatePropertyRequestPropertyCancellationPolicyFreeCancellationHours = 24
@@ -17805,10 +17820,10 @@ type AccountImport struct {
 	Id             *openapi_types.UUID `json:"id,omitempty"`
 	LastActivityAt *time.Time          `json:"lastActivityAt,omitempty"`
 
-	// Outcome `completed` imports only: `partial` when some units failed (see `stages`), or when bookings it pulled wait for units to be mapped (`reason: needs_mapping`, `counts.unplacedReservations`).
+	// Outcome `completed` imports only: `partial` when some units failed (see `stages`), or when bookings it pulled are on no listing (`reason: needs_mapping` or `unplaced_reservations`, `counts.unplacedReservations`).
 	Outcome *AccountImportOutcome `json:"outcome,omitempty"`
 
-	// Reason `partial` imports: why it is not complete — `units_failed`, or `needs_mapping` (bookings wait for units to be mapped; finish the mapping through the connection's `fixUrl`). `failed` imports: why it stopped — e.g. `needs_permissions`, `duplicate_account`, `stalled` (stopped reporting progress), `did_not_start` (queued, but no worker picked it up within 10 minutes: start it again with `POST /v1/connections/{id}/imports`), `queue_failed` (could not be queued).
+	// Reason `partial` imports: why it is not complete — `units_failed`, `needs_mapping` (bookings wait for units to be mapped; finish the mapping through the connection's `fixUrl`), or `unplaced_reservations` (every unit is mapped but some bookings are not on a listing yet; nothing for the host to do). `failed` imports: why it stopped — e.g. `needs_permissions`, `duplicate_account`, `stalled` (stopped reporting progress), `did_not_start` (queued, but no worker picked it up within 10 minutes: start it again with `POST /v1/connections/{id}/imports`), `queue_failed` (could not be queued).
 	Reason    *string               `json:"reason,omitempty"`
 	Stages    *[]AccountImportStage `json:"stages,omitempty"`
 	StartedAt *time.Time            `json:"startedAt,omitempty"`
@@ -17816,7 +17831,7 @@ type AccountImport struct {
 	Trigger   *AccountImportTrigger `json:"trigger,omitempty"`
 }
 
-// AccountImportOutcome `completed` imports only: `partial` when some units failed (see `stages`), or when bookings it pulled wait for units to be mapped (`reason: needs_mapping`, `counts.unplacedReservations`).
+// AccountImportOutcome `completed` imports only: `partial` when some units failed (see `stages`), or when bookings it pulled are on no listing (`reason: needs_mapping` or `unplaced_reservations`, `counts.unplacedReservations`).
 type AccountImportOutcome string
 
 // AccountImportStatus defines model for AccountImport.Status.
@@ -17861,7 +17876,7 @@ type AccountImportCounts struct {
 	Reservations  *int `json:"reservations,omitempty"`
 	Reviews       *int `json:"reviews,omitempty"`
 
-	// UnplacedReservations Expedia: bookings the import pulled that are on no listing yet because their units are not mapped (the import is then `partial` with reason `needs_mapping`). They land on their listings once the units are mapped. Not counted in `reservations`.
+	// UnplacedReservations Expedia: bookings the import pulled that are on no listing yet. The import is then `partial`: reason `needs_mapping` while units are left to map (they land on their listings once the units are mapped), or `unplaced_reservations` when every unit is mapped (nothing for the host to do). Not counted in `reservations`.
 	UnplacedReservations *int `json:"unplacedReservations,omitempty"`
 }
 
@@ -17901,7 +17916,7 @@ type AccountImportFinishedPayload struct {
 	ImportId *openapi_types.UUID                  `json:"importId,omitempty"`
 	Outcome  *AccountImportFinishedPayloadOutcome `json:"outcome,omitempty"`
 
-	// Reason `account.import.failed`: why it stopped. `account.import.completed` with `outcome: partial`: why it is not complete (`units_failed`, `needs_mapping`).
+	// Reason `account.import.failed`: why it stopped. `account.import.completed` with `outcome: partial`: why it is not complete (`units_failed`, `needs_mapping`, `unplaced_reservations`).
 	Reason    *string                              `json:"reason,omitempty"`
 	Stages    *[]AccountImportStage                `json:"stages,omitempty"`
 	StartedAt *time.Time                           `json:"startedAt,omitempty"`
@@ -22125,7 +22140,7 @@ type ConnectStatus struct {
 		// AccessType What this account may do. Airbnb: the tier the host's token was granted with (`read_only`, `messaging`, `full_access`). Vrbo: `messaging` (bookings and messages, no calendar push) or `full_access` (also pushes prices and availability). `null` when unknown.
 		AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-		// Action Booking.com: `{ required, reason: "needs_mapping", message }` while a room of this hotel is matched to no listing (nothing syncs for that room). Vrbo: set whenever the sign-in is not active — `reconnecting` (`required: false`: Vrbo signed it out and Repull is signing it back in automatically), `reconnect_required` (the host has to sign in again: Vrbo wants a code or a new password, the automatic sign-in kept failing for 30 minutes, or the account was disconnected) or `sign_in_required` (a sign-in that was never finished). Null when nothing is needed.
+		// Action Booking.com: `{ required, reason: "needs_mapping", message }` while a room of this hotel is matched to no listing (nothing syncs for that room). Vrbo: set whenever the sign-in is not active — `reconnecting` (`required: false`: Vrbo signed it out and Repull is signing it back in automatically), `reconnect_required` (the host has to sign in again: Vrbo wants a code or a new password, the automatic sign-in kept failing for 30 minutes, or the account was disconnected) or `sign_in_required` (a sign-in that was never finished). Expedia: `reconnecting`, `reconnect_required` or `sign_in_required` the same way while the login is not signed in, else `needs_mapping` while units are left to map. Null when nothing is needed.
 		Action *map[string]interface{} `json:"action,omitempty"`
 
 		// Calendar Vrbo only. Whether another tool (such as a PMS) manages this account's calendar; while `calendar.managedBy` is set, calendar sync is off for all its units.
@@ -22237,7 +22252,7 @@ type Connection struct {
 	// AccessType What this connection may do: `read_only`, `messaging` or `full_access` (see `ConnectionAccessType` for the meaning per provider). Airbnb: the tier of the host in `externalAccountId`. `null` when unknown.
 	AccessType *ConnectionAccessType `json:"accessType,omitempty"`
 
-	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units, Expedia units; `required` is false when only some Vrbo or Expedia units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Booking.com Extranet: `reason: reconnect_required` while Booking.com refuses the user's sign-in; `fixUrl` opens a screen with the user's login to sign in once at Booking.com, or to invite a new user. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
+	// Action Set when the host must do something before the connection works (e.g. grant the invited Booking.com Extranet user full access), or has units still to map (`reason: needs_mapping` — Booking.com Extranet rooms, Vrbo units, Expedia units; `required` is false when only some Vrbo or Expedia units are left). Vrbo: when Vrbo signed a login out, `reason: reconnecting` (`required: false`) while Repull signs it back in automatically, then `reconnect_required` if the host is needed (a code, a new password); this comes before `needs_mapping`, and each login's own is on `GET /v1/connect/vrbo-login` `accounts[]`. Expedia: the same rule as Vrbo — `reason: reconnecting` (`required: false`) for a few seconds while Repull signs a working login back in, `reconnect_required` when the login is not signed in (`sign_in_required` for a sign-in that was never finished); this also comes before `needs_mapping`, and `fixUrl` opens the sign-in for that login. Booking.com Extranet: `reason: reconnect_required` while Booking.com refuses the user's sign-in; `fixUrl` opens a screen with the user's login to sign in once at Booking.com, or to invite a new user. Booking.com Extranet and Vrbo: `reason: import_incomplete` when the login is signed in but its latest import stopped (completed `partial`, `failed`, or no progress for an hour). Resume it with `POST /v1/connections/{id}/imports` or send the host to `fixUrl`; no new sign-in is needed. `null` when no action is pending.
 	Action    *ConnectionAction `json:"action,omitempty"`
 	CreatedAt *time.Time        `json:"createdAt,omitempty"`
 
@@ -22844,6 +22859,20 @@ type Error struct {
 			Plan ErrorErrorUpgradePlan `json:"plan"`
 		} `json:"upgrade,omitempty"`
 
+		// Upstream The channel's own answer, kept in full. Present when Booking.com refused or failed the call (`booking_rejected`, `booking_error`, `booking_create_partial`, `booking_rate_limited`, `connection_reauth_required`). `body` is Booking.com's `errors` / `warnings` (with their codes) and `ruid`, or the XML / text it sent, capped at 4 KB. It is stored with the request, so quoting `request_id` to support is enough — no need to resend the call.
+		//
+		// Example: {"body":{"errors":[{"code":1006,"message":"Invalid legal entity id"}],"ruid":"UmFuZG9tSVYkc2RlIyh9YW1","warnings":[]},"provider":"booking","status":400}
+		Upstream *struct {
+			// Body Booking.com's body. A JSON envelope reduced to `errors`, `warnings`, `error` and `ruid`; an XML or text body as written. A JSON body over 4 KB comes back as truncated text.
+			Body Error_Error_Upstream_Body `json:"body"`
+
+			// Provider The channel that answered.
+			Provider ErrorErrorUpstreamProvider `json:"provider"`
+
+			// Status The HTTP status Booking.com answered with.
+			Status *int `json:"status"`
+		} `json:"upstream,omitempty"`
+
 		// Used How much of `limit` is used. Present on quota refusals.
 		//
 		// Example: 1000
@@ -22868,6 +22897,20 @@ type Error struct {
 
 // ErrorErrorUpgradePlan Example: starter
 type ErrorErrorUpgradePlan string
+
+// ErrorErrorUpstreamBody0 defines model for Error.Error.Upstream.Body.0.
+type ErrorErrorUpstreamBody0 map[string]interface{}
+
+// ErrorErrorUpstreamBody1 defines model for Error.Error.Upstream.Body.1.
+type ErrorErrorUpstreamBody1 = string
+
+// Error_Error_Upstream_Body Booking.com's body. A JSON envelope reduced to `errors`, `warnings`, `error` and `ruid`; an XML or text body as written. A JSON body over 4 KB comes back as truncated text.
+type Error_Error_Upstream_Body struct {
+	union json.RawMessage
+}
+
+// ErrorErrorUpstreamProvider The channel that answered.
+type ErrorErrorUpstreamProvider string
 
 // ExpediaCreatePropertyRequest defines model for ExpediaCreatePropertyRequest.
 type ExpediaCreatePropertyRequest struct {
@@ -47855,6 +47898,68 @@ func (t BookingRestrictionVerificationRow_Expected) MarshalJSON() ([]byte, error
 }
 
 func (t *BookingRestrictionVerificationRow_Expected) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsErrorErrorUpstreamBody0 returns the union data inside the Error_Error_Upstream_Body as a ErrorErrorUpstreamBody0
+func (t Error_Error_Upstream_Body) AsErrorErrorUpstreamBody0() (ErrorErrorUpstreamBody0, error) {
+	var body ErrorErrorUpstreamBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorErrorUpstreamBody0 overwrites any union data inside the Error_Error_Upstream_Body as the provided ErrorErrorUpstreamBody0
+func (t *Error_Error_Upstream_Body) FromErrorErrorUpstreamBody0(v ErrorErrorUpstreamBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorErrorUpstreamBody0 performs a merge with any union data inside the Error_Error_Upstream_Body, using the provided ErrorErrorUpstreamBody0
+func (t *Error_Error_Upstream_Body) MergeErrorErrorUpstreamBody0(v ErrorErrorUpstreamBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsErrorErrorUpstreamBody1 returns the union data inside the Error_Error_Upstream_Body as a ErrorErrorUpstreamBody1
+func (t Error_Error_Upstream_Body) AsErrorErrorUpstreamBody1() (ErrorErrorUpstreamBody1, error) {
+	var body ErrorErrorUpstreamBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromErrorErrorUpstreamBody1 overwrites any union data inside the Error_Error_Upstream_Body as the provided ErrorErrorUpstreamBody1
+func (t *Error_Error_Upstream_Body) FromErrorErrorUpstreamBody1(v ErrorErrorUpstreamBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeErrorErrorUpstreamBody1 performs a merge with any union data inside the Error_Error_Upstream_Body, using the provided ErrorErrorUpstreamBody1
+func (t *Error_Error_Upstream_Body) MergeErrorErrorUpstreamBody1(v ErrorErrorUpstreamBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Error_Error_Upstream_Body) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *Error_Error_Upstream_Body) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
