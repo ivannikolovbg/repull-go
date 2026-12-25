@@ -3322,6 +3322,21 @@ func (e ExpediaJobStatus) Valid() bool {
 	}
 }
 
+// Defines values for ExpediaPropertyCalendarAccessManagedBy.
+const (
+	ExpediaPropertyCalendarAccessManagedByIntegratedSoftware ExpediaPropertyCalendarAccessManagedBy = "integrated_software"
+)
+
+// Valid indicates whether the value is a known member of the ExpediaPropertyCalendarAccessManagedBy enum.
+func (e ExpediaPropertyCalendarAccessManagedBy) Valid() bool {
+	switch e {
+	case ExpediaPropertyCalendarAccessManagedByIntegratedSoftware:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours.
 const (
 	ExpediaPropertyUpdateCancellationPolicyFreeCancellationHoursN24 ExpediaPropertyUpdateCancellationPolicyFreeCancellationHours = 24
@@ -7983,13 +7998,13 @@ func (e UsageQuotaWarningPayloadScope) Valid() bool {
 
 // Defines values for VrboCalendarAccessManagedBy.
 const (
-	IntegratedSoftware VrboCalendarAccessManagedBy = "integrated_software"
+	VrboCalendarAccessManagedByIntegratedSoftware VrboCalendarAccessManagedBy = "integrated_software"
 )
 
 // Valid indicates whether the value is a known member of the VrboCalendarAccessManagedBy enum.
 func (e VrboCalendarAccessManagedBy) Valid() bool {
 	switch e {
-	case IntegratedSoftware:
+	case VrboCalendarAccessManagedByIntegratedSoftware:
 		return true
 	default:
 		return false
@@ -18163,6 +18178,1905 @@ func (e GetListingSegmentsParamsLevel) Valid() bool {
 	}
 }
 
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSourceChannel        GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSourceListing        GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSourceChannel        GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSourceListing        GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSourceChannel        GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSourceListing        GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1FLEXIBLE GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1 enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1FLEXIBLE GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1 enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSourceChannel        GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSourceListing        GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSourceChannel        GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSourceListing        GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSourceChannel        GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSourceListing        GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSourceChannel        GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSourceListing        GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSourceChannel        GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSourceListing        GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingCheckInSourceChannel        GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsBookingCheckInSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsBookingCheckInSourceListing        GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingCheckInSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingCheckInSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingCheckInSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1FLEXIBLE GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1 enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1FLEXIBLE GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1 enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSourceChannel        GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSourceListing        GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSourceChannel        GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSourceListing        GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourceChannel        GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourceListing        GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSourceChannel        GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSourceListing        GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSourceChannel        GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSourceListing        GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSourceChannel        GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSourceListing        GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1FLEXIBLE GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1 enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1FLEXIBLE GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1 enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSourceChannel        GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSourceListing        GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSourceChannel        GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSourceListing        GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSourceChannel        GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSourceListing        GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSourceChannel        GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSourceListing        GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSourceChannel        GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSourceListing        GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboCheckInSourceChannel        GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsVrboCheckInSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsVrboCheckInSourceListing        GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboCheckInSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboCheckInSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboCheckInSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1FLEXIBLE GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1 enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1FLEXIBLE GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1 enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSourceChannel        GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSourceListing        GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSourceChannel        GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSourceListing        GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSourceChannel        GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSourceListing        GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyConnectedChannels.
+const (
+	GetListingSettings200JSONResponseBodyConnectedChannelsAirbnb  GetListingSettings200JSONResponseBodyConnectedChannels = "airbnb"
+	GetListingSettings200JSONResponseBodyConnectedChannelsBooking GetListingSettings200JSONResponseBodyConnectedChannels = "booking"
+	GetListingSettings200JSONResponseBodyConnectedChannelsExpedia GetListingSettings200JSONResponseBodyConnectedChannels = "expedia"
+	GetListingSettings200JSONResponseBodyConnectedChannelsVrbo    GetListingSettings200JSONResponseBodyConnectedChannels = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyConnectedChannels enum.
+func (e GetListingSettings200JSONResponseBodyConnectedChannels) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyConnectedChannelsAirbnb:
+		return true
+	case GetListingSettings200JSONResponseBodyConnectedChannelsBooking:
+		return true
+	case GetListingSettings200JSONResponseBodyConnectedChannelsExpedia:
+		return true
+	case GetListingSettings200JSONResponseBodyConnectedChannelsVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1.
+const (
+	UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1FLEXIBLE UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1 enum.
+func (e UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1.
+const (
+	UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1FLEXIBLE UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1 enum.
+func (e UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1.
+const (
+	UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1FLEXIBLE UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1 enum.
+func (e UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1.
+const (
+	UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1FLEXIBLE UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1 enum.
+func (e UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1.
+const (
+	UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1FLEXIBLE UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1 enum.
+func (e UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1.
+const (
+	UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1FLEXIBLE UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1 enum.
+func (e UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1.
+const (
+	UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1FLEXIBLE UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1 enum.
+func (e UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1.
+const (
+	UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1FLEXIBLE UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1 enum.
+func (e UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyCheckInEnd1.
+const (
+	UpdateListingSettingsJSONBodyCheckInEnd1FLEXIBLE UpdateListingSettingsJSONBodyCheckInEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyCheckInEnd1 enum.
+func (e UpdateListingSettingsJSONBodyCheckInEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyCheckInEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyCheckInStart1.
+const (
+	UpdateListingSettingsJSONBodyCheckInStart1FLEXIBLE UpdateListingSettingsJSONBodyCheckInStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyCheckInStart1 enum.
+func (e UpdateListingSettingsJSONBodyCheckInStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedBookingWindow   UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedCheckIn         UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "checkIn"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedCheckOut        UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "checkOut"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedInstantBook     UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "instantBook"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedPreparationTime UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldBookingWindow   UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldCheckIn         UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "checkIn"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldCheckOut        UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "checkOut"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldInstantBook     UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "instantBook"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldPreparationTime UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatusApplied          UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus = "applied"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatusPartiallyApplied UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus = "partially_applied"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatusRejected         UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatusApplied:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatusPartiallyApplied:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsBookingApplied.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedBookingWindow   UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedCheckIn         UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "checkIn"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedCheckOut        UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "checkOut"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedInstantBook     UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "instantBook"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedPreparationTime UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsBookingApplied enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsBookingApplied) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldBookingWindow   UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldCheckIn         UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "checkIn"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldCheckOut        UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "checkOut"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldInstantBook     UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "instantBook"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldPreparationTime UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsBookingStatus.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsBookingStatusApplied          UpdateListingSettings200JSONResponseBodyChannelsBookingStatus = "applied"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingStatusPartiallyApplied UpdateListingSettings200JSONResponseBodyChannelsBookingStatus = "partially_applied"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingStatusRejected         UpdateListingSettings200JSONResponseBodyChannelsBookingStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsBookingStatus enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsBookingStatus) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingStatusApplied:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingStatusPartiallyApplied:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedBookingWindow   UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedCheckIn         UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "checkIn"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedCheckOut        UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "checkOut"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedInstantBook     UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "instantBook"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedPreparationTime UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldBookingWindow   UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldCheckIn         UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "checkIn"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldCheckOut        UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "checkOut"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldInstantBook     UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "instantBook"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldPreparationTime UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaStatusApplied          UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus = "applied"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaStatusPartiallyApplied UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus = "partially_applied"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaStatusRejected         UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaStatusApplied:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaStatusPartiallyApplied:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsVrboApplied.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedBookingWindow   UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedCheckIn         UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "checkIn"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedCheckOut        UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "checkOut"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedInstantBook     UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "instantBook"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedPreparationTime UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsVrboApplied enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsVrboApplied) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldBookingWindow   UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldCheckIn         UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "checkIn"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldCheckOut        UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "checkOut"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldInstantBook     UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "instantBook"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldPreparationTime UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyChannelsVrboStatus.
+const (
+	UpdateListingSettings200JSONResponseBodyChannelsVrboStatusApplied          UpdateListingSettings200JSONResponseBodyChannelsVrboStatus = "applied"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboStatusPartiallyApplied UpdateListingSettings200JSONResponseBodyChannelsVrboStatus = "partially_applied"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboStatusRejected         UpdateListingSettings200JSONResponseBodyChannelsVrboStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsVrboStatus enum.
+func (e UpdateListingSettings200JSONResponseBodyChannelsVrboStatus) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboStatusApplied:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboStatusPartiallyApplied:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodyListingUpdated.
+const (
+	UpdateListingSettings200JSONResponseBodyListingUpdatedAdvanceNotice   UpdateListingSettings200JSONResponseBodyListingUpdated = "advanceNotice"
+	UpdateListingSettings200JSONResponseBodyListingUpdatedBookingWindow   UpdateListingSettings200JSONResponseBodyListingUpdated = "bookingWindow"
+	UpdateListingSettings200JSONResponseBodyListingUpdatedCheckIn         UpdateListingSettings200JSONResponseBodyListingUpdated = "checkIn"
+	UpdateListingSettings200JSONResponseBodyListingUpdatedCheckOut        UpdateListingSettings200JSONResponseBodyListingUpdated = "checkOut"
+	UpdateListingSettings200JSONResponseBodyListingUpdatedInstantBook     UpdateListingSettings200JSONResponseBodyListingUpdated = "instantBook"
+	UpdateListingSettings200JSONResponseBodyListingUpdatedPreparationTime UpdateListingSettings200JSONResponseBodyListingUpdated = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyListingUpdated enum.
+func (e UpdateListingSettings200JSONResponseBodyListingUpdated) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodyListingUpdatedAdvanceNotice:
+		return true
+	case UpdateListingSettings200JSONResponseBodyListingUpdatedBookingWindow:
+		return true
+	case UpdateListingSettings200JSONResponseBodyListingUpdatedCheckIn:
+		return true
+	case UpdateListingSettings200JSONResponseBodyListingUpdatedCheckOut:
+		return true
+	case UpdateListingSettings200JSONResponseBodyListingUpdatedInstantBook:
+		return true
+	case UpdateListingSettings200JSONResponseBodyListingUpdatedPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1FLEXIBLE UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1 enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1FLEXIBLE UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1 enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1FLEXIBLE UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1 enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1FLEXIBLE UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1 enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1FLEXIBLE UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1 enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1FLEXIBLE UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1 enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1FLEXIBLE UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1 enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1FLEXIBLE UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1 = "FLEXIBLE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1 enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsConnectedChannels.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsAirbnb  UpdateListingSettings200JSONResponseBodySettingsConnectedChannels = "airbnb"
+	UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsBooking UpdateListingSettings200JSONResponseBodySettingsConnectedChannels = "booking"
+	UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsExpedia UpdateListingSettings200JSONResponseBodySettingsConnectedChannels = "expedia"
+	UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsVrbo    UpdateListingSettings200JSONResponseBodySettingsConnectedChannels = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsConnectedChannels enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsConnectedChannels) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsAirbnb:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsBooking:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsExpedia:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings422JSONResponseBodyErrorChannelsApplied.
+const (
+	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedAdvanceNotice   UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "advanceNotice"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedBookingWindow   UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "bookingWindow"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedCheckIn         UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "checkIn"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedCheckOut        UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "checkOut"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedInstantBook     UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "instantBook"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedPreparationTime UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings422JSONResponseBodyErrorChannelsApplied enum.
+func (e UpdateListingSettings422JSONResponseBodyErrorChannelsApplied) Valid() bool {
+	switch e {
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedAdvanceNotice:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedBookingWindow:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedCheckIn:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedCheckOut:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedInstantBook:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField.
+const (
+	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldAdvanceNotice   UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "advanceNotice"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldBookingWindow   UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "bookingWindow"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldCheckIn         UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "checkIn"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldCheckOut        UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "checkOut"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldInstantBook     UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "instantBook"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldPreparationTime UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "preparationTime"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField enum.
+func (e UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField) Valid() bool {
+	switch e {
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldAdvanceNotice:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldBookingWindow:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldCheckIn:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldCheckOut:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldInstantBook:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldPreparationTime:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings422JSONResponseBodyErrorChannelsStatus.
+const (
+	UpdateListingSettings422JSONResponseBodyErrorChannelsStatusApplied          UpdateListingSettings422JSONResponseBodyErrorChannelsStatus = "applied"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsStatusPartiallyApplied UpdateListingSettings422JSONResponseBodyErrorChannelsStatus = "partially_applied"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsStatusRejected         UpdateListingSettings422JSONResponseBodyErrorChannelsStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings422JSONResponseBodyErrorChannelsStatus enum.
+func (e UpdateListingSettings422JSONResponseBodyErrorChannelsStatus) Valid() bool {
+	switch e {
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsStatusApplied:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsStatusPartiallyApplied:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings422JSONResponseBodyErrorCode.
+const (
+	InvalidParams      UpdateListingSettings422JSONResponseBodyErrorCode = "invalid_params"
+	SettingsNotApplied UpdateListingSettings422JSONResponseBodyErrorCode = "settings_not_applied"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings422JSONResponseBodyErrorCode enum.
+func (e UpdateListingSettings422JSONResponseBodyErrorCode) Valid() bool {
+	switch e {
+	case InvalidParams:
+		return true
+	case SettingsNotApplied:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListMarketBrowseParamsSort.
 const (
 	ListingsDesc ListMarketBrowseParamsSort = "listings_desc"
@@ -19672,7 +21586,7 @@ type AIOperation struct {
 // AIOperationOperation AI operation to perform
 type AIOperationOperation string
 
-// AccountCalendarAccessChangedEvent Another tool (such as a PMS) started or stopped managing a Vrbo account's calendar. Started: calendar sync is now off for every unit of the account. Stopped: nothing is switched back on; turn it on with `POST /v1/connections/{id}/mappings` (`calendarSync: true`).
+// AccountCalendarAccessChangedEvent Another tool (such as a PMS) started or stopped managing a Vrbo account's calendar, or another channel manager started or stopped holding an Expedia property's Availability and Rates. Started: calendar sync is now off for every unit of the Vrbo account, or of that Expedia property only (`data.properties` names it). Stopped: nothing is switched back on; turn it on with `POST /v1/connections/{id}/mappings` (`calendarSync: true`).
 type AccountCalendarAccessChangedEvent struct {
 	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
 	Account *WebhookEventAccount `json:"account,omitempty"`
@@ -19701,7 +21615,7 @@ type AccountCalendarAccessChangedEventEvent string
 
 // AccountCalendarAccessChangedPayload defines model for AccountCalendarAccessChangedPayload.
 type AccountCalendarAccessChangedPayload struct {
-	// AccountId Vrbo's account number (`accounts[].externalAccountId` on `GET /v1/connect/vrbo-login`).
+	// AccountId Vrbo's account number (`accounts[].externalAccountId` on `GET /v1/connect/vrbo-login`). Expedia: the account id in the connection handle `expedia:<accountId>`.
 	AccountId *string `json:"accountId"`
 
 	// Calendar Whether another tool manages a Vrbo account's calendar. Vrbo reports it per account; Repull asks when the account connects and once a day. While `managedBy` is set, Vrbo refuses price and availability changes from anyone else, so calendar sync is off for every unit of the account and turning it on returns `409 calendar_managed_elsewhere`. Bookings and messages keep working.
@@ -19709,9 +21623,18 @@ type AccountCalendarAccessChangedPayload struct {
 	ChangedAt time.Time          `json:"changedAt"`
 
 	// ConnectionId The workspace's Vrbo connection record.
-	ConnectionId *int                                        `json:"connectionId"`
-	Provider     AccountCalendarAccessChangedPayloadProvider `json:"provider"`
-	WorkspaceId  int                                         `json:"workspaceId"`
+	ConnectionId *int `json:"connectionId"`
+
+	// Properties Expedia only: each property whose own state changed, with that state. Expedia reports it per property, so `calendar` is the account's summary (managed while at least one property is) and this says which properties changed. Absent for Vrbo.
+	Properties *[]struct {
+		// Calendar Whether another channel manager holds one Expedia property's Availability and Rates. Expedia reports it per property, so one property can sync with Repull while the account's other properties stay on another channel manager. Repull asks when the account connects and once a day. While `managedBy` is set, calendar sync is off for that property's units and turning it on returns `409 calendar_managed_elsewhere`; bookings and messages keep working. A property Expedia has not answered for yet (`checkedAt: null`) shows its account's state.
+		Calendar ExpediaPropertyCalendarAccess `json:"calendar"`
+
+		// PropertyId The Expedia property ID (`propertyId` on `GET /v1/channels/expedia/properties`).
+		PropertyId string `json:"propertyId"`
+	} `json:"properties,omitempty"`
+	Provider    AccountCalendarAccessChangedPayloadProvider `json:"provider"`
+	WorkspaceId int                                         `json:"workspaceId"`
 }
 
 // AccountCalendarAccessChangedPayloadProvider defines model for AccountCalendarAccessChangedPayload.Provider.
@@ -25779,6 +27702,27 @@ type ExpediaJobAccepted struct {
 	JobId string `json:"jobId"`
 }
 
+// ExpediaPropertyCalendarAccess Whether another channel manager holds one Expedia property's Availability and Rates. Expedia reports it per property, so one property can sync with Repull while the account's other properties stay on another channel manager. Repull asks when the account connects and once a day. While `managedBy` is set, calendar sync is off for that property's units and turning it on returns `409 calendar_managed_elsewhere`; bookings and messages keep working. A property Expedia has not answered for yet (`checkedAt: null`) shows its account's state.
+type ExpediaPropertyCalendarAccess struct {
+	// CheckedAt When Expedia last answered for this property. `null` until the first answer; the property then shows its account's state.
+	CheckedAt *time.Time `json:"checkedAt"`
+
+	// DetectedAt When `managedBy` was first seen. `null` when not managed.
+	DetectedAt *time.Time `json:"detectedAt"`
+
+	// DocsUrl Example: https://repull.dev/docs/channels/expedia/calendar-managed-elsewhere
+	DocsUrl string `json:"docsUrl"`
+
+	// ManagedBy `integrated_software`: Expedia says another channel manager holds this property's Availability and Rates. `null`: Repull may manage them.
+	ManagedBy *ExpediaPropertyCalendarAccessManagedBy `json:"managedBy"`
+
+	// Provider The channel manager Expedia named for this property, while `managedBy` is set. `null` otherwise, or when Expedia named none.
+	Provider *string `json:"provider"`
+}
+
+// ExpediaPropertyCalendarAccessManagedBy `integrated_software`: Expedia says another channel manager holds this property's Availability and Rates. `null`: Repull may manage them.
+type ExpediaPropertyCalendarAccessManagedBy string
+
 // ExpediaPropertyDetail defines model for ExpediaPropertyDetail.
 type ExpediaPropertyDetail struct {
 	Property  *ExpediaPropertySummary `json:"property,omitempty"`
@@ -25805,7 +27749,10 @@ type ExpediaPropertyDetail struct {
 type ExpediaPropertySummary struct {
 	// BusinessModel Partner Central's payment model, e.g. `ExpediaCollect` or `HotelCollect`.
 	BusinessModel *string `json:"businessModel,omitempty"`
-	City          *string `json:"city,omitempty"`
+
+	// Calendar Whether another channel manager holds one Expedia property's Availability and Rates. Expedia reports it per property, so one property can sync with Repull while the account's other properties stay on another channel manager. Repull asks when the account connects and once a day. While `managedBy` is set, calendar sync is off for that property's units and turning it on returns `409 calendar_managed_elsewhere`; bookings and messages keep working. A property Expedia has not answered for yet (`checkedAt: null`) shows its account's state.
+	Calendar *ExpediaPropertyCalendarAccess `json:"calendar,omitempty"`
+	City     *string                        `json:"city,omitempty"`
 
 	// ConnectionId Example: expedia:12
 	ConnectionId *string    `json:"connectionId,omitempty"`
@@ -27333,7 +29280,7 @@ type ListingContentUpdateRequest struct {
 
 		// Booking Booking.com-only policy overrides, applied to every Booking.com property the listing is mapped to. Airbnb and the other channels keep following the fields above.
 		Booking *struct {
-			// AdvanceBooking How far ahead guests can book on Booking.com. `minHours`: at least this many hours before arrival (0 to 8640). `maxDays`: at most this many days ahead (1 to 360, Booking.com's limit). A field you leave out keeps its value; `null` in a field clears it; `advanceBooking: null` clears both, so Booking.com follows the listing's Airbnb settings again. Sent by the next `POST /v1/listings/{id}/publish/booking` and kept by every calendar push after it.
+			// AdvanceBooking How far ahead guests can book on Booking.com. `minHours`: at least this many hours before arrival (0 to 8640). `maxDays`: at most this many days ahead (1 to 360, Booking.com's limit). A field you leave out keeps its value; `null` in a field clears it; `advanceBooking: null` clears both, so Booking.com follows the listing's Airbnb settings again. Sent by the next `POST /v1/listings/{id}/publish/booking` and kept by every calendar push after it. To change it on Booking.com right away without a publish, use `PATCH /v1/listings/{id}/settings` with `channels.booking.advanceNotice` / `bookingWindow`: same stored value, pushed on its own.
 			AdvanceBooking *struct {
 				// MaxDays Example: 360
 				MaxDays *int `json:"maxDays,omitempty"`
@@ -42402,7 +44349,7 @@ type SearchConnectionListingOptionsParams struct {
 // ApplyConnectionMappingsJSONBody defines parameters for ApplyConnectionMappings.
 type ApplyConnectionMappingsJSONBody struct {
 	Mappings []struct {
-		// CalendarSync Vrbo: push this listing's prices and availability to Vrbo. Omit to follow the connection's access type (`messaging` = off, `full_access` = on). A new listing (`create`) always follows the access type. Other channels ignore it. `true` returns `409 calendar_managed_elsewhere` while Vrbo says another tool (such as a PMS) manages the account's calendar (`calendar.managedBy` on `GET /v1/connect/vrbo-login`); see https://repull.dev/docs/channels/vrbo/calendar-managed-elsewhere.
+		// CalendarSync Vrbo: push this listing's prices and availability to Vrbo. Omit to follow the connection's access type (`messaging` = off, `full_access` = on). A new listing (`create`) always follows the access type. `true` returns `409 calendar_managed_elsewhere` while Vrbo says another tool (such as a PMS) manages the account's calendar (`calendar.managedBy` on `GET /v1/connect/vrbo-login`); see https://repull.dev/docs/channels/vrbo/calendar-managed-elsewhere. Expedia: turns rates and availability sync on or off for the unit's property (every unit of one property must send the same value); `true` returns `409 calendar_managed_elsewhere` for a unit whose property Expedia says another channel manager holds (`meta.calendar.managedBy` on `GET /v1/connections/{id}/units`), while the account's other properties can be turned on; see https://repull.dev/docs/channels/expedia/calendar-managed-elsewhere. Other channels ignore it.
 		CalendarSync *bool  `json:"calendarSync,omitempty"`
 		Create       *bool  `json:"create,omitempty"`
 		ListingId    *int   `json:"listingId,omitempty"`
@@ -43453,6 +45400,679 @@ type GetListingSegmentsParams struct {
 
 // GetListingSegmentsParamsLevel defines parameters for GetListingSegments.
 type GetListingSegmentsParamsLevel string
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource string
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource string
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0 = int
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1 string
+
+// GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End struct {
+	union json.RawMessage
+}
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0 = int
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1 string
+
+// GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start struct {
+	union json.RawMessage
+}
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource string
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource string
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource string
+
+// GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource string
+
+// GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0 = int
+
+// GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1 string
+
+// GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End struct {
+	union json.RawMessage
+}
+
+// GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0 = int
+
+// GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1 string
+
+// GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start struct {
+	union json.RawMessage
+}
+
+// GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource string
+
+// GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource string
+
+// GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource string
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource string
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0 = int
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1 string
+
+// GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End struct {
+	union json.RawMessage
+}
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0 = int
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1 string
+
+// GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start struct {
+	union json.RawMessage
+}
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource string
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource string
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource string
+
+// GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource string
+
+// GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0 = int
+
+// GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1 string
+
+// GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End struct {
+	union json.RawMessage
+}
+
+// GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0 = int
+
+// GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1 defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1 string
+
+// GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start struct {
+	union json.RawMessage
+}
+
+// GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource string
+
+// GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource string
+
+// GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource string
+
+// GetListingSettings200JSONResponseBodyConnectedChannels defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyConnectedChannels string
+
+// UpdateListingSettingsJSONBody defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody struct {
+	// AdvanceNotice How much notice a booking needs. Airbnb: its advance notice (0-24, 48, 72 or 168 hours, counted back from 11:59 PM on the check-in day). Booking.com: the minimum advance reservation (0-8640 hours).
+	AdvanceNotice *struct {
+		// Hours Example: 24
+		Hours int `json:"hours"`
+	} `json:"advanceNotice,omitempty"`
+
+	// BookingWindow How far ahead guests may book. Send `days`, or `unlimited: true` (Airbnb only). Airbnb: 0-1125 days. Booking.com: the maximum advance reservation, 1-360 days.
+	BookingWindow *struct {
+		// Days Example: 365
+		Days      *int  `json:"days,omitempty"`
+		Unlimited *bool `json:"unlimited,omitempty"`
+	} `json:"bookingWindow,omitempty"`
+	Channels *struct {
+		// Airbnb Settings for this channel only. They win over the top-level values for this channel. On Booking.com, `null` for `advanceNotice` or `bookingWindow` removes the Booking.com value, so Booking.com follows the listing again.
+		Airbnb *struct {
+			// AdvanceNotice How much notice a booking needs. Airbnb: its advance notice (0-24, 48, 72 or 168 hours, counted back from 11:59 PM on the check-in day). Booking.com: the minimum advance reservation (0-8640 hours).
+			AdvanceNotice *struct {
+				// Hours Example: 24
+				Hours int `json:"hours"`
+			} `json:"advanceNotice,omitempty"`
+
+			// BookingWindow How far ahead guests may book. Send `days`, or `unlimited: true` (Airbnb only). Airbnb: 0-1125 days. Booking.com: the maximum advance reservation, 1-360 days.
+			BookingWindow *struct {
+				// Days Example: 365
+				Days      *int  `json:"days,omitempty"`
+				Unlimited *bool `json:"unlimited,omitempty"`
+			} `json:"bookingWindow,omitempty"`
+
+			// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+			CheckIn *struct {
+				End   *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End   `json:"end,omitempty"`
+				Start *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start `json:"start,omitempty"`
+			} `json:"checkIn,omitempty"`
+
+			// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+			CheckOut *struct {
+				Time int `json:"time"`
+			} `json:"checkOut,omitempty"`
+
+			// InstantBook Airbnb only. `true` turns Instant Book on for every guest, `false` makes the listing request-to-book. To limit Instant Book to guests with a good track record, use `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. Every Booking.com booking is instant.
+			InstantBook *struct {
+				Enabled bool `json:"enabled"`
+			} `json:"instantBook,omitempty"`
+
+			// PreparationTime Airbnb only: nights blocked between two stays (0, 1 or 2).
+			PreparationTime *struct {
+				Nights int `json:"nights"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"airbnb,omitempty"`
+
+		// Booking Settings for this channel only. They win over the top-level values for this channel. On Booking.com, `null` for `advanceNotice` or `bookingWindow` removes the Booking.com value, so Booking.com follows the listing again.
+		Booking *struct {
+			// AdvanceNotice How much notice a booking needs. Airbnb: its advance notice (0-24, 48, 72 or 168 hours, counted back from 11:59 PM on the check-in day). Booking.com: the minimum advance reservation (0-8640 hours).
+			AdvanceNotice *struct {
+				// Hours Example: 24
+				Hours int `json:"hours"`
+			} `json:"advanceNotice,omitempty"`
+
+			// BookingWindow How far ahead guests may book. Send `days`, or `unlimited: true` (Airbnb only). Airbnb: 0-1125 days. Booking.com: the maximum advance reservation, 1-360 days.
+			BookingWindow *struct {
+				// Days Example: 365
+				Days      *int  `json:"days,omitempty"`
+				Unlimited *bool `json:"unlimited,omitempty"`
+			} `json:"bookingWindow,omitempty"`
+
+			// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+			CheckIn *struct {
+				End   *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End   `json:"end,omitempty"`
+				Start *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start `json:"start,omitempty"`
+			} `json:"checkIn,omitempty"`
+
+			// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+			CheckOut *struct {
+				Time int `json:"time"`
+			} `json:"checkOut,omitempty"`
+
+			// InstantBook Airbnb only. `true` turns Instant Book on for every guest, `false` makes the listing request-to-book. To limit Instant Book to guests with a good track record, use `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. Every Booking.com booking is instant.
+			InstantBook *struct {
+				Enabled bool `json:"enabled"`
+			} `json:"instantBook,omitempty"`
+
+			// PreparationTime Airbnb only: nights blocked between two stays (0, 1 or 2).
+			PreparationTime *struct {
+				Nights int `json:"nights"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"booking,omitempty"`
+
+		// Expedia Settings for this channel only. They win over the top-level values for this channel. On Booking.com, `null` for `advanceNotice` or `bookingWindow` removes the Booking.com value, so Booking.com follows the listing again.
+		Expedia *struct {
+			// AdvanceNotice How much notice a booking needs. Airbnb: its advance notice (0-24, 48, 72 or 168 hours, counted back from 11:59 PM on the check-in day). Booking.com: the minimum advance reservation (0-8640 hours).
+			AdvanceNotice *struct {
+				// Hours Example: 24
+				Hours int `json:"hours"`
+			} `json:"advanceNotice,omitempty"`
+
+			// BookingWindow How far ahead guests may book. Send `days`, or `unlimited: true` (Airbnb only). Airbnb: 0-1125 days. Booking.com: the maximum advance reservation, 1-360 days.
+			BookingWindow *struct {
+				// Days Example: 365
+				Days      *int  `json:"days,omitempty"`
+				Unlimited *bool `json:"unlimited,omitempty"`
+			} `json:"bookingWindow,omitempty"`
+
+			// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+			CheckIn *struct {
+				End   *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End   `json:"end,omitempty"`
+				Start *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start `json:"start,omitempty"`
+			} `json:"checkIn,omitempty"`
+
+			// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+			CheckOut *struct {
+				Time int `json:"time"`
+			} `json:"checkOut,omitempty"`
+
+			// InstantBook Airbnb only. `true` turns Instant Book on for every guest, `false` makes the listing request-to-book. To limit Instant Book to guests with a good track record, use `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. Every Booking.com booking is instant.
+			InstantBook *struct {
+				Enabled bool `json:"enabled"`
+			} `json:"instantBook,omitempty"`
+
+			// PreparationTime Airbnb only: nights blocked between two stays (0, 1 or 2).
+			PreparationTime *struct {
+				Nights int `json:"nights"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"expedia,omitempty"`
+
+		// Vrbo Settings for this channel only. They win over the top-level values for this channel. On Booking.com, `null` for `advanceNotice` or `bookingWindow` removes the Booking.com value, so Booking.com follows the listing again.
+		Vrbo *struct {
+			// AdvanceNotice How much notice a booking needs. Airbnb: its advance notice (0-24, 48, 72 or 168 hours, counted back from 11:59 PM on the check-in day). Booking.com: the minimum advance reservation (0-8640 hours).
+			AdvanceNotice *struct {
+				// Hours Example: 24
+				Hours int `json:"hours"`
+			} `json:"advanceNotice,omitempty"`
+
+			// BookingWindow How far ahead guests may book. Send `days`, or `unlimited: true` (Airbnb only). Airbnb: 0-1125 days. Booking.com: the maximum advance reservation, 1-360 days.
+			BookingWindow *struct {
+				// Days Example: 365
+				Days      *int  `json:"days,omitempty"`
+				Unlimited *bool `json:"unlimited,omitempty"`
+			} `json:"bookingWindow,omitempty"`
+
+			// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+			CheckIn *struct {
+				End   *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End   `json:"end,omitempty"`
+				Start *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start `json:"start,omitempty"`
+			} `json:"checkIn,omitempty"`
+
+			// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+			CheckOut *struct {
+				Time int `json:"time"`
+			} `json:"checkOut,omitempty"`
+
+			// InstantBook Airbnb only. `true` turns Instant Book on for every guest, `false` makes the listing request-to-book. To limit Instant Book to guests with a good track record, use `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. Every Booking.com booking is instant.
+			InstantBook *struct {
+				Enabled bool `json:"enabled"`
+			} `json:"instantBook,omitempty"`
+
+			// PreparationTime Airbnb only: nights blocked between two stays (0, 1 or 2).
+			PreparationTime *struct {
+				Nights int `json:"nights"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"vrbo,omitempty"`
+	} `json:"channels,omitempty"`
+
+	// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+	CheckIn *struct {
+		End   *UpdateListingSettingsJSONBody_CheckIn_End   `json:"end,omitempty"`
+		Start *UpdateListingSettingsJSONBody_CheckIn_Start `json:"start,omitempty"`
+	} `json:"checkIn,omitempty"`
+
+	// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+	CheckOut *struct {
+		Time int `json:"time"`
+	} `json:"checkOut,omitempty"`
+
+	// InstantBook Airbnb only. `true` turns Instant Book on for every guest, `false` makes the listing request-to-book. To limit Instant Book to guests with a good track record, use `PUT /v1/channels/airbnb/listings/{id}/booking-settings`. Every Booking.com booking is instant.
+	InstantBook *struct {
+		Enabled bool `json:"enabled"`
+	} `json:"instantBook,omitempty"`
+
+	// PreparationTime Airbnb only: nights blocked between two stays (0, 1 or 2).
+	PreparationTime *struct {
+		Nights int `json:"nights"`
+	} `json:"preparationTime,omitempty"`
+}
+
+// UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0 = int
+
+// UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1 string
+
+// UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0 = int
+
+// UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1 string
+
+// UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0 = int
+
+// UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1 string
+
+// UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0 = int
+
+// UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1 string
+
+// UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0 = int
+
+// UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1 string
+
+// UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0 = int
+
+// UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1 string
+
+// UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0 = int
+
+// UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1 string
+
+// UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0 = int
+
+// UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1 string
+
+// UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyCheckInEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyCheckInEnd0 = int
+
+// UpdateListingSettingsJSONBodyCheckInEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyCheckInEnd1 string
+
+// UpdateListingSettingsJSONBody_CheckIn_End defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_CheckIn_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettingsJSONBodyCheckInStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyCheckInStart0 = int
+
+// UpdateListingSettingsJSONBodyCheckInStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyCheckInStart1 string
+
+// UpdateListingSettingsJSONBody_CheckIn_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBody_CheckIn_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied string
+
+// UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField string
+
+// UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus string
+
+// UpdateListingSettings200JSONResponseBodyChannelsBookingApplied defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsBookingApplied string
+
+// UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField string
+
+// UpdateListingSettings200JSONResponseBodyChannelsBookingStatus defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsBookingStatus string
+
+// UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied string
+
+// UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField string
+
+// UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus string
+
+// UpdateListingSettings200JSONResponseBodyChannelsVrboApplied defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsVrboApplied string
+
+// UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField string
+
+// UpdateListingSettings200JSONResponseBodyChannelsVrboStatus defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyChannelsVrboStatus string
+
+// UpdateListingSettings200JSONResponseBodyListingUpdated defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodyListingUpdated string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0 = int
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1 string
+
+// UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0 = int
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1 string
+
+// UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0 = int
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1 string
+
+// UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0 = int
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1 string
+
+// UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0 = int
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1 string
+
+// UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0 = int
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1 string
+
+// UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0 = int
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1 string
+
+// UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0 = int
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1 defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1 string
+
+// UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start struct {
+	union json.RawMessage
+}
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsConnectedChannels defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsConnectedChannels string
+
+// UpdateListingSettings422JSONResponseBodyErrorChannelsApplied defines parameters for UpdateListingSettings.
+type UpdateListingSettings422JSONResponseBodyErrorChannelsApplied string
+
+// UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField defines parameters for UpdateListingSettings.
+type UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField string
+
+// UpdateListingSettings422JSONResponseBodyErrorChannelsStatus defines parameters for UpdateListingSettings.
+type UpdateListingSettings422JSONResponseBodyErrorChannelsStatus string
+
+// UpdateListingSettings422JSONResponseBodyErrorCode defines parameters for UpdateListingSettings.
+type UpdateListingSettings422JSONResponseBodyErrorCode string
 
 // ListMarketBrowseParams defines parameters for ListMarketBrowse.
 type ListMarketBrowseParams struct {
@@ -45075,6 +47695,9 @@ type CreateListingRatePlanJSONRequestBody = RatePlanCreateRequest
 
 // UpdateListingRatePlanJSONRequestBody defines body for UpdateListingRatePlan for application/json ContentType.
 type UpdateListingRatePlanJSONRequestBody = RatePlanUpdateRequest
+
+// UpdateListingSettingsJSONRequestBody defines body for UpdateListingSettings for application/json ContentType.
+type UpdateListingSettingsJSONRequestBody UpdateListingSettingsJSONBody
 
 // CheckMigrationCutoverJSONRequestBody defines body for CheckMigrationCutover for application/json ContentType.
 type CheckMigrationCutoverJSONRequestBody CheckMigrationCutoverJSONBody
@@ -59369,6 +61992,1618 @@ func (t PublishListingExpediaJSONBody_CancellationPolicy_Window) MarshalJSON() (
 }
 
 func (t *PublishListingExpediaJSONBody_CancellationPolicy_Window) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End as a GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0
+func (t GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End) AsGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0() (GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End as the provided GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End) FromGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0(v GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End, using the provided GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End) MergeGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0(v GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End as a GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1
+func (t GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End) AsGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1() (GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End as the provided GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End) FromGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1(v GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End, using the provided GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End) MergeGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1(v GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start as a GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0
+func (t GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start) AsGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0() (GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start as the provided GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start) FromGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0(v GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start, using the provided GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start) MergeGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0(v GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start as a GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1
+func (t GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start) AsGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1() (GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start as the provided GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start) FromGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1(v GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start, using the provided GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start) MergeGetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1(v GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End as a GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0
+func (t GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End) AsGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0() (GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End as the provided GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End) FromGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0(v GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End, using the provided GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End) MergeGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0(v GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End as a GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1
+func (t GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End) AsGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1() (GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End as the provided GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End) FromGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1(v GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End, using the provided GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End) MergeGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1(v GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start as a GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0
+func (t GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start) AsGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0() (GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start as the provided GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start) FromGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0(v GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start, using the provided GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start) MergeGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0(v GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start as a GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1
+func (t GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start) AsGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1() (GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start as the provided GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start) FromGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1(v GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start, using the provided GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start) MergeGetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1(v GetListingSettings200JSONResponseBodyChannelsBookingCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End as a GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0
+func (t GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End) AsGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0() (GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End as the provided GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End) FromGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0(v GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End, using the provided GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End) MergeGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0(v GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End as a GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1
+func (t GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End) AsGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1() (GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End as the provided GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End) FromGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1(v GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End, using the provided GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End) MergeGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1(v GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start as a GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0
+func (t GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start) AsGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0() (GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start as the provided GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start) FromGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0(v GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start, using the provided GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start) MergeGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0(v GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start as a GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1
+func (t GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start) AsGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1() (GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start as the provided GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start) FromGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1(v GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start, using the provided GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start) MergeGetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1(v GetListingSettings200JSONResponseBodyChannelsExpediaCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End as a GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0
+func (t GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End) AsGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0() (GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End as the provided GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End) FromGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0(v GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End, using the provided GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End) MergeGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0(v GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End as a GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1
+func (t GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End) AsGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1() (GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End as the provided GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End) FromGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1(v GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End, using the provided GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End) MergeGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1(v GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start as a GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0
+func (t GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start) AsGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0() (GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start as the provided GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start) FromGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0(v GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start, using the provided GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start) MergeGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0(v GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1 returns the union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start as a GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1
+func (t GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start) AsGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1() (GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1, error) {
+	var body GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1 overwrites any union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start as the provided GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start) FromGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1(v GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1 performs a merge with any union data inside the GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start, using the provided GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start) MergeGetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1(v GetListingSettings200JSONResponseBodyChannelsVrboCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End as a UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0
+func (t UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End) AsUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0() (UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0, error) {
+	var body UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End as the provided UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End) FromUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0(v UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End, using the provided UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End) MergeUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0(v UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End as a UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1
+func (t UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End) AsUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1() (UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1, error) {
+	var body UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End as the provided UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End) FromUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1(v UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End, using the provided UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End) MergeUpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1(v UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start as a UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0
+func (t UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start) AsUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0() (UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0, error) {
+	var body UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start as the provided UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start) FromUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0(v UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start) MergeUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0(v UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start as a UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1
+func (t UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start) AsUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1() (UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1, error) {
+	var body UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start as the provided UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start) FromUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1(v UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start) MergeUpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1(v UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End as a UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0
+func (t UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End) AsUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0() (UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0, error) {
+	var body UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End as the provided UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End) FromUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0(v UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End, using the provided UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End) MergeUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0(v UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End as a UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1
+func (t UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End) AsUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1() (UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1, error) {
+	var body UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End as the provided UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End) FromUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1(v UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End, using the provided UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End) MergeUpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1(v UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsBookingCheckInStart0 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start as a UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0
+func (t UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start) AsUpdateListingSettingsJSONBodyChannelsBookingCheckInStart0() (UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0, error) {
+	var body UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsBookingCheckInStart0 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start as the provided UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start) FromUpdateListingSettingsJSONBodyChannelsBookingCheckInStart0(v UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsBookingCheckInStart0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start) MergeUpdateListingSettingsJSONBodyChannelsBookingCheckInStart0(v UpdateListingSettingsJSONBodyChannelsBookingCheckInStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsBookingCheckInStart1 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start as a UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1
+func (t UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start) AsUpdateListingSettingsJSONBodyChannelsBookingCheckInStart1() (UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1, error) {
+	var body UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsBookingCheckInStart1 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start as the provided UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start) FromUpdateListingSettingsJSONBodyChannelsBookingCheckInStart1(v UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsBookingCheckInStart1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start) MergeUpdateListingSettingsJSONBodyChannelsBookingCheckInStart1(v UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End as a UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0
+func (t UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End) AsUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0() (UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0, error) {
+	var body UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End as the provided UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End) FromUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0(v UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End, using the provided UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End) MergeUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0(v UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End as a UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1
+func (t UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End) AsUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1() (UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1, error) {
+	var body UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End as the provided UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End) FromUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1(v UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End, using the provided UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End) MergeUpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1(v UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start as a UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0
+func (t UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start) AsUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0() (UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0, error) {
+	var body UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start as the provided UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start) FromUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0(v UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start) MergeUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0(v UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start as a UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1
+func (t UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start) AsUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1() (UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1, error) {
+	var body UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start as the provided UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start) FromUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1(v UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start) MergeUpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1(v UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End as a UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0
+func (t UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End) AsUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0() (UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0, error) {
+	var body UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End as the provided UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End) FromUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0(v UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End, using the provided UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End) MergeUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0(v UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End as a UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1
+func (t UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End) AsUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1() (UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1, error) {
+	var body UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End as the provided UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End) FromUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1(v UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End, using the provided UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End) MergeUpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1(v UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsVrboCheckInStart0 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start as a UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0
+func (t UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start) AsUpdateListingSettingsJSONBodyChannelsVrboCheckInStart0() (UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0, error) {
+	var body UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsVrboCheckInStart0 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start as the provided UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start) FromUpdateListingSettingsJSONBodyChannelsVrboCheckInStart0(v UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsVrboCheckInStart0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start) MergeUpdateListingSettingsJSONBodyChannelsVrboCheckInStart0(v UpdateListingSettingsJSONBodyChannelsVrboCheckInStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyChannelsVrboCheckInStart1 returns the union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start as a UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1
+func (t UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start) AsUpdateListingSettingsJSONBodyChannelsVrboCheckInStart1() (UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1, error) {
+	var body UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyChannelsVrboCheckInStart1 overwrites any union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start as the provided UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start) FromUpdateListingSettingsJSONBodyChannelsVrboCheckInStart1(v UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyChannelsVrboCheckInStart1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start) MergeUpdateListingSettingsJSONBodyChannelsVrboCheckInStart1(v UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyCheckInEnd0 returns the union data inside the UpdateListingSettingsJSONBody_CheckIn_End as a UpdateListingSettingsJSONBodyCheckInEnd0
+func (t UpdateListingSettingsJSONBody_CheckIn_End) AsUpdateListingSettingsJSONBodyCheckInEnd0() (UpdateListingSettingsJSONBodyCheckInEnd0, error) {
+	var body UpdateListingSettingsJSONBodyCheckInEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyCheckInEnd0 overwrites any union data inside the UpdateListingSettingsJSONBody_CheckIn_End as the provided UpdateListingSettingsJSONBodyCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_CheckIn_End) FromUpdateListingSettingsJSONBodyCheckInEnd0(v UpdateListingSettingsJSONBodyCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyCheckInEnd0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_CheckIn_End, using the provided UpdateListingSettingsJSONBodyCheckInEnd0
+func (t *UpdateListingSettingsJSONBody_CheckIn_End) MergeUpdateListingSettingsJSONBodyCheckInEnd0(v UpdateListingSettingsJSONBodyCheckInEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyCheckInEnd1 returns the union data inside the UpdateListingSettingsJSONBody_CheckIn_End as a UpdateListingSettingsJSONBodyCheckInEnd1
+func (t UpdateListingSettingsJSONBody_CheckIn_End) AsUpdateListingSettingsJSONBodyCheckInEnd1() (UpdateListingSettingsJSONBodyCheckInEnd1, error) {
+	var body UpdateListingSettingsJSONBodyCheckInEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyCheckInEnd1 overwrites any union data inside the UpdateListingSettingsJSONBody_CheckIn_End as the provided UpdateListingSettingsJSONBodyCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_CheckIn_End) FromUpdateListingSettingsJSONBodyCheckInEnd1(v UpdateListingSettingsJSONBodyCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyCheckInEnd1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_CheckIn_End, using the provided UpdateListingSettingsJSONBodyCheckInEnd1
+func (t *UpdateListingSettingsJSONBody_CheckIn_End) MergeUpdateListingSettingsJSONBodyCheckInEnd1(v UpdateListingSettingsJSONBodyCheckInEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_CheckIn_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_CheckIn_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyCheckInStart0 returns the union data inside the UpdateListingSettingsJSONBody_CheckIn_Start as a UpdateListingSettingsJSONBodyCheckInStart0
+func (t UpdateListingSettingsJSONBody_CheckIn_Start) AsUpdateListingSettingsJSONBodyCheckInStart0() (UpdateListingSettingsJSONBodyCheckInStart0, error) {
+	var body UpdateListingSettingsJSONBodyCheckInStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyCheckInStart0 overwrites any union data inside the UpdateListingSettingsJSONBody_CheckIn_Start as the provided UpdateListingSettingsJSONBodyCheckInStart0
+func (t *UpdateListingSettingsJSONBody_CheckIn_Start) FromUpdateListingSettingsJSONBodyCheckInStart0(v UpdateListingSettingsJSONBodyCheckInStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyCheckInStart0 performs a merge with any union data inside the UpdateListingSettingsJSONBody_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyCheckInStart0
+func (t *UpdateListingSettingsJSONBody_CheckIn_Start) MergeUpdateListingSettingsJSONBodyCheckInStart0(v UpdateListingSettingsJSONBodyCheckInStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettingsJSONBodyCheckInStart1 returns the union data inside the UpdateListingSettingsJSONBody_CheckIn_Start as a UpdateListingSettingsJSONBodyCheckInStart1
+func (t UpdateListingSettingsJSONBody_CheckIn_Start) AsUpdateListingSettingsJSONBodyCheckInStart1() (UpdateListingSettingsJSONBodyCheckInStart1, error) {
+	var body UpdateListingSettingsJSONBodyCheckInStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettingsJSONBodyCheckInStart1 overwrites any union data inside the UpdateListingSettingsJSONBody_CheckIn_Start as the provided UpdateListingSettingsJSONBodyCheckInStart1
+func (t *UpdateListingSettingsJSONBody_CheckIn_Start) FromUpdateListingSettingsJSONBodyCheckInStart1(v UpdateListingSettingsJSONBodyCheckInStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettingsJSONBodyCheckInStart1 performs a merge with any union data inside the UpdateListingSettingsJSONBody_CheckIn_Start, using the provided UpdateListingSettingsJSONBodyCheckInStart1
+func (t *UpdateListingSettingsJSONBody_CheckIn_Start) MergeUpdateListingSettingsJSONBodyCheckInStart1(v UpdateListingSettingsJSONBodyCheckInStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettingsJSONBody_CheckIn_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettingsJSONBody_CheckIn_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End as a UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End) AsUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0() (UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End) FromUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0(v UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0(v UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End as a UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End) AsUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1() (UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End) FromUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1(v UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1(v UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start as a UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start) AsUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0() (UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start) FromUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0(v UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0(v UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start as a UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start) AsUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1() (UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start) FromUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1(v UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1(v UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End as a UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End) AsUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0() (UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End) FromUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0(v UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0(v UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End as a UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End) AsUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1() (UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End) FromUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1(v UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1(v UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start as a UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start) AsUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0() (UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start) FromUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0(v UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0(v UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start as a UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start) AsUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1() (UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start) FromUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1(v UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1(v UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End as a UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End) AsUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0() (UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End) FromUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0(v UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0(v UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End as a UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End) AsUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1() (UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End) FromUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1(v UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1(v UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start as a UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start) AsUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0() (UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start) FromUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0(v UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0(v UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start as a UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start) AsUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1() (UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start) FromUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1(v UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1(v UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End as a UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End) AsUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0() (UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End) FromUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0(v UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0(v UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End as a UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End) AsUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1() (UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End) FromUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1(v UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1(v UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueEnd1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start as a UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) AsUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0() (UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) FromUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0(v UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0(v UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1 returns the union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start as a UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) AsUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1() (UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1, error) {
+	var body UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1 overwrites any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start as the provided UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) FromUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1(v UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1 performs a merge with any union data inside the UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start, using the provided UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) MergeUpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1(v UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInValueStart1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

@@ -9053,6 +9053,63 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/listings/{id}/segments (the `GetListingSegments` operationId).
 	GetListingSegments(ctx context.Context, id int, params *GetListingSegmentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetListingSettings Get a listing's booking settings
+	//
+	// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.
+	//
+	// `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
+	//
+	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+	//
+	// Corresponds with GET /v1/listings/{id}/settings (the `GetListingSettings` operationId).
+	GetListingSettings(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingSettingsWithBody Update a listing's booking settings
+	//
+	// Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.
+	//
+	// **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{"advanceNotice": {"hours": 48}, "channels": {"booking": {"advanceNotice": {"hours": 24}}}}` gives Airbnb 48 hours and Booking.com 24.
+	//
+	// **Each channel gets only what you sent, right away, through its own narrow call:**
+	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
+	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
+	// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+	//
+	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
+	//
+	// Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/listings/{id}/settings (the `UpdateListingSettings` operationId).
+	UpdateListingSettingsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingSettings Update a listing's booking settings
+	//
+	// Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.
+	//
+	// **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{"advanceNotice": {"hours": 48}, "channels": {"booking": {"advanceNotice": {"hours": 24}}}}` gives Airbnb 48 hours and Booking.com 24.
+	//
+	// **Each channel gets only what you sent, right away, through its own narrow call:**
+	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
+	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
+	// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+	//
+	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
+	//
+	// Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/listings/{id}/settings (the `UpdateListingSettings` operationId).
+	UpdateListingSettings(ctx context.Context, id string, body UpdateListingSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListListingUnits List a listing's units
 	//
 	// The units under a listing.
@@ -25857,6 +25914,93 @@ func (c *Client) UpdateListingRatePlan(ctx context.Context, id int, ratePlanId s
 // Corresponds with GET /v1/listings/{id}/segments (the `GetListingSegments` operationId).
 func (c *Client) GetListingSegments(ctx context.Context, id int, params *GetListingSegmentsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetListingSegmentsRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetListingSettings Get a listing's booking settings
+//
+// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.
+//
+// `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
+//
+// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+//
+// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+//
+// Corresponds with GET /v1/listings/{id}/settings (the `GetListingSettings` operationId).
+func (c *Client) GetListingSettings(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetListingSettingsRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingSettingsWithBody Update a listing's booking settings
+//
+// Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.
+//
+// **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{"advanceNotice": {"hours": 48}, "channels": {"booking": {"advanceNotice": {"hours": 24}}}}` gives Airbnb 48 hours and Booking.com 24.
+//
+// **Each channel gets only what you sent, right away, through its own narrow call:**
+// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
+// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
+// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+//
+// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
+//
+// Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.
+//
+// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/listings/{id}/settings (the `UpdateListingSettings` operationId).
+func (c *Client) UpdateListingSettingsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingSettingsRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingSettings Update a listing's booking settings
+//
+// Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.
+//
+// **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{"advanceNotice": {"hours": 48}, "channels": {"booking": {"advanceNotice": {"hours": 24}}}}` gives Airbnb 48 hours and Booking.com 24.
+//
+// **Each channel gets only what you sent, right away, through its own narrow call:**
+// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
+// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
+// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+//
+// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
+//
+// Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.
+//
+// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/listings/{id}/settings (the `UpdateListingSettings` operationId).
+func (c *Client) UpdateListingSettings(ctx context.Context, id string, body UpdateListingSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingSettingsRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -54508,6 +54652,87 @@ func NewGetListingSegmentsRequest(server string, id int, params *GetListingSegme
 	return req, nil
 }
 
+// NewGetListingSettingsRequest constructs an http.Request for the GetListingSettings method
+func NewGetListingSettingsRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/settings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateListingSettingsRequest calls the generic UpdateListingSettings builder with application/json body
+func NewUpdateListingSettingsRequest(server string, id string, body UpdateListingSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateListingSettingsRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateListingSettingsRequestWithBody constructs an http.Request for the UpdateListingSettings method, with any body, and a specified content type
+func NewUpdateListingSettingsRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/settings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListListingUnitsRequest constructs an http.Request for the ListListingUnits method
 func NewListListingUnitsRequest(server string, id int) (*http.Request, error) {
 	var err error
@@ -68291,6 +68516,65 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/listings/{id}/segments (the `GetListingSegments` operationId).
 	GetListingSegmentsWithResponse(ctx context.Context, id int, params *GetListingSegmentsParams, reqEditors ...RequestEditorFn) (*GetListingSegmentsClientResponse, error)
+
+	// GetListingSettingsWithResponse Get a listing's booking settings
+	//
+	// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.
+	//
+	// `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
+	//
+	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/listings/{id}/settings (the `GetListingSettings` operationId).
+	GetListingSettingsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetListingSettingsClientResponse, error)
+
+	// UpdateListingSettingsWithBodyWithResponse Update a listing's booking settings
+	//
+	// Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.
+	//
+	// **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{"advanceNotice": {"hours": 48}, "channels": {"booking": {"advanceNotice": {"hours": 24}}}}` gives Airbnb 48 hours and Booking.com 24.
+	//
+	// **Each channel gets only what you sent, right away, through its own narrow call:**
+	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
+	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
+	// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+	//
+	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
+	//
+	// Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/listings/{id}/settings (the `UpdateListingSettings` operationId).
+	UpdateListingSettingsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingSettingsClientResponse, error)
+
+	// UpdateListingSettingsWithResponse Update a listing's booking settings
+	//
+	// Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.
+	//
+	// **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{"advanceNotice": {"hours": 48}, "channels": {"booking": {"advanceNotice": {"hours": 24}}}}` gives Airbnb 48 hours and Booking.com 24.
+	//
+	// **Each channel gets only what you sent, right away, through its own narrow call:**
+	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
+	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
+	// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+	//
+	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
+	//
+	// Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/listings/{id}/settings (the `UpdateListingSettings` operationId).
+	UpdateListingSettingsWithResponse(ctx context.Context, id string, body UpdateListingSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingSettingsClientResponse, error)
 
 	// ListListingUnitsWithResponse List a listing's units
 	//
@@ -113108,7 +113392,7 @@ type ListConnectionUnitsClientResponse struct {
 			CurrentListingId *int    `json:"current_listing_id,omitempty"`
 			Grain            *string `json:"grain,omitempty"`
 
-			// Meta Channel details that identify the unit. Booking.com Extranet: `hotel` (property name), `hotelId` (Booking.com property ID), `roomId` (Booking.com room ID), `city`. Vrbo: `headline`, `address`, `vrboStatus`, `calendarSync` (whether the unit's prices and availability are pushed to Vrbo) and, while Vrbo says another tool manages the account's calendar, `calendarSyncBlocked: "calendar_managed_elsewhere"`, and for a mapped unit `icalBackup`: `{ feedUrl, status, otherFeeds }` — the listing's Repull iCal backup feed and whether Vrbo imports it (`status` as on `GET /v1/listings/{id}/ical`: `imported`, `pending`, `failed`, `not_imported`, `off`; Repull adds it itself, so only on `failed` does the host add `feedUrl` in Vrbo → Calendar → Import calendar, named "Repull"); the Vrbo listing ID is `unit_id`.
+			// Meta Channel details that identify the unit. Booking.com Extranet: `hotel` (property name), `hotelId` (Booking.com property ID), `roomId` (Booking.com room ID), `city`. Vrbo: `headline`, `address`, `vrboStatus`, `calendarSync` (whether the unit's prices and availability are pushed to Vrbo) and, while Vrbo says another tool manages the account's calendar, `calendarSyncBlocked: "calendar_managed_elsewhere"`, and for a mapped unit `icalBackup`: `{ feedUrl, status, otherFeeds }` — the listing's Repull iCal backup feed and whether Vrbo imports it (`status` as on `GET /v1/listings/{id}/ical`: `imported`, `pending`, `failed`, `not_imported`, `off`; Repull adds it itself, so only on `failed` does the host add `feedUrl` in Vrbo → Calendar → Import calendar, named "Repull"); the Vrbo listing ID is `unit_id`. Expedia: `propertyId`, `property` (property name), `roomTypeId`, `city`, `calendarSync` (whether the property's rates and availability are pushed to Expedia; it is per property, so every unit of a property shows the same value), `calendar` (the property's own `ExpediaPropertyCalendarAccess`: whether another channel manager holds its Availability and Rates) and, while it does, `calendarSyncBlocked: "calendar_managed_elsewhere"` for that property's units only, and for a mapped unit `icalBackup`: `{ feedUrl, status }`; `unit_id` is `<roomTypeId>#<n>`.
 			Meta               *map[string]interface{} `json:"meta,omitempty"`
 			SuggestedListingId *int                    `json:"suggested_listing_id,omitempty"`
 			UnitId             *string                 `json:"unit_id,omitempty"`
@@ -113146,7 +113430,7 @@ func (r ListConnectionUnitsClientResponse) GetJSON200() *struct {
 		CurrentListingId *int    `json:"current_listing_id,omitempty"`
 		Grain            *string `json:"grain,omitempty"`
 
-		// Meta Channel details that identify the unit. Booking.com Extranet: `hotel` (property name), `hotelId` (Booking.com property ID), `roomId` (Booking.com room ID), `city`. Vrbo: `headline`, `address`, `vrboStatus`, `calendarSync` (whether the unit's prices and availability are pushed to Vrbo) and, while Vrbo says another tool manages the account's calendar, `calendarSyncBlocked: "calendar_managed_elsewhere"`, and for a mapped unit `icalBackup`: `{ feedUrl, status, otherFeeds }` — the listing's Repull iCal backup feed and whether Vrbo imports it (`status` as on `GET /v1/listings/{id}/ical`: `imported`, `pending`, `failed`, `not_imported`, `off`; Repull adds it itself, so only on `failed` does the host add `feedUrl` in Vrbo → Calendar → Import calendar, named "Repull"); the Vrbo listing ID is `unit_id`.
+		// Meta Channel details that identify the unit. Booking.com Extranet: `hotel` (property name), `hotelId` (Booking.com property ID), `roomId` (Booking.com room ID), `city`. Vrbo: `headline`, `address`, `vrboStatus`, `calendarSync` (whether the unit's prices and availability are pushed to Vrbo) and, while Vrbo says another tool manages the account's calendar, `calendarSyncBlocked: "calendar_managed_elsewhere"`, and for a mapped unit `icalBackup`: `{ feedUrl, status, otherFeeds }` — the listing's Repull iCal backup feed and whether Vrbo imports it (`status` as on `GET /v1/listings/{id}/ical`: `imported`, `pending`, `failed`, `not_imported`, `off`; Repull adds it itself, so only on `failed` does the host add `feedUrl` in Vrbo → Calendar → Import calendar, named "Repull"); the Vrbo listing ID is `unit_id`. Expedia: `propertyId`, `property` (property name), `roomTypeId`, `city`, `calendarSync` (whether the property's rates and availability are pushed to Expedia; it is per property, so every unit of a property shows the same value), `calendar` (the property's own `ExpediaPropertyCalendarAccess`: whether another channel manager holds its Availability and Rates) and, while it does, `calendarSyncBlocked: "calendar_managed_elsewhere"` for that property's units only, and for a mapped unit `icalBackup`: `{ feedUrl, status }`; `unit_id` is `<roomTypeId>#<n>`.
 		Meta               *map[string]interface{} `json:"meta,omitempty"`
 		SuggestedListingId *int                    `json:"suggested_listing_id,omitempty"`
 		UnitId             *string                 `json:"unit_id,omitempty"`
@@ -123153,6 +123437,2204 @@ func (r GetListingSegmentsClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetListingSegmentsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetListingSettingsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Channels One entry per connected channel: each setting's effective value and where it comes from.
+		Channels struct {
+			Airbnb *struct {
+				AdvanceNotice *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"value"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"value"`
+				} `json:"bookingWindow,omitempty"`
+				CheckIn *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						End   *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End   `json:"end,omitempty"`
+						Start *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start `json:"start,omitempty"`
+					} `json:"value"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Time *int `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"checkOut,omitempty"`
+				InstantBook *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Enabled *bool `json:"enabled,omitempty"`
+					} `json:"value"`
+				} `json:"instantBook,omitempty"`
+
+				// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+				LastPushError *string `json:"lastPushError,omitempty"`
+
+				// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+				LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+				PreparationTime *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"value"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"airbnb,omitempty"`
+			Booking *struct {
+				AdvanceNotice *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"value"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"value"`
+				} `json:"bookingWindow,omitempty"`
+				CheckIn *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						End   *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End   `json:"end,omitempty"`
+						Start *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start `json:"start,omitempty"`
+					} `json:"value"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Time *int `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"checkOut,omitempty"`
+				InstantBook *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Enabled *bool `json:"enabled,omitempty"`
+					} `json:"value"`
+				} `json:"instantBook,omitempty"`
+
+				// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+				LastPushError *string `json:"lastPushError,omitempty"`
+
+				// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+				LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+				PreparationTime *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"value"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"booking,omitempty"`
+			Expedia *struct {
+				AdvanceNotice *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"value"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"value"`
+				} `json:"bookingWindow,omitempty"`
+				CheckIn *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						End   *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End   `json:"end,omitempty"`
+						Start *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start `json:"start,omitempty"`
+					} `json:"value"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Time *int `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"checkOut,omitempty"`
+				InstantBook *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Enabled *bool `json:"enabled,omitempty"`
+					} `json:"value"`
+				} `json:"instantBook,omitempty"`
+
+				// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+				LastPushError *string `json:"lastPushError,omitempty"`
+
+				// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+				LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+				PreparationTime *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"value"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"expedia,omitempty"`
+			Vrbo *struct {
+				AdvanceNotice *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"value"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"value"`
+				} `json:"bookingWindow,omitempty"`
+				CheckIn *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						End   *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End   `json:"end,omitempty"`
+						Start *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start `json:"start,omitempty"`
+					} `json:"value"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Time *int `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"checkOut,omitempty"`
+				InstantBook *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Enabled *bool `json:"enabled,omitempty"`
+					} `json:"value"`
+				} `json:"instantBook,omitempty"`
+
+				// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+				LastPushError *string `json:"lastPushError,omitempty"`
+
+				// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+				LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+				PreparationTime *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"value"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"vrbo,omitempty"`
+		} `json:"channels"`
+		ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
+
+		// ListingId Example: 4118
+		ListingId string `json:"listingId"`
+
+		// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
+		Settings struct {
+			AdvanceNotice *struct {
+				Hours *int `json:"hours,omitempty"`
+			} `json:"advanceNotice,omitempty"`
+			BookingWindow *struct {
+				Days      *int  `json:"days,omitempty"`
+				Unlimited *bool `json:"unlimited,omitempty"`
+			} `json:"bookingWindow,omitempty"`
+			PreparationTime *struct {
+				Nights *int `json:"nights,omitempty"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"settings"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetListingSettingsClientResponse) GetJSON200() *struct {
+	// Channels One entry per connected channel: each setting's effective value and where it comes from.
+	Channels struct {
+		Airbnb *struct {
+			AdvanceNotice *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Hours *int `json:"hours,omitempty"`
+				} `json:"value"`
+			} `json:"advanceNotice,omitempty"`
+			BookingWindow *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Days      *int  `json:"days,omitempty"`
+					Unlimited *bool `json:"unlimited,omitempty"`
+				} `json:"value"`
+			} `json:"bookingWindow,omitempty"`
+			CheckIn *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					End   *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End   `json:"end,omitempty"`
+					Start *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start `json:"start,omitempty"`
+				} `json:"value"`
+			} `json:"checkIn,omitempty"`
+			CheckOut *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Time *int `json:"time,omitempty"`
+				} `json:"value"`
+			} `json:"checkOut,omitempty"`
+			InstantBook *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Enabled *bool `json:"enabled,omitempty"`
+				} `json:"value"`
+			} `json:"instantBook,omitempty"`
+
+			// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+			LastPushError *string `json:"lastPushError,omitempty"`
+
+			// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+			LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+			PreparationTime *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Nights *int `json:"nights,omitempty"`
+				} `json:"value"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"airbnb,omitempty"`
+		Booking *struct {
+			AdvanceNotice *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Hours *int `json:"hours,omitempty"`
+				} `json:"value"`
+			} `json:"advanceNotice,omitempty"`
+			BookingWindow *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Days      *int  `json:"days,omitempty"`
+					Unlimited *bool `json:"unlimited,omitempty"`
+				} `json:"value"`
+			} `json:"bookingWindow,omitempty"`
+			CheckIn *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					End   *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End   `json:"end,omitempty"`
+					Start *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start `json:"start,omitempty"`
+				} `json:"value"`
+			} `json:"checkIn,omitempty"`
+			CheckOut *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Time *int `json:"time,omitempty"`
+				} `json:"value"`
+			} `json:"checkOut,omitempty"`
+			InstantBook *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Enabled *bool `json:"enabled,omitempty"`
+				} `json:"value"`
+			} `json:"instantBook,omitempty"`
+
+			// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+			LastPushError *string `json:"lastPushError,omitempty"`
+
+			// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+			LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+			PreparationTime *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Nights *int `json:"nights,omitempty"`
+				} `json:"value"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"booking,omitempty"`
+		Expedia *struct {
+			AdvanceNotice *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Hours *int `json:"hours,omitempty"`
+				} `json:"value"`
+			} `json:"advanceNotice,omitempty"`
+			BookingWindow *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Days      *int  `json:"days,omitempty"`
+					Unlimited *bool `json:"unlimited,omitempty"`
+				} `json:"value"`
+			} `json:"bookingWindow,omitempty"`
+			CheckIn *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					End   *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End   `json:"end,omitempty"`
+					Start *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start `json:"start,omitempty"`
+				} `json:"value"`
+			} `json:"checkIn,omitempty"`
+			CheckOut *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Time *int `json:"time,omitempty"`
+				} `json:"value"`
+			} `json:"checkOut,omitempty"`
+			InstantBook *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Enabled *bool `json:"enabled,omitempty"`
+				} `json:"value"`
+			} `json:"instantBook,omitempty"`
+
+			// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+			LastPushError *string `json:"lastPushError,omitempty"`
+
+			// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+			LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+			PreparationTime *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Nights *int `json:"nights,omitempty"`
+				} `json:"value"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"expedia,omitempty"`
+		Vrbo *struct {
+			AdvanceNotice *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Hours *int `json:"hours,omitempty"`
+				} `json:"value"`
+			} `json:"advanceNotice,omitempty"`
+			BookingWindow *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Days      *int  `json:"days,omitempty"`
+					Unlimited *bool `json:"unlimited,omitempty"`
+				} `json:"value"`
+			} `json:"bookingWindow,omitempty"`
+			CheckIn *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					End   *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End   `json:"end,omitempty"`
+					Start *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start `json:"start,omitempty"`
+				} `json:"value"`
+			} `json:"checkIn,omitempty"`
+			CheckOut *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Time *int `json:"time,omitempty"`
+				} `json:"value"`
+			} `json:"checkOut,omitempty"`
+			InstantBook *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Enabled *bool `json:"enabled,omitempty"`
+				} `json:"value"`
+			} `json:"instantBook,omitempty"`
+
+			// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+			LastPushError *string `json:"lastPushError,omitempty"`
+
+			// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+			LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+			PreparationTime *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Nights *int `json:"nights,omitempty"`
+				} `json:"value"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"vrbo,omitempty"`
+	} `json:"channels"`
+	ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
+
+	// ListingId Example: 4118
+	ListingId string `json:"listingId"`
+
+	// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
+	Settings struct {
+		AdvanceNotice *struct {
+			Hours *int `json:"hours,omitempty"`
+		} `json:"advanceNotice,omitempty"`
+		BookingWindow *struct {
+			Days      *int  `json:"days,omitempty"`
+			Unlimited *bool `json:"unlimited,omitempty"`
+		} `json:"bookingWindow,omitempty"`
+		PreparationTime *struct {
+			Nights *int `json:"nights,omitempty"`
+		} `json:"preparationTime,omitempty"`
+	} `json:"settings"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetListingSettingsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetListingSettingsClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetListingSettingsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetListingSettingsClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r GetListingSettingsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetListingSettingsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetListingSettingsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetListingSettingsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateListingSettingsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Channels One entry per channel the change was meant for.
+		Channels struct {
+			Airbnb *struct {
+				// Applied Settings the channel now holds.
+				Applied []UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied `json:"applied"`
+
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				Detail *map[string]interface{} `json:"detail,omitempty"`
+
+				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+				Rejected []struct {
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					//
+					// Example: setting_not_supported
+					Code    string                                                              `json:"code"`
+					Field   UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField `json:"field"`
+					Fix     string                                                              `json:"fix"`
+					Message string                                                              `json:"message"`
+				} `json:"rejected"`
+
+				// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+				Sent   map[string]interface{}                                       `json:"sent"`
+				Status UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus `json:"status"`
+			} `json:"airbnb,omitempty"`
+			Booking *struct {
+				// Applied Settings the channel now holds.
+				Applied []UpdateListingSettings200JSONResponseBodyChannelsBookingApplied `json:"applied"`
+
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				Detail *map[string]interface{} `json:"detail,omitempty"`
+
+				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+				Rejected []struct {
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					//
+					// Example: setting_not_supported
+					Code    string                                                               `json:"code"`
+					Field   UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField `json:"field"`
+					Fix     string                                                               `json:"fix"`
+					Message string                                                               `json:"message"`
+				} `json:"rejected"`
+
+				// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+				Sent   map[string]interface{}                                        `json:"sent"`
+				Status UpdateListingSettings200JSONResponseBodyChannelsBookingStatus `json:"status"`
+			} `json:"booking,omitempty"`
+			Expedia *struct {
+				// Applied Settings the channel now holds.
+				Applied []UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied `json:"applied"`
+
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				Detail *map[string]interface{} `json:"detail,omitempty"`
+
+				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+				Rejected []struct {
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					//
+					// Example: setting_not_supported
+					Code    string                                                               `json:"code"`
+					Field   UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField `json:"field"`
+					Fix     string                                                               `json:"fix"`
+					Message string                                                               `json:"message"`
+				} `json:"rejected"`
+
+				// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+				Sent   map[string]interface{}                                        `json:"sent"`
+				Status UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus `json:"status"`
+			} `json:"expedia,omitempty"`
+			Vrbo *struct {
+				// Applied Settings the channel now holds.
+				Applied []UpdateListingSettings200JSONResponseBodyChannelsVrboApplied `json:"applied"`
+
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				Detail *map[string]interface{} `json:"detail,omitempty"`
+
+				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+				Rejected []struct {
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					//
+					// Example: setting_not_supported
+					Code    string                                                            `json:"code"`
+					Field   UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField `json:"field"`
+					Fix     string                                                            `json:"fix"`
+					Message string                                                            `json:"message"`
+				} `json:"rejected"`
+
+				// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+				Sent   map[string]interface{}                                     `json:"sent"`
+				Status UpdateListingSettings200JSONResponseBodyChannelsVrboStatus `json:"status"`
+			} `json:"vrbo,omitempty"`
+		} `json:"channels"`
+		Listing struct {
+			// Updated The listing's own values that changed.
+			Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
+		} `json:"listing"`
+
+		// ListingId Example: 43939
+		ListingId string `json:"listingId"`
+
+		// Settings The settings after the change, as `GET` returns them.
+		//
+		// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"43939","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
+		Settings *struct {
+			// Channels One entry per connected channel: each setting's effective value and where it comes from.
+			Channels struct {
+				Airbnb *struct {
+					AdvanceNotice *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Hours *int `json:"hours,omitempty"`
+						} `json:"value"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Days      *int  `json:"days,omitempty"`
+							Unlimited *bool `json:"unlimited,omitempty"`
+						} `json:"value"`
+					} `json:"bookingWindow,omitempty"`
+					CheckIn *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End   `json:"end,omitempty"`
+							Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start `json:"start,omitempty"`
+						} `json:"value"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Time *int `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"checkOut,omitempty"`
+					InstantBook *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Enabled *bool `json:"enabled,omitempty"`
+						} `json:"value"`
+					} `json:"instantBook,omitempty"`
+
+					// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+					LastPushError *string `json:"lastPushError,omitempty"`
+
+					// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+					LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+					PreparationTime *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Nights *int `json:"nights,omitempty"`
+						} `json:"value"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"airbnb,omitempty"`
+				Booking *struct {
+					AdvanceNotice *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Hours *int `json:"hours,omitempty"`
+						} `json:"value"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Days      *int  `json:"days,omitempty"`
+							Unlimited *bool `json:"unlimited,omitempty"`
+						} `json:"value"`
+					} `json:"bookingWindow,omitempty"`
+					CheckIn *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End   `json:"end,omitempty"`
+							Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start `json:"start,omitempty"`
+						} `json:"value"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Time *int `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"checkOut,omitempty"`
+					InstantBook *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Enabled *bool `json:"enabled,omitempty"`
+						} `json:"value"`
+					} `json:"instantBook,omitempty"`
+
+					// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+					LastPushError *string `json:"lastPushError,omitempty"`
+
+					// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+					LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+					PreparationTime *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Nights *int `json:"nights,omitempty"`
+						} `json:"value"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"booking,omitempty"`
+				Expedia *struct {
+					AdvanceNotice *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Hours *int `json:"hours,omitempty"`
+						} `json:"value"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Days      *int  `json:"days,omitempty"`
+							Unlimited *bool `json:"unlimited,omitempty"`
+						} `json:"value"`
+					} `json:"bookingWindow,omitempty"`
+					CheckIn *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End   `json:"end,omitempty"`
+							Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start `json:"start,omitempty"`
+						} `json:"value"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Time *int `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"checkOut,omitempty"`
+					InstantBook *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Enabled *bool `json:"enabled,omitempty"`
+						} `json:"value"`
+					} `json:"instantBook,omitempty"`
+
+					// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+					LastPushError *string `json:"lastPushError,omitempty"`
+
+					// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+					LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+					PreparationTime *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Nights *int `json:"nights,omitempty"`
+						} `json:"value"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"expedia,omitempty"`
+				Vrbo *struct {
+					AdvanceNotice *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Hours *int `json:"hours,omitempty"`
+						} `json:"value"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Days      *int  `json:"days,omitempty"`
+							Unlimited *bool `json:"unlimited,omitempty"`
+						} `json:"value"`
+					} `json:"bookingWindow,omitempty"`
+					CheckIn *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End   `json:"end,omitempty"`
+							Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start `json:"start,omitempty"`
+						} `json:"value"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Time *int `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"checkOut,omitempty"`
+					InstantBook *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Enabled *bool `json:"enabled,omitempty"`
+						} `json:"value"`
+					} `json:"instantBook,omitempty"`
+
+					// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+					LastPushError *string `json:"lastPushError,omitempty"`
+
+					// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+					LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+					PreparationTime *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Nights *int `json:"nights,omitempty"`
+						} `json:"value"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"vrbo,omitempty"`
+			} `json:"channels"`
+			ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
+
+			// ListingId Example: 4118
+			ListingId string `json:"listingId"`
+
+			// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
+			Settings struct {
+				AdvanceNotice *struct {
+					Hours *int `json:"hours,omitempty"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					Days      *int  `json:"days,omitempty"`
+					Unlimited *bool `json:"unlimited,omitempty"`
+				} `json:"bookingWindow,omitempty"`
+				PreparationTime *struct {
+					Nights *int `json:"nights,omitempty"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"settings"`
+		} `json:"settings,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *struct {
+		Error *struct {
+			// Channels `settings_not_applied` only: per channel, what was rejected and why.
+			Channels *map[string]struct {
+				// Applied Settings the channel now holds.
+				Applied []UpdateListingSettings422JSONResponseBodyErrorChannelsApplied `json:"applied"`
+
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				Detail *map[string]interface{} `json:"detail,omitempty"`
+
+				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+				Rejected []struct {
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					//
+					// Example: setting_not_supported
+					Code    string                                                             `json:"code"`
+					Field   UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField `json:"field"`
+					Fix     string                                                             `json:"fix"`
+					Message string                                                             `json:"message"`
+				} `json:"rejected"`
+
+				// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+				Sent   map[string]interface{}                                      `json:"sent"`
+				Status UpdateListingSettings422JSONResponseBodyErrorChannelsStatus `json:"status"`
+			} `json:"channels,omitempty"`
+			Code    UpdateListingSettings422JSONResponseBodyErrorCode `json:"code"`
+			DocsUrl string                                            `json:"docs_url"`
+
+			// Field `invalid_params` only: the field that is wrong.
+			Field     *string `json:"field,omitempty"`
+			Fix       string  `json:"fix"`
+			Message   string  `json:"message"`
+			RequestId string  `json:"request_id"`
+		} `json:"error,omitempty"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
+	// Channels One entry per channel the change was meant for.
+	Channels struct {
+		Airbnb *struct {
+			// Applied Settings the channel now holds.
+			Applied []UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied `json:"applied"`
+
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			Detail *map[string]interface{} `json:"detail,omitempty"`
+
+			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+			Rejected []struct {
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				//
+				// Example: setting_not_supported
+				Code    string                                                              `json:"code"`
+				Field   UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField `json:"field"`
+				Fix     string                                                              `json:"fix"`
+				Message string                                                              `json:"message"`
+			} `json:"rejected"`
+
+			// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+			Sent   map[string]interface{}                                       `json:"sent"`
+			Status UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus `json:"status"`
+		} `json:"airbnb,omitempty"`
+		Booking *struct {
+			// Applied Settings the channel now holds.
+			Applied []UpdateListingSettings200JSONResponseBodyChannelsBookingApplied `json:"applied"`
+
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			Detail *map[string]interface{} `json:"detail,omitempty"`
+
+			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+			Rejected []struct {
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				//
+				// Example: setting_not_supported
+				Code    string                                                               `json:"code"`
+				Field   UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField `json:"field"`
+				Fix     string                                                               `json:"fix"`
+				Message string                                                               `json:"message"`
+			} `json:"rejected"`
+
+			// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+			Sent   map[string]interface{}                                        `json:"sent"`
+			Status UpdateListingSettings200JSONResponseBodyChannelsBookingStatus `json:"status"`
+		} `json:"booking,omitempty"`
+		Expedia *struct {
+			// Applied Settings the channel now holds.
+			Applied []UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied `json:"applied"`
+
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			Detail *map[string]interface{} `json:"detail,omitempty"`
+
+			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+			Rejected []struct {
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				//
+				// Example: setting_not_supported
+				Code    string                                                               `json:"code"`
+				Field   UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField `json:"field"`
+				Fix     string                                                               `json:"fix"`
+				Message string                                                               `json:"message"`
+			} `json:"rejected"`
+
+			// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+			Sent   map[string]interface{}                                        `json:"sent"`
+			Status UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus `json:"status"`
+		} `json:"expedia,omitempty"`
+		Vrbo *struct {
+			// Applied Settings the channel now holds.
+			Applied []UpdateListingSettings200JSONResponseBodyChannelsVrboApplied `json:"applied"`
+
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			Detail *map[string]interface{} `json:"detail,omitempty"`
+
+			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+			Rejected []struct {
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				//
+				// Example: setting_not_supported
+				Code    string                                                            `json:"code"`
+				Field   UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField `json:"field"`
+				Fix     string                                                            `json:"fix"`
+				Message string                                                            `json:"message"`
+			} `json:"rejected"`
+
+			// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+			Sent   map[string]interface{}                                     `json:"sent"`
+			Status UpdateListingSettings200JSONResponseBodyChannelsVrboStatus `json:"status"`
+		} `json:"vrbo,omitempty"`
+	} `json:"channels"`
+	Listing struct {
+		// Updated The listing's own values that changed.
+		Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
+	} `json:"listing"`
+
+	// ListingId Example: 43939
+	ListingId string `json:"listingId"`
+
+	// Settings The settings after the change, as `GET` returns them.
+	//
+	// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"43939","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
+	Settings *struct {
+		// Channels One entry per connected channel: each setting's effective value and where it comes from.
+		Channels struct {
+			Airbnb *struct {
+				AdvanceNotice *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"value"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"value"`
+				} `json:"bookingWindow,omitempty"`
+				CheckIn *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End   `json:"end,omitempty"`
+						Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start `json:"start,omitempty"`
+					} `json:"value"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Time *int `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"checkOut,omitempty"`
+				InstantBook *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Enabled *bool `json:"enabled,omitempty"`
+					} `json:"value"`
+				} `json:"instantBook,omitempty"`
+
+				// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+				LastPushError *string `json:"lastPushError,omitempty"`
+
+				// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+				LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+				PreparationTime *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"value"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"airbnb,omitempty"`
+			Booking *struct {
+				AdvanceNotice *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"value"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"value"`
+				} `json:"bookingWindow,omitempty"`
+				CheckIn *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End   `json:"end,omitempty"`
+						Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start `json:"start,omitempty"`
+					} `json:"value"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Time *int `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"checkOut,omitempty"`
+				InstantBook *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Enabled *bool `json:"enabled,omitempty"`
+					} `json:"value"`
+				} `json:"instantBook,omitempty"`
+
+				// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+				LastPushError *string `json:"lastPushError,omitempty"`
+
+				// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+				LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+				PreparationTime *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"value"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"booking,omitempty"`
+			Expedia *struct {
+				AdvanceNotice *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"value"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"value"`
+				} `json:"bookingWindow,omitempty"`
+				CheckIn *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End   `json:"end,omitempty"`
+						Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start `json:"start,omitempty"`
+					} `json:"value"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Time *int `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"checkOut,omitempty"`
+				InstantBook *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Enabled *bool `json:"enabled,omitempty"`
+					} `json:"value"`
+				} `json:"instantBook,omitempty"`
+
+				// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+				LastPushError *string `json:"lastPushError,omitempty"`
+
+				// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+				LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+				PreparationTime *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"value"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"expedia,omitempty"`
+			Vrbo *struct {
+				AdvanceNotice *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"value"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"value"`
+				} `json:"bookingWindow,omitempty"`
+				CheckIn *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End   `json:"end,omitempty"`
+						Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start `json:"start,omitempty"`
+					} `json:"value"`
+				} `json:"checkIn,omitempty"`
+				CheckOut *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Time *int `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"checkOut,omitempty"`
+				InstantBook *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Enabled *bool `json:"enabled,omitempty"`
+					} `json:"value"`
+				} `json:"instantBook,omitempty"`
+
+				// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+				LastPushError *string `json:"lastPushError,omitempty"`
+
+				// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+				LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+				PreparationTime *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"value"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"vrbo,omitempty"`
+		} `json:"channels"`
+		ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
+
+		// ListingId Example: 4118
+		ListingId string `json:"listingId"`
+
+		// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
+		Settings struct {
+			AdvanceNotice *struct {
+				Hours *int `json:"hours,omitempty"`
+			} `json:"advanceNotice,omitempty"`
+			BookingWindow *struct {
+				Days      *int  `json:"days,omitempty"`
+				Unlimited *bool `json:"unlimited,omitempty"`
+			} `json:"bookingWindow,omitempty"`
+			PreparationTime *struct {
+				Nights *int `json:"nights,omitempty"`
+			} `json:"preparationTime,omitempty"`
+		} `json:"settings"`
+	} `json:"settings,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateListingSettingsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateListingSettingsClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateListingSettingsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateListingSettingsClientResponse) GetJSON422() *struct {
+	Error *struct {
+		// Channels `settings_not_applied` only: per channel, what was rejected and why.
+		Channels *map[string]struct {
+			// Applied Settings the channel now holds.
+			Applied []UpdateListingSettings422JSONResponseBodyErrorChannelsApplied `json:"applied"`
+
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			Detail *map[string]interface{} `json:"detail,omitempty"`
+
+			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+			Rejected []struct {
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				//
+				// Example: setting_not_supported
+				Code    string                                                             `json:"code"`
+				Field   UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField `json:"field"`
+				Fix     string                                                             `json:"fix"`
+				Message string                                                             `json:"message"`
+			} `json:"rejected"`
+
+			// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+			Sent   map[string]interface{}                                      `json:"sent"`
+			Status UpdateListingSettings422JSONResponseBodyErrorChannelsStatus `json:"status"`
+		} `json:"channels,omitempty"`
+		Code    UpdateListingSettings422JSONResponseBodyErrorCode `json:"code"`
+		DocsUrl string                                            `json:"docs_url"`
+
+		// Field `invalid_params` only: the field that is wrong.
+		Field     *string `json:"field,omitempty"`
+		Fix       string  `json:"fix"`
+		Message   string  `json:"message"`
+		RequestId string  `json:"request_id"`
+	} `json:"error,omitempty"`
+} {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateListingSettingsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateListingSettingsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateListingSettingsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateListingSettingsClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -143531,6 +146013,83 @@ func (c *ClientWithResponses) GetListingSegmentsWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseGetListingSegmentsClientResponse(rsp)
+}
+
+// GetListingSettingsWithResponse Get a listing's booking settings
+//
+// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.
+//
+// `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
+//
+// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+//
+// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/listings/{id}/settings (the `GetListingSettings` operationId).
+func (c *ClientWithResponses) GetListingSettingsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetListingSettingsClientResponse, error) {
+	rsp, err := c.GetListingSettings(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetListingSettingsClientResponse(rsp)
+}
+
+// UpdateListingSettingsWithBodyWithResponse Update a listing's booking settings
+//
+// Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.
+//
+// **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{"advanceNotice": {"hours": 48}, "channels": {"booking": {"advanceNotice": {"hours": 24}}}}` gives Airbnb 48 hours and Booking.com 24.
+//
+// **Each channel gets only what you sent, right away, through its own narrow call:**
+// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
+// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
+// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+//
+// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
+//
+// Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.
+//
+// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/listings/{id}/settings (the `UpdateListingSettings` operationId).
+func (c *ClientWithResponses) UpdateListingSettingsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingSettingsClientResponse, error) {
+	rsp, err := c.UpdateListingSettingsWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingSettingsClientResponse(rsp)
+}
+
+// UpdateListingSettingsWithResponse Update a listing's booking settings
+//
+// Change any of a listing's booking settings on its channels **without publishing the listing**: nothing else is sent — no title, description, photos, amenities, rooms or rate plans.
+//
+// **Unified, with per-channel overrides.** A top-level setting goes to every connected channel that has it. `channels.<channel>.<setting>` sets it for one channel and wins over the top-level value there. Example: `{"advanceNotice": {"hours": 48}, "channels": {"booking": {"advanceNotice": {"hours": 24}}}}` gives Airbnb 48 hours and Booking.com 24.
+//
+// **Each channel gets only what you sent, right away, through its own narrow call:**
+// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
+// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
+// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+//
+// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
+//
+// Top-level `advanceNotice`, `bookingWindow` and `preparationTime` also update the listing's own values (`listing.updated`) when every connected channel that has the setting took them, so a later publish sends the same values. An Airbnb stay rule always updates them: a publish sends the listing's values to Airbnb.
+//
+// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/listings/{id}/settings (the `UpdateListingSettings` operationId).
+func (c *ClientWithResponses) UpdateListingSettingsWithResponse(ctx context.Context, id string, body UpdateListingSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingSettingsClientResponse, error) {
+	rsp, err := c.UpdateListingSettings(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingSettingsClientResponse(rsp)
 }
 
 // ListListingUnitsWithResponse List a listing's units
@@ -175845,7 +178404,7 @@ func ParseListConnectionUnitsClientResponse(rsp *http.Response) (*ListConnection
 				CurrentListingId *int    `json:"current_listing_id,omitempty"`
 				Grain            *string `json:"grain,omitempty"`
 
-				// Meta Channel details that identify the unit. Booking.com Extranet: `hotel` (property name), `hotelId` (Booking.com property ID), `roomId` (Booking.com room ID), `city`. Vrbo: `headline`, `address`, `vrboStatus`, `calendarSync` (whether the unit's prices and availability are pushed to Vrbo) and, while Vrbo says another tool manages the account's calendar, `calendarSyncBlocked: "calendar_managed_elsewhere"`, and for a mapped unit `icalBackup`: `{ feedUrl, status, otherFeeds }` — the listing's Repull iCal backup feed and whether Vrbo imports it (`status` as on `GET /v1/listings/{id}/ical`: `imported`, `pending`, `failed`, `not_imported`, `off`; Repull adds it itself, so only on `failed` does the host add `feedUrl` in Vrbo → Calendar → Import calendar, named "Repull"); the Vrbo listing ID is `unit_id`.
+				// Meta Channel details that identify the unit. Booking.com Extranet: `hotel` (property name), `hotelId` (Booking.com property ID), `roomId` (Booking.com room ID), `city`. Vrbo: `headline`, `address`, `vrboStatus`, `calendarSync` (whether the unit's prices and availability are pushed to Vrbo) and, while Vrbo says another tool manages the account's calendar, `calendarSyncBlocked: "calendar_managed_elsewhere"`, and for a mapped unit `icalBackup`: `{ feedUrl, status, otherFeeds }` — the listing's Repull iCal backup feed and whether Vrbo imports it (`status` as on `GET /v1/listings/{id}/ical`: `imported`, `pending`, `failed`, `not_imported`, `off`; Repull adds it itself, so only on `failed` does the host add `feedUrl` in Vrbo → Calendar → Import calendar, named "Repull"); the Vrbo listing ID is `unit_id`. Expedia: `propertyId`, `property` (property name), `roomTypeId`, `city`, `calendarSync` (whether the property's rates and availability are pushed to Expedia; it is per property, so every unit of a property shows the same value), `calendar` (the property's own `ExpediaPropertyCalendarAccess`: whether another channel manager holds its Availability and Rates) and, while it does, `calendarSyncBlocked: "calendar_managed_elsewhere"` for that property's units only, and for a mapped unit `icalBackup`: `{ feedUrl, status }`; `unit_id` is `<roomTypeId>#<n>`.
 				Meta               *map[string]interface{} `json:"meta,omitempty"`
 				SuggestedListingId *int                    `json:"suggested_listing_id,omitempty"`
 				UnitId             *string                 `json:"unit_id,omitempty"`
@@ -182847,6 +185406,1144 @@ func ParseGetListingSegmentsClientResponse(rsp *http.Response) (*GetListingSegme
 			return nil, err
 		}
 		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetListingSettingsClientResponse parses an HTTP response from a GetListingSettingsWithResponse call
+func ParseGetListingSettingsClientResponse(rsp *http.Response) (*GetListingSettingsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetListingSettingsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Channels One entry per connected channel: each setting's effective value and where it comes from.
+			Channels struct {
+				Airbnb *struct {
+					AdvanceNotice *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsAirbnbAdvanceNoticeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Hours *int `json:"hours,omitempty"`
+						} `json:"value"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsAirbnbBookingWindowSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Days      *int  `json:"days,omitempty"`
+							Unlimited *bool `json:"unlimited,omitempty"`
+						} `json:"value"`
+					} `json:"bookingWindow,omitempty"`
+					CheckIn *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsAirbnbCheckInSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							End   *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_End   `json:"end,omitempty"`
+							Start *GetListingSettings200JSONResponseBody_Channels_Airbnb_CheckIn_Value_Start `json:"start,omitempty"`
+						} `json:"value"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsAirbnbCheckOutSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Time *int `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"checkOut,omitempty"`
+					InstantBook *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Enabled *bool `json:"enabled,omitempty"`
+						} `json:"value"`
+					} `json:"instantBook,omitempty"`
+
+					// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+					LastPushError *string `json:"lastPushError,omitempty"`
+
+					// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+					LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+					PreparationTime *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Nights *int `json:"nights,omitempty"`
+						} `json:"value"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"airbnb,omitempty"`
+				Booking *struct {
+					AdvanceNotice *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Hours *int `json:"hours,omitempty"`
+						} `json:"value"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsBookingBookingWindowSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Days      *int  `json:"days,omitempty"`
+							Unlimited *bool `json:"unlimited,omitempty"`
+						} `json:"value"`
+					} `json:"bookingWindow,omitempty"`
+					CheckIn *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsBookingCheckInSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							End   *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_End   `json:"end,omitempty"`
+							Start *GetListingSettings200JSONResponseBody_Channels_Booking_CheckIn_Value_Start `json:"start,omitempty"`
+						} `json:"value"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsBookingCheckOutSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Time *int `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"checkOut,omitempty"`
+					InstantBook *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Enabled *bool `json:"enabled,omitempty"`
+						} `json:"value"`
+					} `json:"instantBook,omitempty"`
+
+					// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+					LastPushError *string `json:"lastPushError,omitempty"`
+
+					// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+					LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+					PreparationTime *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Nights *int `json:"nights,omitempty"`
+						} `json:"value"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"booking,omitempty"`
+				Expedia *struct {
+					AdvanceNotice *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Hours *int `json:"hours,omitempty"`
+						} `json:"value"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsExpediaBookingWindowSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Days      *int  `json:"days,omitempty"`
+							Unlimited *bool `json:"unlimited,omitempty"`
+						} `json:"value"`
+					} `json:"bookingWindow,omitempty"`
+					CheckIn *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsExpediaCheckInSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							End   *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_End   `json:"end,omitempty"`
+							Start *GetListingSettings200JSONResponseBody_Channels_Expedia_CheckIn_Value_Start `json:"start,omitempty"`
+						} `json:"value"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsExpediaCheckOutSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Time *int `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"checkOut,omitempty"`
+					InstantBook *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Enabled *bool `json:"enabled,omitempty"`
+						} `json:"value"`
+					} `json:"instantBook,omitempty"`
+
+					// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+					LastPushError *string `json:"lastPushError,omitempty"`
+
+					// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+					LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+					PreparationTime *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Nights *int `json:"nights,omitempty"`
+						} `json:"value"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"expedia,omitempty"`
+				Vrbo *struct {
+					AdvanceNotice *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Hours *int `json:"hours,omitempty"`
+						} `json:"value"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsVrboBookingWindowSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Days      *int  `json:"days,omitempty"`
+							Unlimited *bool `json:"unlimited,omitempty"`
+						} `json:"value"`
+					} `json:"bookingWindow,omitempty"`
+					CheckIn *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsVrboCheckInSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							End   *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_End   `json:"end,omitempty"`
+							Start *GetListingSettings200JSONResponseBody_Channels_Vrbo_CheckIn_Value_Start `json:"start,omitempty"`
+						} `json:"value"`
+					} `json:"checkIn,omitempty"`
+					CheckOut *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsVrboCheckOutSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Time *int `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"checkOut,omitempty"`
+					InstantBook *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Enabled *bool `json:"enabled,omitempty"`
+						} `json:"value"`
+					} `json:"instantBook,omitempty"`
+
+					// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+					LastPushError *string `json:"lastPushError,omitempty"`
+
+					// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+					LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+					PreparationTime *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Nights *int `json:"nights,omitempty"`
+						} `json:"value"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"vrbo,omitempty"`
+			} `json:"channels"`
+			ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
+
+			// ListingId Example: 4118
+			ListingId string `json:"listingId"`
+
+			// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
+			Settings struct {
+				AdvanceNotice *struct {
+					Hours *int `json:"hours,omitempty"`
+				} `json:"advanceNotice,omitempty"`
+				BookingWindow *struct {
+					Days      *int  `json:"days,omitempty"`
+					Unlimited *bool `json:"unlimited,omitempty"`
+				} `json:"bookingWindow,omitempty"`
+				PreparationTime *struct {
+					Nights *int `json:"nights,omitempty"`
+				} `json:"preparationTime,omitempty"`
+			} `json:"settings"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateListingSettingsClientResponse parses an HTTP response from a UpdateListingSettingsWithResponse call
+func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListingSettingsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateListingSettingsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Channels One entry per channel the change was meant for.
+			Channels struct {
+				Airbnb *struct {
+					// Applied Settings the channel now holds.
+					Applied []UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied `json:"applied"`
+
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					Detail *map[string]interface{} `json:"detail,omitempty"`
+
+					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+					Rejected []struct {
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						//
+						// Example: setting_not_supported
+						Code    string                                                              `json:"code"`
+						Field   UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField `json:"field"`
+						Fix     string                                                              `json:"fix"`
+						Message string                                                              `json:"message"`
+					} `json:"rejected"`
+
+					// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+					Sent   map[string]interface{}                                       `json:"sent"`
+					Status UpdateListingSettings200JSONResponseBodyChannelsAirbnbStatus `json:"status"`
+				} `json:"airbnb,omitempty"`
+				Booking *struct {
+					// Applied Settings the channel now holds.
+					Applied []UpdateListingSettings200JSONResponseBodyChannelsBookingApplied `json:"applied"`
+
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					Detail *map[string]interface{} `json:"detail,omitempty"`
+
+					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+					Rejected []struct {
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						//
+						// Example: setting_not_supported
+						Code    string                                                               `json:"code"`
+						Field   UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField `json:"field"`
+						Fix     string                                                               `json:"fix"`
+						Message string                                                               `json:"message"`
+					} `json:"rejected"`
+
+					// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+					Sent   map[string]interface{}                                        `json:"sent"`
+					Status UpdateListingSettings200JSONResponseBodyChannelsBookingStatus `json:"status"`
+				} `json:"booking,omitempty"`
+				Expedia *struct {
+					// Applied Settings the channel now holds.
+					Applied []UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied `json:"applied"`
+
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					Detail *map[string]interface{} `json:"detail,omitempty"`
+
+					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+					Rejected []struct {
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						//
+						// Example: setting_not_supported
+						Code    string                                                               `json:"code"`
+						Field   UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField `json:"field"`
+						Fix     string                                                               `json:"fix"`
+						Message string                                                               `json:"message"`
+					} `json:"rejected"`
+
+					// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+					Sent   map[string]interface{}                                        `json:"sent"`
+					Status UpdateListingSettings200JSONResponseBodyChannelsExpediaStatus `json:"status"`
+				} `json:"expedia,omitempty"`
+				Vrbo *struct {
+					// Applied Settings the channel now holds.
+					Applied []UpdateListingSettings200JSONResponseBodyChannelsVrboApplied `json:"applied"`
+
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					Detail *map[string]interface{} `json:"detail,omitempty"`
+
+					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+					Rejected []struct {
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						//
+						// Example: setting_not_supported
+						Code    string                                                            `json:"code"`
+						Field   UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField `json:"field"`
+						Fix     string                                                            `json:"fix"`
+						Message string                                                            `json:"message"`
+					} `json:"rejected"`
+
+					// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+					Sent   map[string]interface{}                                     `json:"sent"`
+					Status UpdateListingSettings200JSONResponseBodyChannelsVrboStatus `json:"status"`
+				} `json:"vrbo,omitempty"`
+			} `json:"channels"`
+			Listing struct {
+				// Updated The listing's own values that changed.
+				Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
+			} `json:"listing"`
+
+			// ListingId Example: 43939
+			ListingId string `json:"listingId"`
+
+			// Settings The settings after the change, as `GET` returns them.
+			//
+			// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"43939","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
+			Settings *struct {
+				// Channels One entry per connected channel: each setting's effective value and where it comes from.
+				Channels struct {
+					Airbnb *struct {
+						AdvanceNotice *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbAdvanceNoticeSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Hours *int `json:"hours,omitempty"`
+							} `json:"value"`
+						} `json:"advanceNotice,omitempty"`
+						BookingWindow *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbBookingWindowSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Days      *int  `json:"days,omitempty"`
+								Unlimited *bool `json:"unlimited,omitempty"`
+							} `json:"value"`
+						} `json:"bookingWindow,omitempty"`
+						CheckIn *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckInSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_End   `json:"end,omitempty"`
+								Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Airbnb_CheckIn_Value_Start `json:"start,omitempty"`
+							} `json:"value"`
+						} `json:"checkIn,omitempty"`
+						CheckOut *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbCheckOutSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Time *int `json:"time,omitempty"`
+							} `json:"value"`
+						} `json:"checkOut,omitempty"`
+						InstantBook *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Enabled *bool `json:"enabled,omitempty"`
+							} `json:"value"`
+						} `json:"instantBook,omitempty"`
+
+						// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+						LastPushError *string `json:"lastPushError,omitempty"`
+
+						// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+						LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+						PreparationTime *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Nights *int `json:"nights,omitempty"`
+							} `json:"value"`
+						} `json:"preparationTime,omitempty"`
+					} `json:"airbnb,omitempty"`
+					Booking *struct {
+						AdvanceNotice *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Hours *int `json:"hours,omitempty"`
+							} `json:"value"`
+						} `json:"advanceNotice,omitempty"`
+						BookingWindow *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingBookingWindowSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Days      *int  `json:"days,omitempty"`
+								Unlimited *bool `json:"unlimited,omitempty"`
+							} `json:"value"`
+						} `json:"bookingWindow,omitempty"`
+						CheckIn *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckInSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_End   `json:"end,omitempty"`
+								Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Booking_CheckIn_Value_Start `json:"start,omitempty"`
+							} `json:"value"`
+						} `json:"checkIn,omitempty"`
+						CheckOut *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingCheckOutSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Time *int `json:"time,omitempty"`
+							} `json:"value"`
+						} `json:"checkOut,omitempty"`
+						InstantBook *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Enabled *bool `json:"enabled,omitempty"`
+							} `json:"value"`
+						} `json:"instantBook,omitempty"`
+
+						// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+						LastPushError *string `json:"lastPushError,omitempty"`
+
+						// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+						LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+						PreparationTime *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Nights *int `json:"nights,omitempty"`
+							} `json:"value"`
+						} `json:"preparationTime,omitempty"`
+					} `json:"booking,omitempty"`
+					Expedia *struct {
+						AdvanceNotice *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Hours *int `json:"hours,omitempty"`
+							} `json:"value"`
+						} `json:"advanceNotice,omitempty"`
+						BookingWindow *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaBookingWindowSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Days      *int  `json:"days,omitempty"`
+								Unlimited *bool `json:"unlimited,omitempty"`
+							} `json:"value"`
+						} `json:"bookingWindow,omitempty"`
+						CheckIn *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckInSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_End   `json:"end,omitempty"`
+								Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Expedia_CheckIn_Value_Start `json:"start,omitempty"`
+							} `json:"value"`
+						} `json:"checkIn,omitempty"`
+						CheckOut *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaCheckOutSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Time *int `json:"time,omitempty"`
+							} `json:"value"`
+						} `json:"checkOut,omitempty"`
+						InstantBook *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Enabled *bool `json:"enabled,omitempty"`
+							} `json:"value"`
+						} `json:"instantBook,omitempty"`
+
+						// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+						LastPushError *string `json:"lastPushError,omitempty"`
+
+						// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+						LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+						PreparationTime *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Nights *int `json:"nights,omitempty"`
+							} `json:"value"`
+						} `json:"preparationTime,omitempty"`
+					} `json:"expedia,omitempty"`
+					Vrbo *struct {
+						AdvanceNotice *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Hours *int `json:"hours,omitempty"`
+							} `json:"value"`
+						} `json:"advanceNotice,omitempty"`
+						BookingWindow *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboBookingWindowSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Days      *int  `json:"days,omitempty"`
+								Unlimited *bool `json:"unlimited,omitempty"`
+							} `json:"value"`
+						} `json:"bookingWindow,omitempty"`
+						CheckIn *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckInSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								End   *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_End   `json:"end,omitempty"`
+								Start *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start `json:"start,omitempty"`
+							} `json:"value"`
+						} `json:"checkIn,omitempty"`
+						CheckOut *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboCheckOutSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Time *int `json:"time,omitempty"`
+							} `json:"value"`
+						} `json:"checkOut,omitempty"`
+						InstantBook *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Enabled *bool `json:"enabled,omitempty"`
+							} `json:"value"`
+						} `json:"instantBook,omitempty"`
+
+						// LastPushError Booking.com only: why the last push did not reach every room, in Booking.com's words.
+						LastPushError *string `json:"lastPushError,omitempty"`
+
+						// LastPushedAt Booking.com only: when the advance booking window last reached every Booking.com room of the listing.
+						LastPushedAt    *time.Time `json:"lastPushedAt,omitempty"`
+						PreparationTime *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Nights *int `json:"nights,omitempty"`
+							} `json:"value"`
+						} `json:"preparationTime,omitempty"`
+					} `json:"vrbo,omitempty"`
+				} `json:"channels"`
+				ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
+
+				// ListingId Example: 4118
+				ListingId string `json:"listingId"`
+
+				// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
+				Settings struct {
+					AdvanceNotice *struct {
+						Hours *int `json:"hours,omitempty"`
+					} `json:"advanceNotice,omitempty"`
+					BookingWindow *struct {
+						Days      *int  `json:"days,omitempty"`
+						Unlimited *bool `json:"unlimited,omitempty"`
+					} `json:"bookingWindow,omitempty"`
+					PreparationTime *struct {
+						Nights *int `json:"nights,omitempty"`
+					} `json:"preparationTime,omitempty"`
+				} `json:"settings"`
+			} `json:"settings,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest struct {
+			Error *struct {
+				// Channels `settings_not_applied` only: per channel, what was rejected and why.
+				Channels *map[string]struct {
+					// Applied Settings the channel now holds.
+					Applied []UpdateListingSettings422JSONResponseBodyErrorChannelsApplied `json:"applied"`
+
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					Detail *map[string]interface{} `json:"detail,omitempty"`
+
+					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
+					Rejected []struct {
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						//
+						// Example: setting_not_supported
+						Code    string                                                             `json:"code"`
+						Field   UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField `json:"field"`
+						Fix     string                                                             `json:"fix"`
+						Message string                                                             `json:"message"`
+					} `json:"rejected"`
+
+					// Sent What this channel was sent: the top-level values with this channel's overrides on top.
+					Sent   map[string]interface{}                                      `json:"sent"`
+					Status UpdateListingSettings422JSONResponseBodyErrorChannelsStatus `json:"status"`
+				} `json:"channels,omitempty"`
+				Code    UpdateListingSettings422JSONResponseBodyErrorCode `json:"code"`
+				DocsUrl string                                            `json:"docs_url"`
+
+				// Field `invalid_params` only: the field that is wrong.
+				Field     *string `json:"field,omitempty"`
+				Fix       string  `json:"fix"`
+				Message   string  `json:"message"`
+				RequestId string  `json:"request_id"`
+			} `json:"error,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	}
 
