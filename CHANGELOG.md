@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.107 — 2026-12-25
+
+- New: `DELETE /v1/channels/booking/listings/{id}/photos`
+- New: `GET /v1/channels/airbnb/listings/{id}/optimize`
+- New: `GET /v1/channels/airbnb/optimize`
+- New: `GET /v1/channels/booking/listings/{id}/details`
+- New: `GET /v1/channels/booking/listings/{id}/photos`
+- New: `GET /v1/channels/booking/listings/{id}/quality`
+- New: `GET /v1/channels/booking/listings/{id}/rooms`
+- New: `GET /v1/listings/{id}/quality`
+- New: `PATCH /v1/channels/booking/listings/{id}/photos`
+- New: `POST /v1/channels/airbnb/listings/{id}/optimize/{opportunityId}`
+- New: `POST /v1/channels/airbnb/optimize/bulk`
+- New: `POST /v1/channels/booking/listings/{id}/photos`
+- New: `PUT /v1/channels/booking/listings/{id}/details`
+- New: `PUT /v1/channels/booking/listings/{id}/photos/cover`
+- New: `PUT /v1/channels/booking/listings/{id}/photos/order`
+- New: `PUT /v1/channels/booking/listings/{id}/rooms`
+- Optimize for Airbnb: `GetAirbnbListingOptimize`, `DecideAirbnbOptimizeOpportunity`, `ListAirbnbOptimizeOpportunities`, `BulkDecideAirbnbOptimizeOpportunities` and the `AirbnbOptimize*` types; webhook events `airbnb.optimize.opportunities_refreshed`, `airbnb.optimize.window_started`, `airbnb.optimize.window_ended`.
+- New fields: `ChannelClosures` (`ChannelClosure`) on availability days, `ChannelDetails.Airbnb.ExclusiveForAirbnb` on reservations, new `KeptClosed` reasons, `Host` on the Airbnb and unified listing quality responses.
+- Regen: the generator now reads a prepared copy of the spec (`scripts/prepare-spec.py`), so list responses wrapped in `allOf` with `importNotice` generate again (the hourly spec refresh had failed since Dec 24).
+- Regenerated from the live spec.
+
 ## 0.2.106 — 2026-12-24
 
 Currency conversion for channel prices: `PUT /v1/listings/{id}/markups` accepts `fx` (`{ "enabled": true, "markupPct": 2 }`) to convert prices from the listing currency to the channel currency. Listing and markups reads carry `currency`, `channelCurrency` and `fx`. Booking.com setup (`create-property`) accepts `currency` and refuses one Booking.com does not allow for the country with `422 currency_not_allowed` (`valid_values`). Availability write results report per channel `currency`, `sourceCurrency`, `fxRate`, `fxRateDate`, `fxMarkupPct`, and `priceRefused` when a price was not sent because the currencies differ (`currency_mismatch` / `currency_conversion_unavailable`).
