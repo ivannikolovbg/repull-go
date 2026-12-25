@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.109 — 2026-12-25
+
+- New: `GET /v1/listings/{id}/settings`
+- New: `PATCH /v1/listings/{id}/settings`
+- Listing settings: `GetListingSettings`, `UpdateListingSettings` (and the `WithResponse` variants) with `UpdateListingSettingsJSONRequestBody`.
+- Expedia: `Calendar` on Expedia property summaries (`ExpediaPropertyCalendarAccess`) and per-property `Properties` on the `account.calendar_access_changed` payload.
+- Updated description of `policies.booking.advanceBooking` on `PUT /v1/listings/{id}/content`.
+- Regenerated from the live spec.
+
 ## 0.2.108 — 2026-12-25
 
 - New: `DELETE /v1/channels/airbnb/listings/{id}/seamless-entry`
