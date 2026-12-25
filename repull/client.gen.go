@@ -8714,6 +8714,10 @@ type ClientInterface interface {
 	//
 	// A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
 	//
+	// **Long publishes answer 202.** The publish runs in the background, one at a time per listing, with a time limit. This call waits up to about 12 seconds: a publish that finishes in that time answers `200` with the full result, exactly as before (plus `publishId`). One that is still running answers **`202`** with `publishId`, `status: "running"` and `statusUrl` — the publish carries on, and its result appears on `GET /v1/listings/{id}/publish-status` as the booking channel's `lastPublish` (match it by `publishId`; `pushStatus` stays `pushing` until it is there). Send `wait: false` (or `?wait=false`) to get the `202` at once. Calling again while a publish runs does not start a second one: it answers with the running publish's `publishId` and `alreadyRunning: true`. A section the publish did not reach before its time limit is listed in `errors` — publish again to send it.
+	//
+	// **What a publish will not overwrite.** A publish fills what Booking.com is missing and sends what you changed since the last publish (through `PUT /v1/listings/{id}/content`); it does not replace what the host set in the Extranet with an older copy. A property description Booking.com already holds is kept unless you changed the listing's description; the short summary is never sent in place of the description. Facilities Booking.com already holds are kept (none are unticked) unless you changed the listing's amenities; parking is only sent then. Photos already on the property are recognised and never uploaded again. A derived rate plan keeps its own cancellation policy, and a rate plan's open or closed nights are never changed. Each section left alone is listed in `result.skipped` with the reason.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/listings/{id}/publish/booking (the `PublishListingToBooking` operationId).
@@ -8736,6 +8740,10 @@ type ClientInterface interface {
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
 	// A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
+	//
+	// **Long publishes answer 202.** The publish runs in the background, one at a time per listing, with a time limit. This call waits up to about 12 seconds: a publish that finishes in that time answers `200` with the full result, exactly as before (plus `publishId`). One that is still running answers **`202`** with `publishId`, `status: "running"` and `statusUrl` — the publish carries on, and its result appears on `GET /v1/listings/{id}/publish-status` as the booking channel's `lastPublish` (match it by `publishId`; `pushStatus` stays `pushing` until it is there). Send `wait: false` (or `?wait=false`) to get the `202` at once. Calling again while a publish runs does not start a second one: it answers with the running publish's `publishId` and `alreadyRunning: true`. A section the publish did not reach before its time limit is listed in `errors` — publish again to send it.
+	//
+	// **What a publish will not overwrite.** A publish fills what Booking.com is missing and sends what you changed since the last publish (through `PUT /v1/listings/{id}/content`); it does not replace what the host set in the Extranet with an older copy. A property description Booking.com already holds is kept unless you changed the listing's description; the short summary is never sent in place of the description. Facilities Booking.com already holds are kept (none are unticked) unless you changed the listing's amenities; parking is only sent then. Photos already on the property are recognised and never uploaded again. A derived rate plan keeps its own cancellation policy, and a rate plan's open or closed nights are never changed. Each section left alone is listed in `result.skipped` with the reason.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -25345,6 +25353,10 @@ func (c *Client) PublishListingToAirbnb(ctx context.Context, id int, params *Pub
 //
 // A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
 //
+// **Long publishes answer 202.** The publish runs in the background, one at a time per listing, with a time limit. This call waits up to about 12 seconds: a publish that finishes in that time answers `200` with the full result, exactly as before (plus `publishId`). One that is still running answers **`202`** with `publishId`, `status: "running"` and `statusUrl` — the publish carries on, and its result appears on `GET /v1/listings/{id}/publish-status` as the booking channel's `lastPublish` (match it by `publishId`; `pushStatus` stays `pushing` until it is there). Send `wait: false` (or `?wait=false`) to get the `202` at once. Calling again while a publish runs does not start a second one: it answers with the running publish's `publishId` and `alreadyRunning: true`. A section the publish did not reach before its time limit is listed in `errors` — publish again to send it.
+//
+// **What a publish will not overwrite.** A publish fills what Booking.com is missing and sends what you changed since the last publish (through `PUT /v1/listings/{id}/content`); it does not replace what the host set in the Extranet with an older copy. A property description Booking.com already holds is kept unless you changed the listing's description; the short summary is never sent in place of the description. Facilities Booking.com already holds are kept (none are unticked) unless you changed the listing's amenities; parking is only sent then. Photos already on the property are recognised and never uploaded again. A derived rate plan keeps its own cancellation policy, and a rate plan's open or closed nights are never changed. Each section left alone is listed in `result.skipped` with the reason.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/listings/{id}/publish/booking (the `PublishListingToBooking` operationId).
@@ -25377,6 +25389,10 @@ func (c *Client) PublishListingToBookingWithBody(ctx context.Context, id int, pa
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
 // A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
+//
+// **Long publishes answer 202.** The publish runs in the background, one at a time per listing, with a time limit. This call waits up to about 12 seconds: a publish that finishes in that time answers `200` with the full result, exactly as before (plus `publishId`). One that is still running answers **`202`** with `publishId`, `status: "running"` and `statusUrl` — the publish carries on, and its result appears on `GET /v1/listings/{id}/publish-status` as the booking channel's `lastPublish` (match it by `publishId`; `pushStatus` stays `pushing` until it is there). Send `wait: false` (or `?wait=false`) to get the `202` at once. Calling again while a publish runs does not start a second one: it answers with the running publish's `publishId` and `alreadyRunning: true`. A section the publish did not reach before its time limit is listed in `errors` — publish again to send it.
+//
+// **What a publish will not overwrite.** A publish fills what Booking.com is missing and sends what you changed since the last publish (through `PUT /v1/listings/{id}/content`); it does not replace what the host set in the Extranet with an older copy. A property description Booking.com already holds is kept unless you changed the listing's description; the short summary is never sent in place of the description. Facilities Booking.com already holds are kept (none are unticked) unless you changed the listing's amenities; parking is only sent then. Photos already on the property are recognised and never uploaded again. A derived rate plan keeps its own cancellation policy, and a rate plan's open or closed nights are never changed. Each section left alone is listed in `result.skipped` with the reason.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -53703,6 +53719,18 @@ func NewPublishListingToBookingRequestWithBody(server string, id int, params *Pu
 
 		}
 
+		if params.Wait != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "wait", *params.Wait, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -68162,6 +68190,10 @@ type ClientWithResponsesInterface interface {
 	//
 	// A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
 	//
+	// **Long publishes answer 202.** The publish runs in the background, one at a time per listing, with a time limit. This call waits up to about 12 seconds: a publish that finishes in that time answers `200` with the full result, exactly as before (plus `publishId`). One that is still running answers **`202`** with `publishId`, `status: "running"` and `statusUrl` — the publish carries on, and its result appears on `GET /v1/listings/{id}/publish-status` as the booking channel's `lastPublish` (match it by `publishId`; `pushStatus` stays `pushing` until it is there). Send `wait: false` (or `?wait=false`) to get the `202` at once. Calling again while a publish runs does not start a second one: it answers with the running publish's `publishId` and `alreadyRunning: true`. A section the publish did not reach before its time limit is listed in `errors` — publish again to send it.
+	//
+	// **What a publish will not overwrite.** A publish fills what Booking.com is missing and sends what you changed since the last publish (through `PUT /v1/listings/{id}/content`); it does not replace what the host set in the Extranet with an older copy. A property description Booking.com already holds is kept unless you changed the listing's description; the short summary is never sent in place of the description. Facilities Booking.com already holds are kept (none are unticked) unless you changed the listing's amenities; parking is only sent then. Photos already on the property are recognised and never uploaded again. A derived rate plan keeps its own cancellation policy, and a rate plan's open or closed nights are never changed. Each section left alone is listed in `result.skipped` with the reason.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/listings/{id}/publish/booking (the `PublishListingToBooking` operationId).
@@ -68184,6 +68216,10 @@ type ClientWithResponsesInterface interface {
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
 	// A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
+	//
+	// **Long publishes answer 202.** The publish runs in the background, one at a time per listing, with a time limit. This call waits up to about 12 seconds: a publish that finishes in that time answers `200` with the full result, exactly as before (plus `publishId`). One that is still running answers **`202`** with `publishId`, `status: "running"` and `statusUrl` — the publish carries on, and its result appears on `GET /v1/listings/{id}/publish-status` as the booking channel's `lastPublish` (match it by `publishId`; `pushStatus` stays `pushing` until it is there). Send `wait: false` (or `?wait=false`) to get the `202` at once. Calling again while a publish runs does not start a second one: it answers with the running publish's `publishId` and `alreadyRunning: true`. A section the publish did not reach before its time limit is listed in `errors` — publish again to send it.
+	//
+	// **What a publish will not overwrite.** A publish fills what Booking.com is missing and sends what you changed since the last publish (through `PUT /v1/listings/{id}/content`); it does not replace what the host set in the Extranet with an older copy. A property description Booking.com already holds is kept unless you changed the listing's description; the short summary is never sent in place of the description. Facilities Booking.com already holds are kept (none are unticked) unless you changed the listing's amenities; parking is only sent then. Photos already on the property are recognised and never uploaded again. A derived rate plan keeps its own cancellation policy, and a rate plan's open or closed nights are never changed. Each section left alone is listed in `result.skipped` with the reason.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -121198,6 +121234,8 @@ type PublishListingToBookingClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *ListingPublishBookingResponse
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *ListingPublishBookingAccepted
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *BadRequest
 	// JSON402 the response for an HTTP 402 `application/json` response
@@ -121213,6 +121251,11 @@ type PublishListingToBookingClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r PublishListingToBookingClientResponse) GetJSON200() *ListingPublishBookingResponse {
 	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublishListingToBookingClientResponse) GetJSON202() *ListingPublishBookingAccepted {
+	return r.JSON202
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -145516,6 +145559,10 @@ func (c *ClientWithResponses) PublishListingToAirbnbWithResponse(ctx context.Con
 //
 // A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
 //
+// **Long publishes answer 202.** The publish runs in the background, one at a time per listing, with a time limit. This call waits up to about 12 seconds: a publish that finishes in that time answers `200` with the full result, exactly as before (plus `publishId`). One that is still running answers **`202`** with `publishId`, `status: "running"` and `statusUrl` — the publish carries on, and its result appears on `GET /v1/listings/{id}/publish-status` as the booking channel's `lastPublish` (match it by `publishId`; `pushStatus` stays `pushing` until it is there). Send `wait: false` (or `?wait=false`) to get the `202` at once. Calling again while a publish runs does not start a second one: it answers with the running publish's `publishId` and `alreadyRunning: true`. A section the publish did not reach before its time limit is listed in `errors` — publish again to send it.
+//
+// **What a publish will not overwrite.** A publish fills what Booking.com is missing and sends what you changed since the last publish (through `PUT /v1/listings/{id}/content`); it does not replace what the host set in the Extranet with an older copy. A property description Booking.com already holds is kept unless you changed the listing's description; the short summary is never sent in place of the description. Facilities Booking.com already holds are kept (none are unticked) unless you changed the listing's amenities; parking is only sent then. Photos already on the property are recognised and never uploaded again. A derived rate plan keeps its own cancellation policy, and a rate plan's open or closed nights are never changed. Each section left alone is listed in `result.skipped` with the reason.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/listings/{id}/publish/booking (the `PublishListingToBooking` operationId).
@@ -145544,6 +145591,10 @@ func (c *ClientWithResponses) PublishListingToBookingWithBodyWithResponse(ctx co
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
 // A listing with no Booking.com room linked is refused with `409 listing_not_on_booking` and the next step, rather than answered with `published: false`.
+//
+// **Long publishes answer 202.** The publish runs in the background, one at a time per listing, with a time limit. This call waits up to about 12 seconds: a publish that finishes in that time answers `200` with the full result, exactly as before (plus `publishId`). One that is still running answers **`202`** with `publishId`, `status: "running"` and `statusUrl` — the publish carries on, and its result appears on `GET /v1/listings/{id}/publish-status` as the booking channel's `lastPublish` (match it by `publishId`; `pushStatus` stays `pushing` until it is there). Send `wait: false` (or `?wait=false`) to get the `202` at once. Calling again while a publish runs does not start a second one: it answers with the running publish's `publishId` and `alreadyRunning: true`. A section the publish did not reach before its time limit is listed in `errors` — publish again to send it.
+//
+// **What a publish will not overwrite.** A publish fills what Booking.com is missing and sends what you changed since the last publish (through `PUT /v1/listings/{id}/content`); it does not replace what the host set in the Extranet with an older copy. A property description Booking.com already holds is kept unless you changed the listing's description; the short summary is never sent in place of the description. Facilities Booking.com already holds are kept (none are unticked) unless you changed the listing's amenities; parking is only sent then. Photos already on the property are recognised and never uploaded again. A derived rate plan keeps its own cancellation policy, and a rate plan's open or closed nights are never changed. Each section left alone is listed in `result.skipped` with the reason.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -183830,6 +183881,13 @@ func ParsePublishListingToBookingClientResponse(rsp *http.Response) (*PublishLis
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest ListingPublishBookingAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest BadRequest

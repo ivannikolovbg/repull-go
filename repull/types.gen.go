@@ -4948,6 +4948,36 @@ func (e ListingPublishAirbnbResponseChannel) Valid() bool {
 	}
 }
 
+// Defines values for ListingPublishBookingAcceptedChannel.
+const (
+	ListingPublishBookingAcceptedChannelBooking ListingPublishBookingAcceptedChannel = "booking"
+)
+
+// Valid indicates whether the value is a known member of the ListingPublishBookingAcceptedChannel enum.
+func (e ListingPublishBookingAcceptedChannel) Valid() bool {
+	switch e {
+	case ListingPublishBookingAcceptedChannelBooking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingPublishBookingAcceptedStatus.
+const (
+	ListingPublishBookingAcceptedStatusRunning ListingPublishBookingAcceptedStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ListingPublishBookingAcceptedStatus enum.
+func (e ListingPublishBookingAcceptedStatus) Valid() bool {
+	switch e {
+	case ListingPublishBookingAcceptedStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListingPublishBookingResponseChannel.
 const (
 	ListingPublishBookingResponseChannelBooking ListingPublishBookingResponseChannel = "booking"
@@ -25083,6 +25113,50 @@ type BookingHostProfileWriteResponse struct {
 // BookingHostProfileWriteResponseHostLocation Whether the host lives at or next to the property.
 type BookingHostProfileWriteResponseHostLocation string
 
+// BookingLastPublish The last Booking.com publish, section by section: what landed (`sections`), what failed and Booking.com's reason (`errors`), what was left alone and why (`skipped`), plus photos and warnings — the same shape the publish call returns.
+type BookingLastPublish struct {
+	// Errors Per-section failures. Empty when `published` is true.
+	Errors     []BookingPublishSectionError `json:"errors"`
+	FinishedAt *time.Time                   `json:"finishedAt,omitempty"`
+
+	// HotelId The Booking.com property this publish wrote into — resolved from the listing's mapping, or the one you named. Always read it back: a listing can be mapped to several properties, and this states which one actually received the content. Null when the listing is mapped to no property, in which case nothing was pushed.
+	HotelId *string `json:"hotelId,omitempty"`
+
+	// Photos What the publish did to the channel's photos. Present only when the publish pushed photos.
+	//
+	// The channel is brought in line with the listing's own photos (`PUT /v1/listings/{id}/content`): new photos are uploaded, photos the listing no longer has are deleted, and the listing's order is applied with its cover first (the cover is the listing's thumbnail, else its first photo).
+	//
+	// **Deletion rule:** only photos Repull put on the channel, or matched to one of the listing's photos in a publish, are ever deleted. A photo the host added directly on the channel and that matches no listing photo is never deleted — it stays, after the listing's photos (`keptChannelPhotos`). Nothing is deleted when the listing has no photos, or when an upload of the same publish failed.
+	Photos *PublishPhotoSync `json:"photos,omitempty"`
+
+	// PublishId The publish this result belongs to — the `publishId` the publish call returned.
+	PublishId *string `json:"publishId,omitempty"`
+
+	// Published True only when EVERY attempted section reached Booking.com.
+	Published bool `json:"published"`
+
+	// Reason Set when the publish never started at all — most often because the listing is not mapped to any Booking.com property yet. Finish the Connect flow (`POST /v1/connect/booking/map-rooms`) and publish again.
+	Reason *string `json:"reason,omitempty"`
+
+	// Sections Sections that landed on Booking.com.
+	//
+	// Example: ["details","description","photos"]
+	Sections []string `json:"sections"`
+
+	// Skipped Sections the publish deliberately left as Booking.com has them, with the reason — neither landed nor failed. E.g. a property description the host set in the Extranet, kept because the listing's description was not changed since the last publish; the facilities Booking.com holds, kept because the listing's amenities were not changed; a derived rate plan's cancellation policy. Change the content through `PUT /v1/listings/{id}/content` and publish again to send it. Empty when nothing was left alone.
+	Skipped *[]struct {
+		// Message Example: description: kept the description Booking.com holds — the listing's description was not changed since the last publish.
+		Message string `json:"message"`
+
+		// Section Example: description
+		Section string `json:"section"`
+	} `json:"skipped,omitempty"`
+	StartedAt *time.Time `json:"startedAt,omitempty"`
+
+	// Warnings Steps that did not fail the publish but need your attention — e.g. photos Booking.com is still processing: their position and the main photo follow on the next publish.
+	Warnings *[]string `json:"warnings,omitempty"`
+}
+
 // BookingOccupancyRule One occupancy rule: the price for a party of `persons`, relative to the leading-occupancy price. Send exactly one of `additional` or `percentage`.
 type BookingOccupancyRule struct {
 	// Additional Signed amount added to the leading-occupancy price, in the rate plan's currency. `-12.01` = 12.01 less.
@@ -25450,6 +25524,15 @@ type BookingPublishResult struct {
 	//
 	// Example: ["details","description","photos"]
 	Sections []string `json:"sections"`
+
+	// Skipped Sections the publish deliberately left as Booking.com has them, with the reason — neither landed nor failed. E.g. a property description the host set in the Extranet, kept because the listing's description was not changed since the last publish; the facilities Booking.com holds, kept because the listing's amenities were not changed; a derived rate plan's cancellation policy. Change the content through `PUT /v1/listings/{id}/content` and publish again to send it. Empty when nothing was left alone.
+	Skipped *[]struct {
+		// Message Example: description: kept the description Booking.com holds — the listing's description was not changed since the last publish.
+		Message string `json:"message"`
+
+		// Section Example: description
+		Section string `json:"section"`
+	} `json:"skipped,omitempty"`
 
 	// Warnings Steps that did not fail the publish but need your attention — e.g. photos Booking.com is still processing: their position and the main photo follow on the next publish.
 	Warnings *[]string `json:"warnings,omitempty"`
@@ -30548,16 +30631,49 @@ type ListingPublishAirbnbResponse struct {
 // ListingPublishAirbnbResponseChannel defines model for ListingPublishAirbnbResponse.Channel.
 type ListingPublishAirbnbResponseChannel string
 
+// ListingPublishBookingAccepted The publish is running in the background. Its result appears on `GET /v1/listings/{id}/publish-status` → booking channel → `lastPublish`, with this `publishId`.
+type ListingPublishBookingAccepted struct {
+	// AlreadyRunning True when a publish of this listing was already running: this is its id, and no second publish was started.
+	AlreadyRunning *bool                                `json:"alreadyRunning,omitempty"`
+	Channel        ListingPublishBookingAcceptedChannel `json:"channel"`
+
+	// HotelId The Booking.com property being published into.
+	HotelId   *string `json:"hotelId,omitempty"`
+	ListingId string  `json:"listingId"`
+
+	// PublishId Example: bp_3f2a9c0e1b7d4a6f8e5c2b1a0d9f8e7c
+	PublishId string                              `json:"publishId"`
+	StartedAt *time.Time                          `json:"startedAt,omitempty"`
+	Status    ListingPublishBookingAcceptedStatus `json:"status"`
+
+	// StatusUrl Example: /v1/listings/43939/publish-status
+	StatusUrl string `json:"statusUrl"`
+}
+
+// ListingPublishBookingAcceptedChannel defines model for ListingPublishBookingAccepted.Channel.
+type ListingPublishBookingAcceptedChannel string
+
+// ListingPublishBookingAcceptedStatus defines model for ListingPublishBookingAccepted.Status.
+type ListingPublishBookingAcceptedStatus string
+
 // ListingPublishBookingRequest Optional. Omit the body entirely when the listing is mapped to exactly one Booking.com property.
 type ListingPublishBookingRequest struct {
 	// HotelId Booking.com property to publish into. Required when this listing is mapped to more than one — without it the push is refused with `409 ambiguous_booking_mapping` rather than written into a property chosen for you. `GET /v1/channels/booking/properties` lists every property in the workspace with the listings mapped under it. `?hotel_id=` in the query string is accepted as well and means the same thing; the body wins if you send both.
 	HotelId *string `json:"hotelId,omitempty"`
+
+	// Wait `false` answers `202` with `publishId` as soon as the publish has started. By default the call waits about 12 seconds and answers `200` with the result when the publish finished by then, `202` otherwise.
+	Wait *bool `json:"wait,omitempty"`
 }
 
 // ListingPublishBookingResponse defines model for ListingPublishBookingResponse.
 type ListingPublishBookingResponse struct {
 	Channel   *ListingPublishBookingResponseChannel `json:"channel,omitempty"`
 	ListingId *string                               `json:"listingId,omitempty"`
+
+	// PublishId This publish's id — the same id `GET /v1/listings/{id}/publish-status` shows on the booking channel's `lastPublish`.
+	//
+	// Example: bp_3f2a9c0e1b7d4a6f8e5c2b1a0d9f8e7c
+	PublishId *string `json:"publishId,omitempty"`
 
 	// Result A publish is not one call to Booking.com: it is several independent Content API calls (details, description, amenities, rooms, photos, pricing), each of which can fail on its own. A PARTIAL publish is normal — what succeeded stays applied; there is no rollback. Fix the failing sections and publish again; re-publishing an unchanged section is harmless.
 	//
@@ -30570,13 +30686,22 @@ type ListingPublishBookingResponseChannel string
 
 // ListingPublishStatusChannel Sync activity for one channel. `pushStatus` says whether the last push landed; `pushError` says why it did not.
 type ListingPublishStatusChannel struct {
-	DirtyFields  *[]string  `json:"dirtyFields,omitempty"`
-	LastPulledAt *time.Time `json:"lastPulledAt,omitempty"`
-	LastPushedAt *time.Time `json:"lastPushedAt,omitempty"`
+	DirtyFields *[]string `json:"dirtyFields,omitempty"`
+
+	// LastPublish Booking.com only: the last publish section by section. Null before the first publish that recorded one. A publish that did not finish within its time limit shows `pushStatus: "error"` with a `pushError` saying so.
+	LastPublish  *BookingLastPublish `json:"lastPublish,omitempty"`
+	LastPulledAt *time.Time          `json:"lastPulledAt,omitempty"`
+	LastPushedAt *time.Time          `json:"lastPushedAt,omitempty"`
 
 	// Platform Example: airbnb
 	Platform           string `json:"platform"`
 	PlatformHasChanges *bool  `json:"platformHasChanges,omitempty"`
+
+	// PublishId Booking.com only: the publish running now (while `pushStatus` is `pushing`) or run last.
+	PublishId *string `json:"publishId,omitempty"`
+
+	// PublishStartedAt Booking.com only: when that publish started.
+	PublishStartedAt *time.Time `json:"publishStartedAt,omitempty"`
 
 	// PushError Why the last push failed — the channel's own reason, verbatim, sanitised for display.
 	//
@@ -45174,6 +45299,9 @@ type PublishListingToAirbnbParams struct {
 type PublishListingToBookingParams struct {
 	// HotelId Booking.com property to publish into, for a listing mapped to more than one. The query-string spelling of the body's `hotelId`, accepted so this route reads the same as every other Booking listing-addressed route. The body wins when both are sent.
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+
+	// Wait `false` answers `202` as soon as the publish has started, without waiting for it. Same as `wait: false` in the body.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
 }
 
 // GetListingPublishExpediaParams defines parameters for GetListingPublishExpedia.
