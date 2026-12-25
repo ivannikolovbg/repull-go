@@ -736,6 +736,378 @@ func (e AirbnbListingLifecycleResponseChannel) Valid() bool {
 	}
 }
 
+// Defines values for AirbnbOptimizeBulkResponseDataAirbnbStatus.
+const (
+	AirbnbOptimizeBulkResponseDataAirbnbStatusConfirmed   AirbnbOptimizeBulkResponseDataAirbnbStatus = "confirmed"
+	AirbnbOptimizeBulkResponseDataAirbnbStatusFailed      AirbnbOptimizeBulkResponseDataAirbnbStatus = "failed"
+	AirbnbOptimizeBulkResponseDataAirbnbStatusLessThannil AirbnbOptimizeBulkResponseDataAirbnbStatus = "<nil>"
+	AirbnbOptimizeBulkResponseDataAirbnbStatusNotEnabled  AirbnbOptimizeBulkResponseDataAirbnbStatus = "not_enabled"
+	AirbnbOptimizeBulkResponseDataAirbnbStatusPending     AirbnbOptimizeBulkResponseDataAirbnbStatus = "pending"
+	AirbnbOptimizeBulkResponseDataAirbnbStatusRetrying    AirbnbOptimizeBulkResponseDataAirbnbStatus = "retrying"
+	AirbnbOptimizeBulkResponseDataAirbnbStatusRolledBack  AirbnbOptimizeBulkResponseDataAirbnbStatus = "rolled_back"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeBulkResponseDataAirbnbStatus enum.
+func (e AirbnbOptimizeBulkResponseDataAirbnbStatus) Valid() bool {
+	switch e {
+	case AirbnbOptimizeBulkResponseDataAirbnbStatusConfirmed:
+		return true
+	case AirbnbOptimizeBulkResponseDataAirbnbStatusFailed:
+		return true
+	case AirbnbOptimizeBulkResponseDataAirbnbStatusLessThannil:
+		return true
+	case AirbnbOptimizeBulkResponseDataAirbnbStatusNotEnabled:
+		return true
+	case AirbnbOptimizeBulkResponseDataAirbnbStatusPending:
+		return true
+	case AirbnbOptimizeBulkResponseDataAirbnbStatusRetrying:
+		return true
+	case AirbnbOptimizeBulkResponseDataAirbnbStatusRolledBack:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeDecisionAirbnbStatus.
+const (
+	AirbnbOptimizeDecisionAirbnbStatusConfirmed  AirbnbOptimizeDecisionAirbnbStatus = "confirmed"
+	AirbnbOptimizeDecisionAirbnbStatusFailed     AirbnbOptimizeDecisionAirbnbStatus = "failed"
+	AirbnbOptimizeDecisionAirbnbStatusNotEnabled AirbnbOptimizeDecisionAirbnbStatus = "not_enabled"
+	AirbnbOptimizeDecisionAirbnbStatusPending    AirbnbOptimizeDecisionAirbnbStatus = "pending"
+	AirbnbOptimizeDecisionAirbnbStatusRetrying   AirbnbOptimizeDecisionAirbnbStatus = "retrying"
+	AirbnbOptimizeDecisionAirbnbStatusRolledBack AirbnbOptimizeDecisionAirbnbStatus = "rolled_back"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeDecisionAirbnbStatus enum.
+func (e AirbnbOptimizeDecisionAirbnbStatus) Valid() bool {
+	switch e {
+	case AirbnbOptimizeDecisionAirbnbStatusConfirmed:
+		return true
+	case AirbnbOptimizeDecisionAirbnbStatusFailed:
+		return true
+	case AirbnbOptimizeDecisionAirbnbStatusNotEnabled:
+		return true
+	case AirbnbOptimizeDecisionAirbnbStatusPending:
+		return true
+	case AirbnbOptimizeDecisionAirbnbStatusRetrying:
+		return true
+	case AirbnbOptimizeDecisionAirbnbStatusRolledBack:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeDecisionResultAirbnbStatus.
+const (
+	AirbnbOptimizeDecisionResultAirbnbStatusConfirmed   AirbnbOptimizeDecisionResultAirbnbStatus = "confirmed"
+	AirbnbOptimizeDecisionResultAirbnbStatusFailed      AirbnbOptimizeDecisionResultAirbnbStatus = "failed"
+	AirbnbOptimizeDecisionResultAirbnbStatusLessThannil AirbnbOptimizeDecisionResultAirbnbStatus = "<nil>"
+	AirbnbOptimizeDecisionResultAirbnbStatusNotEnabled  AirbnbOptimizeDecisionResultAirbnbStatus = "not_enabled"
+	AirbnbOptimizeDecisionResultAirbnbStatusPending     AirbnbOptimizeDecisionResultAirbnbStatus = "pending"
+	AirbnbOptimizeDecisionResultAirbnbStatusRetrying    AirbnbOptimizeDecisionResultAirbnbStatus = "retrying"
+	AirbnbOptimizeDecisionResultAirbnbStatusRolledBack  AirbnbOptimizeDecisionResultAirbnbStatus = "rolled_back"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeDecisionResultAirbnbStatus enum.
+func (e AirbnbOptimizeDecisionResultAirbnbStatus) Valid() bool {
+	switch e {
+	case AirbnbOptimizeDecisionResultAirbnbStatusConfirmed:
+		return true
+	case AirbnbOptimizeDecisionResultAirbnbStatusFailed:
+		return true
+	case AirbnbOptimizeDecisionResultAirbnbStatusLessThannil:
+		return true
+	case AirbnbOptimizeDecisionResultAirbnbStatusNotEnabled:
+		return true
+	case AirbnbOptimizeDecisionResultAirbnbStatusPending:
+		return true
+	case AirbnbOptimizeDecisionResultAirbnbStatusRetrying:
+		return true
+	case AirbnbOptimizeDecisionResultAirbnbStatusRolledBack:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeDeclinedNightStatus.
+const (
+	ALREADYBOOKED AirbnbOptimizeDeclinedNightStatus = "ALREADY_BOOKED"
+	NOTALLOWED    AirbnbOptimizeDeclinedNightStatus = "NOT_ALLOWED"
+	NOTAVAILABLE  AirbnbOptimizeDeclinedNightStatus = "NOT_AVAILABLE"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeDeclinedNightStatus enum.
+func (e AirbnbOptimizeDeclinedNightStatus) Valid() bool {
+	switch e {
+	case ALREADYBOOKED:
+		return true
+	case NOTALLOWED:
+		return true
+	case NOTAVAILABLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeFeatureState.
+const (
+	AirbnbOptimizeFeatureStateEnabled    AirbnbOptimizeFeatureState = "enabled"
+	AirbnbOptimizeFeatureStateNotEnabled AirbnbOptimizeFeatureState = "not_enabled"
+	AirbnbOptimizeFeatureStateUnknown    AirbnbOptimizeFeatureState = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeFeatureState enum.
+func (e AirbnbOptimizeFeatureState) Valid() bool {
+	switch e {
+	case AirbnbOptimizeFeatureStateEnabled:
+		return true
+	case AirbnbOptimizeFeatureStateNotEnabled:
+		return true
+	case AirbnbOptimizeFeatureStateUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeHoldExclusiveChannel.
+const (
+	AirbnbOptimizeHoldExclusiveChannelAirbnb AirbnbOptimizeHoldExclusiveChannel = "airbnb"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeHoldExclusiveChannel enum.
+func (e AirbnbOptimizeHoldExclusiveChannel) Valid() bool {
+	switch e {
+	case AirbnbOptimizeHoldExclusiveChannelAirbnb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeHoldReleaseReason.
+const (
+	AirbnbOptimizeHoldReleaseReasonBookingPeriodOver  AirbnbOptimizeHoldReleaseReason = "booking_period_over"
+	AirbnbOptimizeHoldReleaseReasonLessThannil        AirbnbOptimizeHoldReleaseReason = "<nil>"
+	AirbnbOptimizeHoldReleaseReasonOpportunityChanged AirbnbOptimizeHoldReleaseReason = "opportunity_changed"
+	AirbnbOptimizeHoldReleaseReasonOpportunityGone    AirbnbOptimizeHoldReleaseReason = "opportunity_gone"
+	AirbnbOptimizeHoldReleaseReasonOptedOut           AirbnbOptimizeHoldReleaseReason = "opted_out"
+	AirbnbOptimizeHoldReleaseReasonOther              AirbnbOptimizeHoldReleaseReason = "other"
+	AirbnbOptimizeHoldReleaseReasonRedecided          AirbnbOptimizeHoldReleaseReason = "redecided"
+	AirbnbOptimizeHoldReleaseReasonRolledBack         AirbnbOptimizeHoldReleaseReason = "rolled_back"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeHoldReleaseReason enum.
+func (e AirbnbOptimizeHoldReleaseReason) Valid() bool {
+	switch e {
+	case AirbnbOptimizeHoldReleaseReasonBookingPeriodOver:
+		return true
+	case AirbnbOptimizeHoldReleaseReasonLessThannil:
+		return true
+	case AirbnbOptimizeHoldReleaseReasonOpportunityChanged:
+		return true
+	case AirbnbOptimizeHoldReleaseReasonOpportunityGone:
+		return true
+	case AirbnbOptimizeHoldReleaseReasonOptedOut:
+		return true
+	case AirbnbOptimizeHoldReleaseReasonOther:
+		return true
+	case AirbnbOptimizeHoldReleaseReasonRedecided:
+		return true
+	case AirbnbOptimizeHoldReleaseReasonRolledBack:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeHoldStatus.
+const (
+	AirbnbOptimizeHoldStatusActive   AirbnbOptimizeHoldStatus = "active"
+	AirbnbOptimizeHoldStatusReleased AirbnbOptimizeHoldStatus = "released"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeHoldStatus enum.
+func (e AirbnbOptimizeHoldStatus) Valid() bool {
+	switch e {
+	case AirbnbOptimizeHoldStatusActive:
+		return true
+	case AirbnbOptimizeHoldStatusReleased:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeHoldChannelState.
+const (
+	AirbnbOptimizeHoldChannelStateClosed    AirbnbOptimizeHoldChannelState = "closed"
+	AirbnbOptimizeHoldChannelStateFailed    AirbnbOptimizeHoldChannelState = "failed"
+	AirbnbOptimizeHoldChannelStatePending   AirbnbOptimizeHoldChannelState = "pending"
+	AirbnbOptimizeHoldChannelStateReopened  AirbnbOptimizeHoldChannelState = "reopened"
+	AirbnbOptimizeHoldChannelStateScheduled AirbnbOptimizeHoldChannelState = "scheduled"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeHoldChannelState enum.
+func (e AirbnbOptimizeHoldChannelState) Valid() bool {
+	switch e {
+	case AirbnbOptimizeHoldChannelStateClosed:
+		return true
+	case AirbnbOptimizeHoldChannelStateFailed:
+		return true
+	case AirbnbOptimizeHoldChannelStatePending:
+		return true
+	case AirbnbOptimizeHoldChannelStateReopened:
+		return true
+	case AirbnbOptimizeHoldChannelStateScheduled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeOpportunitiesRefreshedEventEvent.
+const (
+	AirbnbOptimizeOpportunitiesRefreshedEventEventAirbnbOptimizeOpportunitiesRefreshed AirbnbOptimizeOpportunitiesRefreshedEventEvent = "airbnb.optimize.opportunities_refreshed"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeOpportunitiesRefreshedEventEvent enum.
+func (e AirbnbOptimizeOpportunitiesRefreshedEventEvent) Valid() bool {
+	switch e {
+	case AirbnbOptimizeOpportunitiesRefreshedEventEventAirbnbOptimizeOpportunitiesRefreshed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeOpportunityState.
+const (
+	AirbnbOptimizeOpportunityStateExpired  AirbnbOptimizeOpportunityState = "expired"
+	AirbnbOptimizeOpportunityStateGone     AirbnbOptimizeOpportunityState = "gone"
+	AirbnbOptimizeOpportunityStateOpen     AirbnbOptimizeOpportunityState = "open"
+	AirbnbOptimizeOpportunityStateOptedIn  AirbnbOptimizeOpportunityState = "opted_in"
+	AirbnbOptimizeOpportunityStateOptedOut AirbnbOptimizeOpportunityState = "opted_out"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeOpportunityState enum.
+func (e AirbnbOptimizeOpportunityState) Valid() bool {
+	switch e {
+	case AirbnbOptimizeOpportunityStateExpired:
+		return true
+	case AirbnbOptimizeOpportunityStateGone:
+		return true
+	case AirbnbOptimizeOpportunityStateOpen:
+		return true
+	case AirbnbOptimizeOpportunityStateOptedIn:
+		return true
+	case AirbnbOptimizeOpportunityStateOptedOut:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeWindowEndedEventEvent.
+const (
+	AirbnbOptimizeWindowEndedEventEventAirbnbOptimizeWindowEnded AirbnbOptimizeWindowEndedEventEvent = "airbnb.optimize.window_ended"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeWindowEndedEventEvent enum.
+func (e AirbnbOptimizeWindowEndedEventEvent) Valid() bool {
+	switch e {
+	case AirbnbOptimizeWindowEndedEventEventAirbnbOptimizeWindowEnded:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeWindowEndedPayloadReason.
+const (
+	AirbnbOptimizeWindowEndedPayloadReasonBookingPeriodOver  AirbnbOptimizeWindowEndedPayloadReason = "booking_period_over"
+	AirbnbOptimizeWindowEndedPayloadReasonOpportunityChanged AirbnbOptimizeWindowEndedPayloadReason = "opportunity_changed"
+	AirbnbOptimizeWindowEndedPayloadReasonOpportunityGone    AirbnbOptimizeWindowEndedPayloadReason = "opportunity_gone"
+	AirbnbOptimizeWindowEndedPayloadReasonOptedOut           AirbnbOptimizeWindowEndedPayloadReason = "opted_out"
+	AirbnbOptimizeWindowEndedPayloadReasonOther              AirbnbOptimizeWindowEndedPayloadReason = "other"
+	AirbnbOptimizeWindowEndedPayloadReasonRedecided          AirbnbOptimizeWindowEndedPayloadReason = "redecided"
+	AirbnbOptimizeWindowEndedPayloadReasonRolledBack         AirbnbOptimizeWindowEndedPayloadReason = "rolled_back"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeWindowEndedPayloadReason enum.
+func (e AirbnbOptimizeWindowEndedPayloadReason) Valid() bool {
+	switch e {
+	case AirbnbOptimizeWindowEndedPayloadReasonBookingPeriodOver:
+		return true
+	case AirbnbOptimizeWindowEndedPayloadReasonOpportunityChanged:
+		return true
+	case AirbnbOptimizeWindowEndedPayloadReasonOpportunityGone:
+		return true
+	case AirbnbOptimizeWindowEndedPayloadReasonOptedOut:
+		return true
+	case AirbnbOptimizeWindowEndedPayloadReasonOther:
+		return true
+	case AirbnbOptimizeWindowEndedPayloadReasonRedecided:
+		return true
+	case AirbnbOptimizeWindowEndedPayloadReasonRolledBack:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeWindowObjectChannel.
+const (
+	AirbnbOptimizeWindowObjectChannelAirbnb AirbnbOptimizeWindowObjectChannel = "airbnb"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeWindowObjectChannel enum.
+func (e AirbnbOptimizeWindowObjectChannel) Valid() bool {
+	switch e {
+	case AirbnbOptimizeWindowObjectChannelAirbnb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeWindowStartedEventEvent.
+const (
+	AirbnbOptimizeWindowStartedEventEventAirbnbOptimizeWindowStarted AirbnbOptimizeWindowStartedEventEvent = "airbnb.optimize.window_started"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeWindowStartedEventEvent enum.
+func (e AirbnbOptimizeWindowStartedEventEvent) Valid() bool {
+	switch e {
+	case AirbnbOptimizeWindowStartedEventEventAirbnbOptimizeWindowStarted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbOptimizeWindowStartedPayloadChannelsState.
+const (
+	AirbnbOptimizeWindowStartedPayloadChannelsStateClosed AirbnbOptimizeWindowStartedPayloadChannelsState = "closed"
+	AirbnbOptimizeWindowStartedPayloadChannelsStateFailed AirbnbOptimizeWindowStartedPayloadChannelsState = "failed"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbOptimizeWindowStartedPayloadChannelsState enum.
+func (e AirbnbOptimizeWindowStartedPayloadChannelsState) Valid() bool {
+	switch e {
+	case AirbnbOptimizeWindowStartedPayloadChannelsStateClosed:
+		return true
+	case AirbnbOptimizeWindowStartedPayloadChannelsStateFailed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AirbnbPricingWriteRequestFeesAmountType.
 const (
 	AirbnbPricingWriteRequestFeesAmountTypeFlat    AirbnbPricingWriteRequestFeesAmountType = "flat"
@@ -1198,6 +1570,21 @@ const (
 func (e BookingContentResponseSource) Valid() bool {
 	switch e {
 	case BookingContentResponseSourceExtranet:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingContentResponseTruncated.
+const (
+	BookingContentResponseTruncatedTrue BookingContentResponseTruncated = true
+)
+
+// Valid indicates whether the value is a known member of the BookingContentResponseTruncated enum.
+func (e BookingContentResponseTruncated) Valid() bool {
+	switch e {
+	case BookingContentResponseTruncatedTrue:
 		return true
 	default:
 		return false
@@ -2002,6 +2389,21 @@ const (
 func (e ChannelAvailabilitySource) Valid() bool {
 	switch e {
 	case ChannelAvailabilitySourceChannel:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChannelClosureReason.
+const (
+	ChannelClosureReasonAirbnbExclusive ChannelClosureReason = "airbnb_exclusive"
+)
+
+// Valid indicates whether the value is a known member of the ChannelClosureReason enum.
+func (e ChannelClosureReason) Valid() bool {
+	switch e {
+	case ChannelClosureReasonAirbnbExclusive:
 		return true
 	default:
 		return false
@@ -3052,6 +3454,57 @@ func (e HospitableWebhookStatus) Valid() bool {
 	}
 }
 
+// Defines values for ImportNoticeCode.
+const (
+	ImportInProgress ImportNoticeCode = "import_in_progress"
+)
+
+// Valid indicates whether the value is a known member of the ImportNoticeCode enum.
+func (e ImportNoticeCode) Valid() bool {
+	switch e {
+	case ImportInProgress:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImportNoticeCountsFinal.
+const (
+	ImportNoticeCountsFinalFalse ImportNoticeCountsFinal = false
+)
+
+// Valid indicates whether the value is a known member of the ImportNoticeCountsFinal enum.
+func (e ImportNoticeCountsFinal) Valid() bool {
+	switch e {
+	case ImportNoticeCountsFinalFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImportNoticeImportsTrigger.
+const (
+	ImportNoticeImportsTriggerConnect   ImportNoticeImportsTrigger = "connect"
+	ImportNoticeImportsTriggerMapping   ImportNoticeImportsTrigger = "mapping"
+	ImportNoticeImportsTriggerReconnect ImportNoticeImportsTrigger = "reconnect"
+)
+
+// Valid indicates whether the value is a known member of the ImportNoticeImportsTrigger enum.
+func (e ImportNoticeImportsTrigger) Valid() bool {
+	switch e {
+	case ImportNoticeImportsTriggerConnect:
+		return true
+	case ImportNoticeImportsTriggerMapping:
+		return true
+	case ImportNoticeImportsTriggerReconnect:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for InquiryCreatedEventEvent.
 const (
 	InquiryCreatedEventEventInquiryCreated InquiryCreatedEventEvent = "inquiry.created"
@@ -3117,13 +3570,19 @@ func (e InquiryWebhookObjectStatus) Valid() bool {
 
 // Defines values for KeptClosedNightReason.
 const (
-	ReservationHoldsNight KeptClosedNightReason = "reservation_holds_night"
+	KeptClosedNightReasonAirbnbExclusive       KeptClosedNightReason = "airbnb_exclusive"
+	KeptClosedNightReasonChannelCloseOut       KeptClosedNightReason = "channel_close_out"
+	KeptClosedNightReasonReservationHoldsNight KeptClosedNightReason = "reservation_holds_night"
 )
 
 // Valid indicates whether the value is a known member of the KeptClosedNightReason enum.
 func (e KeptClosedNightReason) Valid() bool {
 	switch e {
-	case ReservationHoldsNight:
+	case KeptClosedNightReasonAirbnbExclusive:
+		return true
+	case KeptClosedNightReasonChannelCloseOut:
+		return true
+	case KeptClosedNightReasonReservationHoldsNight:
 		return true
 	default:
 		return false
@@ -3328,6 +3787,135 @@ func (e ListingActiveResponseKind) Valid() bool {
 	}
 }
 
+// Defines values for ListingContentPhotoTags.
+const (
+	ListingContentPhotoTagsBalcony      ListingContentPhotoTags = "balcony"
+	ListingContentPhotoTagsBath         ListingContentPhotoTags = "bath"
+	ListingContentPhotoTagsBathroom     ListingContentPhotoTags = "bathroom"
+	ListingContentPhotoTagsBbq          ListingContentPhotoTags = "bbq"
+	ListingContentPhotoTagsBeach        ListingContentPhotoTags = "beach"
+	ListingContentPhotoTagsBed          ListingContentPhotoTags = "bed"
+	ListingContentPhotoTagsBedroom      ListingContentPhotoTags = "bedroom"
+	ListingContentPhotoTagsCityView     ListingContentPhotoTags = "city_view"
+	ListingContentPhotoTagsCoffeeTea    ListingContentPhotoTags = "coffee_tea"
+	ListingContentPhotoTagsDiningArea   ListingContentPhotoTags = "dining_area"
+	ListingContentPhotoTagsEntrance     ListingContentPhotoTags = "entrance"
+	ListingContentPhotoTagsExterior     ListingContentPhotoTags = "exterior"
+	ListingContentPhotoTagsFireplace    ListingContentPhotoTags = "fireplace"
+	ListingContentPhotoTagsFitness      ListingContentPhotoTags = "fitness"
+	ListingContentPhotoTagsFloorPlan    ListingContentPhotoTags = "floor_plan"
+	ListingContentPhotoTagsGameRoom     ListingContentPhotoTags = "game_room"
+	ListingContentPhotoTagsGarden       ListingContentPhotoTags = "garden"
+	ListingContentPhotoTagsGardenView   ListingContentPhotoTags = "garden_view"
+	ListingContentPhotoTagsHotTub       ListingContentPhotoTags = "hot_tub"
+	ListingContentPhotoTagsKitchen      ListingContentPhotoTags = "kitchen"
+	ListingContentPhotoTagsLakeView     ListingContentPhotoTags = "lake_view"
+	ListingContentPhotoTagsLandmark     ListingContentPhotoTags = "landmark"
+	ListingContentPhotoTagsLaundry      ListingContentPhotoTags = "laundry"
+	ListingContentPhotoTagsLivingRoom   ListingContentPhotoTags = "living_room"
+	ListingContentPhotoTagsMountainView ListingContentPhotoTags = "mountain_view"
+	ListingContentPhotoTagsNeighborhood ListingContentPhotoTags = "neighborhood"
+	ListingContentPhotoTagsOther        ListingContentPhotoTags = "other"
+	ListingContentPhotoTagsParking      ListingContentPhotoTags = "parking"
+	ListingContentPhotoTagsPatio        ListingContentPhotoTags = "patio"
+	ListingContentPhotoTagsPool         ListingContentPhotoTags = "pool"
+	ListingContentPhotoTagsPoolView     ListingContentPhotoTags = "pool_view"
+	ListingContentPhotoTagsRiverView    ListingContentPhotoTags = "river_view"
+	ListingContentPhotoTagsSauna        ListingContentPhotoTags = "sauna"
+	ListingContentPhotoTagsSeaView      ListingContentPhotoTags = "sea_view"
+	ListingContentPhotoTagsSeatingArea  ListingContentPhotoTags = "seating_area"
+	ListingContentPhotoTagsShower       ListingContentPhotoTags = "shower"
+	ListingContentPhotoTagsToilet       ListingContentPhotoTags = "toilet"
+	ListingContentPhotoTagsTv           ListingContentPhotoTags = "tv"
+	ListingContentPhotoTagsView         ListingContentPhotoTags = "view"
+)
+
+// Valid indicates whether the value is a known member of the ListingContentPhotoTags enum.
+func (e ListingContentPhotoTags) Valid() bool {
+	switch e {
+	case ListingContentPhotoTagsBalcony:
+		return true
+	case ListingContentPhotoTagsBath:
+		return true
+	case ListingContentPhotoTagsBathroom:
+		return true
+	case ListingContentPhotoTagsBbq:
+		return true
+	case ListingContentPhotoTagsBeach:
+		return true
+	case ListingContentPhotoTagsBed:
+		return true
+	case ListingContentPhotoTagsBedroom:
+		return true
+	case ListingContentPhotoTagsCityView:
+		return true
+	case ListingContentPhotoTagsCoffeeTea:
+		return true
+	case ListingContentPhotoTagsDiningArea:
+		return true
+	case ListingContentPhotoTagsEntrance:
+		return true
+	case ListingContentPhotoTagsExterior:
+		return true
+	case ListingContentPhotoTagsFireplace:
+		return true
+	case ListingContentPhotoTagsFitness:
+		return true
+	case ListingContentPhotoTagsFloorPlan:
+		return true
+	case ListingContentPhotoTagsGameRoom:
+		return true
+	case ListingContentPhotoTagsGarden:
+		return true
+	case ListingContentPhotoTagsGardenView:
+		return true
+	case ListingContentPhotoTagsHotTub:
+		return true
+	case ListingContentPhotoTagsKitchen:
+		return true
+	case ListingContentPhotoTagsLakeView:
+		return true
+	case ListingContentPhotoTagsLandmark:
+		return true
+	case ListingContentPhotoTagsLaundry:
+		return true
+	case ListingContentPhotoTagsLivingRoom:
+		return true
+	case ListingContentPhotoTagsMountainView:
+		return true
+	case ListingContentPhotoTagsNeighborhood:
+		return true
+	case ListingContentPhotoTagsOther:
+		return true
+	case ListingContentPhotoTagsParking:
+		return true
+	case ListingContentPhotoTagsPatio:
+		return true
+	case ListingContentPhotoTagsPool:
+		return true
+	case ListingContentPhotoTagsPoolView:
+		return true
+	case ListingContentPhotoTagsRiverView:
+		return true
+	case ListingContentPhotoTagsSauna:
+		return true
+	case ListingContentPhotoTagsSeaView:
+		return true
+	case ListingContentPhotoTagsSeatingArea:
+		return true
+	case ListingContentPhotoTagsShower:
+		return true
+	case ListingContentPhotoTagsToilet:
+		return true
+	case ListingContentPhotoTagsTv:
+		return true
+	case ListingContentPhotoTagsView:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListingContentReviewStatusChangedEventEvent.
 const (
 	ListingContentReviewStatusChangedEventEventListingContentReviewStatusChanged ListingContentReviewStatusChangedEventEvent = "listing.content_review.status_changed"
@@ -3484,6 +4072,135 @@ func (e ListingContentUpdateRequestOccupancyBathroomDetailsType) Valid() bool {
 	case ListingContentUpdateRequestOccupancyBathroomDetailsTypePrivate:
 		return true
 	case ListingContentUpdateRequestOccupancyBathroomDetailsTypeShared:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingContentUpdateRequestPhotos1Tags.
+const (
+	ListingContentUpdateRequestPhotos1TagsBalcony      ListingContentUpdateRequestPhotos1Tags = "balcony"
+	ListingContentUpdateRequestPhotos1TagsBath         ListingContentUpdateRequestPhotos1Tags = "bath"
+	ListingContentUpdateRequestPhotos1TagsBathroom     ListingContentUpdateRequestPhotos1Tags = "bathroom"
+	ListingContentUpdateRequestPhotos1TagsBbq          ListingContentUpdateRequestPhotos1Tags = "bbq"
+	ListingContentUpdateRequestPhotos1TagsBeach        ListingContentUpdateRequestPhotos1Tags = "beach"
+	ListingContentUpdateRequestPhotos1TagsBed          ListingContentUpdateRequestPhotos1Tags = "bed"
+	ListingContentUpdateRequestPhotos1TagsBedroom      ListingContentUpdateRequestPhotos1Tags = "bedroom"
+	ListingContentUpdateRequestPhotos1TagsCityView     ListingContentUpdateRequestPhotos1Tags = "city_view"
+	ListingContentUpdateRequestPhotos1TagsCoffeeTea    ListingContentUpdateRequestPhotos1Tags = "coffee_tea"
+	ListingContentUpdateRequestPhotos1TagsDiningArea   ListingContentUpdateRequestPhotos1Tags = "dining_area"
+	ListingContentUpdateRequestPhotos1TagsEntrance     ListingContentUpdateRequestPhotos1Tags = "entrance"
+	ListingContentUpdateRequestPhotos1TagsExterior     ListingContentUpdateRequestPhotos1Tags = "exterior"
+	ListingContentUpdateRequestPhotos1TagsFireplace    ListingContentUpdateRequestPhotos1Tags = "fireplace"
+	ListingContentUpdateRequestPhotos1TagsFitness      ListingContentUpdateRequestPhotos1Tags = "fitness"
+	ListingContentUpdateRequestPhotos1TagsFloorPlan    ListingContentUpdateRequestPhotos1Tags = "floor_plan"
+	ListingContentUpdateRequestPhotos1TagsGameRoom     ListingContentUpdateRequestPhotos1Tags = "game_room"
+	ListingContentUpdateRequestPhotos1TagsGarden       ListingContentUpdateRequestPhotos1Tags = "garden"
+	ListingContentUpdateRequestPhotos1TagsGardenView   ListingContentUpdateRequestPhotos1Tags = "garden_view"
+	ListingContentUpdateRequestPhotos1TagsHotTub       ListingContentUpdateRequestPhotos1Tags = "hot_tub"
+	ListingContentUpdateRequestPhotos1TagsKitchen      ListingContentUpdateRequestPhotos1Tags = "kitchen"
+	ListingContentUpdateRequestPhotos1TagsLakeView     ListingContentUpdateRequestPhotos1Tags = "lake_view"
+	ListingContentUpdateRequestPhotos1TagsLandmark     ListingContentUpdateRequestPhotos1Tags = "landmark"
+	ListingContentUpdateRequestPhotos1TagsLaundry      ListingContentUpdateRequestPhotos1Tags = "laundry"
+	ListingContentUpdateRequestPhotos1TagsLivingRoom   ListingContentUpdateRequestPhotos1Tags = "living_room"
+	ListingContentUpdateRequestPhotos1TagsMountainView ListingContentUpdateRequestPhotos1Tags = "mountain_view"
+	ListingContentUpdateRequestPhotos1TagsNeighborhood ListingContentUpdateRequestPhotos1Tags = "neighborhood"
+	ListingContentUpdateRequestPhotos1TagsOther        ListingContentUpdateRequestPhotos1Tags = "other"
+	ListingContentUpdateRequestPhotos1TagsParking      ListingContentUpdateRequestPhotos1Tags = "parking"
+	ListingContentUpdateRequestPhotos1TagsPatio        ListingContentUpdateRequestPhotos1Tags = "patio"
+	ListingContentUpdateRequestPhotos1TagsPool         ListingContentUpdateRequestPhotos1Tags = "pool"
+	ListingContentUpdateRequestPhotos1TagsPoolView     ListingContentUpdateRequestPhotos1Tags = "pool_view"
+	ListingContentUpdateRequestPhotos1TagsRiverView    ListingContentUpdateRequestPhotos1Tags = "river_view"
+	ListingContentUpdateRequestPhotos1TagsSauna        ListingContentUpdateRequestPhotos1Tags = "sauna"
+	ListingContentUpdateRequestPhotos1TagsSeaView      ListingContentUpdateRequestPhotos1Tags = "sea_view"
+	ListingContentUpdateRequestPhotos1TagsSeatingArea  ListingContentUpdateRequestPhotos1Tags = "seating_area"
+	ListingContentUpdateRequestPhotos1TagsShower       ListingContentUpdateRequestPhotos1Tags = "shower"
+	ListingContentUpdateRequestPhotos1TagsToilet       ListingContentUpdateRequestPhotos1Tags = "toilet"
+	ListingContentUpdateRequestPhotos1TagsTv           ListingContentUpdateRequestPhotos1Tags = "tv"
+	ListingContentUpdateRequestPhotos1TagsView         ListingContentUpdateRequestPhotos1Tags = "view"
+)
+
+// Valid indicates whether the value is a known member of the ListingContentUpdateRequestPhotos1Tags enum.
+func (e ListingContentUpdateRequestPhotos1Tags) Valid() bool {
+	switch e {
+	case ListingContentUpdateRequestPhotos1TagsBalcony:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsBath:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsBathroom:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsBbq:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsBeach:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsBed:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsBedroom:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsCityView:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsCoffeeTea:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsDiningArea:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsEntrance:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsExterior:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsFireplace:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsFitness:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsFloorPlan:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsGameRoom:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsGarden:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsGardenView:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsHotTub:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsKitchen:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsLakeView:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsLandmark:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsLaundry:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsLivingRoom:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsMountainView:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsNeighborhood:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsOther:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsParking:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsPatio:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsPool:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsPoolView:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsRiverView:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsSauna:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsSeaView:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsSeatingArea:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsShower:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsToilet:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsTv:
+		return true
+	case ListingContentUpdateRequestPhotos1TagsView:
 		return true
 	default:
 		return false
@@ -3829,6 +4546,135 @@ func (e ListingMarketStateResponseState) Valid() bool {
 	case ListingMarketStateResponseStateOffline:
 		return true
 	case ListingMarketStateResponseStateOnline:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListingPhotoTags.
+const (
+	ListingPhotoTagsBalcony      ListingPhotoTags = "balcony"
+	ListingPhotoTagsBath         ListingPhotoTags = "bath"
+	ListingPhotoTagsBathroom     ListingPhotoTags = "bathroom"
+	ListingPhotoTagsBbq          ListingPhotoTags = "bbq"
+	ListingPhotoTagsBeach        ListingPhotoTags = "beach"
+	ListingPhotoTagsBed          ListingPhotoTags = "bed"
+	ListingPhotoTagsBedroom      ListingPhotoTags = "bedroom"
+	ListingPhotoTagsCityView     ListingPhotoTags = "city_view"
+	ListingPhotoTagsCoffeeTea    ListingPhotoTags = "coffee_tea"
+	ListingPhotoTagsDiningArea   ListingPhotoTags = "dining_area"
+	ListingPhotoTagsEntrance     ListingPhotoTags = "entrance"
+	ListingPhotoTagsExterior     ListingPhotoTags = "exterior"
+	ListingPhotoTagsFireplace    ListingPhotoTags = "fireplace"
+	ListingPhotoTagsFitness      ListingPhotoTags = "fitness"
+	ListingPhotoTagsFloorPlan    ListingPhotoTags = "floor_plan"
+	ListingPhotoTagsGameRoom     ListingPhotoTags = "game_room"
+	ListingPhotoTagsGarden       ListingPhotoTags = "garden"
+	ListingPhotoTagsGardenView   ListingPhotoTags = "garden_view"
+	ListingPhotoTagsHotTub       ListingPhotoTags = "hot_tub"
+	ListingPhotoTagsKitchen      ListingPhotoTags = "kitchen"
+	ListingPhotoTagsLakeView     ListingPhotoTags = "lake_view"
+	ListingPhotoTagsLandmark     ListingPhotoTags = "landmark"
+	ListingPhotoTagsLaundry      ListingPhotoTags = "laundry"
+	ListingPhotoTagsLivingRoom   ListingPhotoTags = "living_room"
+	ListingPhotoTagsMountainView ListingPhotoTags = "mountain_view"
+	ListingPhotoTagsNeighborhood ListingPhotoTags = "neighborhood"
+	ListingPhotoTagsOther        ListingPhotoTags = "other"
+	ListingPhotoTagsParking      ListingPhotoTags = "parking"
+	ListingPhotoTagsPatio        ListingPhotoTags = "patio"
+	ListingPhotoTagsPool         ListingPhotoTags = "pool"
+	ListingPhotoTagsPoolView     ListingPhotoTags = "pool_view"
+	ListingPhotoTagsRiverView    ListingPhotoTags = "river_view"
+	ListingPhotoTagsSauna        ListingPhotoTags = "sauna"
+	ListingPhotoTagsSeaView      ListingPhotoTags = "sea_view"
+	ListingPhotoTagsSeatingArea  ListingPhotoTags = "seating_area"
+	ListingPhotoTagsShower       ListingPhotoTags = "shower"
+	ListingPhotoTagsToilet       ListingPhotoTags = "toilet"
+	ListingPhotoTagsTv           ListingPhotoTags = "tv"
+	ListingPhotoTagsView         ListingPhotoTags = "view"
+)
+
+// Valid indicates whether the value is a known member of the ListingPhotoTags enum.
+func (e ListingPhotoTags) Valid() bool {
+	switch e {
+	case ListingPhotoTagsBalcony:
+		return true
+	case ListingPhotoTagsBath:
+		return true
+	case ListingPhotoTagsBathroom:
+		return true
+	case ListingPhotoTagsBbq:
+		return true
+	case ListingPhotoTagsBeach:
+		return true
+	case ListingPhotoTagsBed:
+		return true
+	case ListingPhotoTagsBedroom:
+		return true
+	case ListingPhotoTagsCityView:
+		return true
+	case ListingPhotoTagsCoffeeTea:
+		return true
+	case ListingPhotoTagsDiningArea:
+		return true
+	case ListingPhotoTagsEntrance:
+		return true
+	case ListingPhotoTagsExterior:
+		return true
+	case ListingPhotoTagsFireplace:
+		return true
+	case ListingPhotoTagsFitness:
+		return true
+	case ListingPhotoTagsFloorPlan:
+		return true
+	case ListingPhotoTagsGameRoom:
+		return true
+	case ListingPhotoTagsGarden:
+		return true
+	case ListingPhotoTagsGardenView:
+		return true
+	case ListingPhotoTagsHotTub:
+		return true
+	case ListingPhotoTagsKitchen:
+		return true
+	case ListingPhotoTagsLakeView:
+		return true
+	case ListingPhotoTagsLandmark:
+		return true
+	case ListingPhotoTagsLaundry:
+		return true
+	case ListingPhotoTagsLivingRoom:
+		return true
+	case ListingPhotoTagsMountainView:
+		return true
+	case ListingPhotoTagsNeighborhood:
+		return true
+	case ListingPhotoTagsOther:
+		return true
+	case ListingPhotoTagsParking:
+		return true
+	case ListingPhotoTagsPatio:
+		return true
+	case ListingPhotoTagsPool:
+		return true
+	case ListingPhotoTagsPoolView:
+		return true
+	case ListingPhotoTagsRiverView:
+		return true
+	case ListingPhotoTagsSauna:
+		return true
+	case ListingPhotoTagsSeaView:
+		return true
+	case ListingPhotoTagsSeatingArea:
+		return true
+	case ListingPhotoTagsShower:
+		return true
+	case ListingPhotoTagsToilet:
+		return true
+	case ListingPhotoTagsTv:
+		return true
+	case ListingPhotoTagsView:
 		return true
 	default:
 		return false
@@ -5646,19 +6492,19 @@ func (e RepullPingEventEvent) Valid() bool {
 
 // Defines values for ReservationPendingReason.
 const (
-	GuestPayment      ReservationPendingReason = "guest_payment"
-	GuestVerification ReservationPendingReason = "guest_verification"
-	HostApproval      ReservationPendingReason = "host_approval"
+	ReservationPendingReasonGuestPayment      ReservationPendingReason = "guest_payment"
+	ReservationPendingReasonGuestVerification ReservationPendingReason = "guest_verification"
+	ReservationPendingReasonHostApproval      ReservationPendingReason = "host_approval"
 )
 
 // Valid indicates whether the value is a known member of the ReservationPendingReason enum.
 func (e ReservationPendingReason) Valid() bool {
 	switch e {
-	case GuestPayment:
+	case ReservationPendingReasonGuestPayment:
 		return true
-	case GuestVerification:
+	case ReservationPendingReasonGuestVerification:
 		return true
-	case HostApproval:
+	case ReservationPendingReasonHostApproval:
 		return true
 	default:
 		return false
@@ -7218,55 +8064,58 @@ func (e WebhookEventCatalogEntryDomain) Valid() bool {
 
 // Defines values for WebhookEventType.
 const (
-	WebhookEventTypeAccountCalendarAccessChanged      WebhookEventType = "account.calendar_access_changed"
-	WebhookEventTypeAccountCreated                    WebhookEventType = "account.created"
-	WebhookEventTypeAccountDisconnected               WebhookEventType = "account.disconnected"
-	WebhookEventTypeAccountImportCompleted            WebhookEventType = "account.import.completed"
-	WebhookEventTypeAccountImportFailed               WebhookEventType = "account.import.failed"
-	WebhookEventTypeAccountImportStarted              WebhookEventType = "account.import.started"
-	WebhookEventTypeAccountNotificationsMissing       WebhookEventType = "account.notifications_missing"
-	WebhookEventTypeAccountUnitsAdded                 WebhookEventType = "account.units.added"
-	WebhookEventTypeAiOperationCompleted              WebhookEventType = "ai.operation.completed"
-	WebhookEventTypeAiOperationFailed                 WebhookEventType = "ai.operation.failed"
-	WebhookEventTypeBookingUnacknowledged             WebhookEventType = "booking.unacknowledged"
-	WebhookEventTypeChannelDegraded                   WebhookEventType = "channel.degraded"
-	WebhookEventTypeChannelSyncFailed                 WebhookEventType = "channel.sync.failed"
-	WebhookEventTypeConnectSessionAbandoned           WebhookEventType = "connect.session.abandoned"
-	WebhookEventTypeConnectSessionCompleted           WebhookEventType = "connect.session.completed"
-	WebhookEventTypeConversationMessageStatusChanged  WebhookEventType = "conversation.message.status_changed"
-	WebhookEventTypeInquiryCreated                    WebhookEventType = "inquiry.created"
-	WebhookEventTypeInquiryUpdated                    WebhookEventType = "inquiry.updated"
-	WebhookEventTypeListingContentReviewStatusChanged WebhookEventType = "listing.content_review.status_changed"
-	WebhookEventTypeListingContractStatusChanged      WebhookEventType = "listing.contract.status_changed"
-	WebhookEventTypeListingCreated                    WebhookEventType = "listing.created"
-	WebhookEventTypeListingDeleted                    WebhookEventType = "listing.deleted"
-	WebhookEventTypeListingIcalFeedChanged            WebhookEventType = "listing.ical_feed_changed"
-	WebhookEventTypeListingReactivated                WebhookEventType = "listing.reactivated"
-	WebhookEventTypeListingSuspended                  WebhookEventType = "listing.suspended"
-	WebhookEventTypeListingUpdated                    WebhookEventType = "listing.updated"
-	WebhookEventTypeMigrationCompleted                WebhookEventType = "migration.completed"
-	WebhookEventTypeMigrationFailed                   WebhookEventType = "migration.failed"
-	WebhookEventTypePaymentCompleted                  WebhookEventType = "payment.completed"
-	WebhookEventTypePaymentRefunded                   WebhookEventType = "payment.refunded"
-	WebhookEventTypePayoutCompleted                   WebhookEventType = "payout.completed"
-	WebhookEventTypeRepullPing                        WebhookEventType = "repull.ping"
-	WebhookEventTypeReservationAlterationCreated      WebhookEventType = "reservation.alteration.created"
-	WebhookEventTypeReservationAlterationResponded    WebhookEventType = "reservation.alteration.responded"
-	WebhookEventTypeReservationCancelled              WebhookEventType = "reservation.cancelled"
-	WebhookEventTypeReservationCardStatusChanged      WebhookEventType = "reservation.card.status_changed"
-	WebhookEventTypeReservationCreated                WebhookEventType = "reservation.created"
-	WebhookEventTypeReservationMessageReaction        WebhookEventType = "reservation.message.reaction"
-	WebhookEventTypeReservationMessageRead            WebhookEventType = "reservation.message.read"
-	WebhookEventTypeReservationMessageReceived        WebhookEventType = "reservation.message.received"
-	WebhookEventTypeReservationMessageSent            WebhookEventType = "reservation.message.sent"
-	WebhookEventTypeReservationMessageUpdated         WebhookEventType = "reservation.message.updated"
-	WebhookEventTypeReservationRequestCreated         WebhookEventType = "reservation.request.created"
-	WebhookEventTypeReservationRequestUpdated         WebhookEventType = "reservation.request.updated"
-	WebhookEventTypeReservationThreadAssigned         WebhookEventType = "reservation.thread.assigned"
-	WebhookEventTypeReservationUpdated                WebhookEventType = "reservation.updated"
-	WebhookEventTypeReviewCreated                     WebhookEventType = "review.created"
-	WebhookEventTypeReviewResponded                   WebhookEventType = "review.responded"
-	WebhookEventTypeUsageQuotaWarning                 WebhookEventType = "usage.quota.warning"
+	WebhookEventTypeAccountCalendarAccessChanged         WebhookEventType = "account.calendar_access_changed"
+	WebhookEventTypeAccountCreated                       WebhookEventType = "account.created"
+	WebhookEventTypeAccountDisconnected                  WebhookEventType = "account.disconnected"
+	WebhookEventTypeAccountImportCompleted               WebhookEventType = "account.import.completed"
+	WebhookEventTypeAccountImportFailed                  WebhookEventType = "account.import.failed"
+	WebhookEventTypeAccountImportStarted                 WebhookEventType = "account.import.started"
+	WebhookEventTypeAccountNotificationsMissing          WebhookEventType = "account.notifications_missing"
+	WebhookEventTypeAccountUnitsAdded                    WebhookEventType = "account.units.added"
+	WebhookEventTypeAiOperationCompleted                 WebhookEventType = "ai.operation.completed"
+	WebhookEventTypeAiOperationFailed                    WebhookEventType = "ai.operation.failed"
+	WebhookEventTypeAirbnbOptimizeOpportunitiesRefreshed WebhookEventType = "airbnb.optimize.opportunities_refreshed"
+	WebhookEventTypeAirbnbOptimizeWindowEnded            WebhookEventType = "airbnb.optimize.window_ended"
+	WebhookEventTypeAirbnbOptimizeWindowStarted          WebhookEventType = "airbnb.optimize.window_started"
+	WebhookEventTypeBookingUnacknowledged                WebhookEventType = "booking.unacknowledged"
+	WebhookEventTypeChannelDegraded                      WebhookEventType = "channel.degraded"
+	WebhookEventTypeChannelSyncFailed                    WebhookEventType = "channel.sync.failed"
+	WebhookEventTypeConnectSessionAbandoned              WebhookEventType = "connect.session.abandoned"
+	WebhookEventTypeConnectSessionCompleted              WebhookEventType = "connect.session.completed"
+	WebhookEventTypeConversationMessageStatusChanged     WebhookEventType = "conversation.message.status_changed"
+	WebhookEventTypeInquiryCreated                       WebhookEventType = "inquiry.created"
+	WebhookEventTypeInquiryUpdated                       WebhookEventType = "inquiry.updated"
+	WebhookEventTypeListingContentReviewStatusChanged    WebhookEventType = "listing.content_review.status_changed"
+	WebhookEventTypeListingContractStatusChanged         WebhookEventType = "listing.contract.status_changed"
+	WebhookEventTypeListingCreated                       WebhookEventType = "listing.created"
+	WebhookEventTypeListingDeleted                       WebhookEventType = "listing.deleted"
+	WebhookEventTypeListingIcalFeedChanged               WebhookEventType = "listing.ical_feed_changed"
+	WebhookEventTypeListingReactivated                   WebhookEventType = "listing.reactivated"
+	WebhookEventTypeListingSuspended                     WebhookEventType = "listing.suspended"
+	WebhookEventTypeListingUpdated                       WebhookEventType = "listing.updated"
+	WebhookEventTypeMigrationCompleted                   WebhookEventType = "migration.completed"
+	WebhookEventTypeMigrationFailed                      WebhookEventType = "migration.failed"
+	WebhookEventTypePaymentCompleted                     WebhookEventType = "payment.completed"
+	WebhookEventTypePaymentRefunded                      WebhookEventType = "payment.refunded"
+	WebhookEventTypePayoutCompleted                      WebhookEventType = "payout.completed"
+	WebhookEventTypeRepullPing                           WebhookEventType = "repull.ping"
+	WebhookEventTypeReservationAlterationCreated         WebhookEventType = "reservation.alteration.created"
+	WebhookEventTypeReservationAlterationResponded       WebhookEventType = "reservation.alteration.responded"
+	WebhookEventTypeReservationCancelled                 WebhookEventType = "reservation.cancelled"
+	WebhookEventTypeReservationCardStatusChanged         WebhookEventType = "reservation.card.status_changed"
+	WebhookEventTypeReservationCreated                   WebhookEventType = "reservation.created"
+	WebhookEventTypeReservationMessageReaction           WebhookEventType = "reservation.message.reaction"
+	WebhookEventTypeReservationMessageRead               WebhookEventType = "reservation.message.read"
+	WebhookEventTypeReservationMessageReceived           WebhookEventType = "reservation.message.received"
+	WebhookEventTypeReservationMessageSent               WebhookEventType = "reservation.message.sent"
+	WebhookEventTypeReservationMessageUpdated            WebhookEventType = "reservation.message.updated"
+	WebhookEventTypeReservationRequestCreated            WebhookEventType = "reservation.request.created"
+	WebhookEventTypeReservationRequestUpdated            WebhookEventType = "reservation.request.updated"
+	WebhookEventTypeReservationThreadAssigned            WebhookEventType = "reservation.thread.assigned"
+	WebhookEventTypeReservationUpdated                   WebhookEventType = "reservation.updated"
+	WebhookEventTypeReviewCreated                        WebhookEventType = "review.created"
+	WebhookEventTypeReviewResponded                      WebhookEventType = "review.responded"
+	WebhookEventTypeUsageQuotaWarning                    WebhookEventType = "usage.quota.warning"
 )
 
 // Valid indicates whether the value is a known member of the WebhookEventType enum.
@@ -7291,6 +8140,12 @@ func (e WebhookEventType) Valid() bool {
 	case WebhookEventTypeAiOperationCompleted:
 		return true
 	case WebhookEventTypeAiOperationFailed:
+		return true
+	case WebhookEventTypeAirbnbOptimizeOpportunitiesRefreshed:
+		return true
+	case WebhookEventTypeAirbnbOptimizeWindowEnded:
+		return true
+	case WebhookEventTypeAirbnbOptimizeWindowStarted:
 		return true
 	case WebhookEventTypeBookingUnacknowledged:
 		return true
@@ -9091,6 +9946,30 @@ func (e CreateAirbnbOffer201JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for ListAirbnbOptimizeOpportunitiesParamsState.
+const (
+	ListAirbnbOptimizeOpportunitiesParamsStateExpired  ListAirbnbOptimizeOpportunitiesParamsState = "expired"
+	ListAirbnbOptimizeOpportunitiesParamsStateOpen     ListAirbnbOptimizeOpportunitiesParamsState = "open"
+	ListAirbnbOptimizeOpportunitiesParamsStateOptedIn  ListAirbnbOptimizeOpportunitiesParamsState = "opted_in"
+	ListAirbnbOptimizeOpportunitiesParamsStateOptedOut ListAirbnbOptimizeOpportunitiesParamsState = "opted_out"
+)
+
+// Valid indicates whether the value is a known member of the ListAirbnbOptimizeOpportunitiesParamsState enum.
+func (e ListAirbnbOptimizeOpportunitiesParamsState) Valid() bool {
+	switch e {
+	case ListAirbnbOptimizeOpportunitiesParamsStateExpired:
+		return true
+	case ListAirbnbOptimizeOpportunitiesParamsStateOpen:
+		return true
+	case ListAirbnbOptimizeOpportunitiesParamsStateOptedIn:
+		return true
+	case ListAirbnbOptimizeOpportunitiesParamsStateOptedOut:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy.
 const (
 	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyFirm        GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "firm"
@@ -9832,6 +10711,228 @@ func (e UpdateBookingContentJSONBodyType) Valid() bool {
 	}
 }
 
+// Defines values for GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit.
+const (
+	GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnitSqft GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit = "sqft"
+	GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnitSqm  GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit = "sqm"
+)
+
+// Valid indicates whether the value is a known member of the GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit enum.
+func (e GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit) Valid() bool {
+	switch e {
+	case GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnitSqft:
+		return true
+	case GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnitSqm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateBookingListingDetailsJSONBodyInteriorSizeUnit.
+const (
+	UpdateBookingListingDetailsJSONBodyInteriorSizeUnitSqft UpdateBookingListingDetailsJSONBodyInteriorSizeUnit = "sqft"
+	UpdateBookingListingDetailsJSONBodyInteriorSizeUnitSqm  UpdateBookingListingDetailsJSONBodyInteriorSizeUnit = "sqm"
+)
+
+// Valid indicates whether the value is a known member of the UpdateBookingListingDetailsJSONBodyInteriorSizeUnit enum.
+func (e UpdateBookingListingDetailsJSONBodyInteriorSizeUnit) Valid() bool {
+	switch e {
+	case UpdateBookingListingDetailsJSONBodyInteriorSizeUnitSqft:
+		return true
+	case UpdateBookingListingDetailsJSONBodyInteriorSizeUnitSqm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateBookingListingDetails200JSONResponseBodyChanged.
+const (
+	Floors       UpdateBookingListingDetails200JSONResponseBodyChanged = "floors"
+	InteriorSize UpdateBookingListingDetails200JSONResponseBodyChanged = "interiorSize"
+)
+
+// Valid indicates whether the value is a known member of the UpdateBookingListingDetails200JSONResponseBodyChanged enum.
+func (e UpdateBookingListingDetails200JSONResponseBodyChanged) Valid() bool {
+	switch e {
+	case Floors:
+		return true
+	case InteriorSize:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit.
+const (
+	UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnitSqft UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit = "sqft"
+	UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnitSqm  UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit = "sqm"
+)
+
+// Valid indicates whether the value is a known member of the UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit enum.
+func (e UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit) Valid() bool {
+	switch e {
+	case UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnitSqft:
+		return true
+	case UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnitSqm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnit.
+const (
+	UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnitSqft UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnit = "sqft"
+	UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnitSqm  UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnit = "sqm"
+)
+
+// Valid indicates whether the value is a known member of the UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnit enum.
+func (e UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnit) Valid() bool {
+	switch e {
+	case UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnitSqft:
+		return true
+	case UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnitSqm:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListBookingListingPhotos200JSONResponseBodyDataTruncated.
+const (
+	ListBookingListingPhotos200JSONResponseBodyDataTruncatedTrue ListBookingListingPhotos200JSONResponseBodyDataTruncated = true
+)
+
+// Valid indicates whether the value is a known member of the ListBookingListingPhotos200JSONResponseBodyDataTruncated enum.
+func (e ListBookingListingPhotos200JSONResponseBodyDataTruncated) Valid() bool {
+	switch e {
+	case ListBookingListingPhotos200JSONResponseBodyDataTruncatedTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListBookingListingPhotos200JSONResponseBodyDataUnavailablePart.
+const (
+	Gallery     ListBookingListingPhotos200JSONResponseBodyDataUnavailablePart = "gallery"
+	RoomGallery ListBookingListingPhotos200JSONResponseBodyDataUnavailablePart = "room_gallery"
+	Tags        ListBookingListingPhotos200JSONResponseBodyDataUnavailablePart = "tags"
+)
+
+// Valid indicates whether the value is a known member of the ListBookingListingPhotos200JSONResponseBodyDataUnavailablePart enum.
+func (e ListBookingListingPhotos200JSONResponseBodyDataUnavailablePart) Valid() bool {
+	switch e {
+	case Gallery:
+		return true
+	case RoomGallery:
+		return true
+	case Tags:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReorderBookingListingPhotos200JSONResponseBodyDataSmartOrdering.
+const (
+	ReorderBookingListingPhotos200JSONResponseBodyDataSmartOrderingFalse ReorderBookingListingPhotos200JSONResponseBodyDataSmartOrdering = false
+)
+
+// Valid indicates whether the value is a known member of the ReorderBookingListingPhotos200JSONResponseBodyDataSmartOrdering enum.
+func (e ReorderBookingListingPhotos200JSONResponseBodyDataSmartOrdering) Valid() bool {
+	switch e {
+	case ReorderBookingListingPhotos200JSONResponseBodyDataSmartOrderingFalse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBookingListingQuality200JSONResponseBodyDataNextStepsSource.
+const (
+	GetBookingListingQuality200JSONResponseBodyDataNextStepsSourceContentScore GetBookingListingQuality200JSONResponseBodyDataNextStepsSource = "content_score"
+	GetBookingListingQuality200JSONResponseBodyDataNextStepsSourceOpportunity  GetBookingListingQuality200JSONResponseBodyDataNextStepsSource = "opportunity"
+)
+
+// Valid indicates whether the value is a known member of the GetBookingListingQuality200JSONResponseBodyDataNextStepsSource enum.
+func (e GetBookingListingQuality200JSONResponseBodyDataNextStepsSource) Valid() bool {
+	switch e {
+	case GetBookingListingQuality200JSONResponseBodyDataNextStepsSourceContentScore:
+		return true
+	case GetBookingListingQuality200JSONResponseBodyDataNextStepsSourceOpportunity:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBookingListingQuality200JSONResponseBodyDataSubscoresPage.
+const (
+	GetBookingListingQuality200JSONResponseBodyDataSubscoresPageContentScore      GetBookingListingQuality200JSONResponseBodyDataSubscoresPage = "content_score"
+	GetBookingListingQuality200JSONResponseBodyDataSubscoresPageQualityRating     GetBookingListingQuality200JSONResponseBodyDataSubscoresPage = "quality_rating"
+	GetBookingListingQuality200JSONResponseBodyDataSubscoresPageReviewScore       GetBookingListingQuality200JSONResponseBodyDataSubscoresPage = "review_score"
+	GetBookingListingQuality200JSONResponseBodyDataSubscoresPageWorkFriendlyScore GetBookingListingQuality200JSONResponseBodyDataSubscoresPage = "work_friendly_score"
+)
+
+// Valid indicates whether the value is a known member of the GetBookingListingQuality200JSONResponseBodyDataSubscoresPage enum.
+func (e GetBookingListingQuality200JSONResponseBodyDataSubscoresPage) Valid() bool {
+	switch e {
+	case GetBookingListingQuality200JSONResponseBodyDataSubscoresPageContentScore:
+		return true
+	case GetBookingListingQuality200JSONResponseBodyDataSubscoresPageQualityRating:
+		return true
+	case GetBookingListingQuality200JSONResponseBodyDataSubscoresPageReviewScore:
+		return true
+	case GetBookingListingQuality200JSONResponseBodyDataSubscoresPageWorkFriendlyScore:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBookingListingQuality200JSONResponseBodyDataUnavailablePart.
+const (
+	GetBookingListingQuality200JSONResponseBodyDataUnavailablePartOpportunities GetBookingListingQuality200JSONResponseBodyDataUnavailablePart = "opportunities"
+	GetBookingListingQuality200JSONResponseBodyDataUnavailablePartScores        GetBookingListingQuality200JSONResponseBodyDataUnavailablePart = "scores"
+)
+
+// Valid indicates whether the value is a known member of the GetBookingListingQuality200JSONResponseBodyDataUnavailablePart enum.
+func (e GetBookingListingQuality200JSONResponseBodyDataUnavailablePart) Valid() bool {
+	switch e {
+	case GetBookingListingQuality200JSONResponseBodyDataUnavailablePartOpportunities:
+		return true
+	case GetBookingListingQuality200JSONResponseBodyDataUnavailablePartScores:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateBookingListingRoomsJSONBodyRoomsRoomType.
+const (
+	UpdateBookingListingRoomsJSONBodyRoomsRoomTypeBedroom    UpdateBookingListingRoomsJSONBodyRoomsRoomType = "bedroom"
+	UpdateBookingListingRoomsJSONBodyRoomsRoomTypeLivingRoom UpdateBookingListingRoomsJSONBodyRoomsRoomType = "living_room"
+	UpdateBookingListingRoomsJSONBodyRoomsRoomTypeStudio     UpdateBookingListingRoomsJSONBodyRoomsRoomType = "studio"
+)
+
+// Valid indicates whether the value is a known member of the UpdateBookingListingRoomsJSONBodyRoomsRoomType enum.
+func (e UpdateBookingListingRoomsJSONBodyRoomsRoomType) Valid() bool {
+	switch e {
+	case UpdateBookingListingRoomsJSONBodyRoomsRoomTypeBedroom:
+		return true
+	case UpdateBookingListingRoomsJSONBodyRoomsRoomTypeLivingRoom:
+		return true
+	case UpdateBookingListingRoomsJSONBodyRoomsRoomTypeStudio:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListBookingPropertiesParamsStatus.
 const (
 	ListBookingPropertiesParamsStatusActive   ListBookingPropertiesParamsStatus = "active"
@@ -9847,6 +10948,24 @@ func (e ListBookingPropertiesParamsStatus) Valid() bool {
 	case ListBookingPropertiesParamsStatusAll:
 		return true
 	case ListBookingPropertiesParamsStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBookingHostProfile200JSONResponseBodyHostLocation.
+const (
+	GetBookingHostProfile200JSONResponseBodyHostLocationOffsite GetBookingHostProfile200JSONResponseBodyHostLocation = "offsite"
+	GetBookingHostProfile200JSONResponseBodyHostLocationOnsite  GetBookingHostProfile200JSONResponseBodyHostLocation = "onsite"
+)
+
+// Valid indicates whether the value is a known member of the GetBookingHostProfile200JSONResponseBodyHostLocation enum.
+func (e GetBookingHostProfile200JSONResponseBodyHostLocation) Valid() bool {
+	switch e {
+	case GetBookingHostProfile200JSONResponseBodyHostLocationOffsite:
+		return true
+	case GetBookingHostProfile200JSONResponseBodyHostLocationOnsite:
 		return true
 	default:
 		return false
@@ -11107,6 +12226,27 @@ func (e GetTiketPropertyParamsStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetTiketProperty200JSONResponseBodyMappingStatus.
+const (
+	GetTiketProperty200JSONResponseBodyMappingStatusMapped   GetTiketProperty200JSONResponseBodyMappingStatus = "mapped"
+	GetTiketProperty200JSONResponseBodyMappingStatusPartial  GetTiketProperty200JSONResponseBodyMappingStatus = "partial"
+	GetTiketProperty200JSONResponseBodyMappingStatusUnmapped GetTiketProperty200JSONResponseBodyMappingStatus = "unmapped"
+)
+
+// Valid indicates whether the value is a known member of the GetTiketProperty200JSONResponseBodyMappingStatus enum.
+func (e GetTiketProperty200JSONResponseBodyMappingStatus) Valid() bool {
+	switch e {
+	case GetTiketProperty200JSONResponseBodyMappingStatusMapped:
+		return true
+	case GetTiketProperty200JSONResponseBodyMappingStatusPartial:
+		return true
+	case GetTiketProperty200JSONResponseBodyMappingStatusUnmapped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListTiketReservationsParamsStatus.
 const (
 	ListTiketReservationsParamsStatusCancelled ListTiketReservationsParamsStatus = "cancelled"
@@ -11292,6 +12432,7 @@ func (e GetVrboListingAdditionalInfoParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11300,6 +12441,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11331,6 +12474,7 @@ func (e GetVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessSource) Vali
 
 // Defines values for UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11339,6 +12483,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingAdditionalInfo200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11418,6 +12564,7 @@ func (e GetVrboListingAmenities200JSONResponseBodyDataGroupsFieldsType) Valid() 
 
 // Defines values for GetVrboListingAmenities200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingAmenities200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingAmenities200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingAmenities200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingAmenities200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingAmenities200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingAmenities200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingAmenities200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingAmenities200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11426,6 +12573,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingAmenities200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingAmenities200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingAmenities200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingAmenities200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingAmenities200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11487,6 +12636,7 @@ func (e UpdateVrboListingAmenities200JSONResponseBodyDataGroupsFieldsType) Valid
 
 // Defines values for UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11495,6 +12645,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingAmenities200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11619,6 +12771,7 @@ func (e GetVrboListingBookingSettings200JSONResponseBodyDataBookingType) Valid()
 
 // Defines values for GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11627,6 +12780,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11721,6 +12876,7 @@ func (e UpdateVrboListingBookingSettings200JSONResponseBodyDataBookingType) Vali
 
 // Defines values for UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11729,6 +12885,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingBookingSettings200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11778,6 +12936,7 @@ func (e GetVrboListingCancellationParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingCancellation200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingCancellation200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingCancellation200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingCancellation200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingCancellation200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingCancellation200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingCancellation200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingCancellation200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingCancellation200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11786,6 +12945,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingCancellation200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingCancellation200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingCancellation200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingCancellation200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingCancellation200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11817,6 +12978,7 @@ func (e GetVrboListingCancellation200JSONResponseBodyDataFreshnessSource) Valid(
 
 // Defines values for UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11825,6 +12987,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingCancellation200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11874,6 +13038,7 @@ func (e GetVrboListingCheckinGuideParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11882,6 +13047,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11913,6 +13080,7 @@ func (e GetVrboListingCheckinGuide200JSONResponseBodyDataFreshnessSource) Valid(
 
 // Defines values for UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11921,6 +13089,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingCheckinGuide200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -11970,6 +13140,7 @@ func (e GetVrboListingCheckoutGuideParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -11978,6 +13149,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingCheckoutGuide200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12027,6 +13200,7 @@ func (e GetVrboListingContentParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingContent200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingContent200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingContent200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingContent200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingContent200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingContent200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingContent200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingContent200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingContent200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12035,6 +13209,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingContent200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingContent200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingContent200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingContent200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingContent200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12132,6 +13308,7 @@ func (e GetVrboListingContent200JSONResponseBodySectionsDetailsInteriorSizeUnit)
 
 // Defines values for DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReason.
 const (
+	DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReasonImporting         DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReason = "importing"
 	DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReasonOk                DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReason = "ok"
 	DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReasonReconnectRequired DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReasonRefreshing        DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12140,6 +13317,8 @@ const (
 // Valid indicates whether the value is a known member of the DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReason enum.
 func (e DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case DeleteVrboListingDescription200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12189,6 +13368,7 @@ func (e GetVrboListingDescriptionsParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12197,6 +13377,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12228,6 +13410,7 @@ func (e GetVrboListingDescriptions200JSONResponseBodyDataFreshnessSource) Valid(
 
 // Defines values for UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12236,6 +13419,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingDescriptions200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12303,6 +13488,7 @@ func (e GetVrboListingDetails200JSONResponseBodyDataInteriorSizeUnit) Valid() bo
 
 // Defines values for GetVrboListingDetails200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingDetails200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingDetails200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingDetails200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingDetails200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingDetails200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingDetails200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingDetails200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingDetails200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12311,6 +13497,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingDetails200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingDetails200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingDetails200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingDetails200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingDetails200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12378,6 +13566,7 @@ func (e UpdateVrboListingDetails200JSONResponseBodyDataInteriorSizeUnit) Valid()
 
 // Defines values for UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12386,6 +13575,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingDetails200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12435,6 +13626,7 @@ func (e GetVrboListingFeesParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingFees200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingFees200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingFees200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingFees200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingFees200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingFees200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingFees200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingFees200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingFees200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12443,6 +13635,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingFees200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingFees200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingFees200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingFees200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingFees200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12546,6 +13740,7 @@ func (e UpdateVrboListingFeesJSONBodyPetsType) Valid() bool {
 
 // Defines values for UpdateVrboListingFees200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingFees200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingFees200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingFees200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingFees200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingFees200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingFees200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingFees200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingFees200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12554,6 +13749,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingFees200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingFees200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingFees200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingFees200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingFees200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12603,6 +13800,7 @@ func (e GetVrboListingHouseRulesParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12611,6 +13809,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12642,6 +13842,7 @@ func (e GetVrboListingHouseRules200JSONResponseBodyDataFreshnessSource) Valid() 
 
 // Defines values for UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12650,6 +13851,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingHouseRules200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12699,6 +13902,7 @@ func (e GetVrboListingLocationParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingLocation200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingLocation200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingLocation200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingLocation200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingLocation200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingLocation200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingLocation200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingLocation200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingLocation200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12707,6 +13911,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingLocation200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingLocation200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingLocation200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingLocation200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingLocation200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12738,6 +13944,7 @@ func (e GetVrboListingLocation200JSONResponseBodyDataFreshnessSource) Valid() bo
 
 // Defines values for UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12746,6 +13953,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingLocation200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12795,6 +14004,7 @@ func (e GetVrboListingPaymentTermsParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12803,6 +14013,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12834,6 +14046,7 @@ func (e GetVrboListingPaymentTerms200JSONResponseBodyDataFreshnessSource) Valid(
 
 // Defines values for UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12842,6 +14055,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingPaymentTerms200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12891,6 +14106,7 @@ func (e GetVrboListingPermitsParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingPermits200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingPermits200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingPermits200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingPermits200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingPermits200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingPermits200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingPermits200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingPermits200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingPermits200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12899,6 +14115,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingPermits200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingPermits200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingPermits200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingPermits200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingPermits200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12930,6 +14148,7 @@ func (e GetVrboListingPermits200JSONResponseBodyDataFreshnessSource) Valid() boo
 
 // Defines values for UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12938,6 +14157,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingPermits200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -12969,6 +14190,7 @@ func (e UpdateVrboListingPermits200JSONResponseBodyDataFreshnessSource) Valid() 
 
 // Defines values for DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReason.
 const (
+	DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReasonImporting         DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "importing"
 	DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReasonOk                DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "ok"
 	DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReasonReconnectRequired DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReasonRefreshing        DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -12977,6 +14199,8 @@ const (
 // Valid indicates whether the value is a known member of the DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReason enum.
 func (e DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case DeleteVrboListingPhotos200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13026,6 +14250,7 @@ func (e GetVrboListingPhotosParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingPhotos200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingPhotos200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingPhotos200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingPhotos200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingPhotos200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13034,6 +14259,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingPhotos200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingPhotos200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingPhotos200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingPhotos200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingPhotos200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13065,6 +14292,7 @@ func (e GetVrboListingPhotos200JSONResponseBodyDataFreshnessSource) Valid() bool
 
 // Defines values for UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13073,6 +14301,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13104,6 +14334,7 @@ func (e UpdateVrboListingPhoto200JSONResponseBodyDataFreshnessSource) Valid() bo
 
 // Defines values for AddVrboListingPhotos200JSONResponseBodyDataFreshnessReason.
 const (
+	AddVrboListingPhotos200JSONResponseBodyDataFreshnessReasonImporting         AddVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "importing"
 	AddVrboListingPhotos200JSONResponseBodyDataFreshnessReasonOk                AddVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "ok"
 	AddVrboListingPhotos200JSONResponseBodyDataFreshnessReasonReconnectRequired AddVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	AddVrboListingPhotos200JSONResponseBodyDataFreshnessReasonRefreshing        AddVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13112,6 +14343,8 @@ const (
 // Valid indicates whether the value is a known member of the AddVrboListingPhotos200JSONResponseBodyDataFreshnessReason enum.
 func (e AddVrboListingPhotos200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case AddVrboListingPhotos200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case AddVrboListingPhotos200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case AddVrboListingPhotos200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13143,6 +14376,7 @@ func (e AddVrboListingPhotos200JSONResponseBodyDataFreshnessSource) Valid() bool
 
 // Defines values for SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReason.
 const (
+	SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReasonImporting         SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReason = "importing"
 	SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReasonOk                SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReason = "ok"
 	SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReasonReconnectRequired SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReasonRefreshing        SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13151,6 +14385,8 @@ const (
 // Valid indicates whether the value is a known member of the SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReason enum.
 func (e SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13182,6 +14418,7 @@ func (e SetVrboListingCoverPhoto200JSONResponseBodyDataFreshnessSource) Valid() 
 
 // Defines values for ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReason.
 const (
+	ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReasonImporting         ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "importing"
 	ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReasonOk                ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "ok"
 	ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReasonReconnectRequired ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReasonRefreshing        ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13190,6 +14427,8 @@ const (
 // Valid indicates whether the value is a known member of the ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReason enum.
 func (e ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case ReorderVrboListingPhotos200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13239,6 +14478,7 @@ func (e GetVrboListingPricingParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingPricing200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingPricing200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingPricing200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingPricing200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingPricing200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingPricing200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingPricing200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingPricing200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingPricing200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13247,6 +14487,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingPricing200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingPricing200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingPricing200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingPricing200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingPricing200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13278,6 +14520,7 @@ func (e GetVrboListingPricing200JSONResponseBodyDataFreshnessSource) Valid() boo
 
 // Defines values for UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13286,6 +14529,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingPricing200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13335,6 +14580,7 @@ func (e GetVrboListingProtectionParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingProtection200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingProtection200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingProtection200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingProtection200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingProtection200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingProtection200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingProtection200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingProtection200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingProtection200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13343,6 +14589,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingProtection200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingProtection200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingProtection200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingProtection200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingProtection200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13374,6 +14622,7 @@ func (e GetVrboListingProtection200JSONResponseBodyDataFreshnessSource) Valid() 
 
 // Defines values for UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13382,6 +14631,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingProtection200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13413,6 +14664,7 @@ func (e UpdateVrboListingProtection200JSONResponseBodyDataFreshnessSource) Valid
 
 // Defines values for GetVrboListingRates200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingRates200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingRates200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingRates200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingRates200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingRates200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingRates200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingRates200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingRates200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13421,6 +14673,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingRates200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingRates200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingRates200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingRates200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingRates200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13452,6 +14706,7 @@ func (e GetVrboListingRates200JSONResponseBodyDataFreshnessSource) Valid() bool 
 
 // Defines values for UpdateVrboListingRates200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingRates200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingRates200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingRates200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingRates200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingRates200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingRates200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingRates200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingRates200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13460,6 +14715,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingRates200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingRates200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingRates200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingRates200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingRates200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13491,6 +14748,7 @@ func (e UpdateVrboListingRates200JSONResponseBodyDataFreshnessSource) Valid() bo
 
 // Defines values for DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReason.
 const (
+	DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReasonImporting         DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReason = "importing"
 	DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReasonOk                DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReason = "ok"
 	DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReasonReconnectRequired DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReasonRefreshing        DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13499,6 +14757,8 @@ const (
 // Valid indicates whether the value is a known member of the DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReason enum.
 func (e DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case DeleteVrboListingRoom200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13548,6 +14808,7 @@ func (e GetVrboListingRoomsParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingRooms200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingRooms200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingRooms200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingRooms200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingRooms200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingRooms200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingRooms200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingRooms200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingRooms200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13556,6 +14817,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingRooms200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingRooms200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingRooms200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingRooms200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingRooms200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13587,6 +14850,7 @@ func (e GetVrboListingRooms200JSONResponseBodyDataFreshnessSource) Valid() bool 
 
 // Defines values for AddVrboListingRoom200JSONResponseBodyDataFreshnessReason.
 const (
+	AddVrboListingRoom200JSONResponseBodyDataFreshnessReasonImporting         AddVrboListingRoom200JSONResponseBodyDataFreshnessReason = "importing"
 	AddVrboListingRoom200JSONResponseBodyDataFreshnessReasonOk                AddVrboListingRoom200JSONResponseBodyDataFreshnessReason = "ok"
 	AddVrboListingRoom200JSONResponseBodyDataFreshnessReasonReconnectRequired AddVrboListingRoom200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	AddVrboListingRoom200JSONResponseBodyDataFreshnessReasonRefreshing        AddVrboListingRoom200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13595,6 +14859,8 @@ const (
 // Valid indicates whether the value is a known member of the AddVrboListingRoom200JSONResponseBodyDataFreshnessReason enum.
 func (e AddVrboListingRoom200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case AddVrboListingRoom200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case AddVrboListingRoom200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case AddVrboListingRoom200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13626,6 +14892,7 @@ func (e AddVrboListingRoom200JSONResponseBodyDataFreshnessSource) Valid() bool {
 
 // Defines values for UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13634,6 +14901,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingRoom200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13713,6 +14982,7 @@ func (e GetVrboListingSafetyDisclosures200JSONResponseBodyDataGroupsFieldsType) 
 
 // Defines values for GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13721,6 +14991,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13782,6 +15054,7 @@ func (e UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataGroupsFieldsTyp
 
 // Defines values for UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13790,6 +15063,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingSafetyDisclosures200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13860,6 +15135,7 @@ func (e GetVrboListingSettingsParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingSettings200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingSettings200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingSettings200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingSettings200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingSettings200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingSettings200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingSettings200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingSettings200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingSettings200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13868,6 +15144,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingSettings200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingSettings200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingSettings200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingSettings200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingSettings200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13917,6 +15195,7 @@ func (e GetVrboListingStoryParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingStory200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingStory200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingStory200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingStory200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingStory200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingStory200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingStory200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingStory200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingStory200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13925,6 +15204,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingStory200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingStory200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingStory200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingStory200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingStory200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -13956,6 +15237,7 @@ func (e GetVrboListingStory200JSONResponseBodyDataFreshnessSource) Valid() bool 
 
 // Defines values for UpdateVrboListingStory200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingStory200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingStory200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingStory200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingStory200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingStory200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingStory200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingStory200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingStory200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -13964,6 +15246,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingStory200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingStory200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingStory200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingStory200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingStory200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -14013,6 +15297,7 @@ func (e GetVrboListingTaxesParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingTaxes200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingTaxes200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingTaxes200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingTaxes200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingTaxes200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingTaxes200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingTaxes200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingTaxes200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingTaxes200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -14021,6 +15306,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingTaxes200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingTaxes200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingTaxes200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingTaxes200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingTaxes200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -14052,6 +15339,7 @@ func (e GetVrboListingTaxes200JSONResponseBodyDataFreshnessSource) Valid() bool 
 
 // Defines values for UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReasonImporting         UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReasonOk                UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -14060,6 +15348,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -14091,6 +15381,7 @@ func (e UpdateVrboListingTaxes200JSONResponseBodyDataFreshnessSource) Valid() bo
 
 // Defines values for DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReason.
 const (
+	DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReasonImporting         DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReason = "importing"
 	DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReasonOk                DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReason = "ok"
 	DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReasonReconnectRequired DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReasonRefreshing        DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -14099,6 +15390,8 @@ const (
 // Valid indicates whether the value is a known member of the DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReason enum.
 func (e DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case DeleteVrboListingVideos200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -14148,6 +15441,7 @@ func (e GetVrboListingVideosParamsSource) Valid() bool {
 
 // Defines values for GetVrboListingVideos200JSONResponseBodyDataFreshnessReason.
 const (
+	GetVrboListingVideos200JSONResponseBodyDataFreshnessReasonImporting         GetVrboListingVideos200JSONResponseBodyDataFreshnessReason = "importing"
 	GetVrboListingVideos200JSONResponseBodyDataFreshnessReasonOk                GetVrboListingVideos200JSONResponseBodyDataFreshnessReason = "ok"
 	GetVrboListingVideos200JSONResponseBodyDataFreshnessReasonReconnectRequired GetVrboListingVideos200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetVrboListingVideos200JSONResponseBodyDataFreshnessReasonRefreshing        GetVrboListingVideos200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -14156,6 +15450,8 @@ const (
 // Valid indicates whether the value is a known member of the GetVrboListingVideos200JSONResponseBodyDataFreshnessReason enum.
 func (e GetVrboListingVideos200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetVrboListingVideos200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetVrboListingVideos200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetVrboListingVideos200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -14187,6 +15483,7 @@ func (e GetVrboListingVideos200JSONResponseBodyDataFreshnessSource) Valid() bool
 
 // Defines values for AddVrboListingVideo200JSONResponseBodyDataFreshnessReason.
 const (
+	AddVrboListingVideo200JSONResponseBodyDataFreshnessReasonImporting         AddVrboListingVideo200JSONResponseBodyDataFreshnessReason = "importing"
 	AddVrboListingVideo200JSONResponseBodyDataFreshnessReasonOk                AddVrboListingVideo200JSONResponseBodyDataFreshnessReason = "ok"
 	AddVrboListingVideo200JSONResponseBodyDataFreshnessReasonReconnectRequired AddVrboListingVideo200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	AddVrboListingVideo200JSONResponseBodyDataFreshnessReasonRefreshing        AddVrboListingVideo200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -14195,6 +15492,8 @@ const (
 // Valid indicates whether the value is a known member of the AddVrboListingVideo200JSONResponseBodyDataFreshnessReason enum.
 func (e AddVrboListingVideo200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case AddVrboListingVideo200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case AddVrboListingVideo200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case AddVrboListingVideo200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -14406,6 +15705,7 @@ func (e ListVrboTransactions200JSONResponseBodyDataStatus) Valid() bool {
 
 // Defines values for ListVrboTransactions200JSONResponseBodyDataFreshnessReason.
 const (
+	ListVrboTransactions200JSONResponseBodyDataFreshnessReasonImporting         ListVrboTransactions200JSONResponseBodyDataFreshnessReason = "importing"
 	ListVrboTransactions200JSONResponseBodyDataFreshnessReasonNeverSynced       ListVrboTransactions200JSONResponseBodyDataFreshnessReason = "never_synced"
 	ListVrboTransactions200JSONResponseBodyDataFreshnessReasonOk                ListVrboTransactions200JSONResponseBodyDataFreshnessReason = "ok"
 	ListVrboTransactions200JSONResponseBodyDataFreshnessReasonReconnectRequired ListVrboTransactions200JSONResponseBodyDataFreshnessReason = "reconnect_required"
@@ -14415,6 +15715,8 @@ const (
 // Valid indicates whether the value is a known member of the ListVrboTransactions200JSONResponseBodyDataFreshnessReason enum.
 func (e ListVrboTransactions200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case ListVrboTransactions200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case ListVrboTransactions200JSONResponseBodyDataFreshnessReasonNeverSynced:
 		return true
 	case ListVrboTransactions200JSONResponseBodyDataFreshnessReasonOk:
@@ -15118,6 +16420,51 @@ func (e ListConversationsParamsStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetConversation200JSONResponseBodyPlatform.
+const (
+	GetConversation200JSONResponseBodyPlatformAirbnb  GetConversation200JSONResponseBodyPlatform = "airbnb"
+	GetConversation200JSONResponseBodyPlatformBooking GetConversation200JSONResponseBodyPlatform = "booking"
+	GetConversation200JSONResponseBodyPlatformEmail   GetConversation200JSONResponseBodyPlatform = "email"
+	GetConversation200JSONResponseBodyPlatformVrbo    GetConversation200JSONResponseBodyPlatform = "vrbo"
+	GetConversation200JSONResponseBodyPlatformWebsite GetConversation200JSONResponseBodyPlatform = "website"
+)
+
+// Valid indicates whether the value is a known member of the GetConversation200JSONResponseBodyPlatform enum.
+func (e GetConversation200JSONResponseBodyPlatform) Valid() bool {
+	switch e {
+	case GetConversation200JSONResponseBodyPlatformAirbnb:
+		return true
+	case GetConversation200JSONResponseBodyPlatformBooking:
+		return true
+	case GetConversation200JSONResponseBodyPlatformEmail:
+		return true
+	case GetConversation200JSONResponseBodyPlatformVrbo:
+		return true
+	case GetConversation200JSONResponseBodyPlatformWebsite:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetConversation200JSONResponseBodyStatus.
+const (
+	GetConversation200JSONResponseBodyStatusArchived GetConversation200JSONResponseBodyStatus = "archived"
+	GetConversation200JSONResponseBodyStatusOpen     GetConversation200JSONResponseBodyStatus = "open"
+)
+
+// Valid indicates whether the value is a known member of the GetConversation200JSONResponseBodyStatus enum.
+func (e GetConversation200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetConversation200JSONResponseBodyStatusArchived:
+		return true
+	case GetConversation200JSONResponseBodyStatusOpen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListConversationMessagesParamsOrder.
 const (
 	Asc  ListConversationMessagesParamsOrder = "asc"
@@ -15472,6 +16819,84 @@ func (e ListListingsParamsStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetListing200JSONResponseBodyCapabilitiesRatePlansChannels.
+const (
+	GetListing200JSONResponseBodyCapabilitiesRatePlansChannelsBooking GetListing200JSONResponseBodyCapabilitiesRatePlansChannels = "booking"
+	GetListing200JSONResponseBodyCapabilitiesRatePlansChannelsExpedia GetListing200JSONResponseBodyCapabilitiesRatePlansChannels = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the GetListing200JSONResponseBodyCapabilitiesRatePlansChannels enum.
+func (e GetListing200JSONResponseBodyCapabilitiesRatePlansChannels) Valid() bool {
+	switch e {
+	case GetListing200JSONResponseBodyCapabilitiesRatePlansChannelsBooking:
+		return true
+	case GetListing200JSONResponseBodyCapabilitiesRatePlansChannelsExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListing200JSONResponseBodyHotelSource.
+const (
+	GetListing200JSONResponseBodyHotelSourceAirbnb  GetListing200JSONResponseBodyHotelSource = "airbnb"
+	GetListing200JSONResponseBodyHotelSourceBooking GetListing200JSONResponseBodyHotelSource = "booking"
+	GetListing200JSONResponseBodyHotelSourcePms     GetListing200JSONResponseBodyHotelSource = "pms"
+)
+
+// Valid indicates whether the value is a known member of the GetListing200JSONResponseBodyHotelSource enum.
+func (e GetListing200JSONResponseBodyHotelSource) Valid() bool {
+	switch e {
+	case GetListing200JSONResponseBodyHotelSourceAirbnb:
+		return true
+	case GetListing200JSONResponseBodyHotelSourceBooking:
+		return true
+	case GetListing200JSONResponseBodyHotelSourcePms:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListing200JSONResponseBodyKind.
+const (
+	GetListing200JSONResponseBodyKindHome     GetListing200JSONResponseBodyKind = "home"
+	GetListing200JSONResponseBodyKindRoomType GetListing200JSONResponseBodyKind = "room_type"
+)
+
+// Valid indicates whether the value is a known member of the GetListing200JSONResponseBodyKind enum.
+func (e GetListing200JSONResponseBodyKind) Valid() bool {
+	switch e {
+	case GetListing200JSONResponseBodyKindHome:
+		return true
+	case GetListing200JSONResponseBodyKindRoomType:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListing200JSONResponseBodyStatus.
+const (
+	GetListing200JSONResponseBodyStatusActive   GetListing200JSONResponseBodyStatus = "active"
+	GetListing200JSONResponseBodyStatusArchived GetListing200JSONResponseBodyStatus = "archived"
+	GetListing200JSONResponseBodyStatusInactive GetListing200JSONResponseBodyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the GetListing200JSONResponseBodyStatus enum.
+func (e GetListing200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetListing200JSONResponseBodyStatusActive:
+		return true
+	case GetListing200JSONResponseBodyStatusArchived:
+		return true
+	case GetListing200JSONResponseBodyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetListingBaseRatesParamsChannel.
 const (
 	GetListingBaseRatesParamsChannelVrbo GetListingBaseRatesParamsChannel = "vrbo"
@@ -15489,6 +16914,7 @@ func (e GetListingBaseRatesParamsChannel) Valid() bool {
 
 // Defines values for GetListingBaseRates200JSONResponseBodyDataFreshnessReason.
 const (
+	GetListingBaseRates200JSONResponseBodyDataFreshnessReasonImporting         GetListingBaseRates200JSONResponseBodyDataFreshnessReason = "importing"
 	GetListingBaseRates200JSONResponseBodyDataFreshnessReasonOk                GetListingBaseRates200JSONResponseBodyDataFreshnessReason = "ok"
 	GetListingBaseRates200JSONResponseBodyDataFreshnessReasonReconnectRequired GetListingBaseRates200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	GetListingBaseRates200JSONResponseBodyDataFreshnessReasonRefreshing        GetListingBaseRates200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -15497,6 +16923,8 @@ const (
 // Valid indicates whether the value is a known member of the GetListingBaseRates200JSONResponseBodyDataFreshnessReason enum.
 func (e GetListingBaseRates200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case GetListingBaseRates200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case GetListingBaseRates200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case GetListingBaseRates200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -15543,6 +16971,7 @@ func (e UpdateListingBaseRatesParamsChannel) Valid() bool {
 
 // Defines values for UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason.
 const (
+	UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonImporting         UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason = "importing"
 	UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonOk                UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason = "ok"
 	UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonReconnectRequired UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason = "reconnect_required"
 	UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonRefreshing        UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason = "refreshing"
@@ -15551,6 +16980,8 @@ const (
 // Valid indicates whether the value is a known member of the UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason enum.
 func (e UpdateListingBaseRates200JSONResponseBodyDataFreshnessReason) Valid() bool {
 	switch e {
+	case UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonImporting:
+		return true
 	case UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonOk:
 		return true
 	case UpdateListingBaseRates200JSONResponseBodyDataFreshnessReasonReconnectRequired:
@@ -15669,15 +17100,18 @@ func (e GetListingCalendarSync200JSONResponseBodyChannelsQueueState) Valid() boo
 
 // Defines values for GetListingCalendarSync200JSONResponseBodyChannelsStatus.
 const (
-	GetListingCalendarSync200JSONResponseBodyChannelsStatusInSync   GetListingCalendarSync200JSONResponseBodyChannelsStatus = "in_sync"
-	GetListingCalendarSync200JSONResponseBodyChannelsStatusOff      GetListingCalendarSync200JSONResponseBodyChannelsStatus = "off"
-	GetListingCalendarSync200JSONResponseBodyChannelsStatusProblems GetListingCalendarSync200JSONResponseBodyChannelsStatus = "problems"
+	GetListingCalendarSync200JSONResponseBodyChannelsStatusInSync      GetListingCalendarSync200JSONResponseBodyChannelsStatus = "in_sync"
+	GetListingCalendarSync200JSONResponseBodyChannelsStatusNeverSynced GetListingCalendarSync200JSONResponseBodyChannelsStatus = "never_synced"
+	GetListingCalendarSync200JSONResponseBodyChannelsStatusOff         GetListingCalendarSync200JSONResponseBodyChannelsStatus = "off"
+	GetListingCalendarSync200JSONResponseBodyChannelsStatusProblems    GetListingCalendarSync200JSONResponseBodyChannelsStatus = "problems"
 )
 
 // Valid indicates whether the value is a known member of the GetListingCalendarSync200JSONResponseBodyChannelsStatus enum.
 func (e GetListingCalendarSync200JSONResponseBodyChannelsStatus) Valid() bool {
 	switch e {
 	case GetListingCalendarSync200JSONResponseBodyChannelsStatusInSync:
+		return true
+	case GetListingCalendarSync200JSONResponseBodyChannelsStatusNeverSynced:
 		return true
 	case GetListingCalendarSync200JSONResponseBodyChannelsStatusOff:
 		return true
@@ -16345,6 +17779,174 @@ func (e PullListingFromVrbo200JSONResponseBodyChannel) Valid() bool {
 	}
 }
 
+// Defines values for GetListingQualityParamsType.
+const (
+	GetListingQualityParamsTypeAll       GetListingQualityParamsType = "all"
+	GetListingQualityParamsTypeIssues    GetListingQualityParamsType = "issues"
+	GetListingQualityParamsTypeStandards GetListingQualityParamsType = "standards"
+	GetListingQualityParamsTypeStats     GetListingQualityParamsType = "stats"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQualityParamsType enum.
+func (e GetListingQualityParamsType) Valid() bool {
+	switch e {
+	case GetListingQualityParamsTypeAll:
+		return true
+	case GetListingQualityParamsTypeIssues:
+		return true
+	case GetListingQualityParamsTypeStandards:
+		return true
+	case GetListingQualityParamsTypeStats:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingQuality200JSONResponseBodyChannelsAirbnbStatus.
+const (
+	GetListingQuality200JSONResponseBodyChannelsAirbnbStatusOk          GetListingQuality200JSONResponseBodyChannelsAirbnbStatus = "ok"
+	GetListingQuality200JSONResponseBodyChannelsAirbnbStatusPending     GetListingQuality200JSONResponseBodyChannelsAirbnbStatus = "pending"
+	GetListingQuality200JSONResponseBodyChannelsAirbnbStatusUnavailable GetListingQuality200JSONResponseBodyChannelsAirbnbStatus = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQuality200JSONResponseBodyChannelsAirbnbStatus enum.
+func (e GetListingQuality200JSONResponseBodyChannelsAirbnbStatus) Valid() bool {
+	switch e {
+	case GetListingQuality200JSONResponseBodyChannelsAirbnbStatusOk:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsAirbnbStatusPending:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsAirbnbStatusUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSource.
+const (
+	GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSourceContentScore GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSource = "content_score"
+	GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSourceOpportunity  GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSource = "opportunity"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSource enum.
+func (e GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSource) Valid() bool {
+	switch e {
+	case GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSourceContentScore:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSourceOpportunity:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage.
+const (
+	GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPageContentScore      GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage = "content_score"
+	GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPageQualityRating     GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage = "quality_rating"
+	GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPageReviewScore       GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage = "review_score"
+	GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPageWorkFriendlyScore GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage = "work_friendly_score"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage enum.
+func (e GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage) Valid() bool {
+	switch e {
+	case GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPageContentScore:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPageQualityRating:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPageReviewScore:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPageWorkFriendlyScore:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePart.
+const (
+	GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePartOpportunities GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePart = "opportunities"
+	GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePartScores        GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePart = "scores"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePart enum.
+func (e GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePart) Valid() bool {
+	switch e {
+	case GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePartOpportunities:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePartScores:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingQuality200JSONResponseBodyChannelsBookingStatus.
+const (
+	GetListingQuality200JSONResponseBodyChannelsBookingStatusOk          GetListingQuality200JSONResponseBodyChannelsBookingStatus = "ok"
+	GetListingQuality200JSONResponseBodyChannelsBookingStatusPending     GetListingQuality200JSONResponseBodyChannelsBookingStatus = "pending"
+	GetListingQuality200JSONResponseBodyChannelsBookingStatusUnavailable GetListingQuality200JSONResponseBodyChannelsBookingStatus = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQuality200JSONResponseBodyChannelsBookingStatus enum.
+func (e GetListingQuality200JSONResponseBodyChannelsBookingStatus) Valid() bool {
+	switch e {
+	case GetListingQuality200JSONResponseBodyChannelsBookingStatusOk:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsBookingStatusPending:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsBookingStatusUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingQuality200JSONResponseBodyChannelsExpediaStatus.
+const (
+	GetListingQuality200JSONResponseBodyChannelsExpediaStatusOk          GetListingQuality200JSONResponseBodyChannelsExpediaStatus = "ok"
+	GetListingQuality200JSONResponseBodyChannelsExpediaStatusPending     GetListingQuality200JSONResponseBodyChannelsExpediaStatus = "pending"
+	GetListingQuality200JSONResponseBodyChannelsExpediaStatusUnavailable GetListingQuality200JSONResponseBodyChannelsExpediaStatus = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQuality200JSONResponseBodyChannelsExpediaStatus enum.
+func (e GetListingQuality200JSONResponseBodyChannelsExpediaStatus) Valid() bool {
+	switch e {
+	case GetListingQuality200JSONResponseBodyChannelsExpediaStatusOk:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsExpediaStatusPending:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsExpediaStatusUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingQuality200JSONResponseBodyNotConnected.
+const (
+	GetListingQuality200JSONResponseBodyNotConnectedAirbnb  GetListingQuality200JSONResponseBodyNotConnected = "airbnb"
+	GetListingQuality200JSONResponseBodyNotConnectedBooking GetListingQuality200JSONResponseBodyNotConnected = "booking"
+	GetListingQuality200JSONResponseBodyNotConnectedExpedia GetListingQuality200JSONResponseBodyNotConnected = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQuality200JSONResponseBodyNotConnected enum.
+func (e GetListingQuality200JSONResponseBodyNotConnected) Valid() bool {
+	switch e {
+	case GetListingQuality200JSONResponseBodyNotConnectedAirbnb:
+		return true
+	case GetListingQuality200JSONResponseBodyNotConnectedBooking:
+		return true
+	case GetListingQuality200JSONResponseBodyNotConnectedExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListListingRatePlansParamsChannel.
 const (
 	ListListingRatePlansParamsChannelBooking ListListingRatePlansParamsChannel = "booking"
@@ -16504,6 +18106,24 @@ func (e GetPropertyParamsInclude) Valid() bool {
 	}
 }
 
+// Defines values for GetProperty200JSONResponseBodyStatus.
+const (
+	GetProperty200JSONResponseBodyStatusActive   GetProperty200JSONResponseBodyStatus = "active"
+	GetProperty200JSONResponseBodyStatusInactive GetProperty200JSONResponseBodyStatus = "inactive"
+)
+
+// Valid indicates whether the value is a known member of the GetProperty200JSONResponseBodyStatus enum.
+func (e GetProperty200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetProperty200JSONResponseBodyStatusActive:
+		return true
+	case GetProperty200JSONResponseBodyStatusInactive:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListReservationsParamsStatus.
 const (
 	ListReservationsParamsStatusAccepted           ListReservationsParamsStatus = "accepted"
@@ -16630,6 +18250,171 @@ const (
 func (e GetReservationParamsInclude) Valid() bool {
 	switch e {
 	case GetReservationParamsIncludeChannelData:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReservation200JSONResponseBodyPendingReason.
+const (
+	GetReservation200JSONResponseBodyPendingReasonGuestPayment      GetReservation200JSONResponseBodyPendingReason = "guest_payment"
+	GetReservation200JSONResponseBodyPendingReasonGuestVerification GetReservation200JSONResponseBodyPendingReason = "guest_verification"
+	GetReservation200JSONResponseBodyPendingReasonHostApproval      GetReservation200JSONResponseBodyPendingReason = "host_approval"
+)
+
+// Valid indicates whether the value is a known member of the GetReservation200JSONResponseBodyPendingReason enum.
+func (e GetReservation200JSONResponseBodyPendingReason) Valid() bool {
+	switch e {
+	case GetReservation200JSONResponseBodyPendingReasonGuestPayment:
+		return true
+	case GetReservation200JSONResponseBodyPendingReasonGuestVerification:
+		return true
+	case GetReservation200JSONResponseBodyPendingReasonHostApproval:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReservation200JSONResponseBodyPlatform.
+const (
+	GetReservation200JSONResponseBodyPlatformAirbnb      GetReservation200JSONResponseBodyPlatform = "airbnb"
+	GetReservation200JSONResponseBodyPlatformBooking     GetReservation200JSONResponseBodyPlatform = "booking"
+	GetReservation200JSONResponseBodyPlatformDirect      GetReservation200JSONResponseBodyPlatform = "direct"
+	GetReservation200JSONResponseBodyPlatformLessThannil GetReservation200JSONResponseBodyPlatform = "<nil>"
+	GetReservation200JSONResponseBodyPlatformOther       GetReservation200JSONResponseBodyPlatform = "other"
+	GetReservation200JSONResponseBodyPlatformOwner       GetReservation200JSONResponseBodyPlatform = "owner"
+	GetReservation200JSONResponseBodyPlatformTiket       GetReservation200JSONResponseBodyPlatform = "tiket"
+	GetReservation200JSONResponseBodyPlatformVrbo        GetReservation200JSONResponseBodyPlatform = "vrbo"
+	GetReservation200JSONResponseBodyPlatformWebsite     GetReservation200JSONResponseBodyPlatform = "website"
+)
+
+// Valid indicates whether the value is a known member of the GetReservation200JSONResponseBodyPlatform enum.
+func (e GetReservation200JSONResponseBodyPlatform) Valid() bool {
+	switch e {
+	case GetReservation200JSONResponseBodyPlatformAirbnb:
+		return true
+	case GetReservation200JSONResponseBodyPlatformBooking:
+		return true
+	case GetReservation200JSONResponseBodyPlatformDirect:
+		return true
+	case GetReservation200JSONResponseBodyPlatformLessThannil:
+		return true
+	case GetReservation200JSONResponseBodyPlatformOther:
+		return true
+	case GetReservation200JSONResponseBodyPlatformOwner:
+		return true
+	case GetReservation200JSONResponseBodyPlatformTiket:
+		return true
+	case GetReservation200JSONResponseBodyPlatformVrbo:
+		return true
+	case GetReservation200JSONResponseBodyPlatformWebsite:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReservation200JSONResponseBodySource.
+const (
+	GetReservation200JSONResponseBodySourceAirbnb      GetReservation200JSONResponseBodySource = "airbnb"
+	GetReservation200JSONResponseBodySourceBooking     GetReservation200JSONResponseBodySource = "booking"
+	GetReservation200JSONResponseBodySourceDirect      GetReservation200JSONResponseBodySource = "direct"
+	GetReservation200JSONResponseBodySourceLessThannil GetReservation200JSONResponseBodySource = "<nil>"
+	GetReservation200JSONResponseBodySourceOther       GetReservation200JSONResponseBodySource = "other"
+	GetReservation200JSONResponseBodySourceOwner       GetReservation200JSONResponseBodySource = "owner"
+	GetReservation200JSONResponseBodySourceTiket       GetReservation200JSONResponseBodySource = "tiket"
+	GetReservation200JSONResponseBodySourceVrbo        GetReservation200JSONResponseBodySource = "vrbo"
+	GetReservation200JSONResponseBodySourceWebsite     GetReservation200JSONResponseBodySource = "website"
+)
+
+// Valid indicates whether the value is a known member of the GetReservation200JSONResponseBodySource enum.
+func (e GetReservation200JSONResponseBodySource) Valid() bool {
+	switch e {
+	case GetReservation200JSONResponseBodySourceAirbnb:
+		return true
+	case GetReservation200JSONResponseBodySourceBooking:
+		return true
+	case GetReservation200JSONResponseBodySourceDirect:
+		return true
+	case GetReservation200JSONResponseBodySourceLessThannil:
+		return true
+	case GetReservation200JSONResponseBodySourceOther:
+		return true
+	case GetReservation200JSONResponseBodySourceOwner:
+		return true
+	case GetReservation200JSONResponseBodySourceTiket:
+		return true
+	case GetReservation200JSONResponseBodySourceVrbo:
+		return true
+	case GetReservation200JSONResponseBodySourceWebsite:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReservation200JSONResponseBodyStatus.
+const (
+	GetReservation200JSONResponseBodyStatusCancelled GetReservation200JSONResponseBodyStatus = "cancelled"
+	GetReservation200JSONResponseBodyStatusCompleted GetReservation200JSONResponseBodyStatus = "completed"
+	GetReservation200JSONResponseBodyStatusConfirmed GetReservation200JSONResponseBodyStatus = "confirmed"
+	GetReservation200JSONResponseBodyStatusPending   GetReservation200JSONResponseBodyStatus = "pending"
+)
+
+// Valid indicates whether the value is a known member of the GetReservation200JSONResponseBodyStatus enum.
+func (e GetReservation200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetReservation200JSONResponseBodyStatusCancelled:
+		return true
+	case GetReservation200JSONResponseBodyStatusCompleted:
+		return true
+	case GetReservation200JSONResponseBodyStatusConfirmed:
+		return true
+	case GetReservation200JSONResponseBodyStatusPending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReservation200JSONResponseBodyStatusDetail.
+const (
+	GetReservation200JSONResponseBodyStatusDetailCancelledByGuest     GetReservation200JSONResponseBodyStatusDetail = "cancelled_by_guest"
+	GetReservation200JSONResponseBodyStatusDetailCancelledByHost      GetReservation200JSONResponseBodyStatusDetail = "cancelled_by_host"
+	GetReservation200JSONResponseBodyStatusDetailCancelledByPlatform  GetReservation200JSONResponseBodyStatusDetail = "cancelled_by_platform"
+	GetReservation200JSONResponseBodyStatusDetailCancelledInvalidCard GetReservation200JSONResponseBodyStatusDetail = "cancelled_invalid_card"
+	GetReservation200JSONResponseBodyStatusDetailDeclined             GetReservation200JSONResponseBodyStatusDetail = "declined"
+	GetReservation200JSONResponseBodyStatusDetailHoldVoided           GetReservation200JSONResponseBodyStatusDetail = "hold_voided"
+	GetReservation200JSONResponseBodyStatusDetailNoShow               GetReservation200JSONResponseBodyStatusDetail = "no_show"
+	GetReservation200JSONResponseBodyStatusDetailRequestExpired       GetReservation200JSONResponseBodyStatusDetail = "request_expired"
+	GetReservation200JSONResponseBodyStatusDetailRequestVoided        GetReservation200JSONResponseBodyStatusDetail = "request_voided"
+	GetReservation200JSONResponseBodyStatusDetailVerificationFailed   GetReservation200JSONResponseBodyStatusDetail = "verification_failed"
+)
+
+// Valid indicates whether the value is a known member of the GetReservation200JSONResponseBodyStatusDetail enum.
+func (e GetReservation200JSONResponseBodyStatusDetail) Valid() bool {
+	switch e {
+	case GetReservation200JSONResponseBodyStatusDetailCancelledByGuest:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailCancelledByHost:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailCancelledByPlatform:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailCancelledInvalidCard:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailDeclined:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailHoldVoided:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailNoShow:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailRequestExpired:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailRequestVoided:
+		return true
+	case GetReservation200JSONResponseBodyStatusDetailVerificationFailed:
 		return true
 	default:
 		return false
@@ -17197,6 +18982,72 @@ func (e ListReviewsParamsReviewerRole) Valid() bool {
 	case ListReviewsParamsReviewerRoleGuest:
 		return true
 	case ListReviewsParamsReviewerRoleHost:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReview200JSONResponseBodyPlatform.
+const (
+	GetReview200JSONResponseBodyPlatformAirbnb  GetReview200JSONResponseBodyPlatform = "airbnb"
+	GetReview200JSONResponseBodyPlatformBooking GetReview200JSONResponseBodyPlatform = "booking"
+	GetReview200JSONResponseBodyPlatformExpedia GetReview200JSONResponseBodyPlatform = "expedia"
+	GetReview200JSONResponseBodyPlatformVrbo    GetReview200JSONResponseBodyPlatform = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the GetReview200JSONResponseBodyPlatform enum.
+func (e GetReview200JSONResponseBodyPlatform) Valid() bool {
+	switch e {
+	case GetReview200JSONResponseBodyPlatformAirbnb:
+		return true
+	case GetReview200JSONResponseBodyPlatformBooking:
+		return true
+	case GetReview200JSONResponseBodyPlatformExpedia:
+		return true
+	case GetReview200JSONResponseBodyPlatformVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReview200JSONResponseBodyReplyStatus.
+const (
+	GetReview200JSONResponseBodyReplyStatusLessThannil GetReview200JSONResponseBodyReplyStatus = "<nil>"
+	GetReview200JSONResponseBodyReplyStatusPending     GetReview200JSONResponseBodyReplyStatus = "pending"
+	GetReview200JSONResponseBodyReplyStatusPublished   GetReview200JSONResponseBodyReplyStatus = "published"
+	GetReview200JSONResponseBodyReplyStatusRejected    GetReview200JSONResponseBodyReplyStatus = "rejected"
+)
+
+// Valid indicates whether the value is a known member of the GetReview200JSONResponseBodyReplyStatus enum.
+func (e GetReview200JSONResponseBodyReplyStatus) Valid() bool {
+	switch e {
+	case GetReview200JSONResponseBodyReplyStatusLessThannil:
+		return true
+	case GetReview200JSONResponseBodyReplyStatusPending:
+		return true
+	case GetReview200JSONResponseBodyReplyStatusPublished:
+		return true
+	case GetReview200JSONResponseBodyReplyStatusRejected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReview200JSONResponseBodyReviewerRole.
+const (
+	GetReview200JSONResponseBodyReviewerRoleGuest GetReview200JSONResponseBodyReviewerRole = "guest"
+	GetReview200JSONResponseBodyReviewerRoleHost  GetReview200JSONResponseBodyReviewerRole = "host"
+)
+
+// Valid indicates whether the value is a known member of the GetReview200JSONResponseBodyReviewerRole enum.
+func (e GetReview200JSONResponseBodyReviewerRole) Valid() bool {
+	switch e {
+	case GetReview200JSONResponseBodyReviewerRoleGuest:
+		return true
+	case GetReview200JSONResponseBodyReviewerRoleHost:
 		return true
 	default:
 		return false
@@ -18726,7 +20577,7 @@ type AirbnbDataFreshness struct {
 	// LastSyncedAt The most recent Airbnb import COMPLETED by any account in scope — a full re-read of the account, which runs on connect, about once a day, and on `POST /v1/connections/{id}/imports`. `null` when none of them ever has. A run that failed or was rate-limited does not move it. It is not how current reservations and messages are: Airbnb notifies Repull of every new booking, change, cancellation and message as it happens, and those land within seconds between imports, on every access level.
 	LastSyncedAt *time.Time `json:"lastSyncedAt"`
 
-	// Reason Why the data is stale. One of `host_disconnected_since_<iso>`, `host_not_activated`, `sync_lag_>_24h`, `never_synced`, `host_disconnected`, or `partial_account_staleness`. The last one appears WITH `stale: false`: the response is usable, but at least one connected account needs attention — deliberately surfaced so a consumer reading only the aggregate is never told everything is fine while an account is down.
+	// Reason Why the data is stale. One of `host_disconnected_since_<iso>`, `host_not_activated`, `sync_lag_>_24h`, `never_synced`, `host_disconnected`, `partial_account_staleness`, or `importing`. `partial_account_staleness` appears WITH `stale: false`: the response is usable, but at least one connected account needs attention — deliberately surfaced so a consumer reading only the aggregate is never told everything is fine while an account is down. `importing`: an account in scope is still being imported (the response also carries `importNotice`), so counts are not final; `stale` is `true` unless other accounts in scope are current, and there is no `fixUrl` — wait for the import to finish.
 	Reason *string `json:"reason,omitempty"`
 
 	// Stale `true` only when EVERY connected Airbnb account is stale — nothing in this response can be trusted to be current. With one account (the common case) that is the same as it has always been. With several, one disconnected host no longer condemns the other's rows: `stale` stays `false` and `reason` becomes `partial_account_staleness`. Read `accounts[]` for which is which.
@@ -18942,8 +20793,459 @@ type AirbnbListingListResponse struct {
 	// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 	DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination Pagination `json:"pagination"`
+}
+
+// AirbnbOptimizeBulkRequest defines model for AirbnbOptimizeBulkRequest.
+type AirbnbOptimizeBulkRequest struct {
+	// Activated `true` to opt every item in, `false` to opt every item out.
+	Activated bool `json:"activated"`
+	Items     []struct {
+		Exclusions *[]AirbnbOptimizePeriod `json:"exclusions,omitempty"`
+
+		// ListingId Example: 4118
+		ListingId     int    `json:"listingId"`
+		OpportunityId string `json:"opportunityId"`
+	} `json:"items"`
+}
+
+// AirbnbOptimizeBulkResponse defines model for AirbnbOptimizeBulkResponse.
+type AirbnbOptimizeBulkResponse struct {
+	Data *[]struct {
+		AirbnbStatus   *AirbnbOptimizeBulkResponseDataAirbnbStatus `json:"airbnbStatus"`
+		DeclinedNights []AirbnbOptimizeDeclinedNight               `json:"declinedNights"`
+		Error          *struct {
+			// Code Example: optimize_opportunity_gone
+			Code    *string `json:"code,omitempty"`
+			Message *string `json:"message,omitempty"`
+		} `json:"error"`
+		HeldNights    []AirbnbOptimizePeriod `json:"heldNights"`
+		ListingId     *string                `json:"listingId"`
+		Ok            bool                   `json:"ok"`
+		OpportunityId string                 `json:"opportunityId"`
+
+		// Status The status the single route would answer: `200`, `202` (Airbnb has the opt-in, the nights are still being closed elsewhere), or the error status.
+		Status int `json:"status"`
+	} `json:"data,omitempty"`
+
+	// Deferred Items not reached within the call (or skipped after Airbnb refused the feature for the whole app). Send them again.
+	Deferred *[]struct {
+		ListingId     *string `json:"listingId,omitempty"`
+		OpportunityId *string `json:"opportunityId,omitempty"`
+	} `json:"deferred,omitempty"`
+}
+
+// AirbnbOptimizeBulkResponseDataAirbnbStatus defines model for AirbnbOptimizeBulkResponse.Data.AirbnbStatus.
+type AirbnbOptimizeBulkResponseDataAirbnbStatus string
+
+// AirbnbOptimizeDecision The latest opt-in or opt-out for an opportunity.
+type AirbnbOptimizeDecision struct {
+	// Activated `true`: opted in. `false`: opted out.
+	Activated bool `json:"activated"`
+
+	// AirbnbError Why, when `airbnbStatus` is not `confirmed`.
+	AirbnbError *string `json:"airbnbError"`
+
+	// AirbnbStatus Whether Airbnb has the decision. `confirmed`: Airbnb has it. `retrying`: Airbnb could not be reached; Repull retries every hour. `rolled_back`: the opt-in was withdrawn because the nights could not be closed elsewhere. `failed` / `not_enabled`: Airbnb refused it.
+	AirbnbStatus AirbnbOptimizeDecisionAirbnbStatus `json:"airbnbStatus"`
+	DecidedAt    time.Time                          `json:"decidedAt"`
+
+	// ExcludedNights Nights you asked to keep open on the other channels.
+	ExcludedNights []openapi_types.Date `json:"excludedNights"`
+
+	// HeldNights On an opt-in: the nights kept for Airbnb (sent to Airbnb, closed on the other channels during the booking period).
+	HeldNights []AirbnbOptimizePeriod `json:"heldNights"`
+}
+
+// AirbnbOptimizeDecisionAirbnbStatus Whether Airbnb has the decision. `confirmed`: Airbnb has it. `retrying`: Airbnb could not be reached; Repull retries every hour. `rolled_back`: the opt-in was withdrawn because the nights could not be closed elsewhere. `failed` / `not_enabled`: Airbnb refused it.
+type AirbnbOptimizeDecisionAirbnbStatus string
+
+// AirbnbOptimizeDecisionRequest Example: {"activated":true,"exclusions":[{"end":"2026-09-13","start":"2026-09-12"}]}
+type AirbnbOptimizeDecisionRequest struct {
+	// Activated `true` to opt in, `false` to opt out.
+	Activated bool `json:"activated"`
+
+	// Exclusions Opt-in only: stay nights to keep open on your other channels. Each range must be inside the opportunity's `stayPeriod`.
+	Exclusions *[]AirbnbOptimizePeriod `json:"exclusions,omitempty"`
+}
+
+// AirbnbOptimizeDecisionResponse defines model for AirbnbOptimizeDecisionResponse.
+type AirbnbOptimizeDecisionResponse struct {
+	Data *AirbnbOptimizeDecisionResult `json:"data,omitempty"`
+
+	// Warning Only on `202`: Airbnb has the opt-in, but the nights are not closed on every other channel yet. Repull keeps trying every hour.
+	Warning *string `json:"warning,omitempty"`
+}
+
+// AirbnbOptimizeDecisionResult defines model for AirbnbOptimizeDecisionResult.
+type AirbnbOptimizeDecisionResult struct {
+	Activated    bool                                      `json:"activated"`
+	AirbnbError  *string                                   `json:"airbnbError"`
+	AirbnbStatus *AirbnbOptimizeDecisionResultAirbnbStatus `json:"airbnbStatus"`
+	Decision     *AirbnbOptimizeDecision                   `json:"decision"`
+
+	// DeclinedNights Stay nights not kept for Airbnb, and why.
+	DeclinedNights []AirbnbOptimizeDeclinedNight `json:"declinedNights"`
+	ExcludedNights []openapi_types.Date          `json:"excludedNights"`
+
+	// HeldNights The nights kept for Airbnb.
+	HeldNights []AirbnbOptimizePeriod `json:"heldNights"`
+
+	// Holds The listing's active holds after the decision.
+	Holds []AirbnbOptimizeHold `json:"holds"`
+
+	// ListingId Example: 4118
+	ListingId     string `json:"listingId"`
+	OpportunityId string `json:"opportunityId"`
+}
+
+// AirbnbOptimizeDecisionResultAirbnbStatus defines model for AirbnbOptimizeDecisionResult.AirbnbStatus.
+type AirbnbOptimizeDecisionResultAirbnbStatus string
+
+// AirbnbOptimizeDeclinedNight A stay night that was not kept for Airbnb.
+type AirbnbOptimizeDeclinedNight struct {
+	// Message A sentence you can show the host.
+	Message *string            `json:"message"`
+	Night   openapi_types.Date `json:"night"`
+
+	// Reason Example: reservation
+	Reason *string `json:"reason"`
+
+	// Status `ALREADY_BOOKED`: a reservation holds it. `NOT_AVAILABLE`: it is blocked. `NOT_ALLOWED`: it cannot be held on this listing (for example a multi-unit listing, or a listing whose calendar a PMS publishes).
+	Status AirbnbOptimizeDeclinedNightStatus `json:"status"`
+}
+
+// AirbnbOptimizeDeclinedNightStatus `ALREADY_BOOKED`: a reservation holds it. `NOT_AVAILABLE`: it is blocked. `NOT_ALLOWED`: it cannot be held on this listing (for example a multi-unit listing, or a listing whose calendar a PMS publishes).
+type AirbnbOptimizeDeclinedNightStatus string
+
+// AirbnbOptimizeFeature Whether Airbnb has switched Optimize for Airbnb on. Airbnb enables it per Airbnb account; until then there are no opportunities and opting in answers `409 optimize_not_enabled`.
+type AirbnbOptimizeFeature struct {
+	// CheckedAt When Repull last asked Airbnb.
+	CheckedAt *time.Time `json:"checkedAt"`
+
+	// EnabledAccounts Workspace list only: connected Airbnb accounts Airbnb has enabled.
+	EnabledAccounts *int `json:"enabledAccounts,omitempty"`
+
+	// NotEnabledAccounts Workspace list only: connected Airbnb accounts Airbnb has not enabled yet.
+	NotEnabledAccounts *int `json:"notEnabledAccounts,omitempty"`
+
+	// State `enabled`: Airbnb sends opportunities for this account. `not_enabled`: Airbnb has not switched it on yet (checked again daily). `unknown`: not checked yet.
+	State AirbnbOptimizeFeatureState `json:"state"`
+}
+
+// AirbnbOptimizeFeatureState `enabled`: Airbnb sends opportunities for this account. `not_enabled`: Airbnb has not switched it on yet (checked again daily). `unknown`: not checked yet.
+type AirbnbOptimizeFeatureState string
+
+// AirbnbOptimizeHold Nights kept for Airbnb by an opt-in: closed on every other channel while the booking period runs.
+type AirbnbOptimizeHold struct {
+	// BookingPeriod A range of dates, both ends included.
+	BookingPeriod    AirbnbOptimizePeriod               `json:"bookingPeriod"`
+	Channels         []AirbnbOptimizeHoldChannel        `json:"channels"`
+	ExclusiveChannel AirbnbOptimizeHoldExclusiveChannel `json:"exclusiveChannel"`
+
+	// Id Example: 812
+	Id string `json:"id"`
+
+	// InForce Today (in the listing's timezone) is inside the booking period: the nights are closed on the other channels now.
+	InForce bool `json:"inForce"`
+
+	// ListingId Example: 4118
+	ListingId string `json:"listingId"`
+
+	// Nights A range of dates, both ends included.
+	Nights        AirbnbOptimizePeriod `json:"nights"`
+	OpportunityId *string              `json:"opportunityId"`
+
+	// ReleaseReason Why the hold ended. Null while active.
+	ReleaseReason *AirbnbOptimizeHoldReleaseReason `json:"releaseReason"`
+	Status        AirbnbOptimizeHoldStatus         `json:"status"`
+}
+
+// AirbnbOptimizeHoldExclusiveChannel defines model for AirbnbOptimizeHold.ExclusiveChannel.
+type AirbnbOptimizeHoldExclusiveChannel string
+
+// AirbnbOptimizeHoldReleaseReason Why the hold ended. Null while active.
+type AirbnbOptimizeHoldReleaseReason string
+
+// AirbnbOptimizeHoldStatus defines model for AirbnbOptimizeHold.Status.
+type AirbnbOptimizeHoldStatus string
+
+// AirbnbOptimizeHoldChannel What one other channel is doing for a hold.
+type AirbnbOptimizeHoldChannel struct {
+	// Channel The channel, as `source` names channels.
+	//
+	// Example: booking
+	Channel string `json:"channel"`
+
+	// Error Why the last push failed.
+	Error *string `json:"error"`
+
+	// ExternalId The channel's id for the listing (room, unit or property).
+	//
+	// Example: 123456701
+	ExternalId string `json:"externalId"`
+
+	// State `scheduled`: the booking period has not started. `pending`: being closed now. `closed`: the channel has the nights closed. `failed`: the channel refused; Repull retries every hour. `reopened`: the hold ended and the free nights were reopened.
+	State AirbnbOptimizeHoldChannelState `json:"state"`
+
+	// UpdatedAt When Repull last pushed this hold to the channel.
+	UpdatedAt *time.Time `json:"updatedAt"`
+}
+
+// AirbnbOptimizeHoldChannelState `scheduled`: the booking period has not started. `pending`: being closed now. `closed`: the channel has the nights closed. `failed`: the channel refused; Repull retries every hour. `reopened`: the hold ended and the free nights were reopened.
+type AirbnbOptimizeHoldChannelState string
+
+// AirbnbOptimizeListingResponse defines model for AirbnbOptimizeListingResponse.
+type AirbnbOptimizeListingResponse struct {
+	Data *struct {
+		// AirbnbListingId Example: 1234567890123456789
+		AirbnbListingId *string `json:"airbnbListingId"`
+
+		// Feature Whether Airbnb has switched Optimize for Airbnb on. Airbnb enables it per Airbnb account; until then there are no opportunities and opting in answers `409 optimize_not_enabled`.
+		Feature AirbnbOptimizeFeature `json:"feature"`
+
+		// Holds The listing's active holds.
+		Holds []AirbnbOptimizeHold `json:"holds"`
+
+		// ListingId Example: 4118
+		ListingId     string                      `json:"listingId"`
+		Opportunities []AirbnbOptimizeOpportunity `json:"opportunities"`
+	} `json:"data,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+}
+
+// AirbnbOptimizeOpportunitiesRefreshedEvent Airbnb added, changed or withdrew Optimize for Airbnb opportunities for a listing.
+type AirbnbOptimizeOpportunitiesRefreshedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `airbnb.optimize.opportunities_refreshed`: Airbnb added, changed or withdrew Optimize for Airbnb opportunities for a listing. `opportunities` are the listing's current ones; read their state and decisions with `GET /v1/channels/airbnb/listings/{id}/optimize`. Guide: https://repull.dev/docs/channels/airbnb-optimize.
+	Data AirbnbOptimizeOpportunitiesRefreshedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event AirbnbOptimizeOpportunitiesRefreshedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// AirbnbOptimizeOpportunitiesRefreshedEventEvent The event name. This field is `event`, not `type`.
+type AirbnbOptimizeOpportunitiesRefreshedEventEvent string
+
+// AirbnbOptimizeOpportunitiesRefreshedPayload Payload for `airbnb.optimize.opportunities_refreshed`: Airbnb added, changed or withdrew Optimize for Airbnb opportunities for a listing. `opportunities` are the listing's current ones; read their state and decisions with `GET /v1/channels/airbnb/listings/{id}/optimize`. Guide: https://repull.dev/docs/channels/airbnb-optimize.
+type AirbnbOptimizeOpportunitiesRefreshedPayload struct {
+	Counts struct {
+		Added   int `json:"added"`
+		Changed int `json:"changed"`
+		Removed int `json:"removed"`
+	} `json:"counts"`
+
+	// Object The listing, in the shape `GET /v1/listings/{id}` returns. Hydrated at delivery, so a receiver gets the listing rather than a reason to fetch one.
+	Object        ListingWebhookObject `json:"object"`
+	Opportunities []struct {
+		BookingPeriod *AirbnbOptimizePeriod `json:"bookingPeriod"`
+		Id            string                `json:"id"`
+		StayPeriod    *AirbnbOptimizePeriod `json:"stayPeriod"`
+		UpdatedAt     *time.Time            `json:"updatedAt"`
+	} `json:"opportunities"`
+	RefreshedAt time.Time `json:"refreshedAt"`
+
+	// RemovedOpportunityIds Opportunities Airbnb withdrew in this refresh. Holds of a withdrawn opportunity are released and its free nights reopen.
+	RemovedOpportunityIds []string `json:"removedOpportunityIds"`
+}
+
+// AirbnbOptimizeOpportunity Nights Airbnb expects to sell well for this listing. Opting in keeps the stay nights for Airbnb only while the booking period runs. Airbnb's demand insight is not a guarantee of bookings.
+type AirbnbOptimizeOpportunity struct {
+	// AirbnbListingId Example: 1234567890123456789
+	AirbnbListingId string `json:"airbnbListingId"`
+
+	// BookingPeriod When guests book: while today is inside it, the held stay nights sell on Airbnb only.
+	BookingPeriod *AirbnbOptimizePeriod   `json:"bookingPeriod"`
+	Decision      *AirbnbOptimizeDecision `json:"decision"`
+
+	// GoneAt When Airbnb withdrew it.
+	GoneAt *time.Time `json:"goneAt"`
+
+	// Id Airbnb's id for the opportunity. Pass it as `{opportunityId}`.
+	//
+	// Example: f7d9c2a4-5b1e-4f0a-9c3d-2e8b6a1f4d70
+	Id string `json:"id"`
+
+	// ListingId Example: 4118
+	ListingId string `json:"listingId"`
+
+	// State `open`: no decision yet. `opted_in` / `opted_out`: the latest decision. `expired`: the booking period is over. `gone`: Airbnb withdrew it.
+	State AirbnbOptimizeOpportunityState `json:"state"`
+
+	// StayPeriod The nights Airbnb offers to optimize.
+	StayPeriod *AirbnbOptimizePeriod `json:"stayPeriod"`
+
+	// UpdatedAt When Airbnb last changed the opportunity.
+	UpdatedAt *time.Time `json:"updatedAt"`
+}
+
+// AirbnbOptimizeOpportunityState `open`: no decision yet. `opted_in` / `opted_out`: the latest decision. `expired`: the booking period is over. `gone`: Airbnb withdrew it.
+type AirbnbOptimizeOpportunityState string
+
+// AirbnbOptimizePeriod A range of dates, both ends included.
+type AirbnbOptimizePeriod struct {
+	// End Example: 2026-09-30
+	End openapi_types.Date `json:"end"`
+
+	// Start Example: 2026-09-01
+	Start openapi_types.Date `json:"start"`
+}
+
+// AirbnbOptimizeWindowEndedEvent Nights kept for Airbnb went back on sale on the other channels.
+type AirbnbOptimizeWindowEndedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `airbnb.optimize.window_ended`: a hold whose window had started ended — the free nights reopen on the other channels (booked or blocked nights stay closed). Sent once per hold.
+	Data AirbnbOptimizeWindowEndedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event AirbnbOptimizeWindowEndedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// AirbnbOptimizeWindowEndedEventEvent The event name. This field is `event`, not `type`.
+type AirbnbOptimizeWindowEndedEventEvent string
+
+// AirbnbOptimizeWindowEndedPayload Payload for `airbnb.optimize.window_ended`: a hold whose window had started ended — the free nights reopen on the other channels (booked or blocked nights stay closed). Sent once per hold.
+type AirbnbOptimizeWindowEndedPayload struct {
+	EndedAt time.Time `json:"endedAt"`
+
+	// Object The hold an Optimize for Airbnb window event is about: nights kept for Airbnb during a booking period. Read the listing's holds with `GET /v1/channels/airbnb/listings/{id}/optimize`.
+	Object AirbnbOptimizeWindowObject `json:"object"`
+
+	// Reason `booking_period_over`: the booking period ended. `opted_out`: the host opted out. `opportunity_gone`: Airbnb withdrew the opportunity. `opportunity_changed` / `redecided`: replaced by a new hold (a `window_started` for it follows when it is in force). `rolled_back`: the opt-in was withdrawn.
+	Reason AirbnbOptimizeWindowEndedPayloadReason `json:"reason"`
+}
+
+// AirbnbOptimizeWindowEndedPayloadReason `booking_period_over`: the booking period ended. `opted_out`: the host opted out. `opportunity_gone`: Airbnb withdrew the opportunity. `opportunity_changed` / `redecided`: replaced by a new hold (a `window_started` for it follows when it is in force). `rolled_back`: the opt-in was withdrawn.
+type AirbnbOptimizeWindowEndedPayloadReason string
+
+// AirbnbOptimizeWindowObject The hold an Optimize for Airbnb window event is about: nights kept for Airbnb during a booking period. Read the listing's holds with `GET /v1/channels/airbnb/listings/{id}/optimize`.
+type AirbnbOptimizeWindowObject struct {
+	// BookingPeriod A range of dates, both ends included.
+	BookingPeriod AirbnbOptimizePeriod `json:"bookingPeriod"`
+
+	// Channel The channel the nights sell on during the window.
+	Channel AirbnbOptimizeWindowObjectChannel `json:"channel"`
+
+	// Id The hold id (`holds[].id`).
+	//
+	// Example: 812
+	Id string `json:"id"`
+
+	// ListingId Example: 4118
+	ListingId string `json:"listingId"`
+
+	// Nights A range of dates, both ends included.
+	Nights        AirbnbOptimizePeriod `json:"nights"`
+	OpportunityId *string              `json:"opportunityId"`
+}
+
+// AirbnbOptimizeWindowObjectChannel The channel the nights sell on during the window.
+type AirbnbOptimizeWindowObjectChannel string
+
+// AirbnbOptimizeWindowStartedEvent Nights kept for Airbnb started selling on Airbnb only.
+type AirbnbOptimizeWindowStartedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `airbnb.optimize.window_started`: an opted-in hold came into force — its nights now sell on Airbnb only, and Repull is closing them on every other connected channel until `object.bookingPeriod.end`. `channels` says what each channel did with that push: `closed`, or `failed` (Repull retries every hour; `GET /v1/channels/airbnb/listings/{id}/optimize` shows the current state). Sent once per hold: when the booking period begins, or at the opt-in when it is already running.
+	Data AirbnbOptimizeWindowStartedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event AirbnbOptimizeWindowStartedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// AirbnbOptimizeWindowStartedEventEvent The event name. This field is `event`, not `type`.
+type AirbnbOptimizeWindowStartedEventEvent string
+
+// AirbnbOptimizeWindowStartedPayload Payload for `airbnb.optimize.window_started`: an opted-in hold came into force — its nights now sell on Airbnb only, and Repull is closing them on every other connected channel until `object.bookingPeriod.end`. `channels` says what each channel did with that push: `closed`, or `failed` (Repull retries every hour; `GET /v1/channels/airbnb/listings/{id}/optimize` shows the current state). Sent once per hold: when the booking period begins, or at the opt-in when it is already running.
+type AirbnbOptimizeWindowStartedPayload struct {
+	// Channels Each other connected channel and what it did with the push that closes the nights.
+	Channels []struct {
+		// Channel The channel, as `source` names channels.
+		//
+		// Example: booking
+		Channel string `json:"channel"`
+
+		// State `closed`: the channel has the nights closed. `failed`: it refused; Repull retries every hour.
+		State AirbnbOptimizeWindowStartedPayloadChannelsState `json:"state"`
+	} `json:"channels"`
+
+	// Object The hold an Optimize for Airbnb window event is about: nights kept for Airbnb during a booking period. Read the listing's holds with `GET /v1/channels/airbnb/listings/{id}/optimize`.
+	Object    AirbnbOptimizeWindowObject `json:"object"`
+	StartedAt time.Time                  `json:"startedAt"`
+}
+
+// AirbnbOptimizeWindowStartedPayloadChannelsState `closed`: the channel has the nights closed. `failed`: it refused; Repull retries every hour.
+type AirbnbOptimizeWindowStartedPayloadChannelsState string
+
+// AirbnbOptimizeWorkspaceResponse defines model for AirbnbOptimizeWorkspaceResponse.
+type AirbnbOptimizeWorkspaceResponse struct {
+	Data *[]struct {
+		AirbnbListingId string `json:"airbnbListingId"`
+
+		// ListingId Example: 4118
+		ListingId     string                      `json:"listingId"`
+		ListingName   *string                     `json:"listingName"`
+		Opportunities []AirbnbOptimizeOpportunity `json:"opportunities"`
+	} `json:"data,omitempty"`
+
+	// Feature Whether Airbnb has switched Optimize for Airbnb on. Airbnb enables it per Airbnb account; until then there are no opportunities and opting in answers `409 optimize_not_enabled`.
+	Feature *AirbnbOptimizeFeature `json:"feature,omitempty"`
+
+	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+	Pagination *Pagination `json:"pagination,omitempty"`
 }
 
 // AirbnbPermitsResponse defines model for AirbnbPermitsResponse.
@@ -19083,6 +21385,13 @@ type AirbnbPublishResult struct {
 
 	// LockedFields Fields Airbnb has locked on this listing — collected from the failures above and from the locks Airbnb recorded for the listing. Sending them again unchanged returns success and changes nothing. The host can unlock a field on Airbnb (desktop): Listings → the listing → Listing editor → Settings → Edit preferences → Property management software → “Manage from … app instead”; after that, API writes to it apply again. Airbnb help article: https://www.airbnb.com/help/article/2973.
 	LockedFields []string `json:"lockedFields"`
+
+	// Photos What the publish did to the channel's photos. Present only when the publish pushed photos.
+	//
+	// The channel is brought in line with the listing's own photos (`PUT /v1/listings/{id}/content`): new photos are uploaded, photos the listing no longer has are deleted, and the listing's order is applied with its cover first (the cover is the listing's thumbnail, else its first photo).
+	//
+	// **Deletion rule:** only photos Repull put on the channel, or matched to one of the listing's photos in a publish, are ever deleted. A photo the host added directly on the channel and that matches no listing photo is never deleted — it stays, after the listing's photos (`keptChannelPhotos`). Nothing is deleted when the listing has no photos, or when an upload of the same publish failed.
+	Photos *PublishPhotoSync `json:"photos,omitempty"`
 
 	// Published True only when EVERY attempted section reached Airbnb.
 	Published bool `json:"published"`
@@ -19354,6 +21663,9 @@ type AirbnbReservationDetailResponse struct {
 	//
 	// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 	DataFreshness *AirbnbDataFreshness `json:"dataFreshness,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 }
 
 // AirbnbReservationListResponse Cursor-paginated Airbnb reservation list. Pass `pagination.nextCursor` back as `?cursor=` to fetch the next page; stop when `pagination.hasMore` is `false`.
@@ -19364,6 +21676,9 @@ type AirbnbReservationListResponse struct {
 	//
 	// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 	DataFreshness *AirbnbDataFreshness `json:"dataFreshness,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *CursorPagination `json:"pagination,omitempty"`
@@ -19396,6 +21711,9 @@ type AirbnbReviewListResponse struct {
 	//
 	// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 	DataFreshness *AirbnbDataFreshness `json:"dataFreshness,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *Pagination `json:"pagination,omitempty"`
@@ -19456,6 +21774,9 @@ type AirbnbThreadListResponse struct {
 	//
 	// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 	DataFreshness *AirbnbDataFreshness `json:"dataFreshness,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *Pagination `json:"pagination,omitempty"`
@@ -19899,6 +22220,9 @@ type BillingNoticeCode string
 
 // BookingAvailabilityStateResponse Returned by `GET /v1/channels/booking/availability`. Proxies Booking's `getRoomRateAvailability` — current rate / availability / restriction state per room + rate plan for the requested window, keyed by `property_id`. Field set is whatever Booking.com emits (parsed from their XML), so the object is open-ended.
 type BookingAvailabilityStateResponse struct {
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// PropertyId Booking.com hotel/property id echoed back.
 	PropertyId           *string                `json:"property_id,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -20096,7 +22420,7 @@ type BookingContentResponse struct {
 	// Facilities `type=facilities`.
 	Facilities *[]BookingContentFacility `json:"facilities,omitempty"`
 
-	// Photos `type=photos`.
+	// Photos `type=photos`: every photo of the property (or of the room with `room_id`), across all of Booking.com's pages.
 	Photos *[]map[string]interface{} `json:"photos,omitempty"`
 
 	// Policies `type=policies`. Null for an Extranet property whose cancellation policies have not been read yet (its `rules` may already be there).
@@ -20116,13 +22440,22 @@ type BookingContentResponse struct {
 	Settings *map[string]interface{} `json:"settings,omitempty"`
 
 	// Source Present only for Extranet-connected properties.
-	Source               *BookingContentResponseSource `json:"source,omitempty"`
-	Type                 string                        `json:"type"`
-	AdditionalProperties map[string]interface{}        `json:"-"`
+	Source *BookingContentResponseSource `json:"source,omitempty"`
+
+	// Truncated `type=photos`: present only when Repull could not read every page of the photo list; `photos` then holds the pages read so far and `truncatedReason` says why.
+	Truncated *BookingContentResponseTruncated `json:"truncated,omitempty"`
+
+	// TruncatedReason `type=photos`, with `truncated`: why the list stopped early (page limit reached, a page Booking.com failed to serve, or a next-page link Repull would not follow).
+	TruncatedReason      *string                `json:"truncatedReason,omitempty"`
+	Type                 string                 `json:"type"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // BookingContentResponseSource Present only for Extranet-connected properties.
 type BookingContentResponseSource string
+
+// BookingContentResponseTruncated `type=photos`: present only when Repull could not read every page of the photo list; `photos` then holds the pages read so far and `truncatedReason` says why.
+type BookingContentResponseTruncated bool
 
 // BookingContentRules House rules and stay terms as the property's Booking.com policies page states them. Extranet-connected properties only; null until that page has been read.
 type BookingContentRules struct {
@@ -20642,8 +22975,11 @@ type BookingPricingRateUpdateRestrictions struct {
 
 // BookingPricingResponse Returned by `GET /v1/channels/booking/listings/{id}/pricing`. Mirrors Booking's `getRoomRateAvailability` response with `hotelId` and `listingId` echoed back for SDK consumers.
 type BookingPricingResponse struct {
-	HotelId   *string `json:"hotelId,omitempty"`
-	ListingId *string `json:"listingId,omitempty"`
+	HotelId *string `json:"hotelId,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+	ListingId    *string       `json:"listingId,omitempty"`
 
 	// OtherHotelIds Other Booking.com properties this listing is also published under. Empty in the normal case. Pass one as `?hotel_id=` to read its pricing instead.
 	OtherHotelIds        *[]string              `json:"otherHotelIds,omitempty"`
@@ -20882,6 +23218,13 @@ type BookingPublishResult struct {
 	// HotelId The Booking.com property this publish wrote into — resolved from the listing's mapping, or the one you named. Always read it back: a listing can be mapped to several properties, and this states which one actually received the content. Null when the listing is mapped to no property, in which case nothing was pushed.
 	HotelId *string `json:"hotelId,omitempty"`
 
+	// Photos What the publish did to the channel's photos. Present only when the publish pushed photos.
+	//
+	// The channel is brought in line with the listing's own photos (`PUT /v1/listings/{id}/content`): new photos are uploaded, photos the listing no longer has are deleted, and the listing's order is applied with its cover first (the cover is the listing's thumbnail, else its first photo).
+	//
+	// **Deletion rule:** only photos Repull put on the channel, or matched to one of the listing's photos in a publish, are ever deleted. A photo the host added directly on the channel and that matches no listing photo is never deleted — it stays, after the listing's photos (`keptChannelPhotos`). Nothing is deleted when the listing has no photos, or when an upload of the same publish failed.
+	Photos *PublishPhotoSync `json:"photos,omitempty"`
+
 	// Published True only when EVERY attempted section reached Booking.com.
 	Published bool `json:"published"`
 
@@ -20892,6 +23235,9 @@ type BookingPublishResult struct {
 	//
 	// Example: ["details","description","photos"]
 	Sections []string `json:"sections"`
+
+	// Warnings Steps that did not fail the publish but need your attention — e.g. photos Booking.com is still processing: their position and the main photo follow on the next publish.
+	Warnings *[]string `json:"warnings,omitempty"`
 }
 
 // BookingPublishSectionError One section of a publish that did not reach Booking.com.
@@ -21196,6 +23542,9 @@ type BookingRoomNamesResponse struct {
 	// HotelId Booking.com hotel id of the room.
 	HotelId *string `json:"hotelId,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// ListingId Repull listing id echoed back.
 	ListingId *string `json:"listingId,omitempty"`
 	Names     *[]struct {
@@ -21380,6 +23729,9 @@ type BookingRoomSettingsResponse struct {
 	// HotelId Example: 17319836
 	HotelId *string `json:"hotelId,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// ListingId Example: 30084
 	ListingId *string `json:"listingId,omitempty"`
 	Occupancy *struct {
@@ -21413,6 +23765,9 @@ type BookingRoomSettingsResponseChanged string
 type BookingRoomsRatesResponse struct {
 	// HotelId Booking.com hotel/property id the rooms belong to — the one the mapping resolved to.
 	HotelId *string `json:"hotelId,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
 	// ListingId Repull listing id echoed back.
 	ListingId *string `json:"listingId,omitempty"`
@@ -21701,6 +24056,25 @@ type ChannelAvailabilityDay struct {
 	// RoomsToSell Rooms Booking.com has left to sell. On a per-rate read (`room_level=false`) Booking.com's own figure is less reliable.
 	RoomsToSell int `json:"roomsToSell"`
 }
+
+// ChannelClosure A night closed on one channel while it stays open on another.
+type ChannelClosure struct {
+	// Channel The channel the night is closed on, as `source` names channels.
+	//
+	// Example: booking
+	Channel string `json:"channel"`
+
+	// Reason `airbnb_exclusive`: held for Airbnb by Optimize for Airbnb.
+	Reason ChannelClosureReason `json:"reason"`
+
+	// Until The last day the night stays closed on this channel (the last day of the booking period).
+	//
+	// Example: 2026-09-30
+	Until openapi_types.Date `json:"until"`
+}
+
+// ChannelClosureReason `airbnb_exclusive`: held for Airbnb by Optimize for Airbnb.
+type ChannelClosureReason string
 
 // ChannelDegradedEvent defines model for ChannelDegradedEvent.
 type ChannelDegradedEvent struct {
@@ -22402,7 +24776,7 @@ type ConnectionListResponse struct {
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *Pagination `json:"pagination,omitempty"`
 
-	// PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
+	// PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. All data for a held-back listing (reservations, messages, calendar, transactions, payouts, reviews) is hidden until it is activated. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
 	PlanNotice *PlanNotice `json:"planNotice,omitempty"`
 }
 
@@ -22549,6 +24923,9 @@ type ConversationHost struct {
 // ConversationListResponse Cursor-paginated conversation list. Pass `pagination.nextCursor` back as `?cursor=` to fetch the next page.
 type ConversationListResponse struct {
 	Data *[]Conversation `json:"data,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *CursorPagination `json:"pagination,omitempty"`
@@ -23482,6 +25859,9 @@ type GuestFlag struct {
 type GuestListResponse struct {
 	Data *[]Guest `json:"data,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *CursorPagination `json:"pagination,omitempty"`
 }
@@ -23606,6 +25986,75 @@ type HospitableWebhook struct {
 //
 // Example: receiving
 type HospitableWebhookStatus string
+
+// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+type ImportNotice struct {
+	Code ImportNoticeCode `json:"code"`
+
+	// CountsFinal Always `false`: lists, totals and counts in this response can still grow.
+	CountsFinal ImportNoticeCountsFinal `json:"countsFinal"`
+
+	// DocsUrl Example: https://repull.dev/docs/imports
+	DocsUrl string `json:"docsUrl"`
+
+	// Fix Example: Follow it on GET /v1/connections/airbnb:477790856/imports or wait for the account.import.completed webhook, then read again. Most accounts finish in 5 to 15 minutes; accounts with hundreds of listings can take an hour or more.
+	Fix string `json:"fix"`
+
+	// Imports The running imports in scope of this request.
+	Imports []struct {
+		// AccountId Example: 477790856
+		AccountId string `json:"accountId"`
+
+		// Channel Display name of the channel or PMS.
+		//
+		// Example: Airbnb
+		Channel string `json:"channel"`
+
+		// Connection The `{id}` of `GET /v1/connections/{id}/imports`: `{provider}:{accountId}`.
+		//
+		// Example: airbnb:477790856
+		Connection string `json:"connection"`
+
+		// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
+		ImportId       openapi_types.UUID `json:"importId"`
+		LastActivityAt time.Time          `json:"lastActivityAt"`
+
+		// Percent Units done across all stages, 0–99. `null` while a stage does not know its size yet.
+		//
+		// Example: 52
+		Percent *int `json:"percent"`
+
+		// Provider Example: airbnb
+		Provider string `json:"provider"`
+		Stages   []struct {
+			Done int `json:"done"`
+
+			// Expected `null` until the stage knows how many units it has.
+			Expected *int   `json:"expected"`
+			Failed   int    `json:"failed"`
+			Name     string `json:"name"`
+		} `json:"stages"`
+		StartedAt time.Time `json:"startedAt"`
+
+		// StillImporting Stages not finished yet, e.g. `listings`, `reservations`, `conversations`, `reviews`, `payouts`.
+		//
+		// Example: ["reservations","conversations"]
+		StillImporting []string                   `json:"stillImporting"`
+		Trigger        ImportNoticeImportsTrigger `json:"trigger"`
+	} `json:"imports"`
+
+	// Message Example: An import is still running for Airbnb account 477790856 (started 17 minutes ago; listings, reservations, conversations still importing). Lists, totals and counts in this response are not final: items that have not been imported yet are missing, not absent. Read again once the import completes.
+	Message string `json:"message"`
+}
+
+// ImportNoticeCode defines model for ImportNotice.Code.
+type ImportNoticeCode string
+
+// ImportNoticeCountsFinal Always `false`: lists, totals and counts in this response can still grow.
+type ImportNoticeCountsFinal bool
+
+// ImportNoticeImportsTrigger defines model for ImportNotice.Imports.Trigger.
+type ImportNoticeImportsTrigger string
 
 // InquiryCreatedEvent defines model for InquiryCreatedEvent.
 type InquiryCreatedEvent struct {
@@ -23776,14 +26225,18 @@ type InventoryDeleted struct {
 	Id      *string `json:"id,omitempty"`
 }
 
-// KeptClosedNight A night an availability write asked to open that Repull's calendar keeps closed, because a reservation holds it — opening it could let a second guest book the same night. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// KeptClosedNight A night a write asked to open that stays closed. `reservation_holds_night`: Repull's calendar keeps it closed because a reservation holds it — opening it could let a second guest book the same night. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking). `airbnb_exclusive`: the night opened in Repull's calendar and on Airbnb, but it is held for Airbnb by Optimize for Airbnb, so it was sent closed to `channel` until the booking period ends (https://repull.dev/docs/channels/airbnb-optimize). `channel_close_out`: the night opened, but `channel` keeps it closed by a close-out set for that channel.
 type KeptClosedNight struct {
-	Date openapi_types.Date `json:"date"`
+	// Channel On `airbnb_exclusive` and `channel_close_out`: the channel the night was sent closed to. Absent on `reservation_holds_night` (closed everywhere).
+	//
+	// Example: booking
+	Channel *string            `json:"channel,omitempty"`
+	Date    openapi_types.Date `json:"date"`
 
 	// ListingId The listing (property) the night belongs to.
 	ListingId string `json:"listingId"`
 
-	// Reason `reservation_holds_night`: a reservation sits on this night (its check-out day is not held).
+	// Reason `reservation_holds_night`: a reservation sits on this night (its check-out day is not held). `airbnb_exclusive`: held for Airbnb by Optimize for Airbnb, so closed on `channel`. `channel_close_out`: closed on `channel` by a close-out for that channel.
 	Reason KeptClosedNightReason `json:"reason"`
 
 	// Reservation The reservation holding the night.
@@ -23801,7 +26254,7 @@ type KeptClosedNight struct {
 	} `json:"reservation"`
 }
 
-// KeptClosedNightReason `reservation_holds_night`: a reservation sits on this night (its check-out day is not held).
+// KeptClosedNightReason `reservation_holds_night`: a reservation sits on this night (its check-out day is not held). `airbnb_exclusive`: held for Airbnb by Optimize for Airbnb, so closed on `channel`. `channel_close_out`: closed on `channel` by a close-out for that channel.
 type KeptClosedNightReason string
 
 // LedgerFreshness When each connected account's transactions were last read from its channel. `stale` is `true` only when every account is; `reason` is `partial_account_staleness` when some are — read `accounts[]`.
@@ -23818,7 +26271,7 @@ type LedgerFreshness struct {
 	} `json:"accounts,omitempty"`
 	LastSyncedAt *time.Time `json:"lastSyncedAt,omitempty"`
 
-	// Reason `ok`, `partial_account_staleness`, `no_accounts`, or the reason of the stale accounts (`never_synced`, `refreshing`, `reconnect_required`, `sync_lag_>_24h`, …).
+	// Reason `ok`, `partial_account_staleness`, `no_accounts`, `importing` (an account is still being imported; see `importNotice`), or the reason of the stale accounts (`never_synced`, `refreshing`, `reconnect_required`, `sync_lag_>_24h`, …).
 	Reason *string `json:"reason,omitempty"`
 	Stale  *bool   `json:"stale,omitempty"`
 }
@@ -24274,14 +26727,27 @@ type ListingContent struct {
 
 // ListingContentPhoto defines model for ListingContentPhoto.
 type ListingContentPhoto struct {
-	Caption      *string `json:"caption,omitempty"`
-	Category     *string `json:"category,omitempty"`
-	Height       *int    `json:"height,omitempty"`
-	SortOrder    *int    `json:"sortOrder,omitempty"`
-	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
-	Url          *string `json:"url,omitempty"`
-	Width        *int    `json:"width,omitempty"`
+	Caption  *string `json:"caption,omitempty"`
+	Category *string `json:"category,omitempty"`
+	Height   *int    `json:"height,omitempty"`
+
+	// RoomId The listing room the photo is in (`rooms[].id`), or `null`.
+	//
+	// Example: 7101
+	RoomId    *int `json:"roomId,omitempty"`
+	SortOrder *int `json:"sortOrder,omitempty"`
+
+	// Tags The photo's channel-neutral tags, or `null` when none were set.
+	//
+	// Example: ["exterior"]
+	Tags         *[]ListingContentPhotoTags `json:"tags,omitempty"`
+	ThumbnailUrl *string                    `json:"thumbnailUrl,omitempty"`
+	Url          *string                    `json:"url,omitempty"`
+	Width        *int                       `json:"width,omitempty"`
 }
+
+// ListingContentPhotoTags defines model for ListingContentPhoto.Tags.
+type ListingContentPhotoTags string
 
 // ListingContentReviewStatusChangedEvent Airbnb flagged, confirmed or cleared text in a listing's house rules or checkout requests. Show the host `issues[].annotations[].substring` and the fix from `GET /v1/channels/airbnb/listings/{id}/content-reviews`.
 type ListingContentReviewStatusChangedEvent struct {
@@ -24707,6 +27173,11 @@ type ListingContentUpdateRequest struct {
 			Quantity int    `json:"quantity"`
 		} `json:"beds,omitempty"`
 
+		// Id Keep this existing room (`rooms[].id` from a read) and the photos assigned to it. A room sent without `id` keeps the id of an existing room with the same `roomType` and `roomNumber`; any other room is new. A room left out is deleted and its photos lose their `roomId`. An id that is not one of the listing's rooms is refused with `422 invalid_params` naming `rooms[i].id`.
+		//
+		// Example: 7101
+		Id *int `json:"id,omitempty"`
+
 		// IsPrivate Whether the room is private to the guest.
 		IsPrivate *bool `json:"isPrivate,omitempty"`
 
@@ -24866,17 +27337,30 @@ type ListingContentUpdateRequestPhotos1 struct {
 	Category *string `json:"category,omitempty"`
 	Height   *int    `json:"height,omitempty"`
 
+	// RoomId One of the listing's rooms (`rooms[].id` of `GET /v1/listings/{id}?include=rooms`); `null` or omitted = no room. A room this same request adds has no id yet: add it first, then assign photos. An id that is not one of the listing's rooms is refused with `422 invalid_params` naming `photos[i].roomId`. On publish: Airbnb puts the photo in that room (the photo tour); Booking.com puts it in the listing's room gallery and adds the room type's tag; Expedia puts it on the room type. See https://repull.dev/docs/create-a-listing#photo-rooms-tags.
+	//
+	// Example: 7101
+	RoomId *int `json:"roomId,omitempty"`
+
 	// SortOrder Explicit position; defaults to the array index.
 	SortOrder *int `json:"sortOrder,omitempty"`
 
 	// SourceUrl Provenance URL; defaults to `url`.
-	SourceUrl    *string `json:"sourceUrl,omitempty"`
-	ThumbnailUrl *string `json:"thumbnailUrl,omitempty"`
+	SourceUrl *string `json:"sourceUrl,omitempty"`
+
+	// Tags What the photo shows, in channel-neutral tags. `null` or omitted = none set (each channel keeps its own tags); `[]` = none. An unknown tag is refused with `422 invalid_params` naming `photos[i].tags[j]`. On publish: Booking.com gets the matching photo tag ids (sending `tags` replaces the photo's Booking.com tags); Expedia puts property-level tags (exterior, pool, view…) on the property; tiket.com picks the image category; Airbnb and Vrbo have no photo tags, which the publish result says in `warnings`. See https://repull.dev/docs/create-a-listing#photo-rooms-tags.
+	//
+	// Example: ["exterior"]
+	Tags         *[]ListingContentUpdateRequestPhotos1Tags `json:"tags,omitempty"`
+	ThumbnailUrl *string                                   `json:"thumbnailUrl,omitempty"`
 
 	// Url Hosted image URL (http/https).
 	Url   string `json:"url"`
 	Width *int   `json:"width,omitempty"`
 }
+
+// ListingContentUpdateRequestPhotos1Tags defines model for ListingContentUpdateRequest.Photos.1.Tags.
+type ListingContentUpdateRequestPhotos1Tags string
 
 // ListingContentUpdateRequest_Photos_Item defines model for ListingContentUpdateRequest.photos.Item.
 type ListingContentUpdateRequest_Photos_Item struct {
@@ -25424,10 +27908,13 @@ type ListingListResponse struct {
 	BillingNotice *BillingNotice `json:"billingNotice,omitempty"`
 	Data          *[]Listing     `json:"data,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *CursorPagination `json:"pagination,omitempty"`
 
-	// PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
+	// PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. All data for a held-back listing (reservations, messages, calendar, transactions, payouts, reviews) is hidden until it is activated. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
 	PlanNotice *PlanNotice `json:"planNotice,omitempty"`
 }
 
@@ -25459,12 +27946,25 @@ type ListingPhoto struct {
 	// Path Storage path — pass to `DELETE /v1/listings/{id}/photos` to remove this photo.
 	Path *string `json:"path,omitempty"`
 
+	// RoomId The listing room this photo is in, when the file is one of the listing's photos (`PUT /v1/listings/{id}/content` `photos`); else `null`.
+	//
+	// Example: 7101
+	RoomId *int `json:"roomId,omitempty"`
+
 	// Size File size in bytes.
 	Size *int `json:"size,omitempty"`
+
+	// Tags The photo's channel-neutral tags, when the file is one of the listing's photos and has tags; else `null`.
+	//
+	// Example: ["exterior"]
+	Tags *[]ListingPhotoTags `json:"tags,omitempty"`
 
 	// Url Public URL for the photo.
 	Url *string `json:"url,omitempty"`
 }
+
+// ListingPhotoTags defines model for ListingPhoto.Tags.
+type ListingPhotoTags string
 
 // ListingPhotoDeleteRequest defines model for ListingPhotoDeleteRequest.
 type ListingPhotoDeleteRequest struct {
@@ -25520,8 +28020,10 @@ type ListingPhotoUploadUrlResponse struct {
 
 // ListingPhotosResponse defines model for ListingPhotosResponse.
 type ListingPhotosResponse struct {
-	ListingId *string         `json:"listingId,omitempty"`
-	Photos    *[]ListingPhoto `json:"photos,omitempty"`
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice   `json:"importNotice,omitempty"`
+	ListingId    *string         `json:"listingId,omitempty"`
+	Photos       *[]ListingPhoto `json:"photos,omitempty"`
 }
 
 // ListingPolicies defines model for ListingPolicies.
@@ -25614,6 +28116,9 @@ type ListingPricingHistoryEntryStatus string
 type ListingPricingHistoryResponse struct {
 	Data *[]ListingPricingHistoryEntry `json:"data,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *CursorPagination `json:"pagination,omitempty"`
 }
@@ -25666,6 +28171,9 @@ type ListingPricingResponse struct {
 		End   *openapi_types.Date `json:"end,omitempty"`
 		Start *openapi_types.Date `json:"start,omitempty"`
 	} `json:"dateRange,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
 	// Listing AI-derived base-price context for the listing.
 	Listing *struct {
@@ -26023,6 +28531,11 @@ type ListingRoom struct {
 		// Type Example: queen_bed
 		Type *string `json:"type,omitempty"`
 	} `json:"beds,omitempty"`
+
+	// Id The room's id: what a photo's `roomId` refers to.
+	//
+	// Example: 7101
+	Id        *int    `json:"id,omitempty"`
 	IsPrivate *bool   `json:"isPrivate,omitempty"`
 	Name      *string `json:"name,omitempty"`
 
@@ -26093,6 +28606,8 @@ type ListingSegmentRecommendationKind string
 
 // ListingSegmentsResponse Returned by `GET /v1/listings/{id}/segments`. Honest about DNA coverage — when no comps in the scope have been DNA-scored, returns `totalCompsAnalyzed: 0` plus a `low_dna_coverage` recommendation rather than fabricated data.
 type ListingSegmentsResponse struct {
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice  *ImportNotice                         `json:"importNotice,omitempty"`
 	Level         *ListingSegmentsResponseLevel         `json:"level,omitempty"`
 	ListingId     *string                               `json:"listingId,omitempty"`
 	MyQualityTier *ListingSegmentsResponseMyQualityTier `json:"myQualityTier,omitempty"`
@@ -26757,6 +29272,9 @@ type MessageActor struct {
 type MessageListResponse struct {
 	Data *[]Message `json:"data,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *CursorPagination `json:"pagination,omitempty"`
 }
@@ -27223,7 +29741,7 @@ type PayoutCompletedPayload_Payout struct {
 // PayoutCompletedPayloadPlatform The channel that paid, as `GET /v1/transactions` names it (`booking` = Booking.com, however it is connected). Additive (2026-12-21): Airbnb events carry it too.
 type PayoutCompletedPayloadPlatform string
 
-// PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
+// PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. All data for a held-back listing (reservations, messages, calendar, transactions, payouts, reviews) is hidden until it is activated. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
 type PlanNotice struct {
 	// ActiveListingCount Active listings right now. Only when the code is "listings_over_plan".
 	//
@@ -27252,7 +29770,7 @@ type PlanNotice struct {
 	// Example: 40
 	ListingsHeldBack int `json:"listingsHeldBack"`
 
-	// Message Example: 40 more connected listings are held inactive because your plan allows 3 active listings. They stay connected and keep syncing. Upgrade to Starter ($99 a month, 10 listings included), then choose which listings to switch on: $5 a month per listing from the 11th to the 100th: https://repull.dev/dashboard/billing?upgrade=starter
+	// Message Example: 40 more connected listings are held inactive because your plan allows 3 active listings. They stay connected and keep syncing. All data for listings above your plan's active-listing limit (reservations, messages, calendar, transactions, payouts, reviews) is hidden until they're activated. Upgrade to Starter ($99 a month, 10 listings included), then choose which listings to switch on: $5 a month per listing from the 11th to the 100th: https://repull.dev/dashboard/billing?upgrade=starter
 	Message string `json:"message"`
 
 	// StarterListings On a free plan: the listings Starter checkout bills today, the active ones across the plan's workspaces. Held-back listings are not included: upgrading does not switch them on.
@@ -27643,8 +30161,11 @@ type PromotionInputChannel string
 
 // PromotionListResponse defines model for PromotionListResponse.
 type PromotionListResponse struct {
-	Data      *[]Promotion `json:"data,omitempty"`
-	SyncError *string      `json:"syncError,omitempty"`
+	Data *[]Promotion `json:"data,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+	SyncError    *string       `json:"syncError,omitempty"`
 
 	// SyncedAt When the channels were last read for this listing.
 	SyncedAt *time.Time `json:"syncedAt,omitempty"`
@@ -27810,7 +30331,7 @@ type PropertyAvailability struct {
 	// Example: USD
 	Currency string `json:"currency"`
 
-	// DataFreshness How recently the Airbnb calendar was synced into Repull's copy, as on every Airbnb read. `null` when the property is not on Airbnb.
+	// DataFreshness How recently the Airbnb calendar was synced into Repull's copy, as on every Airbnb read. `null` when the property is not on Airbnb. When this listing's calendar was never imported from Airbnb (for example, it was connected while unlisted on Airbnb), it reads `stale: true`, `reason: 'never_synced'` and `lastSyncedAt: null` whatever the account's own last sync — Repull holds only the nights written since. Activating the listing, or `POST /v1/connections/{id}/imports` with `scope: "listings"`, imports the missing nights.
 	DataFreshness *AirbnbDataFreshness `json:"dataFreshness,omitempty"`
 
 	// Days Per-date calendar for the requested window (capped at 366 days), ordered ascending by date. Contains only dates we hold data for — it may be shorter than the window, or empty.
@@ -27863,6 +30384,11 @@ type PropertyAvailabilityDay struct {
 	//
 	// Example: 1
 	AvailableUnits int `json:"availableUnits"`
+
+	// ChannelClosures Only on nights closed on some channels while staying open on others: one entry per channel the night is closed on. Today: the night is held for Airbnb by Optimize for Airbnb (`reason: airbnb_exclusive`) — it sells on Airbnb only, and is closed on every other connected channel until `until`, the last day of the booking period. After that the night reopens there if it is still free. Absent on every other night. See https://repull.dev/docs/channels/airbnb-optimize.
+	//
+	// Example: [{"channel":"booking","reason":"airbnb_exclusive","until":"2026-09-30"}]
+	ChannelClosures *[]ChannelClosure `json:"channelClosures,omitempty"`
 
 	// ClosedToArrival No arrival on this date.
 	//
@@ -27927,11 +30453,48 @@ type PropertyListResponse struct {
 	BillingNotice *BillingNotice `json:"billingNotice,omitempty"`
 	Data          *[]Property    `json:"data,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *Pagination `json:"pagination,omitempty"`
 
-	// PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
+	// PlanNotice Added to the body of EVERY JSON response (success or error, except bare arrays and 5xx) while the workspace is connected to more listings than its plan lets it use — so a developer reading any payload, or an AI assistant relaying it, sees it. Connect keeps every listing it finds, but on a capped plan only as many as the plan allows are active; the rest are held back inactive and keep syncing. The same responses also carry the `X-Repull-Listings-Held-Back` and `X-Repull-Active-Listing-Limit` headers. All data for a held-back listing (reservations, messages, calendar, transactions, payouts, reviews) is hidden until it is activated. Using a held-back listing answers `403 listing_inactive` with `reason: "plan_limit"`. Tell the user: they can see the held-back listings with `GET /v1/listings?status=all`, choose which are active with `POST /v1/listings/status`, or upgrade.
 	PlanNotice *PlanNotice `json:"planNotice,omitempty"`
+}
+
+// PublishPhotoSync What the publish did to the channel's photos. Present only when the publish pushed photos.
+//
+// The channel is brought in line with the listing's own photos (`PUT /v1/listings/{id}/content`): new photos are uploaded, photos the listing no longer has are deleted, and the listing's order is applied with its cover first (the cover is the listing's thumbnail, else its first photo).
+//
+// **Deletion rule:** only photos Repull put on the channel, or matched to one of the listing's photos in a publish, are ever deleted. A photo the host added directly on the channel and that matches no listing photo is never deleted — it stays, after the listing's photos (`keptChannelPhotos`). Nothing is deleted when the listing has no photos, or when an upload of the same publish failed.
+type PublishPhotoSync struct {
+	// CoverPhotoId The channel photo that is now the cover (Airbnb: the first photo; Booking.com: the property's main photo), when it was set or already right.
+	CoverPhotoId *string `json:"coverPhotoId"`
+
+	// Deleted Channel photo ids deleted because the listing no longer has them.
+	Deleted []string `json:"deleted"`
+
+	// Failures Every photo step that did not land, in words. Non-empty means `errors` has a `photos` entry and `published` is false.
+	Failures []string `json:"failures"`
+
+	// KeptChannelPhotos Photos on the channel that match no listing photo (the host added them there). Left alone.
+	KeptChannelPhotos int `json:"keptChannelPhotos"`
+
+	// Pending Booking.com only: uploaded photos Booking.com is still processing. They get their position and, for the cover, the main-photo slot on the next publish.
+	Pending int `json:"pending"`
+
+	// Reordered True when the channel's photo order was changed to follow the listing's.
+	Reordered bool `json:"reordered"`
+
+	// Skipped Photo steps deliberately not taken, and why — e.g. a Booking.com property shared with other listings keeps its own main photo and gallery order.
+	Skipped []string `json:"skipped"`
+
+	// Updated Photos already on the channel whose room (Airbnb), tags (Booking.com) or caption (Airbnb) were changed in place to follow the listing — not uploaded again. A photo's room or tags a channel cannot take are listed in the publish result's `warnings`.
+	Updated *int `json:"updated,omitempty"`
+
+	// Uploaded Listing photos uploaded in this publish.
+	Uploaded int `json:"uploaded"`
 }
 
 // PublishSectionError One section of a publish that did not reach Airbnb.
@@ -28384,6 +30947,9 @@ type RatePlanCreateRequestType string
 type RatePlanListResponse struct {
 	Data *[]RatePlan `json:"data,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// SyncError A channel that could not be read (the others are listed); null when every channel answered.
 	SyncError *string `json:"syncError,omitempty"`
 }
@@ -28540,6 +31106,16 @@ type Reservation struct {
 		Message *string `json:"message,omitempty"`
 		Status  *int    `json:"status,omitempty"`
 	} `json:"channelDataError,omitempty"`
+
+	// ChannelDetails Airbnb reservations only: what Airbnb-specific programs applied to the booking. Omitted on every other reservation.
+	ChannelDetails *struct {
+		Airbnb struct {
+			// ExclusiveForAirbnb `true` when the booked nights were held for Airbnb by Optimize for Airbnb when the booking arrived (closed on every other channel), `false` when they were not, `null` when not known (bookings made before Repull recorded it). See https://repull.dev/docs/channels/airbnb-optimize.
+			//
+			// Example: true
+			ExclusiveForAirbnb *bool `json:"exclusiveForAirbnb"`
+		} `json:"airbnb"`
+	} `json:"channelDetails,omitempty"`
 
 	// CheckIn Example: 2026-04-15
 	CheckIn openapi_types.Date `json:"checkIn"`
@@ -29448,6 +32024,9 @@ type ReservationHostFinancials struct {
 // ReservationListResponse Cursor-paginated reservation list. Pass `pagination.nextCursor` back as `?cursor=` to fetch the next page; stop when `pagination.hasMore` is `false`. The `total` field is the count of rows matching the current filter (across all pages); pass `?include_total=false` to skip the COUNT(*) on very large workspaces.
 type ReservationListResponse struct {
 	Data *[]Reservation `json:"data,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *Pagination `json:"pagination,omitempty"`
@@ -30831,6 +33410,9 @@ type ReviewCreatedPayload struct {
 type ReviewListResponse struct {
 	Data *[]Review `json:"data,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *CursorPagination `json:"pagination,omitempty"`
 }
@@ -31260,6 +33842,9 @@ type TiketAvailabilityResponse struct {
 	// End Inclusive.
 	End openapi_types.Date `json:"end"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// PriceModel `Room Based` (one `price` per night) or `Occupancy Based` (`occupancyPrices` per number of guests). Set per property in the tiket.com extranet.
 	//
 	// Example: Room Based
@@ -31400,8 +33985,11 @@ type TiketListingPricingResponse struct {
 	Days     []TiketAriDay `json:"days"`
 
 	// End Inclusive.
-	End       openapi_types.Date `json:"end"`
-	ListingId string             `json:"listingId"`
+	End openapi_types.Date `json:"end"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+	ListingId    string        `json:"listingId"`
 
 	// PriceModel `Room Based` (one `price` per night) or `Occupancy Based` (`occupancyPrices` per number of guests). Set per property in the tiket.com extranet.
 	//
@@ -31526,13 +34114,17 @@ type TiketPropertyMappingStatus string
 
 // TiketPropertyListResponse defines model for TiketPropertyListResponse.
 type TiketPropertyListResponse struct {
-	Properties []TiketProperty `json:"properties"`
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice   `json:"importNotice,omitempty"`
+	Properties   []TiketProperty `json:"properties"`
 }
 
 // TiketPropertyRoomsResponse defines model for TiketPropertyRoomsResponse.
 type TiketPropertyRoomsResponse struct {
-	PropertyId string      `json:"propertyId"`
-	Rooms      []TiketRoom `json:"rooms"`
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+	PropertyId   string        `json:"propertyId"`
+	Rooms        []TiketRoom   `json:"rooms"`
 }
 
 // TiketRatePlan defines model for TiketRatePlan.
@@ -31612,8 +34204,11 @@ type TiketReservationStatus string
 
 // TiketReservationListResponse defines model for TiketReservationListResponse.
 type TiketReservationListResponse struct {
-	Data       []TiketReservation `json:"data"`
-	Pagination struct {
+	Data []TiketReservation `json:"data"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+	Pagination   struct {
 		HasMore *bool `json:"hasMore,omitempty"`
 		Limit   *int  `json:"limit,omitempty"`
 		Offset  *int  `json:"offset,omitempty"`
@@ -32409,6 +35004,9 @@ type VrboReservation struct {
 type VrboReservationListResponse struct {
 	Data *[]VrboReservation `json:"data,omitempty"`
 
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *Pagination `json:"pagination,omitempty"`
 }
@@ -32776,6 +35374,11 @@ type ListAvailabilityParamsInclude string
 
 // ListAvailabilityParamsChannel defines parameters for ListAvailability.
 type ListAvailabilityParamsChannel string
+
+// ListAvailability200JSONResponseBody_Data_Item defines parameters for ListAvailability.
+type ListAvailability200JSONResponseBody_Data_Item struct {
+	union json.RawMessage
+}
 
 // BatchUpdateAvailabilityJSONBody defines parameters for BatchUpdateAvailability.
 type BatchUpdateAvailabilityJSONBody struct {
@@ -33835,7 +36438,7 @@ type ReorderAirbnbListingPhotosJSONBody struct {
 
 // GetAirbnbListingQualityParams defines parameters for GetAirbnbListingQuality.
 type GetAirbnbListingQualityParams struct {
-	// Type Which quality slice to return. `all` returns `{ standards, issues }`.
+	// Type Which quality slice to return. `all` returns `{ standards, issues }` plus `host`; `stats` returns the listing's monthly stats plus `host`.
 	Type *GetAirbnbListingQualityParamsType `form:"type,omitempty" json:"type,omitempty"`
 }
 
@@ -34129,6 +36732,30 @@ type CreateAirbnbOffer201JSONResponseBodyOfferType string
 
 // CreateAirbnbOffer201JSONResponseBodyStatus defines parameters for CreateAirbnbOffer.
 type CreateAirbnbOffer201JSONResponseBodyStatus string
+
+// ListAirbnbOptimizeOpportunitiesParams defines parameters for ListAirbnbOptimizeOpportunities.
+type ListAirbnbOptimizeOpportunitiesParams struct {
+	// State Only opportunities in this state; listings left with none are left out.
+	State *ListAirbnbOptimizeOpportunitiesParamsState `form:"state,omitempty" json:"state,omitempty"`
+
+	// ListingId Only this listing.
+	ListingId *int `form:"listing_id,omitempty" json:"listing_id,omitempty"`
+
+	// Limit Listings per page.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor `pagination.nextCursor` from the previous page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Offset Alternative to `cursor`: listings to skip.
+	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// IncludeTotal Include `pagination.total`.
+	IncludeTotal *bool `form:"include_total,omitempty" json:"include_total,omitempty"`
+}
+
+// ListAirbnbOptimizeOpportunitiesParamsState defines parameters for ListAirbnbOptimizeOpportunities.
+type ListAirbnbOptimizeOpportunitiesParamsState string
 
 // GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy defines parameters for GetAirbnbProperty.
 type GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy string
@@ -34708,6 +37335,119 @@ type UpdateBookingContentJSONBody struct {
 // UpdateBookingContentJSONBodyType defines parameters for UpdateBookingContent.
 type UpdateBookingContentJSONBodyType string
 
+// GetBookingListingDetailsParams defines parameters for GetBookingListingDetails.
+type GetBookingListingDetailsParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit defines parameters for GetBookingListingDetails.
+type GetBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit string
+
+// UpdateBookingListingDetailsJSONBody defines parameters for UpdateBookingListingDetails.
+type UpdateBookingListingDetailsJSONBody struct {
+	Floors       *[]int `json:"floors,omitempty"`
+	InteriorSize *struct {
+		Unit  UpdateBookingListingDetailsJSONBodyInteriorSizeUnit `json:"unit"`
+		Value float32                                             `json:"value"`
+	} `json:"interiorSize,omitempty"`
+}
+
+// UpdateBookingListingDetailsParams defines parameters for UpdateBookingListingDetails.
+type UpdateBookingListingDetailsParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// UpdateBookingListingDetailsJSONBodyInteriorSizeUnit defines parameters for UpdateBookingListingDetails.
+type UpdateBookingListingDetailsJSONBodyInteriorSizeUnit string
+
+// UpdateBookingListingDetails200JSONResponseBodyChanged defines parameters for UpdateBookingListingDetails.
+type UpdateBookingListingDetails200JSONResponseBodyChanged string
+
+// UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit defines parameters for UpdateBookingListingDetails.
+type UpdateBookingListingDetails200JSONResponseBodyDataInteriorSizeUnit string
+
+// UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnit defines parameters for UpdateBookingListingDetails.
+type UpdateBookingListingDetails200JSONResponseBodyPreviousInteriorSizeUnit string
+
+// DeleteBookingListingPhotosParams defines parameters for DeleteBookingListingPhotos.
+type DeleteBookingListingPhotosParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+
+	// PhotoId The `id` of the photo to delete (comma-separated for several).
+	PhotoId string `form:"photoId" json:"photoId"`
+}
+
+// ListBookingListingPhotosParams defines parameters for ListBookingListingPhotos.
+type ListBookingListingPhotosParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// ListBookingListingPhotos200JSONResponseBodyDataTruncated defines parameters for ListBookingListingPhotos.
+type ListBookingListingPhotos200JSONResponseBodyDataTruncated bool
+
+// ListBookingListingPhotos200JSONResponseBodyDataUnavailablePart defines parameters for ListBookingListingPhotos.
+type ListBookingListingPhotos200JSONResponseBodyDataUnavailablePart string
+
+// UpdateBookingListingPhotoJSONBody defines parameters for UpdateBookingListingPhoto.
+type UpdateBookingListingPhotoJSONBody struct {
+	PhotoId     string `json:"photo_id"`
+	RoomGallery *bool  `json:"room_gallery,omitempty"`
+	TagIds      *[]int `json:"tag_ids,omitempty"`
+}
+
+// UpdateBookingListingPhotoParams defines parameters for UpdateBookingListingPhoto.
+type UpdateBookingListingPhotoParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// AddBookingListingPhotosJSONBody defines parameters for AddBookingListingPhotos.
+type AddBookingListingPhotosJSONBody struct {
+	Photos []struct {
+		// TagIds Booking.com tag ids (`tags` of `GET …/photos`).
+		TagIds *[]int `json:"tag_ids,omitempty"`
+
+		// Url A hosted http(s) JPEG or PNG Booking.com can download.
+		Url string `json:"url"`
+	} `json:"photos"`
+}
+
+// AddBookingListingPhotosParams defines parameters for AddBookingListingPhotos.
+type AddBookingListingPhotosParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// SetBookingListingCoverPhotoJSONBody defines parameters for SetBookingListingCoverPhoto.
+type SetBookingListingCoverPhotoJSONBody struct {
+	PhotoId string `json:"photo_id"`
+}
+
+// SetBookingListingCoverPhotoParams defines parameters for SetBookingListingCoverPhoto.
+type SetBookingListingCoverPhotoParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// ReorderBookingListingPhotosJSONBody defines parameters for ReorderBookingListingPhotos.
+type ReorderBookingListingPhotosJSONBody struct {
+	PhotoIds    []string `json:"photo_ids"`
+	RoomGallery *bool    `json:"room_gallery,omitempty"`
+}
+
+// ReorderBookingListingPhotosParams defines parameters for ReorderBookingListingPhotos.
+type ReorderBookingListingPhotosParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// ReorderBookingListingPhotos200JSONResponseBodyDataSmartOrdering defines parameters for ReorderBookingListingPhotos.
+type ReorderBookingListingPhotos200JSONResponseBodyDataSmartOrdering bool
+
 // GetBookingListingPricingParams defines parameters for GetBookingListingPricing.
 type GetBookingListingPricingParams struct {
 	StartDate *openapi_types.Date `form:"startDate,omitempty" json:"startDate,omitempty"`
@@ -34728,6 +37468,56 @@ type UpdateBookingListingPricingParams struct {
 	// HotelId Booking.com hotel id, when this listing is published under more than one property. Omit it and a read uses the oldest mapping (reporting the rest in `otherHotelIds`), while a write is refused with `409 ambiguous_booking_mapping` rather than guess. `GET /v1/channels/booking/properties` lists the valid ids.
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
 }
+
+// GetBookingListingQualityParams defines parameters for GetBookingListingQuality.
+type GetBookingListingQualityParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// GetBookingListingQuality200JSONResponseBodyDataNextStepsSource defines parameters for GetBookingListingQuality.
+type GetBookingListingQuality200JSONResponseBodyDataNextStepsSource string
+
+// GetBookingListingQuality200JSONResponseBodyDataSubscoresPage defines parameters for GetBookingListingQuality.
+type GetBookingListingQuality200JSONResponseBodyDataSubscoresPage string
+
+// GetBookingListingQuality200JSONResponseBodyDataUnavailablePart defines parameters for GetBookingListingQuality.
+type GetBookingListingQuality200JSONResponseBodyDataUnavailablePart string
+
+// GetBookingListingRoomsParams defines parameters for GetBookingListingRooms.
+type GetBookingListingRoomsParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// UpdateBookingListingRoomsJSONBody defines parameters for UpdateBookingListingRooms.
+type UpdateBookingListingRoomsJSONBody struct {
+	Rooms []struct {
+		// Beds Each bed type once, with its quantity. A bedroom and a studio need at least one bed; a living room may have none.
+		Beds []struct {
+			// BedTypeId Booking.com bed type id instead of `type`.
+			BedTypeId *int `json:"bed_type_id,omitempty"`
+			Quantity  int  `json:"quantity"`
+
+			// Type Airbnb's bed words (single_bed, twin_bed, double_bed, full_bed, queen_bed, king_bed, bunk_bed, sofa_bed, couch, futon) or Booking.com's (large_bed, extra_large_double_bed, futon_mat). Send this or `bed_type_id`.
+			//
+			// Example: queen_bed
+			Type *string `json:"type,omitempty"`
+		} `json:"beds"`
+
+		// RoomType `studio` is the one room of a single-room unit type (a Studio, a Double Room …): send it alone. Booking.com keeps bathrooms apart (`bathrooms` on `PATCH /v1/channels/booking/properties/{id}/rooms/{roomId}`).
+		RoomType UpdateBookingListingRoomsJSONBodyRoomsRoomType `json:"room_type"`
+	} `json:"rooms"`
+}
+
+// UpdateBookingListingRoomsParams defines parameters for UpdateBookingListingRooms.
+type UpdateBookingListingRoomsParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one property. Reads use the oldest mapping without it; writes refuse to guess (`409 ambiguous_booking_mapping`).
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// UpdateBookingListingRoomsJSONBodyRoomsRoomType defines parameters for UpdateBookingListingRooms.
+type UpdateBookingListingRoomsJSONBodyRoomsRoomType string
 
 // SendBookingMessageJSONBody defines parameters for SendBookingMessage.
 type SendBookingMessageJSONBody struct {
@@ -34774,6 +37564,9 @@ type GetBookingHostProfileParams struct {
 	// HotelId Booking.com hotel id, when the listing is published under more than one property. A read without it uses the oldest mapping (the rest are in `otherHotelIds`); a write without it is refused with `409 ambiguous_booking_mapping`.
 	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
 }
+
+// GetBookingHostProfile200JSONResponseBodyHostLocation defines parameters for GetBookingHostProfile.
+type GetBookingHostProfile200JSONResponseBodyHostLocation string
 
 // UpdateBookingHostProfileParams defines parameters for UpdateBookingHostProfile.
 type UpdateBookingHostProfileParams struct {
@@ -36123,6 +38916,9 @@ type GetTiketPropertyParams struct {
 
 // GetTiketPropertyParamsStatus defines parameters for GetTiketProperty.
 type GetTiketPropertyParamsStatus string
+
+// GetTiketProperty200JSONResponseBodyMappingStatus defines parameters for GetTiketProperty.
+type GetTiketProperty200JSONResponseBodyMappingStatus string
 
 // ListTiketReservationsParams defines parameters for ListTiketReservations.
 type ListTiketReservationsParams struct {
@@ -39356,6 +42152,12 @@ type GetConversationParams struct {
 	XSchema *XSchemaHeader `json:"X-Schema,omitempty"`
 }
 
+// GetConversation200JSONResponseBodyPlatform defines parameters for GetConversation.
+type GetConversation200JSONResponseBodyPlatform string
+
+// GetConversation200JSONResponseBodyStatus defines parameters for GetConversation.
+type GetConversation200JSONResponseBodyStatus string
+
 // ListConversationMessagesParams defines parameters for ListConversationMessages.
 type ListConversationMessagesParams struct {
 	// Cursor Opaque cursor returned in the previous response's `pagination.nextCursor`.
@@ -39614,7 +42416,7 @@ type GetChannelHealth200JSONResponseBody struct {
 		// ConnectorErrors Failed pushes in the window caused by Repull's own VRBO connector (a timeout, a browser session in use), not by VRBO. They are retried and never set `status`.
 		ConnectorErrors *int `json:"connector_errors,omitempty"`
 
-		// InboxSyncLate Accounts whose last full inbox sync is older than 30 minutes (it runs every 5).
+		// InboxSyncLate Accounts whose last full inbox sync is older than 7 hours (it runs every 6; new messages arrive in between).
 		InboxSyncLate *int `json:"inbox_sync_late,omitempty"`
 
 		// WindowHours Hours the push failure rate is judged over.
@@ -39738,6 +42540,18 @@ type GetListingParams struct {
 	// XSchema Apply a custom or built-in schema to transform the response. Built-in: `native` (default), `calry`, `calry-v1`. Custom: any schema name created via `POST /v1/schema/custom`. Unknown / inactive schema names fall back to `native`.
 	XSchema *XSchemaHeader `json:"X-Schema,omitempty"`
 }
+
+// GetListing200JSONResponseBodyCapabilitiesRatePlansChannels defines parameters for GetListing.
+type GetListing200JSONResponseBodyCapabilitiesRatePlansChannels string
+
+// GetListing200JSONResponseBodyHotelSource defines parameters for GetListing.
+type GetListing200JSONResponseBodyHotelSource string
+
+// GetListing200JSONResponseBodyKind defines parameters for GetListing.
+type GetListing200JSONResponseBodyKind string
+
+// GetListing200JSONResponseBodyStatus defines parameters for GetListing.
+type GetListing200JSONResponseBodyStatus string
 
 // GetListingBaseRatesParams defines parameters for GetListingBaseRates.
 type GetListingBaseRatesParams struct {
@@ -40228,6 +43042,42 @@ type PullListingFromVrboJSONBody struct {
 // PullListingFromVrbo200JSONResponseBodyChannel defines parameters for PullListingFromVrbo.
 type PullListingFromVrbo200JSONResponseBodyChannel string
 
+// GetListingQualityParams defines parameters for GetListingQuality.
+type GetListingQualityParams struct {
+	// HotelId Booking.com hotel id, when the listing is published under more than one Booking.com property.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+
+	// Type Airbnb's slice, as on `GET /v1/channels/airbnb/listings/{id}/quality`. `stats` and `all` add the Airbnb entry's `host` (host-account monthly quality stats).
+	Type *GetListingQualityParamsType `form:"type,omitempty" json:"type,omitempty"`
+
+	// Wait `false`: queue Expedia's Partner Central read and answer at once (its entry is then `pending`).
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// GetListingQualityParamsType defines parameters for GetListingQuality.
+type GetListingQualityParamsType string
+
+// GetListingQuality200JSONResponseBodyChannelsAirbnbStatus defines parameters for GetListingQuality.
+type GetListingQuality200JSONResponseBodyChannelsAirbnbStatus string
+
+// GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSource defines parameters for GetListingQuality.
+type GetListingQuality200JSONResponseBodyChannelsBookingDataNextStepsSource string
+
+// GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage defines parameters for GetListingQuality.
+type GetListingQuality200JSONResponseBodyChannelsBookingDataSubscoresPage string
+
+// GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePart defines parameters for GetListingQuality.
+type GetListingQuality200JSONResponseBodyChannelsBookingDataUnavailablePart string
+
+// GetListingQuality200JSONResponseBodyChannelsBookingStatus defines parameters for GetListingQuality.
+type GetListingQuality200JSONResponseBodyChannelsBookingStatus string
+
+// GetListingQuality200JSONResponseBodyChannelsExpediaStatus defines parameters for GetListingQuality.
+type GetListingQuality200JSONResponseBodyChannelsExpediaStatus string
+
+// GetListingQuality200JSONResponseBodyNotConnected defines parameters for GetListingQuality.
+type GetListingQuality200JSONResponseBodyNotConnected string
+
 // ListListingRatePlansParams defines parameters for ListListingRatePlans.
 type ListListingRatePlansParams struct {
 	// Channel Only this channel's plans. Default: every channel the listing is on.
@@ -40416,6 +43266,9 @@ type GetPropertyParams struct {
 
 // GetPropertyParamsInclude defines parameters for GetProperty.
 type GetPropertyParamsInclude string
+
+// GetProperty200JSONResponseBodyStatus defines parameters for GetProperty.
+type GetProperty200JSONResponseBodyStatus string
 
 // GetQuoteParams defines parameters for GetQuote.
 type GetQuoteParams struct {
@@ -40611,6 +43464,21 @@ type GetReservationParams struct {
 
 // GetReservationParamsInclude defines parameters for GetReservation.
 type GetReservationParamsInclude string
+
+// GetReservation200JSONResponseBodyPendingReason defines parameters for GetReservation.
+type GetReservation200JSONResponseBodyPendingReason string
+
+// GetReservation200JSONResponseBodyPlatform defines parameters for GetReservation.
+type GetReservation200JSONResponseBodyPlatform string
+
+// GetReservation200JSONResponseBodySource defines parameters for GetReservation.
+type GetReservation200JSONResponseBodySource string
+
+// GetReservation200JSONResponseBodyStatus defines parameters for GetReservation.
+type GetReservation200JSONResponseBodyStatus string
+
+// GetReservation200JSONResponseBodyStatusDetail defines parameters for GetReservation.
+type GetReservation200JSONResponseBodyStatusDetail string
 
 // UpdateReservationParams defines parameters for UpdateReservation.
 type UpdateReservationParams struct {
@@ -40912,6 +43780,15 @@ type GetReviewParams struct {
 	// XSchema Apply a custom or built-in schema to transform the response. Built-in: `native` (default), `calry`, `calry-v1`. Custom: any schema name created via `POST /v1/schema/custom`. Unknown / inactive schema names fall back to `native`.
 	XSchema *XSchemaHeader `json:"X-Schema,omitempty"`
 }
+
+// GetReview200JSONResponseBodyPlatform defines parameters for GetReview.
+type GetReview200JSONResponseBodyPlatform string
+
+// GetReview200JSONResponseBodyReplyStatus defines parameters for GetReview.
+type GetReview200JSONResponseBodyReplyStatus string
+
+// GetReview200JSONResponseBodyReviewerRole defines parameters for GetReview.
+type GetReview200JSONResponseBodyReviewerRole string
 
 // SubmitGuestReview202JSONResponseBodyStatus defines parameters for SubmitGuestReview.
 type SubmitGuestReview202JSONResponseBodyStatus string
@@ -41270,6 +44147,9 @@ type UpdateAirbnbListingFeesJSONRequestBody UpdateAirbnbListingFeesJSONBody
 // UpdateAirbnbHouseRulesJSONRequestBody defines body for UpdateAirbnbHouseRules for application/json ContentType.
 type UpdateAirbnbHouseRulesJSONRequestBody UpdateAirbnbHouseRulesJSONBody
 
+// DecideAirbnbOptimizeOpportunityJSONRequestBody defines body for DecideAirbnbOptimizeOpportunity for application/json ContentType.
+type DecideAirbnbOptimizeOpportunityJSONRequestBody = AirbnbOptimizeDecisionRequest
+
 // UpdateAirbnbListingPermitsJSONRequestBody defines body for UpdateAirbnbListingPermits for application/json ContentType.
 type UpdateAirbnbListingPermitsJSONRequestBody = AirbnbPermitsWriteRequest
 
@@ -41305,6 +44185,9 @@ type UpdateAirbnbMessageJSONRequestBody UpdateAirbnbMessageJSONBody
 
 // CreateAirbnbOfferJSONRequestBody defines body for CreateAirbnbOffer for application/json ContentType.
 type CreateAirbnbOfferJSONRequestBody CreateAirbnbOfferJSONBody
+
+// BulkDecideAirbnbOptimizeOpportunitiesJSONRequestBody defines body for BulkDecideAirbnbOptimizeOpportunities for application/json ContentType.
+type BulkDecideAirbnbOptimizeOpportunitiesJSONRequestBody = AirbnbOptimizeBulkRequest
 
 // UpdateAirbnbPropertyJSONRequestBody defines body for UpdateAirbnbProperty for application/json ContentType.
 type UpdateAirbnbPropertyJSONRequestBody UpdateAirbnbPropertyJSONBody
@@ -41354,8 +44237,26 @@ type BulkUpdateBookingHostProfileJSONRequestBody = BookingHostProfileBulkUpdate
 // MapBookingRoomJSONRequestBody defines body for MapBookingRoom for application/json ContentType.
 type MapBookingRoomJSONRequestBody = MapBookingRoomRequest
 
+// UpdateBookingListingDetailsJSONRequestBody defines body for UpdateBookingListingDetails for application/json ContentType.
+type UpdateBookingListingDetailsJSONRequestBody UpdateBookingListingDetailsJSONBody
+
+// UpdateBookingListingPhotoJSONRequestBody defines body for UpdateBookingListingPhoto for application/json ContentType.
+type UpdateBookingListingPhotoJSONRequestBody UpdateBookingListingPhotoJSONBody
+
+// AddBookingListingPhotosJSONRequestBody defines body for AddBookingListingPhotos for application/json ContentType.
+type AddBookingListingPhotosJSONRequestBody AddBookingListingPhotosJSONBody
+
+// SetBookingListingCoverPhotoJSONRequestBody defines body for SetBookingListingCoverPhoto for application/json ContentType.
+type SetBookingListingCoverPhotoJSONRequestBody SetBookingListingCoverPhotoJSONBody
+
+// ReorderBookingListingPhotosJSONRequestBody defines body for ReorderBookingListingPhotos for application/json ContentType.
+type ReorderBookingListingPhotosJSONRequestBody ReorderBookingListingPhotosJSONBody
+
 // UpdateBookingListingPricingJSONRequestBody defines body for UpdateBookingListingPricing for application/json ContentType.
 type UpdateBookingListingPricingJSONRequestBody = BookingPricingUpdateRequest
+
+// UpdateBookingListingRoomsJSONRequestBody defines body for UpdateBookingListingRooms for application/json ContentType.
+type UpdateBookingListingRoomsJSONRequestBody UpdateBookingListingRoomsJSONBody
 
 // SendBookingMessageJSONRequestBody defines body for SendBookingMessage for application/json ContentType.
 type SendBookingMessageJSONRequestBody SendBookingMessageJSONBody
@@ -42516,6 +45417,14 @@ func (a *BookingAvailabilityStateResponse) UnmarshalJSON(b []byte) error {
 		return err
 	}
 
+	if raw, found := object["importNotice"]; found {
+		err = json.Unmarshal(raw, &a.ImportNotice)
+		if err != nil {
+			return fmt.Errorf("error reading 'importNotice': %w", err)
+		}
+		delete(object, "importNotice")
+	}
+
 	if raw, found := object["property_id"]; found {
 		err = json.Unmarshal(raw, &a.PropertyId)
 		if err != nil {
@@ -42542,6 +45451,13 @@ func (a *BookingAvailabilityStateResponse) UnmarshalJSON(b []byte) error {
 func (a BookingAvailabilityStateResponse) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
+
+	if a.ImportNotice != nil {
+		object["importNotice"], err = json.Marshal(a.ImportNotice)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'importNotice': %w", err)
+		}
+	}
 
 	if a.PropertyId != nil {
 		object["property_id"], err = json.Marshal(a.PropertyId)
@@ -42672,6 +45588,22 @@ func (a *BookingContentResponse) UnmarshalJSON(b []byte) error {
 		delete(object, "source")
 	}
 
+	if raw, found := object["truncated"]; found {
+		err = json.Unmarshal(raw, &a.Truncated)
+		if err != nil {
+			return fmt.Errorf("error reading 'truncated': %w", err)
+		}
+		delete(object, "truncated")
+	}
+
+	if raw, found := object["truncatedReason"]; found {
+		err = json.Unmarshal(raw, &a.TruncatedReason)
+		if err != nil {
+			return fmt.Errorf("error reading 'truncatedReason': %w", err)
+		}
+		delete(object, "truncatedReason")
+	}
+
 	if raw, found := object["type"]; found {
 		err = json.Unmarshal(raw, &a.Type)
 		if err != nil {
@@ -42774,6 +45706,20 @@ func (a BookingContentResponse) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.Truncated != nil {
+		object["truncated"], err = json.Marshal(a.Truncated)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'truncated': %w", err)
+		}
+	}
+
+	if a.TruncatedReason != nil {
+		object["truncatedReason"], err = json.Marshal(a.TruncatedReason)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'truncatedReason': %w", err)
+		}
+	}
+
 	object["type"], err = json.Marshal(a.Type)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'type': %w", err)
@@ -42821,6 +45767,14 @@ func (a *BookingPricingResponse) UnmarshalJSON(b []byte) error {
 		delete(object, "hotelId")
 	}
 
+	if raw, found := object["importNotice"]; found {
+		err = json.Unmarshal(raw, &a.ImportNotice)
+		if err != nil {
+			return fmt.Errorf("error reading 'importNotice': %w", err)
+		}
+		delete(object, "importNotice")
+	}
+
 	if raw, found := object["listingId"]; found {
 		err = json.Unmarshal(raw, &a.ListingId)
 		if err != nil {
@@ -42860,6 +45814,13 @@ func (a BookingPricingResponse) MarshalJSON() ([]byte, error) {
 		object["hotelId"], err = json.Marshal(a.HotelId)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'hotelId': %w", err)
+		}
+	}
+
+	if a.ImportNotice != nil {
+		object["importNotice"], err = json.Marshal(a.ImportNotice)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'importNotice': %w", err)
 		}
 	}
 
@@ -49412,6 +52373,108 @@ func (t *WebhookEvent) MergeListingContractStatusChangedEvent(v ListingContractS
 	return err
 }
 
+// AsAirbnbOptimizeOpportunitiesRefreshedEvent returns the union data inside the WebhookEvent as a AirbnbOptimizeOpportunitiesRefreshedEvent
+func (t WebhookEvent) AsAirbnbOptimizeOpportunitiesRefreshedEvent() (AirbnbOptimizeOpportunitiesRefreshedEvent, error) {
+	var body AirbnbOptimizeOpportunitiesRefreshedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAirbnbOptimizeOpportunitiesRefreshedEvent overwrites any union data inside the WebhookEvent as the provided AirbnbOptimizeOpportunitiesRefreshedEvent
+func (t *WebhookEvent) FromAirbnbOptimizeOpportunitiesRefreshedEvent(v AirbnbOptimizeOpportunitiesRefreshedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"airbnb.optimize.opportunities_refreshed"}`))
+	t.union = b
+	return err
+}
+
+// MergeAirbnbOptimizeOpportunitiesRefreshedEvent performs a merge with any union data inside the WebhookEvent, using the provided AirbnbOptimizeOpportunitiesRefreshedEvent
+func (t *WebhookEvent) MergeAirbnbOptimizeOpportunitiesRefreshedEvent(v AirbnbOptimizeOpportunitiesRefreshedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"airbnb.optimize.opportunities_refreshed"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAirbnbOptimizeWindowStartedEvent returns the union data inside the WebhookEvent as a AirbnbOptimizeWindowStartedEvent
+func (t WebhookEvent) AsAirbnbOptimizeWindowStartedEvent() (AirbnbOptimizeWindowStartedEvent, error) {
+	var body AirbnbOptimizeWindowStartedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAirbnbOptimizeWindowStartedEvent overwrites any union data inside the WebhookEvent as the provided AirbnbOptimizeWindowStartedEvent
+func (t *WebhookEvent) FromAirbnbOptimizeWindowStartedEvent(v AirbnbOptimizeWindowStartedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"airbnb.optimize.window_started"}`))
+	t.union = b
+	return err
+}
+
+// MergeAirbnbOptimizeWindowStartedEvent performs a merge with any union data inside the WebhookEvent, using the provided AirbnbOptimizeWindowStartedEvent
+func (t *WebhookEvent) MergeAirbnbOptimizeWindowStartedEvent(v AirbnbOptimizeWindowStartedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"airbnb.optimize.window_started"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAirbnbOptimizeWindowEndedEvent returns the union data inside the WebhookEvent as a AirbnbOptimizeWindowEndedEvent
+func (t WebhookEvent) AsAirbnbOptimizeWindowEndedEvent() (AirbnbOptimizeWindowEndedEvent, error) {
+	var body AirbnbOptimizeWindowEndedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAirbnbOptimizeWindowEndedEvent overwrites any union data inside the WebhookEvent as the provided AirbnbOptimizeWindowEndedEvent
+func (t *WebhookEvent) FromAirbnbOptimizeWindowEndedEvent(v AirbnbOptimizeWindowEndedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"airbnb.optimize.window_ended"}`))
+	t.union = b
+	return err
+}
+
+// MergeAirbnbOptimizeWindowEndedEvent performs a merge with any union data inside the WebhookEvent, using the provided AirbnbOptimizeWindowEndedEvent
+func (t *WebhookEvent) MergeAirbnbOptimizeWindowEndedEvent(v AirbnbOptimizeWindowEndedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"airbnb.optimize.window_ended"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsAccountCreatedEvent returns the union data inside the WebhookEvent as a AccountCreatedEvent
 func (t WebhookEvent) AsAccountCreatedEvent() (AccountCreatedEvent, error) {
 	var body AccountCreatedEvent
@@ -50160,6 +53223,12 @@ func (t WebhookEvent) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAiOperationCompletedEvent()
 	case "ai.operation.failed":
 		return t.AsAiOperationFailedEvent()
+	case "airbnb.optimize.opportunities_refreshed":
+		return t.AsAirbnbOptimizeOpportunitiesRefreshedEvent()
+	case "airbnb.optimize.window_ended":
+		return t.AsAirbnbOptimizeWindowEndedEvent()
+	case "airbnb.optimize.window_started":
+		return t.AsAirbnbOptimizeWindowStartedEvent()
 	case "booking.unacknowledged":
 		return t.AsBookingUnacknowledgedEvent()
 	case "channel.degraded":
@@ -50249,6 +53318,68 @@ func (t WebhookEvent) MarshalJSON() ([]byte, error) {
 }
 
 func (t *WebhookEvent) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPropertyAvailability returns the union data inside the ListAvailability200JSONResponseBody_Data_Item as a PropertyAvailability
+func (t ListAvailability200JSONResponseBody_Data_Item) AsPropertyAvailability() (PropertyAvailability, error) {
+	var body PropertyAvailability
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPropertyAvailability overwrites any union data inside the ListAvailability200JSONResponseBody_Data_Item as the provided PropertyAvailability
+func (t *ListAvailability200JSONResponseBody_Data_Item) FromPropertyAvailability(v PropertyAvailability) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePropertyAvailability performs a merge with any union data inside the ListAvailability200JSONResponseBody_Data_Item, using the provided PropertyAvailability
+func (t *ListAvailability200JSONResponseBody_Data_Item) MergePropertyAvailability(v PropertyAvailability) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsChannelAvailability returns the union data inside the ListAvailability200JSONResponseBody_Data_Item as a ChannelAvailability
+func (t ListAvailability200JSONResponseBody_Data_Item) AsChannelAvailability() (ChannelAvailability, error) {
+	var body ChannelAvailability
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromChannelAvailability overwrites any union data inside the ListAvailability200JSONResponseBody_Data_Item as the provided ChannelAvailability
+func (t *ListAvailability200JSONResponseBody_Data_Item) FromChannelAvailability(v ChannelAvailability) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeChannelAvailability performs a merge with any union data inside the ListAvailability200JSONResponseBody_Data_Item, using the provided ChannelAvailability
+func (t *ListAvailability200JSONResponseBody_Data_Item) MergeChannelAvailability(v ChannelAvailability) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ListAvailability200JSONResponseBody_Data_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ListAvailability200JSONResponseBody_Data_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

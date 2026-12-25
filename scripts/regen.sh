@@ -28,11 +28,18 @@ if ! command -v oapi-codegen >/dev/null 2>&1; then
   exit 1
 fi
 
+# oapi-codegen generates from a prepared copy of the spec (see
+# scripts/prepare-spec.py); the snapshot itself stays byte-identical to live.
+GEN_SPEC="$(mktemp --suffix=.json)"
+trap 'rm -f "$GEN_SPEC"' EXIT
+echo "==> preparing the generator's copy of the spec"
+python3 scripts/prepare-spec.py "$SNAPSHOT" "$GEN_SPEC"
+
 echo "==> generating types"
-( cd repull && oapi-codegen -config cfg-types.yaml ../"$SNAPSHOT" )
+( cd repull && oapi-codegen -config cfg-types.yaml "$GEN_SPEC" )
 
 echo "==> generating client"
-( cd repull && oapi-codegen -config cfg-client.yaml ../"$SNAPSHOT" )
+( cd repull && oapi-codegen -config cfg-client.yaml "$GEN_SPEC" )
 
 echo "==> go mod tidy"
 go mod tidy
