@@ -9739,6 +9739,24 @@ func (e GetAirbnbListingQualityParamsType) Valid() bool {
 	}
 }
 
+// Defines values for GetAirbnbListingQuality200JSONResponseBodyHostSource.
+const (
+	GetAirbnbListingQuality200JSONResponseBodyHostSourceAirbnb            GetAirbnbListingQuality200JSONResponseBodyHostSource = "airbnb"
+	GetAirbnbListingQuality200JSONResponseBodyHostSourceListingsAggregate GetAirbnbListingQuality200JSONResponseBodyHostSource = "listings_aggregate"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingQuality200JSONResponseBodyHostSource enum.
+func (e GetAirbnbListingQuality200JSONResponseBodyHostSource) Valid() bool {
+	switch e {
+	case GetAirbnbListingQuality200JSONResponseBodyHostSourceAirbnb:
+		return true
+	case GetAirbnbListingQuality200JSONResponseBodyHostSourceListingsAggregate:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateAirbnbListingRoomJSONBodyRoomType.
 const (
 	CreateAirbnbListingRoomJSONBodyRoomTypeBathroom       CreateAirbnbListingRoomJSONBodyRoomType = "bathroom"
@@ -17920,6 +17938,24 @@ func (e GetListingQualityParamsType) Valid() bool {
 	case GetListingQualityParamsTypeStandards:
 		return true
 	case GetListingQualityParamsTypeStats:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource.
+const (
+	GetListingQuality200JSONResponseBodyChannelsAirbnbHostSourceAirbnb            GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource = "airbnb"
+	GetListingQuality200JSONResponseBodyChannelsAirbnbHostSourceListingsAggregate GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource = "listings_aggregate"
+)
+
+// Valid indicates whether the value is a known member of the GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource enum.
+func (e GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource) Valid() bool {
+	switch e {
+	case GetListingQuality200JSONResponseBodyChannelsAirbnbHostSourceAirbnb:
+		return true
+	case GetListingQuality200JSONResponseBodyChannelsAirbnbHostSourceListingsAggregate:
 		return true
 	default:
 		return false
@@ -36725,6 +36761,9 @@ type GetAirbnbListingQualityParams struct {
 // GetAirbnbListingQualityParamsType defines parameters for GetAirbnbListingQuality.
 type GetAirbnbListingQualityParamsType string
 
+// GetAirbnbListingQuality200JSONResponseBodyHostSource defines parameters for GetAirbnbListingQuality.
+type GetAirbnbListingQuality200JSONResponseBodyHostSource string
+
 // DeleteAirbnbListingRoomParams defines parameters for DeleteAirbnbListingRoom.
 type DeleteAirbnbListingRoomParams struct {
 	// RoomId Airbnb-side room id to delete.
@@ -43336,6 +43375,9 @@ type GetListingQualityParams struct {
 
 // GetListingQualityParamsType defines parameters for GetListingQuality.
 type GetListingQualityParamsType string
+
+// GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource defines parameters for GetListingQuality.
+type GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource string
 
 // GetListingQuality200JSONResponseBodyChannelsAirbnbStatus defines parameters for GetListingQuality.
 type GetListingQuality200JSONResponseBodyChannelsAirbnbStatus string

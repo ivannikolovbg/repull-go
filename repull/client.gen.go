@@ -1404,7 +1404,7 @@ type ClientInterface interface {
 
 	// GetAirbnbListingQuality Get Airbnb listing quality
 	//
-	// Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: Airbnb's monthly quality statistics for the host account the listing is connected through (`airbnbHostId` + `monthly`). Returns `404` when the listing has no Airbnb connection in this workspace.
+	// Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: monthly quality statistics for the Airbnb host account the listing is connected through (`airbnbHostId`, `source`, `monthly`): Airbnb's own host numbers when Repull has them (`source: "airbnb"`), otherwise the counts summed from that host's listings in your workspace with the rates `null` (`source: "listings_aggregate"`). Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -12470,7 +12470,7 @@ func (c *Client) UpdateAirbnbListingPricing(ctx context.Context, id string, body
 
 // GetAirbnbListingQuality Get Airbnb listing quality
 //
-// Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: Airbnb's monthly quality statistics for the host account the listing is connected through (`airbnbHostId` + `monthly`). Returns `404` when the listing has no Airbnb connection in this workspace.
+// Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: monthly quality statistics for the Airbnb host account the listing is connected through (`airbnbHostId`, `source`, `monthly`): Airbnb's own host numbers when Repull has them (`source: "airbnb"`), otherwise the counts summed from that host's listings in your workspace with the rates `null` (`source: "listings_aggregate"`). Returns `404` when the listing has no Airbnb connection in this workspace.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -60239,7 +60239,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbListingQualityWithResponse Get Airbnb listing quality
 	//
-	// Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: Airbnb's monthly quality statistics for the host account the listing is connected through (`airbnbHostId` + `monthly`). Returns `404` when the listing has no Airbnb connection in this workspace.
+	// Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: monthly quality statistics for the Airbnb host account the listing is connected through (`airbnbHostId`, `source`, `monthly`): Airbnb's own host numbers when Repull has them (`source: "airbnb"`), otherwise the counts summed from that host's listings in your workspace with the rates `null` (`source: "listings_aggregate"`). Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -75791,41 +75791,47 @@ type GetAirbnbListingQualityClientResponse struct {
 		// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 		DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
 
-		// Host Airbnb's quality statistics for the HOST ACCOUNT the listing is connected through (across all of that host's listings), month by month for up to the last 12 months, newest first. Returned with `type=stats` and `type=all`. `monthly` is empty until Repull's monthly sync has read the host; `host` is `null` when the listing's Airbnb connection has no host account.
+		// Host Quality statistics for the Airbnb HOST ACCOUNT the listing is connected through, month by month, newest first. Returned with `type=stats` and `type=all`. `source` says where the months come from: `airbnb` = Airbnb's own numbers for the host account (used whenever Repull has them); `listings_aggregate` = summed by Repull from the stats of that host's listings in your workspace that your API key can read (inactive listings and listings in other workspaces are left out). Airbnb's quality statistics API currently returns listing rows only, so `listings_aggregate` is what you get today: the two counts are summed, the two rates are `null`, and `listingsCovered` gives the basis of each month. `monthly` is empty when no month is stored yet; `host` is `null` when the listing's Airbnb connection has no host account.
 		Host *struct {
 			// AirbnbHostId The Airbnb host (user) id.
 			//
 			// Example: 1234567890123456789
 			AirbnbHostId string `json:"airbnbHostId"`
 			Monthly      []struct {
-				// CancellationsByHost Number of reservations the host cancelled that month.
+				// CancellationsByHost Number of reservations the host cancelled that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 				//
-				// Example: 0
+				// Example: 1
 				CancellationsByHost *int `json:"cancellationsByHost,omitempty"`
 
-				// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string.
-				//
-				// Example: 0.0000
+				// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`, for the same reason.
 				HostCancellationRate *string `json:"hostCancellationRate,omitempty"`
+
+				// ListingsCovered With `listings_aggregate`: how many of the host's listings in your workspace had stats for that month (the basis of the sums). `null` when `source` is `airbnb`.
+				//
+				// Example: 12
+				ListingsCovered *int `json:"listingsCovered,omitempty"`
 
 				// Month First day of the month the numbers cover.
 				//
 				// Example: 2026-11-01
 				Month *openapi_types.Date `json:"month,omitempty"`
 
-				// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string.
-				//
-				// Example: 0.0500
+				// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`: rates cannot be combined across listings without each listing's trip count, which Airbnb does not return.
 				OverallIssueTripRate *string `json:"overallIssueTripRate,omitempty"`
 
-				// SyncedAt When Repull last read this month from Airbnb.
+				// SyncedAt When Repull last read this month from Airbnb (with `listings_aggregate`, the newest read among the covered listings).
 				SyncedAt *time.Time `json:"syncedAt,omitempty"`
 
-				// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month.
+				// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 				//
 				// Example: 0
 				TripsCsReportHighSeverity *int `json:"tripsCsReportHighSeverity,omitempty"`
 			} `json:"monthly"`
+
+			// Source `airbnb`: Airbnb's own host-account numbers. `listings_aggregate`: summed by Repull from the host's listings in your workspace (counts summed, rates `null`).
+			//
+			// Example: listings_aggregate
+			Source GetAirbnbListingQuality200JSONResponseBodyHostSource `json:"source"`
 		} `json:"host,omitempty"`
 
 		// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
@@ -75853,41 +75859,47 @@ func (r GetAirbnbListingQualityClientResponse) GetJSON200() *struct {
 	// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 	DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
 
-	// Host Airbnb's quality statistics for the HOST ACCOUNT the listing is connected through (across all of that host's listings), month by month for up to the last 12 months, newest first. Returned with `type=stats` and `type=all`. `monthly` is empty until Repull's monthly sync has read the host; `host` is `null` when the listing's Airbnb connection has no host account.
+	// Host Quality statistics for the Airbnb HOST ACCOUNT the listing is connected through, month by month, newest first. Returned with `type=stats` and `type=all`. `source` says where the months come from: `airbnb` = Airbnb's own numbers for the host account (used whenever Repull has them); `listings_aggregate` = summed by Repull from the stats of that host's listings in your workspace that your API key can read (inactive listings and listings in other workspaces are left out). Airbnb's quality statistics API currently returns listing rows only, so `listings_aggregate` is what you get today: the two counts are summed, the two rates are `null`, and `listingsCovered` gives the basis of each month. `monthly` is empty when no month is stored yet; `host` is `null` when the listing's Airbnb connection has no host account.
 	Host *struct {
 		// AirbnbHostId The Airbnb host (user) id.
 		//
 		// Example: 1234567890123456789
 		AirbnbHostId string `json:"airbnbHostId"`
 		Monthly      []struct {
-			// CancellationsByHost Number of reservations the host cancelled that month.
+			// CancellationsByHost Number of reservations the host cancelled that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 			//
-			// Example: 0
+			// Example: 1
 			CancellationsByHost *int `json:"cancellationsByHost,omitempty"`
 
-			// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string.
-			//
-			// Example: 0.0000
+			// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`, for the same reason.
 			HostCancellationRate *string `json:"hostCancellationRate,omitempty"`
+
+			// ListingsCovered With `listings_aggregate`: how many of the host's listings in your workspace had stats for that month (the basis of the sums). `null` when `source` is `airbnb`.
+			//
+			// Example: 12
+			ListingsCovered *int `json:"listingsCovered,omitempty"`
 
 			// Month First day of the month the numbers cover.
 			//
 			// Example: 2026-11-01
 			Month *openapi_types.Date `json:"month,omitempty"`
 
-			// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string.
-			//
-			// Example: 0.0500
+			// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`: rates cannot be combined across listings without each listing's trip count, which Airbnb does not return.
 			OverallIssueTripRate *string `json:"overallIssueTripRate,omitempty"`
 
-			// SyncedAt When Repull last read this month from Airbnb.
+			// SyncedAt When Repull last read this month from Airbnb (with `listings_aggregate`, the newest read among the covered listings).
 			SyncedAt *time.Time `json:"syncedAt,omitempty"`
 
-			// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month.
+			// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 			//
 			// Example: 0
 			TripsCsReportHighSeverity *int `json:"tripsCsReportHighSeverity,omitempty"`
 		} `json:"monthly"`
+
+		// Source `airbnb`: Airbnb's own host-account numbers. `listings_aggregate`: summed by Repull from the host's listings in your workspace (counts summed, rates `null`).
+		//
+		// Example: listings_aggregate
+		Source GetAirbnbListingQuality200JSONResponseBodyHostSource `json:"source"`
 	} `json:"host,omitempty"`
 
 	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
@@ -121990,7 +122002,7 @@ type GetListingQualityClientResponse struct {
 	JSON200 *struct {
 		// Channels One entry per connected channel.
 		Channels struct {
-			// Airbnb Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats.
+			// Airbnb Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats (`source` says whether they are Airbnb's own numbers or summed from the host's listings in your workspace).
 			Airbnb *struct {
 				// Data Shape depends on `type`, as on the Airbnb route.
 				Data interface{} `json:"data,omitempty"`
@@ -122009,41 +122021,47 @@ type GetListingQualityClientResponse struct {
 					Message *string `json:"message,omitempty"`
 				} `json:"error,omitempty"`
 
-				// Host Airbnb's quality statistics for the HOST ACCOUNT the listing is connected through (across all of that host's listings), month by month for up to the last 12 months, newest first. Returned with `type=stats` and `type=all`. `monthly` is empty until Repull's monthly sync has read the host; `host` is `null` when the listing's Airbnb connection has no host account.
+				// Host Quality statistics for the Airbnb HOST ACCOUNT the listing is connected through, month by month, newest first. Returned with `type=stats` and `type=all`. `source` says where the months come from: `airbnb` = Airbnb's own numbers for the host account (used whenever Repull has them); `listings_aggregate` = summed by Repull from the stats of that host's listings in your workspace that your API key can read (inactive listings and listings in other workspaces are left out). Airbnb's quality statistics API currently returns listing rows only, so `listings_aggregate` is what you get today: the two counts are summed, the two rates are `null`, and `listingsCovered` gives the basis of each month. `monthly` is empty when no month is stored yet; `host` is `null` when the listing's Airbnb connection has no host account.
 				Host *struct {
 					// AirbnbHostId The Airbnb host (user) id.
 					//
 					// Example: 1234567890123456789
 					AirbnbHostId string `json:"airbnbHostId"`
 					Monthly      []struct {
-						// CancellationsByHost Number of reservations the host cancelled that month.
+						// CancellationsByHost Number of reservations the host cancelled that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 						//
-						// Example: 0
+						// Example: 1
 						CancellationsByHost *int `json:"cancellationsByHost,omitempty"`
 
-						// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string.
-						//
-						// Example: 0.0000
+						// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`, for the same reason.
 						HostCancellationRate *string `json:"hostCancellationRate,omitempty"`
+
+						// ListingsCovered With `listings_aggregate`: how many of the host's listings in your workspace had stats for that month (the basis of the sums). `null` when `source` is `airbnb`.
+						//
+						// Example: 12
+						ListingsCovered *int `json:"listingsCovered,omitempty"`
 
 						// Month First day of the month the numbers cover.
 						//
 						// Example: 2026-11-01
 						Month *openapi_types.Date `json:"month,omitempty"`
 
-						// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string.
-						//
-						// Example: 0.0500
+						// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`: rates cannot be combined across listings without each listing's trip count, which Airbnb does not return.
 						OverallIssueTripRate *string `json:"overallIssueTripRate,omitempty"`
 
-						// SyncedAt When Repull last read this month from Airbnb.
+						// SyncedAt When Repull last read this month from Airbnb (with `listings_aggregate`, the newest read among the covered listings).
 						SyncedAt *time.Time `json:"syncedAt,omitempty"`
 
-						// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month.
+						// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 						//
 						// Example: 0
 						TripsCsReportHighSeverity *int `json:"tripsCsReportHighSeverity,omitempty"`
 					} `json:"monthly"`
+
+					// Source `airbnb`: Airbnb's own host-account numbers. `listings_aggregate`: summed by Repull from the host's listings in your workspace (counts summed, rates `null`).
+					//
+					// Example: listings_aggregate
+					Source GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource `json:"source"`
 				} `json:"host,omitempty"`
 
 				// HttpStatus `unavailable` only: the status the channel's own route answered with.
@@ -122258,7 +122276,7 @@ type GetListingQualityClientResponse struct {
 func (r GetListingQualityClientResponse) GetJSON200() *struct {
 	// Channels One entry per connected channel.
 	Channels struct {
-		// Airbnb Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats.
+		// Airbnb Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats (`source` says whether they are Airbnb's own numbers or summed from the host's listings in your workspace).
 		Airbnb *struct {
 			// Data Shape depends on `type`, as on the Airbnb route.
 			Data interface{} `json:"data,omitempty"`
@@ -122277,41 +122295,47 @@ func (r GetListingQualityClientResponse) GetJSON200() *struct {
 				Message *string `json:"message,omitempty"`
 			} `json:"error,omitempty"`
 
-			// Host Airbnb's quality statistics for the HOST ACCOUNT the listing is connected through (across all of that host's listings), month by month for up to the last 12 months, newest first. Returned with `type=stats` and `type=all`. `monthly` is empty until Repull's monthly sync has read the host; `host` is `null` when the listing's Airbnb connection has no host account.
+			// Host Quality statistics for the Airbnb HOST ACCOUNT the listing is connected through, month by month, newest first. Returned with `type=stats` and `type=all`. `source` says where the months come from: `airbnb` = Airbnb's own numbers for the host account (used whenever Repull has them); `listings_aggregate` = summed by Repull from the stats of that host's listings in your workspace that your API key can read (inactive listings and listings in other workspaces are left out). Airbnb's quality statistics API currently returns listing rows only, so `listings_aggregate` is what you get today: the two counts are summed, the two rates are `null`, and `listingsCovered` gives the basis of each month. `monthly` is empty when no month is stored yet; `host` is `null` when the listing's Airbnb connection has no host account.
 			Host *struct {
 				// AirbnbHostId The Airbnb host (user) id.
 				//
 				// Example: 1234567890123456789
 				AirbnbHostId string `json:"airbnbHostId"`
 				Monthly      []struct {
-					// CancellationsByHost Number of reservations the host cancelled that month.
+					// CancellationsByHost Number of reservations the host cancelled that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 					//
-					// Example: 0
+					// Example: 1
 					CancellationsByHost *int `json:"cancellationsByHost,omitempty"`
 
-					// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string.
-					//
-					// Example: 0.0000
+					// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`, for the same reason.
 					HostCancellationRate *string `json:"hostCancellationRate,omitempty"`
+
+					// ListingsCovered With `listings_aggregate`: how many of the host's listings in your workspace had stats for that month (the basis of the sums). `null` when `source` is `airbnb`.
+					//
+					// Example: 12
+					ListingsCovered *int `json:"listingsCovered,omitempty"`
 
 					// Month First day of the month the numbers cover.
 					//
 					// Example: 2026-11-01
 					Month *openapi_types.Date `json:"month,omitempty"`
 
-					// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string.
-					//
-					// Example: 0.0500
+					// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`: rates cannot be combined across listings without each listing's trip count, which Airbnb does not return.
 					OverallIssueTripRate *string `json:"overallIssueTripRate,omitempty"`
 
-					// SyncedAt When Repull last read this month from Airbnb.
+					// SyncedAt When Repull last read this month from Airbnb (with `listings_aggregate`, the newest read among the covered listings).
 					SyncedAt *time.Time `json:"syncedAt,omitempty"`
 
-					// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month.
+					// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 					//
 					// Example: 0
 					TripsCsReportHighSeverity *int `json:"tripsCsReportHighSeverity,omitempty"`
 				} `json:"monthly"`
+
+				// Source `airbnb`: Airbnb's own host-account numbers. `listings_aggregate`: summed by Repull from the host's listings in your workspace (counts summed, rates `null`).
+				//
+				// Example: listings_aggregate
+				Source GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource `json:"source"`
 			} `json:"host,omitempty"`
 
 			// HttpStatus `unavailable` only: the status the channel's own route answered with.
@@ -131993,7 +132017,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingPricingWithResponse(ctx context
 
 // GetAirbnbListingQualityWithResponse Get Airbnb listing quality
 //
-// Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: Airbnb's monthly quality statistics for the host account the listing is connected through (`airbnbHostId` + `monthly`). Returns `404` when the listing has no Airbnb connection in this workspace.
+// Return an Airbnb listing's quality signals — standards, reservation issues, and monthly quality stats. **Pure DB read** from the local quality mirrors. Scope the response with `?type=all|standards|issues|stats` (default `all`, which returns `{ standards, issues }`). With `type=stats` and `type=all` the answer also carries `host`: monthly quality statistics for the Airbnb host account the listing is connected through (`airbnbHostId`, `source`, `monthly`): Airbnb's own host numbers when Repull has them (`source: "airbnb"`), otherwise the counts summed from that host's listings in your workspace with the rates `null` (`source: "listings_aggregate"`). Returns `404` when the listing has no Airbnb connection in this workspace.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -149782,41 +149806,47 @@ func ParseGetAirbnbListingQualityClientResponse(rsp *http.Response) (*GetAirbnbL
 			// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
 			DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
 
-			// Host Airbnb's quality statistics for the HOST ACCOUNT the listing is connected through (across all of that host's listings), month by month for up to the last 12 months, newest first. Returned with `type=stats` and `type=all`. `monthly` is empty until Repull's monthly sync has read the host; `host` is `null` when the listing's Airbnb connection has no host account.
+			// Host Quality statistics for the Airbnb HOST ACCOUNT the listing is connected through, month by month, newest first. Returned with `type=stats` and `type=all`. `source` says where the months come from: `airbnb` = Airbnb's own numbers for the host account (used whenever Repull has them); `listings_aggregate` = summed by Repull from the stats of that host's listings in your workspace that your API key can read (inactive listings and listings in other workspaces are left out). Airbnb's quality statistics API currently returns listing rows only, so `listings_aggregate` is what you get today: the two counts are summed, the two rates are `null`, and `listingsCovered` gives the basis of each month. `monthly` is empty when no month is stored yet; `host` is `null` when the listing's Airbnb connection has no host account.
 			Host *struct {
 				// AirbnbHostId The Airbnb host (user) id.
 				//
 				// Example: 1234567890123456789
 				AirbnbHostId string `json:"airbnbHostId"`
 				Monthly      []struct {
-					// CancellationsByHost Number of reservations the host cancelled that month.
+					// CancellationsByHost Number of reservations the host cancelled that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 					//
-					// Example: 0
+					// Example: 1
 					CancellationsByHost *int `json:"cancellationsByHost,omitempty"`
 
-					// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string.
-					//
-					// Example: 0.0000
+					// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`, for the same reason.
 					HostCancellationRate *string `json:"hostCancellationRate,omitempty"`
+
+					// ListingsCovered With `listings_aggregate`: how many of the host's listings in your workspace had stats for that month (the basis of the sums). `null` when `source` is `airbnb`.
+					//
+					// Example: 12
+					ListingsCovered *int `json:"listingsCovered,omitempty"`
 
 					// Month First day of the month the numbers cover.
 					//
 					// Example: 2026-11-01
 					Month *openapi_types.Date `json:"month,omitempty"`
 
-					// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string.
-					//
-					// Example: 0.0500
+					// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`: rates cannot be combined across listings without each listing's trip count, which Airbnb does not return.
 					OverallIssueTripRate *string `json:"overallIssueTripRate,omitempty"`
 
-					// SyncedAt When Repull last read this month from Airbnb.
+					// SyncedAt When Repull last read this month from Airbnb (with `listings_aggregate`, the newest read among the covered listings).
 					SyncedAt *time.Time `json:"syncedAt,omitempty"`
 
-					// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month.
+					// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 					//
 					// Example: 0
 					TripsCsReportHighSeverity *int `json:"tripsCsReportHighSeverity,omitempty"`
 				} `json:"monthly"`
+
+				// Source `airbnb`: Airbnb's own host-account numbers. `listings_aggregate`: summed by Repull from the host's listings in your workspace (counts summed, rates `null`).
+				//
+				// Example: listings_aggregate
+				Source GetAirbnbListingQuality200JSONResponseBodyHostSource `json:"source"`
 			} `json:"host,omitempty"`
 
 			// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
@@ -182052,7 +182082,7 @@ func ParseGetListingQualityClientResponse(rsp *http.Response) (*GetListingQualit
 		var dest struct {
 			// Channels One entry per connected channel.
 			Channels struct {
-				// Airbnb Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats.
+				// Airbnb Airbnb: the answer of `GET /v1/channels/airbnb/listings/{id}/quality` (quality standards, reservation issues and monthly quality stats, from Repull's copy). With `type=stats|all` it carries `host`, the host account's monthly quality stats (`source` says whether they are Airbnb's own numbers or summed from the host's listings in your workspace).
 				Airbnb *struct {
 					// Data Shape depends on `type`, as on the Airbnb route.
 					Data interface{} `json:"data,omitempty"`
@@ -182071,41 +182101,47 @@ func ParseGetListingQualityClientResponse(rsp *http.Response) (*GetListingQualit
 						Message *string `json:"message,omitempty"`
 					} `json:"error,omitempty"`
 
-					// Host Airbnb's quality statistics for the HOST ACCOUNT the listing is connected through (across all of that host's listings), month by month for up to the last 12 months, newest first. Returned with `type=stats` and `type=all`. `monthly` is empty until Repull's monthly sync has read the host; `host` is `null` when the listing's Airbnb connection has no host account.
+					// Host Quality statistics for the Airbnb HOST ACCOUNT the listing is connected through, month by month, newest first. Returned with `type=stats` and `type=all`. `source` says where the months come from: `airbnb` = Airbnb's own numbers for the host account (used whenever Repull has them); `listings_aggregate` = summed by Repull from the stats of that host's listings in your workspace that your API key can read (inactive listings and listings in other workspaces are left out). Airbnb's quality statistics API currently returns listing rows only, so `listings_aggregate` is what you get today: the two counts are summed, the two rates are `null`, and `listingsCovered` gives the basis of each month. `monthly` is empty when no month is stored yet; `host` is `null` when the listing's Airbnb connection has no host account.
 					Host *struct {
 						// AirbnbHostId The Airbnb host (user) id.
 						//
 						// Example: 1234567890123456789
 						AirbnbHostId string `json:"airbnbHostId"`
 						Monthly      []struct {
-							// CancellationsByHost Number of reservations the host cancelled that month.
+							// CancellationsByHost Number of reservations the host cancelled that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 							//
-							// Example: 0
+							// Example: 1
 							CancellationsByHost *int `json:"cancellationsByHost,omitempty"`
 
-							// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string.
-							//
-							// Example: 0.0000
+							// HostCancellationRate Share of the host's reservations the host cancelled that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`, for the same reason.
 							HostCancellationRate *string `json:"hostCancellationRate,omitempty"`
+
+							// ListingsCovered With `listings_aggregate`: how many of the host's listings in your workspace had stats for that month (the basis of the sums). `null` when `source` is `airbnb`.
+							//
+							// Example: 12
+							ListingsCovered *int `json:"listingsCovered,omitempty"`
 
 							// Month First day of the month the numbers cover.
 							//
 							// Example: 2026-11-01
 							Month *openapi_types.Date `json:"month,omitempty"`
 
-							// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string.
-							//
-							// Example: 0.0500
+							// OverallIssueTripRate Share of the host's trips that had an issue (reservation issue, low rating or customer-service report) that month. Fraction 0–1 as a decimal string. Always `null` when `source` is `listings_aggregate`: rates cannot be combined across listings without each listing's trip count, which Airbnb does not return.
 							OverallIssueTripRate *string `json:"overallIssueTripRate,omitempty"`
 
-							// SyncedAt When Repull last read this month from Airbnb.
+							// SyncedAt When Repull last read this month from Airbnb (with `listings_aggregate`, the newest read among the covered listings).
 							SyncedAt *time.Time `json:"syncedAt,omitempty"`
 
-							// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month.
+							// TripsCsReportHighSeverity Number of the host's trips with a high-severity customer-service report that month. With `listings_aggregate`, the sum over the covered listings; `null` when none of them has a count that month.
 							//
 							// Example: 0
 							TripsCsReportHighSeverity *int `json:"tripsCsReportHighSeverity,omitempty"`
 						} `json:"monthly"`
+
+						// Source `airbnb`: Airbnb's own host-account numbers. `listings_aggregate`: summed by Repull from the host's listings in your workspace (counts summed, rates `null`).
+						//
+						// Example: listings_aggregate
+						Source GetListingQuality200JSONResponseBodyChannelsAirbnbHostSource `json:"source"`
 					} `json:"host,omitempty"`
 
 					// HttpStatus `unavailable` only: the status the channel's own route answered with.
