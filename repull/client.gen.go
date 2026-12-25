@@ -1538,6 +1538,80 @@ type ClientInterface interface {
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/safety-disclosures (the `UpdateAirbnbListingSafetyDisclosures` operationId).
 	UpdateAirbnbListingSafetyDisclosures(ctx context.Context, id string, params *UpdateAirbnbListingSafetyDisclosuresParams, body UpdateAirbnbListingSafetyDisclosuresJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DisableAirbnbListingSeamlessEntry Turn Airbnb Seamless Entry off
+	//
+	// Turn Airbnb Seamless Entry off for one listing: the lock setup is removed on Airbnb and Repull stops sending stays' access windows to Airbnb. Guests keep their door codes. The same as `PUT` with `{ "enabled": false }`. Answers the listing's Seamless Entry state.
+	//
+	// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+	//
+	// Errors: `404 seamless_entry_no_airbnb_link`, `409 seamless_entry_not_enabled`, `502 seamless_entry_airbnb_failed`.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+	//
+	// Corresponds with DELETE /v1/channels/airbnb/listings/{id}/seamless-entry (the `DisableAirbnbListingSeamlessEntry` operationId).
+	DisableAirbnbListingSeamlessEntry(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAirbnbListingSeamlessEntry Get Airbnb Seamless Entry for a listing
+	//
+	// Airbnb Seamless Entry for one listing: whether it is on, its `status`, the lock Repull sends to Airbnb (`lockPreview`), the backup entry instruction, and `blockers` — anything that stops it from being turned on right now. Makes no call to Airbnb, and never returns a door code.
+	//
+	// With Seamless Entry on, Airbnb shows each guest their door code and how to use the lock in the Airbnb app; Repull sends each stay's access window to Airbnb (see `channelDetails.airbnb.seamlessEntry` on the reservation).
+	//
+	// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+	//
+	// Corresponds with GET /v1/channels/airbnb/listings/{id}/seamless-entry (the `GetAirbnbListingSeamlessEntry` operationId).
+	GetAirbnbListingSeamlessEntry(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAirbnbListingSeamlessEntryWithBody Turn Airbnb Seamless Entry on or off, or set the backup instruction
+	//
+	// Change Airbnb Seamless Entry for one listing. Send at least one of:
+	//
+	// - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`).
+	// - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+	//
+	// When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.
+	//
+	// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+	//
+	// Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).
+	//
+	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/seamless-entry (the `UpdateAirbnbListingSeamlessEntry` operationId).
+	UpdateAirbnbListingSeamlessEntryWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAirbnbListingSeamlessEntry Turn Airbnb Seamless Entry on or off, or set the backup instruction
+	//
+	// Change Airbnb Seamless Entry for one listing. Send at least one of:
+	//
+	// - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`).
+	// - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+	//
+	// When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.
+	//
+	// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+	//
+	// Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).
+	//
+	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/seamless-entry (the `UpdateAirbnbListingSeamlessEntry` operationId).
+	UpdateAirbnbListingSeamlessEntry(ctx context.Context, id int, body UpdateAirbnbListingSeamlessEntryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetAirbnbListingSettings Get Airbnb listing settings
 	//
 	// Return an Airbnb listing's host roles, published locales, and regulatory permits. **Pure DB read** — host roles from `listings_airbnb_details.host_roles`, locales from distinct `listings_airbnb_descriptions.locale`, permits from `listings_airbnb_permits`. Scope with `?type=all|hosts|permits|locales` (default `all`, which returns `{ hosts, locales }`). Returns `404` when the listing has no Airbnb connection in this workspace.
@@ -12620,6 +12694,120 @@ func (c *Client) UpdateAirbnbListingSafetyDisclosuresWithBody(ctx context.Contex
 // Corresponds with PUT /v1/channels/airbnb/listings/{id}/safety-disclosures (the `UpdateAirbnbListingSafetyDisclosures` operationId).
 func (c *Client) UpdateAirbnbListingSafetyDisclosures(ctx context.Context, id string, params *UpdateAirbnbListingSafetyDisclosuresParams, body UpdateAirbnbListingSafetyDisclosuresJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAirbnbListingSafetyDisclosuresRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DisableAirbnbListingSeamlessEntry Turn Airbnb Seamless Entry off
+//
+// Turn Airbnb Seamless Entry off for one listing: the lock setup is removed on Airbnb and Repull stops sending stays' access windows to Airbnb. Guests keep their door codes. The same as `PUT` with `{ "enabled": false }`. Answers the listing's Seamless Entry state.
+//
+// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+//
+// Errors: `404 seamless_entry_no_airbnb_link`, `409 seamless_entry_not_enabled`, `502 seamless_entry_airbnb_failed`.
+//
+// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+//
+// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+//
+// Corresponds with DELETE /v1/channels/airbnb/listings/{id}/seamless-entry (the `DisableAirbnbListingSeamlessEntry` operationId).
+func (c *Client) DisableAirbnbListingSeamlessEntry(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDisableAirbnbListingSeamlessEntryRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAirbnbListingSeamlessEntry Get Airbnb Seamless Entry for a listing
+//
+// Airbnb Seamless Entry for one listing: whether it is on, its `status`, the lock Repull sends to Airbnb (`lockPreview`), the backup entry instruction, and `blockers` — anything that stops it from being turned on right now. Makes no call to Airbnb, and never returns a door code.
+//
+// With Seamless Entry on, Airbnb shows each guest their door code and how to use the lock in the Airbnb app; Repull sends each stay's access window to Airbnb (see `channelDetails.airbnb.seamlessEntry` on the reservation).
+//
+// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+//
+// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+//
+// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+//
+// Corresponds with GET /v1/channels/airbnb/listings/{id}/seamless-entry (the `GetAirbnbListingSeamlessEntry` operationId).
+func (c *Client) GetAirbnbListingSeamlessEntry(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAirbnbListingSeamlessEntryRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAirbnbListingSeamlessEntryWithBody Turn Airbnb Seamless Entry on or off, or set the backup instruction
+//
+// Change Airbnb Seamless Entry for one listing. Send at least one of:
+//
+// - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`).
+// - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+//
+// When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.
+//
+// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+//
+// Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).
+//
+// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+//
+// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/seamless-entry (the `UpdateAirbnbListingSeamlessEntry` operationId).
+func (c *Client) UpdateAirbnbListingSeamlessEntryWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAirbnbListingSeamlessEntryRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateAirbnbListingSeamlessEntry Turn Airbnb Seamless Entry on or off, or set the backup instruction
+//
+// Change Airbnb Seamless Entry for one listing. Send at least one of:
+//
+// - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`).
+// - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+//
+// When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.
+//
+// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+//
+// Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).
+//
+// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+//
+// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/seamless-entry (the `UpdateAirbnbListingSeamlessEntry` operationId).
+func (c *Client) UpdateAirbnbListingSeamlessEntry(ctx context.Context, id int, body UpdateAirbnbListingSeamlessEntryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAirbnbListingSeamlessEntryRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -31122,6 +31310,121 @@ func NewUpdateAirbnbListingSafetyDisclosuresRequestWithBody(server string, id st
 		}
 
 	}
+
+	return req, nil
+}
+
+// NewDisableAirbnbListingSeamlessEntryRequest constructs an http.Request for the DisableAirbnbListingSeamlessEntry method
+func NewDisableAirbnbListingSeamlessEntryRequest(server string, id int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/seamless-entry", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAirbnbListingSeamlessEntryRequest constructs an http.Request for the GetAirbnbListingSeamlessEntry method
+func NewGetAirbnbListingSeamlessEntryRequest(server string, id int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/seamless-entry", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAirbnbListingSeamlessEntryRequest calls the generic UpdateAirbnbListingSeamlessEntry builder with application/json body
+func NewUpdateAirbnbListingSeamlessEntryRequest(server string, id int, body UpdateAirbnbListingSeamlessEntryJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAirbnbListingSeamlessEntryRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateAirbnbListingSeamlessEntryRequestWithBody constructs an http.Request for the UpdateAirbnbListingSeamlessEntry method, with any body, and a specified content type
+func NewUpdateAirbnbListingSeamlessEntryRequestWithBody(server string, id int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/airbnb/listings/%s/seamless-entry", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -60078,6 +60381,84 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/safety-disclosures (the `UpdateAirbnbListingSafetyDisclosures` operationId).
 	UpdateAirbnbListingSafetyDisclosuresWithResponse(ctx context.Context, id string, params *UpdateAirbnbListingSafetyDisclosuresParams, body UpdateAirbnbListingSafetyDisclosuresJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingSafetyDisclosuresClientResponse, error)
 
+	// DisableAirbnbListingSeamlessEntryWithResponse Turn Airbnb Seamless Entry off
+	//
+	// Turn Airbnb Seamless Entry off for one listing: the lock setup is removed on Airbnb and Repull stops sending stays' access windows to Airbnb. Guests keep their door codes. The same as `PUT` with `{ "enabled": false }`. Answers the listing's Seamless Entry state.
+	//
+	// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+	//
+	// Errors: `404 seamless_entry_no_airbnb_link`, `409 seamless_entry_not_enabled`, `502 seamless_entry_airbnb_failed`.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/channels/airbnb/listings/{id}/seamless-entry (the `DisableAirbnbListingSeamlessEntry` operationId).
+	DisableAirbnbListingSeamlessEntryWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*DisableAirbnbListingSeamlessEntryClientResponse, error)
+
+	// GetAirbnbListingSeamlessEntryWithResponse Get Airbnb Seamless Entry for a listing
+	//
+	// Airbnb Seamless Entry for one listing: whether it is on, its `status`, the lock Repull sends to Airbnb (`lockPreview`), the backup entry instruction, and `blockers` — anything that stops it from being turned on right now. Makes no call to Airbnb, and never returns a door code.
+	//
+	// With Seamless Entry on, Airbnb shows each guest their door code and how to use the lock in the Airbnb app; Repull sends each stay's access window to Airbnb (see `channelDetails.airbnb.seamlessEntry` on the reservation).
+	//
+	// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/channels/airbnb/listings/{id}/seamless-entry (the `GetAirbnbListingSeamlessEntry` operationId).
+	GetAirbnbListingSeamlessEntryWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*GetAirbnbListingSeamlessEntryClientResponse, error)
+
+	// UpdateAirbnbListingSeamlessEntryWithBodyWithResponse Turn Airbnb Seamless Entry on or off, or set the backup instruction
+	//
+	// Change Airbnb Seamless Entry for one listing. Send at least one of:
+	//
+	// - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`).
+	// - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+	//
+	// When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.
+	//
+	// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+	//
+	// Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).
+	//
+	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/seamless-entry (the `UpdateAirbnbListingSeamlessEntry` operationId).
+	UpdateAirbnbListingSeamlessEntryWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingSeamlessEntryClientResponse, error)
+
+	// UpdateAirbnbListingSeamlessEntryWithResponse Turn Airbnb Seamless Entry on or off, or set the backup instruction
+	//
+	// Change Airbnb Seamless Entry for one listing. Send at least one of:
+	//
+	// - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`).
+	// - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+	//
+	// When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.
+	//
+	// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+	//
+	// Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).
+	//
+	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+	//
+	// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/seamless-entry (the `UpdateAirbnbListingSeamlessEntry` operationId).
+	UpdateAirbnbListingSeamlessEntryWithResponse(ctx context.Context, id int, body UpdateAirbnbListingSeamlessEntryJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingSeamlessEntryClientResponse, error)
+
 	// GetAirbnbListingSettingsWithResponse Get Airbnb listing settings
 	//
 	// Return an Airbnb listing's host roles, published locales, and regulatory permits. **Pure DB read** — host roles from `listings_airbnb_details.host_roles`, locales from distinct `listings_airbnb_descriptions.locale`, permits from `listings_airbnb_permits`. Scope with `?type=all|hosts|permits|locales` (default `all`, which returns `{ hosts, locales }`). Returns `404` when the listing has no Airbnb connection in this workspace.
@@ -76108,6 +76489,234 @@ func (r UpdateAirbnbListingSafetyDisclosuresClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateAirbnbListingSafetyDisclosuresClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DisableAirbnbListingSeamlessEntryClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AirbnbSeamlessEntryResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DisableAirbnbListingSeamlessEntryClientResponse) GetJSON200() *AirbnbSeamlessEntryResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DisableAirbnbListingSeamlessEntryClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DisableAirbnbListingSeamlessEntryClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DisableAirbnbListingSeamlessEntryClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DisableAirbnbListingSeamlessEntryClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DisableAirbnbListingSeamlessEntryClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r DisableAirbnbListingSeamlessEntryClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DisableAirbnbListingSeamlessEntryClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DisableAirbnbListingSeamlessEntryClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DisableAirbnbListingSeamlessEntryClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAirbnbListingSeamlessEntryClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AirbnbSeamlessEntryResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAirbnbListingSeamlessEntryClientResponse) GetJSON200() *AirbnbSeamlessEntryResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAirbnbListingSeamlessEntryClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAirbnbListingSeamlessEntryClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetAirbnbListingSeamlessEntryClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAirbnbListingSeamlessEntryClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAirbnbListingSeamlessEntryClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAirbnbListingSeamlessEntryClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAirbnbListingSeamlessEntryClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAirbnbListingSeamlessEntryClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAirbnbListingSeamlessEntryClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AirbnbSeamlessEntryResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) GetJSON200() *AirbnbSeamlessEntryResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAirbnbListingSeamlessEntryClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -124630,6 +125239,9 @@ type GetReservationClientResponse struct {
 				//
 				// Example: true
 				ExclusiveForAirbnb *bool `json:"exclusiveForAirbnb"`
+
+				// SeamlessEntry Airbnb Seamless Entry for this stay: whether Repull sent the stay's door-code access window to Airbnb, so Airbnb shows the guest their code. `null` when Seamless Entry was not used for the stay. Never contains a code. See https://repull.dev/docs/channels/airbnb-seamless-entry.
+				SeamlessEntry *ReservationAirbnbSeamlessEntry `json:"seamlessEntry"`
 			} `json:"airbnb"`
 		} `json:"channelDetails,omitempty"`
 
@@ -124839,6 +125451,9 @@ func (r GetReservationClientResponse) GetJSON200() *struct {
 			//
 			// Example: true
 			ExclusiveForAirbnb *bool `json:"exclusiveForAirbnb"`
+
+			// SeamlessEntry Airbnb Seamless Entry for this stay: whether Repull sent the stay's door-code access window to Airbnb, so Airbnb shows the guest their code. `null` when Seamless Entry was not used for the stay. Never contains a code. See https://repull.dev/docs/channels/airbnb-seamless-entry.
+			SeamlessEntry *ReservationAirbnbSeamlessEntry `json:"seamlessEntry"`
 		} `json:"airbnb"`
 	} `json:"channelDetails,omitempty"`
 
@@ -131578,6 +132193,108 @@ func (c *ClientWithResponses) UpdateAirbnbListingSafetyDisclosuresWithResponse(c
 		return nil, err
 	}
 	return ParseUpdateAirbnbListingSafetyDisclosuresClientResponse(rsp)
+}
+
+// DisableAirbnbListingSeamlessEntryWithResponse Turn Airbnb Seamless Entry off
+//
+// Turn Airbnb Seamless Entry off for one listing: the lock setup is removed on Airbnb and Repull stops sending stays' access windows to Airbnb. Guests keep their door codes. The same as `PUT` with `{ "enabled": false }`. Answers the listing's Seamless Entry state.
+//
+// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+//
+// Errors: `404 seamless_entry_no_airbnb_link`, `409 seamless_entry_not_enabled`, `502 seamless_entry_airbnb_failed`.
+//
+// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+//
+// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/channels/airbnb/listings/{id}/seamless-entry (the `DisableAirbnbListingSeamlessEntry` operationId).
+func (c *ClientWithResponses) DisableAirbnbListingSeamlessEntryWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*DisableAirbnbListingSeamlessEntryClientResponse, error) {
+	rsp, err := c.DisableAirbnbListingSeamlessEntry(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDisableAirbnbListingSeamlessEntryClientResponse(rsp)
+}
+
+// GetAirbnbListingSeamlessEntryWithResponse Get Airbnb Seamless Entry for a listing
+//
+// Airbnb Seamless Entry for one listing: whether it is on, its `status`, the lock Repull sends to Airbnb (`lockPreview`), the backup entry instruction, and `blockers` — anything that stops it from being turned on right now. Makes no call to Airbnb, and never returns a door code.
+//
+// With Seamless Entry on, Airbnb shows each guest their door code and how to use the lock in the Airbnb app; Repull sends each stay's access window to Airbnb (see `channelDetails.airbnb.seamlessEntry` on the reservation).
+//
+// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+//
+// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+//
+// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/channels/airbnb/listings/{id}/seamless-entry (the `GetAirbnbListingSeamlessEntry` operationId).
+func (c *ClientWithResponses) GetAirbnbListingSeamlessEntryWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*GetAirbnbListingSeamlessEntryClientResponse, error) {
+	rsp, err := c.GetAirbnbListingSeamlessEntry(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAirbnbListingSeamlessEntryClientResponse(rsp)
+}
+
+// UpdateAirbnbListingSeamlessEntryWithBodyWithResponse Turn Airbnb Seamless Entry on or off, or set the backup instruction
+//
+// Change Airbnb Seamless Entry for one listing. Send at least one of:
+//
+// - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`).
+// - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+//
+// When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.
+//
+// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+//
+// Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).
+//
+// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+//
+// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/seamless-entry (the `UpdateAirbnbListingSeamlessEntry` operationId).
+func (c *ClientWithResponses) UpdateAirbnbListingSeamlessEntryWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingSeamlessEntryClientResponse, error) {
+	rsp, err := c.UpdateAirbnbListingSeamlessEntryWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAirbnbListingSeamlessEntryClientResponse(rsp)
+}
+
+// UpdateAirbnbListingSeamlessEntryWithResponse Turn Airbnb Seamless Entry on or off, or set the backup instruction
+//
+// Change Airbnb Seamless Entry for one listing. Send at least one of:
+//
+// - `enabled`: `true` sends the lock setup and the backup entry instruction to Airbnb and reads it back (`status: synced`); `false` removes it on Airbnb (`status: disabled`).
+// - `backupEntryInstruction`: how the guest gets in when the smart lock does not work. Airbnb requires one before Seamless Entry can be turned on. When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+//
+// When both are sent, the backup instruction is saved first. Answers the listing's Seamless Entry state, as `GET` does.
+//
+// **Airbnb must enable it first.** Airbnb enables Seamless Entry per partner app and per host. Until it has, every change answers `409 seamless_entry_not_enabled` and `status` stays `not_enabled` or `disabled` — nothing is sent to Airbnb.
+//
+// Errors: `404 seamless_entry_no_airbnb_link` (the listing is not connected to Airbnb), `409 seamless_entry_not_enabled` (Airbnb has not enabled Seamless Entry for this partner app and host yet), `409 seamless_entry_read_only_connection` (the Airbnb account is connected read-only), `422 seamless_entry_no_lock` (no smart lock is connected to the listing), `422 seamless_entry_backup_instruction_missing` (no backup entry instruction), `502 seamless_entry_airbnb_failed` (Airbnb did not accept the change; retry).
+//
+// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
+//
+// Guide: https://repull.dev/docs/channels/airbnb-seamless-entry
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/airbnb/listings/{id}/seamless-entry (the `UpdateAirbnbListingSeamlessEntry` operationId).
+func (c *ClientWithResponses) UpdateAirbnbListingSeamlessEntryWithResponse(ctx context.Context, id int, body UpdateAirbnbListingSeamlessEntryJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingSeamlessEntryClientResponse, error) {
+	rsp, err := c.UpdateAirbnbListingSeamlessEntry(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAirbnbListingSeamlessEntryClientResponse(rsp)
 }
 
 // GetAirbnbListingSettingsWithResponse Get Airbnb listing settings
@@ -149561,6 +150278,198 @@ func ParseUpdateAirbnbListingSafetyDisclosuresClientResponse(rsp *http.Response)
 			return nil, err
 		}
 		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDisableAirbnbListingSeamlessEntryClientResponse parses an HTTP response from a DisableAirbnbListingSeamlessEntryWithResponse call
+func ParseDisableAirbnbListingSeamlessEntryClientResponse(rsp *http.Response) (*DisableAirbnbListingSeamlessEntryClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DisableAirbnbListingSeamlessEntryClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AirbnbSeamlessEntryResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAirbnbListingSeamlessEntryClientResponse parses an HTTP response from a GetAirbnbListingSeamlessEntryWithResponse call
+func ParseGetAirbnbListingSeamlessEntryClientResponse(rsp *http.Response) (*GetAirbnbListingSeamlessEntryClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAirbnbListingSeamlessEntryClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AirbnbSeamlessEntryResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAirbnbListingSeamlessEntryClientResponse parses an HTTP response from a UpdateAirbnbListingSeamlessEntryWithResponse call
+func ParseUpdateAirbnbListingSeamlessEntryClientResponse(rsp *http.Response) (*UpdateAirbnbListingSeamlessEntryClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAirbnbListingSeamlessEntryClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AirbnbSeamlessEntryResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case rsp.StatusCode == 502:
+		break // No content-type
 
 	}
 
@@ -183347,6 +184256,9 @@ func ParseGetReservationClientResponse(rsp *http.Response) (*GetReservationClien
 					//
 					// Example: true
 					ExclusiveForAirbnb *bool `json:"exclusiveForAirbnb"`
+
+					// SeamlessEntry Airbnb Seamless Entry for this stay: whether Repull sent the stay's door-code access window to Airbnb, so Airbnb shows the guest their code. `null` when Seamless Entry was not used for the stay. Never contains a code. See https://repull.dev/docs/channels/airbnb-seamless-entry.
+					SeamlessEntry *ReservationAirbnbSeamlessEntry `json:"seamlessEntry"`
 				} `json:"airbnb"`
 			} `json:"channelDetails,omitempty"`
 

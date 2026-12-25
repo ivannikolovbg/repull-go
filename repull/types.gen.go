@@ -1312,6 +1312,102 @@ func (e AirbnbSafetyDisclosureType) Valid() bool {
 	}
 }
 
+// Defines values for AirbnbSeamlessEntryStatus.
+const (
+	AirbnbSeamlessEntryStatusDisabled     AirbnbSeamlessEntryStatus = "disabled"
+	AirbnbSeamlessEntryStatusDisconnected AirbnbSeamlessEntryStatus = "disconnected"
+	AirbnbSeamlessEntryStatusError        AirbnbSeamlessEntryStatus = "error"
+	AirbnbSeamlessEntryStatusNotEnabled   AirbnbSeamlessEntryStatus = "not_enabled"
+	AirbnbSeamlessEntryStatusSynced       AirbnbSeamlessEntryStatus = "synced"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSeamlessEntryStatus enum.
+func (e AirbnbSeamlessEntryStatus) Valid() bool {
+	switch e {
+	case AirbnbSeamlessEntryStatusDisabled:
+		return true
+	case AirbnbSeamlessEntryStatusDisconnected:
+		return true
+	case AirbnbSeamlessEntryStatusError:
+		return true
+	case AirbnbSeamlessEntryStatusNotEnabled:
+		return true
+	case AirbnbSeamlessEntryStatusSynced:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSeamlessEntryBlockerCode.
+const (
+	SeamlessEntryBackupInstructionMissing AirbnbSeamlessEntryBlockerCode = "seamless_entry_backup_instruction_missing"
+	SeamlessEntryNoLock                   AirbnbSeamlessEntryBlockerCode = "seamless_entry_no_lock"
+	SeamlessEntryNotEnabled               AirbnbSeamlessEntryBlockerCode = "seamless_entry_not_enabled"
+	SeamlessEntryReadOnlyConnection       AirbnbSeamlessEntryBlockerCode = "seamless_entry_read_only_connection"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSeamlessEntryBlockerCode enum.
+func (e AirbnbSeamlessEntryBlockerCode) Valid() bool {
+	switch e {
+	case SeamlessEntryBackupInstructionMissing:
+		return true
+	case SeamlessEntryNoLock:
+		return true
+	case SeamlessEntryNotEnabled:
+		return true
+	case SeamlessEntryReadOnlyConnection:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSeamlessEntryDisconnectedEventEvent.
+const (
+	AirbnbSeamlessEntryDisconnectedEventEventAirbnbSeamlessEntryDisconnected AirbnbSeamlessEntryDisconnectedEventEvent = "airbnb.seamless_entry.disconnected"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSeamlessEntryDisconnectedEventEvent enum.
+func (e AirbnbSeamlessEntryDisconnectedEventEvent) Valid() bool {
+	switch e {
+	case AirbnbSeamlessEntryDisconnectedEventEventAirbnbSeamlessEntryDisconnected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSeamlessEntryDisconnectedPayloadReason.
+const (
+	RemovedOnAirbnb AirbnbSeamlessEntryDisconnectedPayloadReason = "removed_on_airbnb"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSeamlessEntryDisconnectedPayloadReason enum.
+func (e AirbnbSeamlessEntryDisconnectedPayloadReason) Valid() bool {
+	switch e {
+	case RemovedOnAirbnb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSeamlessEntryDisconnectedPayloadStatus.
+const (
+	AirbnbSeamlessEntryDisconnectedPayloadStatusDisconnected AirbnbSeamlessEntryDisconnectedPayloadStatus = "disconnected"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSeamlessEntryDisconnectedPayloadStatus enum.
+func (e AirbnbSeamlessEntryDisconnectedPayloadStatus) Valid() bool {
+	switch e {
+	case AirbnbSeamlessEntryDisconnectedPayloadStatusDisconnected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AirbnbTransactionStatus.
 const (
 	AirbnbTransactionStatusCOMPLETED AirbnbTransactionStatus = "COMPLETED"
@@ -6676,6 +6772,30 @@ func (e ReservationAccessCodeType) Valid() bool {
 	}
 }
 
+// Defines values for ReservationAirbnbSeamlessEntryStatus.
+const (
+	ReservationAirbnbSeamlessEntryStatusEnded   ReservationAirbnbSeamlessEntryStatus = "ended"
+	ReservationAirbnbSeamlessEntryStatusFailed  ReservationAirbnbSeamlessEntryStatus = "failed"
+	ReservationAirbnbSeamlessEntryStatusPending ReservationAirbnbSeamlessEntryStatus = "pending"
+	ReservationAirbnbSeamlessEntryStatusSent    ReservationAirbnbSeamlessEntryStatus = "sent"
+)
+
+// Valid indicates whether the value is a known member of the ReservationAirbnbSeamlessEntryStatus enum.
+func (e ReservationAirbnbSeamlessEntryStatus) Valid() bool {
+	switch e {
+	case ReservationAirbnbSeamlessEntryStatusEnded:
+		return true
+	case ReservationAirbnbSeamlessEntryStatusFailed:
+		return true
+	case ReservationAirbnbSeamlessEntryStatusPending:
+		return true
+	case ReservationAirbnbSeamlessEntryStatusSent:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReservationAlterationCreatedEventEvent.
 const (
 	ReservationAlterationCreatedEventEventReservationAlterationCreated ReservationAlterationCreatedEventEvent = "reservation.alteration.created"
@@ -8077,6 +8197,7 @@ const (
 	WebhookEventTypeAirbnbOptimizeOpportunitiesRefreshed WebhookEventType = "airbnb.optimize.opportunities_refreshed"
 	WebhookEventTypeAirbnbOptimizeWindowEnded            WebhookEventType = "airbnb.optimize.window_ended"
 	WebhookEventTypeAirbnbOptimizeWindowStarted          WebhookEventType = "airbnb.optimize.window_started"
+	WebhookEventTypeAirbnbSeamlessEntryDisconnected      WebhookEventType = "airbnb.seamless_entry.disconnected"
 	WebhookEventTypeBookingUnacknowledged                WebhookEventType = "booking.unacknowledged"
 	WebhookEventTypeChannelDegraded                      WebhookEventType = "channel.degraded"
 	WebhookEventTypeChannelSyncFailed                    WebhookEventType = "channel.sync.failed"
@@ -8146,6 +8267,8 @@ func (e WebhookEventType) Valid() bool {
 	case WebhookEventTypeAirbnbOptimizeWindowEnded:
 		return true
 	case WebhookEventTypeAirbnbOptimizeWindowStarted:
+		return true
+	case WebhookEventTypeAirbnbSeamlessEntryDisconnected:
 		return true
 	case WebhookEventTypeBookingUnacknowledged:
 		return true
@@ -21748,6 +21871,139 @@ type AirbnbSafetyDisclosuresWriteRequest struct {
 	Disclosures []AirbnbSafetyDisclosure `json:"disclosures"`
 }
 
+// AirbnbSeamlessEntry defines model for AirbnbSeamlessEntry.
+type AirbnbSeamlessEntry struct {
+	// AirbnbListingId Example: 1234567890123456789
+	AirbnbListingId *string `json:"airbnbListingId"`
+
+	// BackupEntryInstruction How the guest gets in when the smart lock does not work. Airbnb requires it and shows it to the guest only then.
+	BackupEntryInstruction *string `json:"backupEntryInstruction"`
+
+	// Blockers What stops it from being turned on right now. Empty when nothing does.
+	Blockers   []AirbnbSeamlessEntryBlocker `json:"blockers"`
+	DisabledAt *time.Time                   `json:"disabledAt"`
+
+	// Enabled Whether Seamless Entry is turned on for the listing.
+	Enabled bool `json:"enabled"`
+
+	// LastError Why the last setup failed, or why it was disconnected.
+	LastError *string `json:"lastError"`
+
+	// ListingId Example: 4118
+	ListingId string `json:"listingId"`
+
+	// LockPreview The lock Repull sends (or would send) to Airbnb. `null` when no smart lock is connected to the listing.
+	LockPreview *AirbnbSeamlessEntryLock `json:"lockPreview"`
+
+	// Status `synced`: Airbnb has the lock setup and each stay's access window is sent to Airbnb. `disconnected`: the host removed the lock from Seamless Entry on Airbnb (`airbnb.seamless_entry.disconnected`); turn it on again to reconnect. `not_enabled`: Airbnb has not enabled Seamless Entry for this Airbnb account. `error`: the last setup failed; `lastError` says why. `disabled`: turned off.
+	Status AirbnbSeamlessEntryStatus `json:"status"`
+
+	// SyncedAt When Airbnb last accepted the lock setup.
+	SyncedAt *time.Time `json:"syncedAt"`
+}
+
+// AirbnbSeamlessEntryStatus `synced`: Airbnb has the lock setup and each stay's access window is sent to Airbnb. `disconnected`: the host removed the lock from Seamless Entry on Airbnb (`airbnb.seamless_entry.disconnected`); turn it on again to reconnect. `not_enabled`: Airbnb has not enabled Seamless Entry for this Airbnb account. `error`: the last setup failed; `lastError` says why. `disabled`: turned off.
+type AirbnbSeamlessEntryStatus string
+
+// AirbnbSeamlessEntryBlocker Something that stops Seamless Entry from being turned on (or kept in sync) right now.
+type AirbnbSeamlessEntryBlocker struct {
+	// Code The error code turning it on would answer with.
+	Code AirbnbSeamlessEntryBlockerCode `json:"code"`
+
+	// Message A sentence you can show the host.
+	Message string `json:"message"`
+}
+
+// AirbnbSeamlessEntryBlockerCode The error code turning it on would answer with.
+type AirbnbSeamlessEntryBlockerCode string
+
+// AirbnbSeamlessEntryDisconnectedEvent The host removed the lock from Seamless Entry on Airbnb.
+type AirbnbSeamlessEntryDisconnectedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `airbnb.seamless_entry.disconnected`: the host removed the lock from Seamless Entry on Airbnb. Repull stops sending door codes to Airbnb for the listing; guests still get their codes the usual way. Turn it on again with `PUT /v1/channels/airbnb/listings/{id}/seamless-entry` `{ "enabled": true }`. Sent once each time the listing goes from on to disconnected. Guide: https://repull.dev/docs/channels/airbnb-seamless-entry.
+	Data AirbnbSeamlessEntryDisconnectedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event AirbnbSeamlessEntryDisconnectedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// AirbnbSeamlessEntryDisconnectedEventEvent The event name. This field is `event`, not `type`.
+type AirbnbSeamlessEntryDisconnectedEventEvent string
+
+// AirbnbSeamlessEntryDisconnectedPayload Payload for `airbnb.seamless_entry.disconnected`: the host removed the lock from Seamless Entry on Airbnb. Repull stops sending door codes to Airbnb for the listing; guests still get their codes the usual way. Turn it on again with `PUT /v1/channels/airbnb/listings/{id}/seamless-entry` `{ "enabled": true }`. Sent once each time the listing goes from on to disconnected. Guide: https://repull.dev/docs/channels/airbnb-seamless-entry.
+type AirbnbSeamlessEntryDisconnectedPayload struct {
+	DisconnectedAt time.Time `json:"disconnectedAt"`
+
+	// Object The listing, in the shape `GET /v1/listings/{id}` returns. Hydrated at delivery, so a receiver gets the listing rather than a reason to fetch one.
+	Object ListingWebhookObject `json:"object"`
+
+	// Reason `removed_on_airbnb`: the host removed the lock from Seamless Entry in Airbnb.
+	Reason AirbnbSeamlessEntryDisconnectedPayloadReason `json:"reason"`
+
+	// Status The listing's Seamless Entry `status` now.
+	Status AirbnbSeamlessEntryDisconnectedPayloadStatus `json:"status"`
+}
+
+// AirbnbSeamlessEntryDisconnectedPayloadReason `removed_on_airbnb`: the host removed the lock from Seamless Entry in Airbnb.
+type AirbnbSeamlessEntryDisconnectedPayloadReason string
+
+// AirbnbSeamlessEntryDisconnectedPayloadStatus The listing's Seamless Entry `status` now.
+type AirbnbSeamlessEntryDisconnectedPayloadStatus string
+
+// AirbnbSeamlessEntryLock The smart lock as Airbnb shows it to the guest. Airbnb uses one lock per listing.
+type AirbnbSeamlessEntryLock struct {
+	// Brand The lock brand (`Other` when unknown).
+	//
+	// Example: Schlage
+	Brand string `json:"brand"`
+
+	// Model Example: Schlage Encode Smart WiFi Deadbolt
+	Model *string `json:"model"`
+
+	// Name Example: Front door
+	Name *string `json:"name"`
+
+	// UnlockInstruction How the guest unlocks it with their code.
+	//
+	// Example: Press the Schlage button, then enter your code.
+	UnlockInstruction *string `json:"unlockInstruction"`
+}
+
+// AirbnbSeamlessEntryResponse defines model for AirbnbSeamlessEntryResponse.
+type AirbnbSeamlessEntryResponse struct {
+	Data *AirbnbSeamlessEntry `json:"data,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+}
+
+// AirbnbSeamlessEntryUpdateRequest At least one field. When both are sent, the backup instruction is saved first, then Seamless Entry is turned on or off.
+//
+// Example: {"backupEntryInstruction":"If the lock does not open, call us on the number in your booking and we will let you in.","enabled":true}
+type AirbnbSeamlessEntryUpdateRequest struct {
+	// BackupEntryInstruction How the guest gets in when the smart lock does not work. An empty string or `null` clears the listing's own instruction (the workspace default, if any, is used). When Seamless Entry is on, the new instruction is sent to Airbnb right after.
+	BackupEntryInstruction *string `json:"backupEntryInstruction,omitempty"`
+
+	// Enabled `true`: send the lock setup to Airbnb (and read it back). `false`: remove it on Airbnb.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
 // AirbnbThread An Airbnb message thread.
 type AirbnbThread struct {
 	// AccountId Which connected Airbnb account this row belongs to — the Airbnb host id, as a string (they exceed 2^53). The same value `?account_id=` accepts and `GET /v1/connect/airbnb` returns as `accounts[].externalAccountId`.
@@ -31114,6 +31370,9 @@ type Reservation struct {
 			//
 			// Example: true
 			ExclusiveForAirbnb *bool `json:"exclusiveForAirbnb"`
+
+			// SeamlessEntry Airbnb Seamless Entry for this stay: whether Repull sent the stay's door-code access window to Airbnb, so Airbnb shows the guest their code. `null` when Seamless Entry was not used for the stay. Never contains a code. See https://repull.dev/docs/channels/airbnb-seamless-entry.
+			SeamlessEntry *ReservationAirbnbSeamlessEntry `json:"seamlessEntry"`
 		} `json:"airbnb"`
 	} `json:"channelDetails,omitempty"`
 
@@ -31418,6 +31677,27 @@ type ReservationActionCapabilities struct {
 		} `json:"canReportNoShow"`
 	} `json:"windows"`
 }
+
+// ReservationAirbnbSeamlessEntry What Repull sent Airbnb for one stay under Seamless Entry. Never contains a code.
+type ReservationAirbnbSeamlessEntry struct {
+	// AccessEnd When the guest's code stops working.
+	AccessEnd *time.Time `json:"accessEnd"`
+
+	// AccessStart When the guest's code starts working.
+	AccessStart *time.Time `json:"accessStart"`
+
+	// BackupActivated `true` when Airbnb asked for the stay's backup code (the guest's code did not work) and Repull gave it.
+	BackupActivated bool `json:"backupActivated"`
+
+	// PushedAt When Repull last sent the stay to Airbnb.
+	PushedAt *time.Time `json:"pushedAt"`
+
+	// Status `pending`: nothing sent yet (the lock has not assigned the code). `sent`: Airbnb has the access window and shows the guest their code. `failed`: the last send failed; Repull retries. `ended`: the access window was closed (cancellation or code removed).
+	Status ReservationAirbnbSeamlessEntryStatus `json:"status"`
+}
+
+// ReservationAirbnbSeamlessEntryStatus `pending`: nothing sent yet (the lock has not assigned the code). `sent`: Airbnb has the access window and shows the guest their code. `failed`: the last send failed; Repull retries. `ended`: the access window was closed (cancellation or code removed).
+type ReservationAirbnbSeamlessEntryStatus string
 
 // ReservationAlterationCreatedEvent defines model for ReservationAlterationCreatedEvent.
 type ReservationAlterationCreatedEvent struct {
@@ -44177,6 +44457,9 @@ type UpdateAirbnbListingRoomJSONRequestBody UpdateAirbnbListingRoomJSONBody
 // UpdateAirbnbListingSafetyDisclosuresJSONRequestBody defines body for UpdateAirbnbListingSafetyDisclosures for application/json ContentType.
 type UpdateAirbnbListingSafetyDisclosuresJSONRequestBody = AirbnbSafetyDisclosuresWriteRequest
 
+// UpdateAirbnbListingSeamlessEntryJSONRequestBody defines body for UpdateAirbnbListingSeamlessEntry for application/json ContentType.
+type UpdateAirbnbListingSeamlessEntryJSONRequestBody = AirbnbSeamlessEntryUpdateRequest
+
 // SendAirbnbMessageJSONRequestBody defines body for SendAirbnbMessage for application/json ContentType.
 type SendAirbnbMessageJSONRequestBody SendAirbnbMessageJSONBody
 
@@ -52475,6 +52758,40 @@ func (t *WebhookEvent) MergeAirbnbOptimizeWindowEndedEvent(v AirbnbOptimizeWindo
 	return err
 }
 
+// AsAirbnbSeamlessEntryDisconnectedEvent returns the union data inside the WebhookEvent as a AirbnbSeamlessEntryDisconnectedEvent
+func (t WebhookEvent) AsAirbnbSeamlessEntryDisconnectedEvent() (AirbnbSeamlessEntryDisconnectedEvent, error) {
+	var body AirbnbSeamlessEntryDisconnectedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAirbnbSeamlessEntryDisconnectedEvent overwrites any union data inside the WebhookEvent as the provided AirbnbSeamlessEntryDisconnectedEvent
+func (t *WebhookEvent) FromAirbnbSeamlessEntryDisconnectedEvent(v AirbnbSeamlessEntryDisconnectedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"airbnb.seamless_entry.disconnected"}`))
+	t.union = b
+	return err
+}
+
+// MergeAirbnbSeamlessEntryDisconnectedEvent performs a merge with any union data inside the WebhookEvent, using the provided AirbnbSeamlessEntryDisconnectedEvent
+func (t *WebhookEvent) MergeAirbnbSeamlessEntryDisconnectedEvent(v AirbnbSeamlessEntryDisconnectedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"airbnb.seamless_entry.disconnected"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsAccountCreatedEvent returns the union data inside the WebhookEvent as a AccountCreatedEvent
 func (t WebhookEvent) AsAccountCreatedEvent() (AccountCreatedEvent, error) {
 	var body AccountCreatedEvent
@@ -53229,6 +53546,8 @@ func (t WebhookEvent) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAirbnbOptimizeWindowEndedEvent()
 	case "airbnb.optimize.window_started":
 		return t.AsAirbnbOptimizeWindowStartedEvent()
+	case "airbnb.seamless_entry.disconnected":
+		return t.AsAirbnbSeamlessEntryDisconnectedEvent()
 	case "booking.unacknowledged":
 		return t.AsBookingUnacknowledgedEvent()
 	case "channel.degraded":
