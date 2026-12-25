@@ -26734,8 +26734,8 @@ type ListingContentPhoto struct {
 	// RoomId The listing room the photo is in (`rooms[].id`), or `null`.
 	//
 	// Example: 7101
-	RoomId    *int `json:"roomId,omitempty"`
-	SortOrder *int `json:"sortOrder,omitempty"`
+	RoomId    *string `json:"roomId,omitempty"`
+	SortOrder *int    `json:"sortOrder,omitempty"`
 
 	// Tags The photo's channel-neutral tags, or `null` when none were set.
 	//
@@ -27173,10 +27173,10 @@ type ListingContentUpdateRequest struct {
 			Quantity int    `json:"quantity"`
 		} `json:"beds,omitempty"`
 
-		// Id Keep this existing room (`rooms[].id` from a read) and the photos assigned to it. A room sent without `id` keeps the id of an existing room with the same `roomType` and `roomNumber`; any other room is new. A room left out is deleted and its photos lose their `roomId`. An id that is not one of the listing's rooms is refused with `422 invalid_params` naming `rooms[i].id`.
+		// Id A string, like every Repull id (a number is accepted too). Keep this existing room (`rooms[].id` from a read) and the photos assigned to it. A room sent without `id` keeps the id of an existing room with the same `roomType` and `roomNumber`; any other room is new. A room left out is deleted and its photos lose their `roomId`. An id that is not one of the listing's rooms is refused with `422 invalid_params` naming `rooms[i].id`.
 		//
 		// Example: 7101
-		Id *int `json:"id,omitempty"`
+		Id *string `json:"id,omitempty"`
 
 		// IsPrivate Whether the room is private to the guest.
 		IsPrivate *bool `json:"isPrivate,omitempty"`
@@ -27337,10 +27337,10 @@ type ListingContentUpdateRequestPhotos1 struct {
 	Category *string `json:"category,omitempty"`
 	Height   *int    `json:"height,omitempty"`
 
-	// RoomId One of the listing's rooms (`rooms[].id` of `GET /v1/listings/{id}?include=rooms`); `null` or omitted = no room. A room this same request adds has no id yet: add it first, then assign photos. An id that is not one of the listing's rooms is refused with `422 invalid_params` naming `photos[i].roomId`. On publish: Airbnb puts the photo in that room (the photo tour); Booking.com puts it in the listing's room gallery and adds the room type's tag; Expedia puts it on the room type. See https://repull.dev/docs/create-a-listing#photo-rooms-tags.
+	// RoomId A string, like every Repull id (a number is accepted too). One of the listing's rooms (`rooms[].id` of `GET /v1/listings/{id}?include=rooms`); `null` or omitted = no room. A room this same request adds has no id yet: add it first, then assign photos. An id that is not one of the listing's rooms is refused with `422 invalid_params` naming `photos[i].roomId`. On publish: Airbnb puts the photo in that room (the photo tour); Booking.com puts it in the listing's room gallery and adds the room type's tag; Expedia puts it on the room type. See https://repull.dev/docs/create-a-listing#photo-rooms-tags.
 	//
 	// Example: 7101
-	RoomId *int `json:"roomId,omitempty"`
+	RoomId *string `json:"roomId,omitempty"`
 
 	// SortOrder Explicit position; defaults to the array index.
 	SortOrder *int `json:"sortOrder,omitempty"`
@@ -27949,7 +27949,7 @@ type ListingPhoto struct {
 	// RoomId The listing room this photo is in, when the file is one of the listing's photos (`PUT /v1/listings/{id}/content` `photos`); else `null`.
 	//
 	// Example: 7101
-	RoomId *int `json:"roomId,omitempty"`
+	RoomId *string `json:"roomId,omitempty"`
 
 	// Size File size in bytes.
 	Size *int `json:"size,omitempty"`
@@ -28535,7 +28535,7 @@ type ListingRoom struct {
 	// Id The room's id: what a photo's `roomId` refers to.
 	//
 	// Example: 7101
-	Id        *int    `json:"id,omitempty"`
+	Id        *string `json:"id,omitempty"`
 	IsPrivate *bool   `json:"isPrivate,omitempty"`
 	Name      *string `json:"name,omitempty"`
 
