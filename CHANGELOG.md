@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.108 — 2026-12-25
+
+- New: `DELETE /v1/channels/airbnb/listings/{id}/seamless-entry`
+- New: `GET /v1/channels/airbnb/listings/{id}/seamless-entry`
+- New: `PUT /v1/channels/airbnb/listings/{id}/seamless-entry`
+- Seamless Entry: `GetAirbnbListingSeamlessEntry`, `UpdateAirbnbListingSeamlessEntry`, `DisableAirbnbListingSeamlessEntry`; `ChannelDetails.Airbnb.SeamlessEntry` on reservations; webhook event `airbnb.seamless_entry.disconnected`.
+- Booking.com properties and messaging and Vrbo listings responses are plain arrays again in the spec, so the regen workaround (`scripts/prepare-spec.py`) is removed.
+- Regenerated from the live spec.
+
 ## 0.2.107 — 2026-12-25
 
 - New: `DELETE /v1/channels/booking/listings/{id}/photos`
