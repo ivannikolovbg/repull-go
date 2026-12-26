@@ -103,7 +103,7 @@ type ClientInterface interface {
 
 	// BatchUpdateAvailabilityWithBody Update availability across many properties
 	//
-	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel.
+	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
 	//
 	// Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 	//
@@ -120,7 +120,7 @@ type ClientInterface interface {
 
 	// BatchUpdateAvailability Update availability across many properties
 	//
-	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel.
+	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
 	//
 	// Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 	//
@@ -156,7 +156,7 @@ type ClientInterface interface {
 
 	// UpdateAvailabilityWithBody Set prices, block or unblock dates
 	//
-	// Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+	// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 	//
 	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 	//
@@ -177,7 +177,7 @@ type ClientInterface interface {
 
 	// UpdateAvailability Set prices, block or unblock dates
 	//
-	// Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+	// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 	//
 	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 	//
@@ -9842,6 +9842,17 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
 	ReportNoShow(ctx context.Context, id int, params *ReportNoShowParams, body ReportNoShowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetReservationVirtualCard Get a reservation's virtual card
+	//
+	// The one-off virtual card a channel issued to pay for this booking — full number, expiry, security code, holder, the day it can be charged from and the amount — so you can charge it. For bookings the channel collects and pays by virtual card, such as **Expedia Collect**; also Booking.com bookings whose card is stored.
+	//
+	// `paymentCollection.virtualCard.detailsAvailable` on `GET /v1/reservations/{id}` says beforehand whether a card is here, and `detailsUrl` is this path. The card is read-only and is never sent in webhooks or kept in your request logs.
+	//
+	// Card details are delivered only to workspaces with **Card access** on (dashboard → Settings → Security; every member needs two-factor authentication): `403 card_access_disabled` otherwise. Returns **404** `not_found` when the reservation is not in this workspace, and **404** `virtual_card_not_found` when it has no card with its full details stored. `403 listing_inactive` when the reservation is on an inactive listing.
+	//
+	// Corresponds with GET /v1/reservations/{id}/virtual-card (the `GetReservationVirtualCard` operationId).
+	GetReservationVirtualCard(ctx context.Context, id int, params *GetReservationVirtualCardParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListReviews List reviews
 	//
 	// Cursor-paginated guest + host review stream for the workspace. This surface returns the complete cross-channel history — separate from `/v1/channels/airbnb/reviews` which hits Airbnb live.
@@ -10407,7 +10418,7 @@ func (c *Client) ListAvailability(ctx context.Context, params *ListAvailabilityP
 
 // BatchUpdateAvailabilityWithBody Update availability across many properties
 //
-// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel.
+// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
 //
 // Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 //
@@ -10434,7 +10445,7 @@ func (c *Client) BatchUpdateAvailabilityWithBody(ctx context.Context, contentTyp
 
 // BatchUpdateAvailability Update availability across many properties
 //
-// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel.
+// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
 //
 // Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 //
@@ -10490,7 +10501,7 @@ func (c *Client) GetAvailability(ctx context.Context, propertyId int, params *Ge
 
 // UpdateAvailabilityWithBody Set prices, block or unblock dates
 //
-// Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 //
 // The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 //
@@ -10521,7 +10532,7 @@ func (c *Client) UpdateAvailabilityWithBody(ctx context.Context, propertyId int,
 
 // UpdateAvailability Set prices, block or unblock dates
 //
-// Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 //
 // The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 //
@@ -27151,6 +27162,27 @@ func (c *Client) ReportNoShowWithBody(ctx context.Context, id int, params *Repor
 // Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
 func (c *Client) ReportNoShow(ctx context.Context, id int, params *ReportNoShowParams, body ReportNoShowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewReportNoShowRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetReservationVirtualCard Get a reservation's virtual card
+//
+// The one-off virtual card a channel issued to pay for this booking — full number, expiry, security code, holder, the day it can be charged from and the amount — so you can charge it. For bookings the channel collects and pays by virtual card, such as **Expedia Collect**; also Booking.com bookings whose card is stored.
+//
+// `paymentCollection.virtualCard.detailsAvailable` on `GET /v1/reservations/{id}` says beforehand whether a card is here, and `detailsUrl` is this path. The card is read-only and is never sent in webhooks or kept in your request logs.
+//
+// Card details are delivered only to workspaces with **Card access** on (dashboard → Settings → Security; every member needs two-factor authentication): `403 card_access_disabled` otherwise. Returns **404** `not_found` when the reservation is not in this workspace, and **404** `virtual_card_not_found` when it has no card with its full details stored. `403 listing_inactive` when the reservation is on an inactive listing.
+//
+// Corresponds with GET /v1/reservations/{id}/virtual-card (the `GetReservationVirtualCard` operationId).
+func (c *Client) GetReservationVirtualCard(ctx context.Context, id int, params *GetReservationVirtualCardParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetReservationVirtualCardRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -57009,6 +57041,55 @@ func NewReportNoShowRequestWithBody(server string, id int, params *ReportNoShowP
 	return req, nil
 }
 
+// NewGetReservationVirtualCardRequest constructs an http.Request for the GetReservationVirtualCard method
+func NewGetReservationVirtualCardRequest(server string, id int, params *GetReservationVirtualCardParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/reservations/%s/virtual-card", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XAccountId != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Account-Id", *params.XAccountId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Account-Id", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewListReviewsRequest constructs an http.Request for the ListReviews method
 func NewListReviewsRequest(server string, params *ListReviewsParams) (*http.Request, error) {
 	var err error
@@ -59137,7 +59218,7 @@ type ClientWithResponsesInterface interface {
 
 	// BatchUpdateAvailabilityWithBodyWithResponse Update availability across many properties
 	//
-	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel.
+	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
 	//
 	// Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 	//
@@ -59154,7 +59235,7 @@ type ClientWithResponsesInterface interface {
 
 	// BatchUpdateAvailabilityWithResponse Update availability across many properties
 	//
-	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel.
+	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
 	//
 	// Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 	//
@@ -59192,7 +59273,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAvailabilityWithBodyWithResponse Set prices, block or unblock dates
 	//
-	// Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+	// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 	//
 	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 	//
@@ -59213,7 +59294,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAvailabilityWithResponse Set prices, block or unblock dates
 	//
-	// Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+	// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 	//
 	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 	//
@@ -69373,6 +69454,19 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/reservations/{id}/no-show (the `ReportNoShow` operationId).
 	ReportNoShowWithResponse(ctx context.Context, id int, params *ReportNoShowParams, body ReportNoShowJSONRequestBody, reqEditors ...RequestEditorFn) (*ReportNoShowClientResponse, error)
+
+	// GetReservationVirtualCardWithResponse Get a reservation's virtual card
+	//
+	// The one-off virtual card a channel issued to pay for this booking — full number, expiry, security code, holder, the day it can be charged from and the amount — so you can charge it. For bookings the channel collects and pays by virtual card, such as **Expedia Collect**; also Booking.com bookings whose card is stored.
+	//
+	// `paymentCollection.virtualCard.detailsAvailable` on `GET /v1/reservations/{id}` says beforehand whether a card is here, and `detailsUrl` is this path. The card is read-only and is never sent in webhooks or kept in your request logs.
+	//
+	// Card details are delivered only to workspaces with **Card access** on (dashboard → Settings → Security; every member needs two-factor authentication): `403 card_access_disabled` otherwise. Returns **404** `not_found` when the reservation is not in this workspace, and **404** `virtual_card_not_found` when it has no card with its full details stored. `403 listing_inactive` when the reservation is on an inactive listing.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/reservations/{id}/virtual-card (the `GetReservationVirtualCard` operationId).
+	GetReservationVirtualCardWithResponse(ctx context.Context, id int, params *GetReservationVirtualCardParams, reqEditors ...RequestEditorFn) (*GetReservationVirtualCardClientResponse, error)
 
 	// ListReviewsWithResponse List reviews
 	//
@@ -127878,7 +127972,7 @@ type GetReservationClientResponse struct {
 		// Occupancy Normalized guest counts. May be undefined when the source channel did not provide counts.
 		Occupancy *ReservationOccupancy `json:"occupancy,omitempty"`
 
-		// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; Booking.com does not share the card's details, so a virtual card's fields are `null`). `null` when the channel did not state it.
+		// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Expedia reservations paid by an Expedia virtual card (Expedia Collect → `channel` with the card's summary; the full card is at `virtualCard.detailsUrl`) and Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; a virtual card's fields are `null` when Booking.com did not share its details). `null` when the channel did not state it.
 		PaymentCollection *ReservationPaymentCollection `json:"paymentCollection,omitempty"`
 
 		// PendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
@@ -128090,7 +128184,7 @@ func (r GetReservationClientResponse) GetJSON200() *struct {
 	// Occupancy Normalized guest counts. May be undefined when the source channel did not provide counts.
 	Occupancy *ReservationOccupancy `json:"occupancy,omitempty"`
 
-	// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; Booking.com does not share the card's details, so a virtual card's fields are `null`). `null` when the channel did not state it.
+	// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Expedia reservations paid by an Expedia virtual card (Expedia Collect → `channel` with the card's summary; the full card is at `virtualCard.detailsUrl`) and Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; a virtual card's fields are `null` when Booking.com did not share its details). `null` when the channel did not state it.
 	PaymentCollection *ReservationPaymentCollection `json:"paymentCollection,omitempty"`
 
 	// PendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
@@ -129587,6 +129681,212 @@ func (r ReportNoShowClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ReportNoShowClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetReservationVirtualCardClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// ActivatesOn First day the card can be charged (YYYY-MM-DD). For Expedia, usually the check-in day.
+		//
+		// Example: 2027-01-10
+		ActivatesOn *openapi_types.Date `json:"activatesOn"`
+
+		// Amount What the card can be charged for, when known: the balance the channel states, else the booking's payout.
+		//
+		// Example: 812.4
+		Amount *float32 `json:"amount"`
+
+		// Brand Card brand (e.g. `mastercard`, `visa`).
+		//
+		// Example: mastercard
+		Brand *string `json:"brand"`
+
+		// CardNumber The full card number, digits only.
+		//
+		// Example: 5555555555554444
+		CardNumber string `json:"cardNumber"`
+
+		// Channel The channel that issued the card (e.g. `expedia`).
+		//
+		// Example: expedia
+		Channel *string `json:"channel"`
+
+		// Currency ISO 4217 currency of `amount`.
+		//
+		// Example: USD
+		Currency *string `json:"currency"`
+
+		// Cvc The security code. `null` when the channel did not give one.
+		//
+		// Example: 737
+		Cvc *string `json:"cvc"`
+
+		// ExpiresOn Last day of the card's expiry month (YYYY-MM-DD).
+		//
+		// Example: 2027-03-31
+		ExpiresOn *openapi_types.Date `json:"expiresOn"`
+
+		// Expiry Expiry as `MM/YYYY`.
+		//
+		// Example: 03/2027
+		Expiry *string `json:"expiry"`
+
+		// Holder Name on the card, as the channel gives it.
+		//
+		// Example: Expedia VirtualCard
+		Holder *string `json:"holder"`
+
+		// Last4 Last 4 digits of the card number.
+		//
+		// Example: 4444
+		Last4 string `json:"last4"`
+
+		// ReservationId The Repull reservation id.
+		//
+		// Example: 700501
+		ReservationId string `json:"reservationId"`
+
+		// Source Where Repull got the card: `email` (Expedia's booking email), `partner_central` (Expedia Partner Central), `channel` (the channel's booking data).
+		//
+		// Example: email
+		Source GetReservationVirtualCard200JSONResponseBodySource `json:"source"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetReservationVirtualCardClientResponse) GetJSON200() *struct {
+	// ActivatesOn First day the card can be charged (YYYY-MM-DD). For Expedia, usually the check-in day.
+	//
+	// Example: 2027-01-10
+	ActivatesOn *openapi_types.Date `json:"activatesOn"`
+
+	// Amount What the card can be charged for, when known: the balance the channel states, else the booking's payout.
+	//
+	// Example: 812.4
+	Amount *float32 `json:"amount"`
+
+	// Brand Card brand (e.g. `mastercard`, `visa`).
+	//
+	// Example: mastercard
+	Brand *string `json:"brand"`
+
+	// CardNumber The full card number, digits only.
+	//
+	// Example: 5555555555554444
+	CardNumber string `json:"cardNumber"`
+
+	// Channel The channel that issued the card (e.g. `expedia`).
+	//
+	// Example: expedia
+	Channel *string `json:"channel"`
+
+	// Currency ISO 4217 currency of `amount`.
+	//
+	// Example: USD
+	Currency *string `json:"currency"`
+
+	// Cvc The security code. `null` when the channel did not give one.
+	//
+	// Example: 737
+	Cvc *string `json:"cvc"`
+
+	// ExpiresOn Last day of the card's expiry month (YYYY-MM-DD).
+	//
+	// Example: 2027-03-31
+	ExpiresOn *openapi_types.Date `json:"expiresOn"`
+
+	// Expiry Expiry as `MM/YYYY`.
+	//
+	// Example: 03/2027
+	Expiry *string `json:"expiry"`
+
+	// Holder Name on the card, as the channel gives it.
+	//
+	// Example: Expedia VirtualCard
+	Holder *string `json:"holder"`
+
+	// Last4 Last 4 digits of the card number.
+	//
+	// Example: 4444
+	Last4 string `json:"last4"`
+
+	// ReservationId The Repull reservation id.
+	//
+	// Example: 700501
+	ReservationId string `json:"reservationId"`
+
+	// Source Where Repull got the card: `email` (Expedia's booking email), `partner_central` (Expedia Partner Central), `channel` (the channel's booking data).
+	//
+	// Example: email
+	Source GetReservationVirtualCard200JSONResponseBodySource `json:"source"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetReservationVirtualCardClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetReservationVirtualCardClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetReservationVirtualCardClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetReservationVirtualCardClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetReservationVirtualCardClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetReservationVirtualCardClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetReservationVirtualCardClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetReservationVirtualCardClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetReservationVirtualCardClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -132690,7 +132990,7 @@ func (c *ClientWithResponses) ListAvailabilityWithResponse(ctx context.Context, 
 
 // BatchUpdateAvailabilityWithBodyWithResponse Update availability across many properties
 //
-// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel.
+// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
 //
 // Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 //
@@ -132713,7 +133013,7 @@ func (c *ClientWithResponses) BatchUpdateAvailabilityWithBodyWithResponse(ctx co
 
 // BatchUpdateAvailabilityWithResponse Update availability across many properties
 //
-// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel.
+// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
 //
 // Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 //
@@ -132763,7 +133063,7 @@ func (c *ClientWithResponses) GetAvailabilityWithResponse(ctx context.Context, p
 
 // UpdateAvailabilityWithBodyWithResponse Set prices, block or unblock dates
 //
-// Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 //
 // The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 //
@@ -132790,7 +133090,7 @@ func (c *ClientWithResponses) UpdateAvailabilityWithBodyWithResponse(ctx context
 
 // UpdateAvailabilityWithResponse Set prices, block or unblock dates
 //
-// Writes the calendar for one property AND pushes to every connected channel in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 //
 // The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
 //
@@ -147149,6 +147449,25 @@ func (c *ClientWithResponses) ReportNoShowWithResponse(ctx context.Context, id i
 		return nil, err
 	}
 	return ParseReportNoShowClientResponse(rsp)
+}
+
+// GetReservationVirtualCardWithResponse Get a reservation's virtual card
+//
+// The one-off virtual card a channel issued to pay for this booking — full number, expiry, security code, holder, the day it can be charged from and the amount — so you can charge it. For bookings the channel collects and pays by virtual card, such as **Expedia Collect**; also Booking.com bookings whose card is stored.
+//
+// `paymentCollection.virtualCard.detailsAvailable` on `GET /v1/reservations/{id}` says beforehand whether a card is here, and `detailsUrl` is this path. The card is read-only and is never sent in webhooks or kept in your request logs.
+//
+// Card details are delivered only to workspaces with **Card access** on (dashboard → Settings → Security; every member needs two-factor authentication): `403 card_access_disabled` otherwise. Returns **404** `not_found` when the reservation is not in this workspace, and **404** `virtual_card_not_found` when it has no card with its full details stored. `403 listing_inactive` when the reservation is on an inactive listing.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/reservations/{id}/virtual-card (the `GetReservationVirtualCard` operationId).
+func (c *ClientWithResponses) GetReservationVirtualCardWithResponse(ctx context.Context, id int, params *GetReservationVirtualCardParams, reqEditors ...RequestEditorFn) (*GetReservationVirtualCardClientResponse, error) {
+	rsp, err := c.GetReservationVirtualCard(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetReservationVirtualCardClientResponse(rsp)
 }
 
 // ListReviewsWithResponse List reviews
@@ -188137,7 +188456,7 @@ func ParseGetReservationClientResponse(rsp *http.Response) (*GetReservationClien
 			// Occupancy Normalized guest counts. May be undefined when the source channel did not provide counts.
 			Occupancy *ReservationOccupancy `json:"occupancy,omitempty"`
 
-			// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; Booking.com does not share the card's details, so a virtual card's fields are `null`). `null` when the channel did not state it.
+			// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Expedia reservations paid by an Expedia virtual card (Expedia Collect → `channel` with the card's summary; the full card is at `virtualCard.detailsUrl`) and Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; a virtual card's fields are `null` when Booking.com did not share its details). `null` when the channel did not state it.
 			PaymentCollection *ReservationPaymentCollection `json:"paymentCollection,omitempty"`
 
 			// PendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
@@ -189196,6 +189515,132 @@ func ParseReportNoShowClientResponse(rsp *http.Response) (*ReportNoShowClientRes
 			return nil, err
 		}
 		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetReservationVirtualCardClientResponse parses an HTTP response from a GetReservationVirtualCardWithResponse call
+func ParseGetReservationVirtualCardClientResponse(rsp *http.Response) (*GetReservationVirtualCardClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetReservationVirtualCardClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// ActivatesOn First day the card can be charged (YYYY-MM-DD). For Expedia, usually the check-in day.
+			//
+			// Example: 2027-01-10
+			ActivatesOn *openapi_types.Date `json:"activatesOn"`
+
+			// Amount What the card can be charged for, when known: the balance the channel states, else the booking's payout.
+			//
+			// Example: 812.4
+			Amount *float32 `json:"amount"`
+
+			// Brand Card brand (e.g. `mastercard`, `visa`).
+			//
+			// Example: mastercard
+			Brand *string `json:"brand"`
+
+			// CardNumber The full card number, digits only.
+			//
+			// Example: 5555555555554444
+			CardNumber string `json:"cardNumber"`
+
+			// Channel The channel that issued the card (e.g. `expedia`).
+			//
+			// Example: expedia
+			Channel *string `json:"channel"`
+
+			// Currency ISO 4217 currency of `amount`.
+			//
+			// Example: USD
+			Currency *string `json:"currency"`
+
+			// Cvc The security code. `null` when the channel did not give one.
+			//
+			// Example: 737
+			Cvc *string `json:"cvc"`
+
+			// ExpiresOn Last day of the card's expiry month (YYYY-MM-DD).
+			//
+			// Example: 2027-03-31
+			ExpiresOn *openapi_types.Date `json:"expiresOn"`
+
+			// Expiry Expiry as `MM/YYYY`.
+			//
+			// Example: 03/2027
+			Expiry *string `json:"expiry"`
+
+			// Holder Name on the card, as the channel gives it.
+			//
+			// Example: Expedia VirtualCard
+			Holder *string `json:"holder"`
+
+			// Last4 Last 4 digits of the card number.
+			//
+			// Example: 4444
+			Last4 string `json:"last4"`
+
+			// ReservationId The Repull reservation id.
+			//
+			// Example: 700501
+			ReservationId string `json:"reservationId"`
+
+			// Source Where Repull got the card: `email` (Expedia's booking email), `partner_central` (Expedia Partner Central), `channel` (the channel's booking data).
+			//
+			// Example: email
+			Source GetReservationVirtualCard200JSONResponseBodySource `json:"source"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 

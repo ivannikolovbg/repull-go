@@ -21025,6 +21025,27 @@ func (e ReportNoShow202JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetReservationVirtualCard200JSONResponseBodySource.
+const (
+	GetReservationVirtualCard200JSONResponseBodySourceChannel        GetReservationVirtualCard200JSONResponseBodySource = "channel"
+	GetReservationVirtualCard200JSONResponseBodySourceEmail          GetReservationVirtualCard200JSONResponseBodySource = "email"
+	GetReservationVirtualCard200JSONResponseBodySourcePartnerCentral GetReservationVirtualCard200JSONResponseBodySource = "partner_central"
+)
+
+// Valid indicates whether the value is a known member of the GetReservationVirtualCard200JSONResponseBodySource enum.
+func (e GetReservationVirtualCard200JSONResponseBodySource) Valid() bool {
+	switch e {
+	case GetReservationVirtualCard200JSONResponseBodySourceChannel:
+		return true
+	case GetReservationVirtualCard200JSONResponseBodySourceEmail:
+		return true
+	case GetReservationVirtualCard200JSONResponseBodySourcePartnerCentral:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListReviewsParamsPlatform.
 const (
 	ListReviewsParamsPlatformAirbnb  ListReviewsParamsPlatform = "airbnb"
@@ -24322,14 +24343,14 @@ type AvailabilityWriteResult struct {
 	KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
 	ListingIds *[]string          `json:"listingIds,omitempty"`
 
-	// Synced Per-channel push outcome. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about.
+	// Synced Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
 	Synced *struct {
 		Attempted *int `json:"attempted,omitempty"`
 
 		// AuthErrors Channels whose token has expired — these need reconnecting, not retrying.
 		AuthErrors *int `json:"authErrors,omitempty"`
 
-		// Channels One entry per listing per connected channel: which channel took the write and which refused it.
+		// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
 		Channels *[]struct {
 			// AuthError True when the channel's authorization has expired: reconnect, don't retry.
 			AuthError *bool `json:"authError,omitempty"`
@@ -24381,7 +24402,7 @@ type AvailabilityWriteResult struct {
 			// Example: USD
 			SourceCurrency *string `json:"sourceCurrency,omitempty"`
 
-			// Status `accepted`: the channel took the write in this request. `queued` (Vrbo): sent within minutes and read back; `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused it; see `error`.
+			// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`.
 			Status *AvailabilityWriteResultSyncedChannelsStatus `json:"status,omitempty"`
 		} `json:"channels,omitempty"`
 		Failed    *int `json:"failed,omitempty"`
@@ -24395,7 +24416,7 @@ type AvailabilityWriteResult struct {
 // AvailabilityWriteResultSyncedChannelsPriceRefusedCode defines model for AvailabilityWriteResult.Synced.Channels.PriceRefused.Code.
 type AvailabilityWriteResultSyncedChannelsPriceRefusedCode string
 
-// AvailabilityWriteResultSyncedChannelsStatus `accepted`: the channel took the write in this request. `queued` (Vrbo): sent within minutes and read back; `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused it; see `error`.
+// AvailabilityWriteResultSyncedChannelsStatus `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`.
 type AvailabilityWriteResultSyncedChannelsStatus string
 
 // AvailabilityWriteSettings At least one field is required. An empty object is rejected rather than silently no-ops — the upstream treats every field as optional, so a typo would otherwise return 200 and change nothing.
@@ -33565,7 +33586,7 @@ type Reservation struct {
 	// Occupancy Normalized guest counts. May be undefined when the source channel did not provide counts.
 	Occupancy *ReservationOccupancy `json:"occupancy,omitempty"`
 
-	// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; Booking.com does not share the card's details, so a virtual card's fields are `null`). `null` when the channel did not state it.
+	// PaymentCollection Who collects the guest's payment, and the virtual card the channel pays with. Filled for Expedia reservations paid by an Expedia virtual card (Expedia Collect → `channel` with the card's summary; the full card is at `virtualCard.detailsUrl`) and Booking.com reservations (Payments by Booking.com or a virtual card → `channel`; paid to the property → `property`; a virtual card's fields are `null` when Booking.com did not share its details). `null` when the channel did not state it.
 	PaymentCollection *ReservationPaymentCollection `json:"paymentCollection,omitempty"`
 
 	// PendingReason Why a `pending` reservation is pending — who has to act next. `host_approval`: a booking request the host must accept or decline (see `respondBy`). `guest_payment`: Airbnb is waiting for the guest to pay, or the host approved a Booking.com inquiry and the guest has 24 hours to book (it reads `cancelled` / `request_expired` after that). `guest_verification`: Airbnb is holding the booking while the guest completes identity verification. The last two need no action from the host, and no `respondBy` is reported for them. Present only while `status` is `pending`; when it changes you receive `reservation.updated` with the previous raw status in `previousAttributes.status`, even if `status` stays `pending`.
@@ -35496,7 +35517,7 @@ type ReservationUpdatedPayload struct {
 // Example: repull
 type ReservationUpdatedPayloadConfirmedIn string
 
-// ReservationVirtualCard Summary of the virtual card the channel issued to pay the property. The full card number and security code are never returned. A field is `null` when the channel did not share it — a card can be known to exist while its details are not.
+// ReservationVirtualCard Summary of the virtual card the channel issued to pay the property. The reservation never carries the full card number or security code: when Repull holds them, `detailsAvailable` is `true` and `GET /v1/reservations/{id}/virtual-card` (`detailsUrl`) returns the full card. A field is `null` when the channel did not share it — a card can be known to exist while its details are not.
 type ReservationVirtualCard struct {
 	// ActivatesOn First day the card can be charged (YYYY-MM-DD).
 	//
@@ -35507,6 +35528,16 @@ type ReservationVirtualCard struct {
 	//
 	// Example: Mastercard
 	Brand *string `json:"brand"`
+
+	// DetailsAvailable `true` when the full card (number, expiry, security code) can be read with `GET /v1/reservations/{id}/virtual-card`.
+	//
+	// Example: true
+	DetailsAvailable bool `json:"detailsAvailable"`
+
+	// DetailsUrl The path that returns the full card, when `detailsAvailable`. `null` otherwise.
+	//
+	// Example: /v1/reservations/700501/virtual-card
+	DetailsUrl *string `json:"detailsUrl"`
 
 	// ExpiresOn Last day the card can be charged (YYYY-MM-DD).
 	//
@@ -46807,6 +46838,15 @@ type ReportNoShow200JSONResponseBodyStatus string
 
 // ReportNoShow202JSONResponseBodyStatus defines parameters for ReportNoShow.
 type ReportNoShow202JSONResponseBodyStatus string
+
+// GetReservationVirtualCardParams defines parameters for GetReservationVirtualCard.
+type GetReservationVirtualCardParams struct {
+	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+	XAccountId *string `json:"X-Account-Id,omitempty"`
+}
+
+// GetReservationVirtualCard200JSONResponseBodySource defines parameters for GetReservationVirtualCard.
+type GetReservationVirtualCard200JSONResponseBodySource string
 
 // ListReviewsParams defines parameters for ListReviews.
 type ListReviewsParams struct {
