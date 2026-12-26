@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.110 — 2026-12-26
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.109 — 2026-12-25
 
 - New: `GET /v1/listings/{id}/settings`
