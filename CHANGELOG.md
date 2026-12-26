@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.111 — 2026-12-26
+
+- New: `GET /v1/reservations/{id}/virtual-card`
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.110 — 2026-12-26
 
 - Regenerated from the live spec (automated spec refresh).
