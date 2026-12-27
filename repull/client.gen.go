@@ -118637,7 +118637,7 @@ type GetListingCalendarSyncClientResponse struct {
 			// NightsWithProblems Example: 0
 			NightsWithProblems int `json:"nightsWithProblems"`
 
-			// OffReason Vrbo only, when Repull turned calendar sync off: Vrbo says another tool (such as a PMS) manages the account's calendar. Absent when the host turned it off.
+			// OffReason Why the channel is `off` when the host did not switch it off. `calendar_managed_elsewhere` (Vrbo): Vrbo says another tool (such as a PMS) manages the account's calendar. For a connected PMS (Guesty, Hostaway, …), Repull sends it no calendar changes: `pms_write_policy_off` — every calendar switch of the connection's write policy is off (turn them on with `PATCH /v1/connect/{provider}/write-policy`); `pms_calendar_write_unsupported` — the PMS's API takes no calendar changes; `pms_link_inactive` — the listing is inactive (archived or unlisted) in the PMS. Absent when the host turned sync off.
 			OffReason *GetListingCalendarSync200JSONResponseBodyChannelsOffReason `json:"offReason,omitempty"`
 
 			// PlatformId The listing's id on the channel.
@@ -118718,7 +118718,7 @@ func (r GetListingCalendarSyncClientResponse) GetJSON200() *struct {
 		// NightsWithProblems Example: 0
 		NightsWithProblems int `json:"nightsWithProblems"`
 
-		// OffReason Vrbo only, when Repull turned calendar sync off: Vrbo says another tool (such as a PMS) manages the account's calendar. Absent when the host turned it off.
+		// OffReason Why the channel is `off` when the host did not switch it off. `calendar_managed_elsewhere` (Vrbo): Vrbo says another tool (such as a PMS) manages the account's calendar. For a connected PMS (Guesty, Hostaway, …), Repull sends it no calendar changes: `pms_write_policy_off` — every calendar switch of the connection's write policy is off (turn them on with `PATCH /v1/connect/{provider}/write-policy`); `pms_calendar_write_unsupported` — the PMS's API takes no calendar changes; `pms_link_inactive` — the listing is inactive (archived or unlisted) in the PMS. Absent when the host turned sync off.
 		OffReason *GetListingCalendarSync200JSONResponseBodyChannelsOffReason `json:"offReason,omitempty"`
 
 		// PlatformId The listing's id on the channel.
@@ -182201,7 +182201,7 @@ func ParseGetListingCalendarSyncClientResponse(rsp *http.Response) (*GetListingC
 				// NightsWithProblems Example: 0
 				NightsWithProblems int `json:"nightsWithProblems"`
 
-				// OffReason Vrbo only, when Repull turned calendar sync off: Vrbo says another tool (such as a PMS) manages the account's calendar. Absent when the host turned it off.
+				// OffReason Why the channel is `off` when the host did not switch it off. `calendar_managed_elsewhere` (Vrbo): Vrbo says another tool (such as a PMS) manages the account's calendar. For a connected PMS (Guesty, Hostaway, …), Repull sends it no calendar changes: `pms_write_policy_off` — every calendar switch of the connection's write policy is off (turn them on with `PATCH /v1/connect/{provider}/write-policy`); `pms_calendar_write_unsupported` — the PMS's API takes no calendar changes; `pms_link_inactive` — the listing is inactive (archived or unlisted) in the PMS. Absent when the host turned sync off.
 				OffReason *GetListingCalendarSync200JSONResponseBodyChannelsOffReason `json:"offReason,omitempty"`
 
 				// PlatformId The listing's id on the channel.

@@ -1516,11 +1516,33 @@ func (e AvailabilityWriteResultSyncedChannelsPriceRefusedCode) Valid() bool {
 	}
 }
 
+// Defines values for AvailabilityWriteResultSyncedChannelsSkipReason.
+const (
+	AvailabilityWriteResultSyncedChannelsSkipReasonPmsCalendarWriteUnsupported AvailabilityWriteResultSyncedChannelsSkipReason = "pms_calendar_write_unsupported"
+	AvailabilityWriteResultSyncedChannelsSkipReasonPmsLinkInactive             AvailabilityWriteResultSyncedChannelsSkipReason = "pms_link_inactive"
+	AvailabilityWriteResultSyncedChannelsSkipReasonPmsWritePolicyOff           AvailabilityWriteResultSyncedChannelsSkipReason = "pms_write_policy_off"
+)
+
+// Valid indicates whether the value is a known member of the AvailabilityWriteResultSyncedChannelsSkipReason enum.
+func (e AvailabilityWriteResultSyncedChannelsSkipReason) Valid() bool {
+	switch e {
+	case AvailabilityWriteResultSyncedChannelsSkipReasonPmsCalendarWriteUnsupported:
+		return true
+	case AvailabilityWriteResultSyncedChannelsSkipReasonPmsLinkInactive:
+		return true
+	case AvailabilityWriteResultSyncedChannelsSkipReasonPmsWritePolicyOff:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AvailabilityWriteResultSyncedChannelsStatus.
 const (
 	AvailabilityWriteResultSyncedChannelsStatusAccepted AvailabilityWriteResultSyncedChannelsStatus = "accepted"
 	AvailabilityWriteResultSyncedChannelsStatusFailed   AvailabilityWriteResultSyncedChannelsStatus = "failed"
 	AvailabilityWriteResultSyncedChannelsStatusQueued   AvailabilityWriteResultSyncedChannelsStatus = "queued"
+	AvailabilityWriteResultSyncedChannelsStatusSkipped  AvailabilityWriteResultSyncedChannelsStatus = "skipped"
 )
 
 // Valid indicates whether the value is a known member of the AvailabilityWriteResultSyncedChannelsStatus enum.
@@ -1531,6 +1553,8 @@ func (e AvailabilityWriteResultSyncedChannelsStatus) Valid() bool {
 	case AvailabilityWriteResultSyncedChannelsStatusFailed:
 		return true
 	case AvailabilityWriteResultSyncedChannelsStatusQueued:
+		return true
+	case AvailabilityWriteResultSyncedChannelsStatusSkipped:
 		return true
 	default:
 		return false
@@ -17229,13 +17253,22 @@ func (e UpdateListingCalendarSettings200JSONResponseBodyChannel) Valid() bool {
 
 // Defines values for GetListingCalendarSync200JSONResponseBodyChannelsOffReason.
 const (
-	CalendarManagedElsewhere GetListingCalendarSync200JSONResponseBodyChannelsOffReason = "calendar_managed_elsewhere"
+	GetListingCalendarSync200JSONResponseBodyChannelsOffReasonCalendarManagedElsewhere    GetListingCalendarSync200JSONResponseBodyChannelsOffReason = "calendar_managed_elsewhere"
+	GetListingCalendarSync200JSONResponseBodyChannelsOffReasonPmsCalendarWriteUnsupported GetListingCalendarSync200JSONResponseBodyChannelsOffReason = "pms_calendar_write_unsupported"
+	GetListingCalendarSync200JSONResponseBodyChannelsOffReasonPmsLinkInactive             GetListingCalendarSync200JSONResponseBodyChannelsOffReason = "pms_link_inactive"
+	GetListingCalendarSync200JSONResponseBodyChannelsOffReasonPmsWritePolicyOff           GetListingCalendarSync200JSONResponseBodyChannelsOffReason = "pms_write_policy_off"
 )
 
 // Valid indicates whether the value is a known member of the GetListingCalendarSync200JSONResponseBodyChannelsOffReason enum.
 func (e GetListingCalendarSync200JSONResponseBodyChannelsOffReason) Valid() bool {
 	switch e {
-	case CalendarManagedElsewhere:
+	case GetListingCalendarSync200JSONResponseBodyChannelsOffReasonCalendarManagedElsewhere:
+		return true
+	case GetListingCalendarSync200JSONResponseBodyChannelsOffReasonPmsCalendarWriteUnsupported:
+		return true
+	case GetListingCalendarSync200JSONResponseBodyChannelsOffReasonPmsLinkInactive:
+		return true
+	case GetListingCalendarSync200JSONResponseBodyChannelsOffReasonPmsWritePolicyOff:
 		return true
 	default:
 		return false
@@ -24350,7 +24383,7 @@ type AvailabilityWriteResult struct {
 		// AuthErrors Channels whose token has expired — these need reconnecting, not retrying.
 		AuthErrors *int `json:"authErrors,omitempty"`
 
-		// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
+		// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it — plus each connected PMS the write was not sent to, as `skipped` with the reason. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
 		Channels *[]struct {
 			// AuthError True when the channel's authorization has expired: reconnect, don't retry.
 			AuthError *bool `json:"authError,omitempty"`
@@ -24397,15 +24430,21 @@ type AvailabilityWriteResult struct {
 				Message         *string `json:"message,omitempty"`
 			} `json:"priceRefused,omitempty"`
 
+			// SkipReason `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+			SkipReason *AvailabilityWriteResultSyncedChannelsSkipReason `json:"skipReason,omitempty"`
+
 			// SourceCurrency FX conversion on: the listing's currency the price was set in.
 			//
 			// Example: USD
 			SourceCurrency *string `json:"sourceCurrency,omitempty"`
 
-			// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`.
+			// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
 			Status *AvailabilityWriteResultSyncedChannelsStatus `json:"status,omitempty"`
 		} `json:"channels,omitempty"`
-		Failed    *int `json:"failed,omitempty"`
+		Failed *int `json:"failed,omitempty"`
+
+		// Skipped Connected PMSs the write was not sent to (listed in `channels` with `status: "skipped"` and the reason).
+		Skipped   *int `json:"skipped,omitempty"`
 		Succeeded *int `json:"succeeded,omitempty"`
 	} `json:"synced,omitempty"`
 
@@ -24416,7 +24455,10 @@ type AvailabilityWriteResult struct {
 // AvailabilityWriteResultSyncedChannelsPriceRefusedCode defines model for AvailabilityWriteResult.Synced.Channels.PriceRefused.Code.
 type AvailabilityWriteResultSyncedChannelsPriceRefusedCode string
 
-// AvailabilityWriteResultSyncedChannelsStatus `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`.
+// AvailabilityWriteResultSyncedChannelsSkipReason `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+type AvailabilityWriteResultSyncedChannelsSkipReason string
+
+// AvailabilityWriteResultSyncedChannelsStatus `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
 type AvailabilityWriteResultSyncedChannelsStatus string
 
 // AvailabilityWriteSettings At least one field is required. An empty object is rejected rather than silently no-ops — the upstream treats every field as optional, so a typo would otherwise return 200 and change nothing.
