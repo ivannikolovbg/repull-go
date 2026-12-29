@@ -1498,18 +1498,90 @@ func (e AppConnectionHealthStatus) Valid() bool {
 	}
 }
 
+// Defines values for AvailabilityBatchWriteRequestBusySubtype.
+const (
+	AvailabilityBatchWriteRequestBusySubtypeBLOCKEDBYHOST      AvailabilityBatchWriteRequestBusySubtype = "BLOCKED_BY_HOST"
+	AvailabilityBatchWriteRequestBusySubtypeOUTSIDERESERVATION AvailabilityBatchWriteRequestBusySubtype = "OUTSIDE_RESERVATION"
+)
+
+// Valid indicates whether the value is a known member of the AvailabilityBatchWriteRequestBusySubtype enum.
+func (e AvailabilityBatchWriteRequestBusySubtype) Valid() bool {
+	switch e {
+	case AvailabilityBatchWriteRequestBusySubtypeBLOCKEDBYHOST:
+		return true
+	case AvailabilityBatchWriteRequestBusySubtypeOUTSIDERESERVATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AvailabilityBatchWriteRequestChannels.
+const (
+	AvailabilityBatchWriteRequestChannelsAirbnb  AvailabilityBatchWriteRequestChannels = "airbnb"
+	AvailabilityBatchWriteRequestChannelsBooking AvailabilityBatchWriteRequestChannels = "booking"
+	AvailabilityBatchWriteRequestChannelsExpedia AvailabilityBatchWriteRequestChannels = "expedia"
+	AvailabilityBatchWriteRequestChannelsTiket   AvailabilityBatchWriteRequestChannels = "tiket"
+	AvailabilityBatchWriteRequestChannelsVrbo    AvailabilityBatchWriteRequestChannels = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the AvailabilityBatchWriteRequestChannels enum.
+func (e AvailabilityBatchWriteRequestChannels) Valid() bool {
+	switch e {
+	case AvailabilityBatchWriteRequestChannelsAirbnb:
+		return true
+	case AvailabilityBatchWriteRequestChannelsBooking:
+		return true
+	case AvailabilityBatchWriteRequestChannelsExpedia:
+		return true
+	case AvailabilityBatchWriteRequestChannelsTiket:
+		return true
+	case AvailabilityBatchWriteRequestChannelsVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AvailabilityOperationsWriteChannels.
+const (
+	AvailabilityOperationsWriteChannelsAirbnb  AvailabilityOperationsWriteChannels = "airbnb"
+	AvailabilityOperationsWriteChannelsBooking AvailabilityOperationsWriteChannels = "booking"
+	AvailabilityOperationsWriteChannelsExpedia AvailabilityOperationsWriteChannels = "expedia"
+	AvailabilityOperationsWriteChannelsTiket   AvailabilityOperationsWriteChannels = "tiket"
+	AvailabilityOperationsWriteChannelsVrbo    AvailabilityOperationsWriteChannels = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the AvailabilityOperationsWriteChannels enum.
+func (e AvailabilityOperationsWriteChannels) Valid() bool {
+	switch e {
+	case AvailabilityOperationsWriteChannelsAirbnb:
+		return true
+	case AvailabilityOperationsWriteChannelsBooking:
+		return true
+	case AvailabilityOperationsWriteChannelsExpedia:
+		return true
+	case AvailabilityOperationsWriteChannelsTiket:
+		return true
+	case AvailabilityOperationsWriteChannelsVrbo:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AvailabilityWriteResultSyncedChannelsPriceRefusedCode.
 const (
-	CurrencyConversionUnavailable AvailabilityWriteResultSyncedChannelsPriceRefusedCode = "currency_conversion_unavailable"
-	CurrencyMismatch              AvailabilityWriteResultSyncedChannelsPriceRefusedCode = "currency_mismatch"
+	AvailabilityWriteResultSyncedChannelsPriceRefusedCodeCurrencyConversionUnavailable AvailabilityWriteResultSyncedChannelsPriceRefusedCode = "currency_conversion_unavailable"
+	AvailabilityWriteResultSyncedChannelsPriceRefusedCodeCurrencyMismatch              AvailabilityWriteResultSyncedChannelsPriceRefusedCode = "currency_mismatch"
 )
 
 // Valid indicates whether the value is a known member of the AvailabilityWriteResultSyncedChannelsPriceRefusedCode enum.
 func (e AvailabilityWriteResultSyncedChannelsPriceRefusedCode) Valid() bool {
 	switch e {
-	case CurrencyConversionUnavailable:
+	case AvailabilityWriteResultSyncedChannelsPriceRefusedCodeCurrencyConversionUnavailable:
 		return true
-	case CurrencyMismatch:
+	case AvailabilityWriteResultSyncedChannelsPriceRefusedCodeCurrencyMismatch:
 		return true
 	default:
 		return false
@@ -2599,6 +2671,69 @@ func (e ChannelMarketStateItemState) Valid() bool {
 	case ChannelMarketStateItemStateOnline:
 		return true
 	case ChannelMarketStateItemStateUnchanged:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChannelScopedAvailabilityChangeBusySubtype.
+const (
+	ChannelScopedAvailabilityChangeBusySubtypeBLOCKEDBYHOST      ChannelScopedAvailabilityChangeBusySubtype = "BLOCKED_BY_HOST"
+	ChannelScopedAvailabilityChangeBusySubtypeOUTSIDERESERVATION ChannelScopedAvailabilityChangeBusySubtype = "OUTSIDE_RESERVATION"
+)
+
+// Valid indicates whether the value is a known member of the ChannelScopedAvailabilityChangeBusySubtype enum.
+func (e ChannelScopedAvailabilityChangeBusySubtype) Valid() bool {
+	switch e {
+	case ChannelScopedAvailabilityChangeBusySubtypeBLOCKEDBYHOST:
+		return true
+	case ChannelScopedAvailabilityChangeBusySubtypeOUTSIDERESERVATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChannelScopedAvailabilityWriteBusySubtype.
+const (
+	ChannelScopedAvailabilityWriteBusySubtypeBLOCKEDBYHOST      ChannelScopedAvailabilityWriteBusySubtype = "BLOCKED_BY_HOST"
+	ChannelScopedAvailabilityWriteBusySubtypeOUTSIDERESERVATION ChannelScopedAvailabilityWriteBusySubtype = "OUTSIDE_RESERVATION"
+)
+
+// Valid indicates whether the value is a known member of the ChannelScopedAvailabilityWriteBusySubtype enum.
+func (e ChannelScopedAvailabilityWriteBusySubtype) Valid() bool {
+	switch e {
+	case ChannelScopedAvailabilityWriteBusySubtypeBLOCKEDBYHOST:
+		return true
+	case ChannelScopedAvailabilityWriteBusySubtypeOUTSIDERESERVATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ChannelScopedAvailabilityWriteChannels.
+const (
+	ChannelScopedAvailabilityWriteChannelsAirbnb  ChannelScopedAvailabilityWriteChannels = "airbnb"
+	ChannelScopedAvailabilityWriteChannelsBooking ChannelScopedAvailabilityWriteChannels = "booking"
+	ChannelScopedAvailabilityWriteChannelsExpedia ChannelScopedAvailabilityWriteChannels = "expedia"
+	ChannelScopedAvailabilityWriteChannelsTiket   ChannelScopedAvailabilityWriteChannels = "tiket"
+	ChannelScopedAvailabilityWriteChannelsVrbo    ChannelScopedAvailabilityWriteChannels = "vrbo"
+)
+
+// Valid indicates whether the value is a known member of the ChannelScopedAvailabilityWriteChannels enum.
+func (e ChannelScopedAvailabilityWriteChannels) Valid() bool {
+	switch e {
+	case ChannelScopedAvailabilityWriteChannelsAirbnb:
+		return true
+	case ChannelScopedAvailabilityWriteChannelsBooking:
+		return true
+	case ChannelScopedAvailabilityWriteChannelsExpedia:
+		return true
+	case ChannelScopedAvailabilityWriteChannelsTiket:
+		return true
+	case ChannelScopedAvailabilityWriteChannelsVrbo:
 		return true
 	default:
 		return false
@@ -5678,6 +5813,7 @@ func (e PlanNoticeCode) Valid() bool {
 const (
 	PromotionChannelAirbnb  PromotionChannel = "airbnb"
 	PromotionChannelBooking PromotionChannel = "booking"
+	PromotionChannelExpedia PromotionChannel = "expedia"
 )
 
 // Valid indicates whether the value is a known member of the PromotionChannel enum.
@@ -5686,6 +5822,8 @@ func (e PromotionChannel) Valid() bool {
 	case PromotionChannelAirbnb:
 		return true
 	case PromotionChannelBooking:
+		return true
+	case PromotionChannelExpedia:
 		return true
 	default:
 		return false
@@ -5798,6 +5936,7 @@ func (e PromotionBulkRequestAction) Valid() bool {
 const (
 	PromotionCatalogChannelsChannelAirbnb  PromotionCatalogChannelsChannel = "airbnb"
 	PromotionCatalogChannelsChannelBooking PromotionCatalogChannelsChannel = "booking"
+	PromotionCatalogChannelsChannelExpedia PromotionCatalogChannelsChannel = "expedia"
 )
 
 // Valid indicates whether the value is a known member of the PromotionCatalogChannelsChannel enum.
@@ -5806,6 +5945,8 @@ func (e PromotionCatalogChannelsChannel) Valid() bool {
 	case PromotionCatalogChannelsChannelAirbnb:
 		return true
 	case PromotionCatalogChannelsChannelBooking:
+		return true
+	case PromotionCatalogChannelsChannelExpedia:
 		return true
 	default:
 		return false
@@ -5816,6 +5957,7 @@ func (e PromotionCatalogChannelsChannel) Valid() bool {
 const (
 	PromotionCatalogEntryChannelAirbnb  PromotionCatalogEntryChannel = "airbnb"
 	PromotionCatalogEntryChannelBooking PromotionCatalogEntryChannel = "booking"
+	PromotionCatalogEntryChannelExpedia PromotionCatalogEntryChannel = "expedia"
 )
 
 // Valid indicates whether the value is a known member of the PromotionCatalogEntryChannel enum.
@@ -5824,6 +5966,8 @@ func (e PromotionCatalogEntryChannel) Valid() bool {
 	case PromotionCatalogEntryChannelAirbnb:
 		return true
 	case PromotionCatalogEntryChannelBooking:
+		return true
+	case PromotionCatalogEntryChannelExpedia:
 		return true
 	default:
 		return false
@@ -5834,6 +5978,7 @@ func (e PromotionCatalogEntryChannel) Valid() bool {
 const (
 	PromotionCreateRequestChannelAirbnb  PromotionCreateRequestChannel = "airbnb"
 	PromotionCreateRequestChannelBooking PromotionCreateRequestChannel = "booking"
+	PromotionCreateRequestChannelExpedia PromotionCreateRequestChannel = "expedia"
 )
 
 // Valid indicates whether the value is a known member of the PromotionCreateRequestChannel enum.
@@ -5842,6 +5987,8 @@ func (e PromotionCreateRequestChannel) Valid() bool {
 	case PromotionCreateRequestChannelAirbnb:
 		return true
 	case PromotionCreateRequestChannelBooking:
+		return true
+	case PromotionCreateRequestChannelExpedia:
 		return true
 	default:
 		return false
@@ -5852,6 +5999,7 @@ func (e PromotionCreateRequestChannel) Valid() bool {
 const (
 	PromotionInputChannelAirbnb  PromotionInputChannel = "airbnb"
 	PromotionInputChannelBooking PromotionInputChannel = "booking"
+	PromotionInputChannelExpedia PromotionInputChannel = "expedia"
 )
 
 // Valid indicates whether the value is a known member of the PromotionInputChannel enum.
@@ -5860,6 +6008,8 @@ func (e PromotionInputChannel) Valid() bool {
 	case PromotionInputChannelAirbnb:
 		return true
 	case PromotionInputChannelBooking:
+		return true
+	case PromotionInputChannelExpedia:
 		return true
 	default:
 		return false
@@ -8581,51 +8731,51 @@ func (e GetAvailabilityParamsChannel) Valid() bool {
 	}
 }
 
-// Defines values for UpdateAvailabilityJSONBody3BusySubtype.
+// Defines values for UpdateAvailabilityJSONBody5BusySubtype.
 const (
-	UpdateAvailabilityJSONBody3BusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody3BusySubtype = "BLOCKED_BY_HOST"
-	UpdateAvailabilityJSONBody3BusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody3BusySubtype = "OUTSIDE_RESERVATION"
+	UpdateAvailabilityJSONBody5BusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody5BusySubtype = "BLOCKED_BY_HOST"
+	UpdateAvailabilityJSONBody5BusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody5BusySubtype = "OUTSIDE_RESERVATION"
 )
 
-// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody3BusySubtype enum.
-func (e UpdateAvailabilityJSONBody3BusySubtype) Valid() bool {
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody5BusySubtype enum.
+func (e UpdateAvailabilityJSONBody5BusySubtype) Valid() bool {
 	switch e {
-	case UpdateAvailabilityJSONBody3BusySubtypeBLOCKEDBYHOST:
+	case UpdateAvailabilityJSONBody5BusySubtypeBLOCKEDBYHOST:
 		return true
-	case UpdateAvailabilityJSONBody3BusySubtypeOUTSIDERESERVATION:
+	case UpdateAvailabilityJSONBody5BusySubtypeOUTSIDERESERVATION:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for UpdateAvailabilityJSONBody3Channels.
+// Defines values for UpdateAvailabilityJSONBody5Channels.
 const (
-	UpdateAvailabilityJSONBody3ChannelsAirbnb UpdateAvailabilityJSONBody3Channels = "airbnb"
+	UpdateAvailabilityJSONBody5ChannelsAirbnb UpdateAvailabilityJSONBody5Channels = "airbnb"
 )
 
-// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody3Channels enum.
-func (e UpdateAvailabilityJSONBody3Channels) Valid() bool {
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody5Channels enum.
+func (e UpdateAvailabilityJSONBody5Channels) Valid() bool {
 	switch e {
-	case UpdateAvailabilityJSONBody3ChannelsAirbnb:
+	case UpdateAvailabilityJSONBody5ChannelsAirbnb:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for UpdateAvailabilityJSONBody3OperationsBusySubtype.
+// Defines values for UpdateAvailabilityJSONBody5OperationsBusySubtype.
 const (
-	UpdateAvailabilityJSONBody3OperationsBusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody3OperationsBusySubtype = "BLOCKED_BY_HOST"
-	UpdateAvailabilityJSONBody3OperationsBusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody3OperationsBusySubtype = "OUTSIDE_RESERVATION"
+	UpdateAvailabilityJSONBody5OperationsBusySubtypeBLOCKEDBYHOST      UpdateAvailabilityJSONBody5OperationsBusySubtype = "BLOCKED_BY_HOST"
+	UpdateAvailabilityJSONBody5OperationsBusySubtypeOUTSIDERESERVATION UpdateAvailabilityJSONBody5OperationsBusySubtype = "OUTSIDE_RESERVATION"
 )
 
-// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody3OperationsBusySubtype enum.
-func (e UpdateAvailabilityJSONBody3OperationsBusySubtype) Valid() bool {
+// Valid indicates whether the value is a known member of the UpdateAvailabilityJSONBody5OperationsBusySubtype enum.
+func (e UpdateAvailabilityJSONBody5OperationsBusySubtype) Valid() bool {
 	switch e {
-	case UpdateAvailabilityJSONBody3OperationsBusySubtypeBLOCKEDBYHOST:
+	case UpdateAvailabilityJSONBody5OperationsBusySubtypeBLOCKEDBYHOST:
 		return true
-	case UpdateAvailabilityJSONBody3OperationsBusySubtypeOUTSIDERESERVATION:
+	case UpdateAvailabilityJSONBody5OperationsBusySubtypeOUTSIDERESERVATION:
 		return true
 	default:
 		return false
@@ -11428,6 +11578,69 @@ func (e UpdateExpediaListingAmenities202JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode.
+const (
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCodeCurrencyConversionUnavailable UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode = "currency_conversion_unavailable"
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCodeCurrencyMismatch              UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode = "currency_mismatch"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode enum.
+func (e UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode) Valid() bool {
+	switch e {
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCodeCurrencyConversionUnavailable:
+		return true
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCodeCurrencyMismatch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason.
+const (
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReasonPmsCalendarWriteUnsupported UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason = "pms_calendar_write_unsupported"
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReasonPmsLinkInactive             UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason = "pms_link_inactive"
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReasonPmsWritePolicyOff           UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason = "pms_write_policy_off"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason enum.
+func (e UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason) Valid() bool {
+	switch e {
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReasonPmsCalendarWriteUnsupported:
+		return true
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReasonPmsLinkInactive:
+		return true
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReasonPmsWritePolicyOff:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus.
+const (
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatusAccepted UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus = "accepted"
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatusFailed   UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus = "failed"
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatusQueued   UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus = "queued"
+	UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatusSkipped  UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus enum.
+func (e UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatusAccepted:
+		return true
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatusFailed:
+		return true
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatusQueued:
+		return true
+	case UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatusSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetExpediaListingBookingSettings202JSONResponseBodyStatus.
 const (
 	GetExpediaListingBookingSettings202JSONResponseBodyStatusRunning GetExpediaListingBookingSettings202JSONResponseBodyStatus = "running"
@@ -11611,6 +11824,21 @@ func (e CreateExpediaListingClosure202JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1.
+const (
+	GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1Unknown GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1 = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1 enum.
+func (e GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1) Valid() bool {
+	switch e {
+	case GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1Unknown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetExpediaListingConnectivity202JSONResponseBodyStatus.
 const (
 	GetExpediaListingConnectivity202JSONResponseBodyStatusRunning GetExpediaListingConnectivity202JSONResponseBodyStatus = "running"
@@ -11620,6 +11848,36 @@ const (
 func (e GetExpediaListingConnectivity202JSONResponseBodyStatus) Valid() bool {
 	switch e {
 	case GetExpediaListingConnectivity202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PatchExpediaListingConnectivity202JSONResponseBodyStatus.
+const (
+	PatchExpediaListingConnectivity202JSONResponseBodyStatusRunning PatchExpediaListingConnectivity202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the PatchExpediaListingConnectivity202JSONResponseBodyStatus enum.
+func (e PatchExpediaListingConnectivity202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case PatchExpediaListingConnectivity202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingConnectivity202JSONResponseBodyStatus.
+const (
+	UpdateExpediaListingConnectivity202JSONResponseBodyStatusRunning UpdateExpediaListingConnectivity202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingConnectivity202JSONResponseBodyStatus enum.
+func (e UpdateExpediaListingConnectivity202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingConnectivity202JSONResponseBodyStatusRunning:
 		return true
 	default:
 		return false
@@ -11998,6 +12256,69 @@ const (
 func (e UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatus) Valid() bool {
 	switch e {
 	case UpdateExpediaListingPointsOfInterest202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode.
+const (
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCodeCurrencyConversionUnavailable UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode = "currency_conversion_unavailable"
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCodeCurrencyMismatch              UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode = "currency_mismatch"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode enum.
+func (e UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode) Valid() bool {
+	switch e {
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCodeCurrencyConversionUnavailable:
+		return true
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCodeCurrencyMismatch:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason.
+const (
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReasonPmsCalendarWriteUnsupported UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason = "pms_calendar_write_unsupported"
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReasonPmsLinkInactive             UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason = "pms_link_inactive"
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReasonPmsWritePolicyOff           UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason = "pms_write_policy_off"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason enum.
+func (e UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason) Valid() bool {
+	switch e {
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReasonPmsCalendarWriteUnsupported:
+		return true
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReasonPmsLinkInactive:
+		return true
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReasonPmsWritePolicyOff:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus.
+const (
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatusAccepted UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus = "accepted"
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatusFailed   UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus = "failed"
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatusQueued   UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus = "queued"
+	UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatusSkipped  UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus enum.
+func (e UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus) Valid() bool {
+	switch e {
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatusAccepted:
+		return true
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatusFailed:
+		return true
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatusQueued:
+		return true
+	case UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatusSkipped:
 		return true
 	default:
 		return false
@@ -17674,6 +17995,51 @@ func (e ListListingPromotionsParamsStatus) Valid() bool {
 	}
 }
 
+// Defines values for DeleteListingPromotionParamsChannel.
+const (
+	DeleteListingPromotionParamsChannelExpedia DeleteListingPromotionParamsChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the DeleteListingPromotionParamsChannel enum.
+func (e DeleteListingPromotionParamsChannel) Valid() bool {
+	switch e {
+	case DeleteListingPromotionParamsChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingPromotionParamsChannel.
+const (
+	GetListingPromotionParamsChannelExpedia GetListingPromotionParamsChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the GetListingPromotionParamsChannel enum.
+func (e GetListingPromotionParamsChannel) Valid() bool {
+	switch e {
+	case GetListingPromotionParamsChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingPromotionParamsChannel.
+const (
+	UpdateListingPromotionParamsChannelExpedia UpdateListingPromotionParamsChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingPromotionParamsChannel enum.
+func (e UpdateListingPromotionParamsChannel) Valid() bool {
+	switch e {
+	case UpdateListingPromotionParamsChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PublishListingExpediaJSONBodyCancellationPolicyWindow0.
 const (
 	PublishListingExpediaJSONBodyCancellationPolicyWindow0N24 PublishListingExpediaJSONBodyCancellationPolicyWindow0 = 24
@@ -20314,6 +20680,24 @@ func (e ListReservationsParamsInclude) Valid() bool {
 	}
 }
 
+// Defines values for ListGuestMisconductCategoriesParamsChannel.
+const (
+	ListGuestMisconductCategoriesParamsChannelBooking ListGuestMisconductCategoriesParamsChannel = "booking"
+	ListGuestMisconductCategoriesParamsChannelExpedia ListGuestMisconductCategoriesParamsChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the ListGuestMisconductCategoriesParamsChannel enum.
+func (e ListGuestMisconductCategoriesParamsChannel) Valid() bool {
+	switch e {
+	case ListGuestMisconductCategoriesParamsChannelBooking:
+		return true
+	case ListGuestMisconductCategoriesParamsChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetReservationSummaryParamsBasis.
 const (
 	GetReservationSummaryParamsBasisBooked  GetReservationSummaryParamsBasis = "booked"
@@ -20800,6 +21184,33 @@ func (e DeclineReservationRequest200JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for ReportGuestMisconductJSONBody1CategoryId.
+const (
+	AggressiveBehavior ReportGuestMisconductJSONBody1CategoryId = "aggressive_behavior"
+	DamagedProperty    ReportGuestMisconductJSONBody1CategoryId = "damaged_property"
+	DrugActivity       ReportGuestMisconductJSONBody1CategoryId = "drug_activity"
+	Fraud              ReportGuestMisconductJSONBody1CategoryId = "fraud"
+	ViolatedPolicies   ReportGuestMisconductJSONBody1CategoryId = "violated_policies"
+)
+
+// Valid indicates whether the value is a known member of the ReportGuestMisconductJSONBody1CategoryId enum.
+func (e ReportGuestMisconductJSONBody1CategoryId) Valid() bool {
+	switch e {
+	case AggressiveBehavior:
+		return true
+	case DamagedProperty:
+		return true
+	case DrugActivity:
+		return true
+	case Fraud:
+		return true
+	case ViolatedPolicies:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReportGuestMisconduct200JSONResponseBodyAction.
 const (
 	ReportGuestMisconduct200JSONResponseBodyActionCancelInvalidCard ReportGuestMisconduct200JSONResponseBodyAction = "cancel_invalid_card"
@@ -20881,6 +21292,51 @@ func (e ReportGuestMisconduct200JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for ReportGuestMisconduct202JSONResponseBodyStatus.
+const (
+	ReportGuestMisconduct202JSONResponseBodyStatusRunning ReportGuestMisconduct202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ReportGuestMisconduct202JSONResponseBodyStatus enum.
+func (e ReportGuestMisconduct202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ReportGuestMisconduct202JSONResponseBodyStatusRunning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportInvalidCardJSONBody1Reason.
+const (
+	ReportInvalidCardJSONBody1ReasonInsufficientFunds     ReportInvalidCardJSONBody1Reason = "insufficient_funds"
+	ReportInvalidCardJSONBody1ReasonInvalidAccount        ReportInvalidCardJSONBody1Reason = "invalid_account"
+	ReportInvalidCardJSONBody1ReasonInvalidCardNumber     ReportInvalidCardJSONBody1Reason = "invalid_card_number"
+	ReportInvalidCardJSONBody1ReasonInvalidExpirationDate ReportInvalidCardJSONBody1Reason = "invalid_expiration_date"
+	ReportInvalidCardJSONBody1ReasonInvalidSecurityCode   ReportInvalidCardJSONBody1Reason = "invalid_security_code"
+	ReportInvalidCardJSONBody1ReasonOther                 ReportInvalidCardJSONBody1Reason = "other"
+)
+
+// Valid indicates whether the value is a known member of the ReportInvalidCardJSONBody1Reason enum.
+func (e ReportInvalidCardJSONBody1Reason) Valid() bool {
+	switch e {
+	case ReportInvalidCardJSONBody1ReasonInsufficientFunds:
+		return true
+	case ReportInvalidCardJSONBody1ReasonInvalidAccount:
+		return true
+	case ReportInvalidCardJSONBody1ReasonInvalidCardNumber:
+		return true
+	case ReportInvalidCardJSONBody1ReasonInvalidExpirationDate:
+		return true
+	case ReportInvalidCardJSONBody1ReasonInvalidSecurityCode:
+		return true
+	case ReportInvalidCardJSONBody1ReasonOther:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReportInvalidCard200JSONResponseBodyAction.
 const (
 	ReportInvalidCard200JSONResponseBodyActionCancelInvalidCard ReportInvalidCard200JSONResponseBodyAction = "cancel_invalid_card"
@@ -20956,6 +21412,21 @@ func (e ReportInvalidCard200JSONResponseBodyStatus) Valid() bool {
 	case ReportInvalidCard200JSONResponseBodyStatusCancelled:
 		return true
 	case ReportInvalidCard200JSONResponseBodyStatusReported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportInvalidCard202JSONResponseBodyStatus.
+const (
+	ReportInvalidCard202JSONResponseBodyStatusRunning ReportInvalidCard202JSONResponseBodyStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the ReportInvalidCard202JSONResponseBodyStatus enum.
+func (e ReportInvalidCard202JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case ReportInvalidCard202JSONResponseBodyStatusRunning:
 		return true
 	default:
 		return false
@@ -23507,7 +23978,7 @@ type AirbnbPricingWriteRequest struct {
 	// Rule Required for `type: "rule"` — a single pricing rule appended to the listing.
 	Rule *map[string]interface{} `json:"rule,omitempty"`
 
-	// Settings Required for `type: "standard" | "rate-plan"` — the pricing-settings object to PUT. With `type: "fees"` it is the raw alternative to `fees`: `{"standard_fees": [...]}` **replaces every fee** on the listing (Airbnb does not merge), so send the complete list. Prefer `fees`.
+	// Settings Required for `type: "standard" | "rate-plan"`. With `type: "standard"`, only the fields you send are changed (e.g. `{"guests_included": 2, "price_per_extra_person": 10}`); `default_pricing_rules` and `pass_through_taxes` are sent as the whole list. With `type: "rate-plan"`, the whole rate-plan settings object. With `type: "fees"` it is the raw alternative to `fees`: `{"standard_fees": [...]}` **replaces every fee** on the listing (Airbnb does not merge), so send the complete list. Prefer `fees`.
 	Settings *map[string]interface{}       `json:"settings,omitempty"`
 	Type     AirbnbPricingWriteRequestType `json:"type"`
 }
@@ -24300,6 +24771,12 @@ type AvailabilityBatchWriteRequest struct {
 	// AvailableUnits Rooms to sell on these dates, for a listing that sells several identical rooms (`unitCount` > 1, e.g. a Booking.com room type or an Airbnb multi-unit listing). Up to the listing's `unitCount`. Refused with `409 managed_by_pms` on a hotel PMS room type (Cloudbeds, Mews) — its PMS owns the room count — and with `409 invalid_state` above 1 on a listing whose units only Airbnb counts until multi-unit is turned on (`PATCH /v1/listings/{id}` `unitCount`). `capabilities.inventory.unitsToSell` on `GET /v1/listings/{id}` says whether it is writable.
 	AvailableUnits *int `json:"availableUnits,omitempty"`
 
+	// BusySubtype Airbnb: why blocked nights are blocked.
+	BusySubtype *AvailabilityBatchWriteRequestBusySubtype `json:"busySubtype,omitempty"`
+
+	// Channels Send the change to these channels only; the calendars are written either way. A `price` with `channels` is the price those channels show.
+	Channels *[]AvailabilityBatchWriteRequestChannels `json:"channels,omitempty"`
+
 	// ClosedToArrival No check-in on these dates (`true`), or check-in allowed again (`false`). Sent to Airbnb, Booking.com and Vrbo. Leaving it out keeps the current value.
 	ClosedToArrival *bool `json:"closedToArrival,omitempty"`
 
@@ -24307,16 +24784,32 @@ type AvailabilityBatchWriteRequest struct {
 	ClosedToDeparture *bool `json:"closedToDeparture,omitempty"`
 
 	// Dates ISO dates. Capped at 731 — Airbnb refuses calendar writes spanning more.
-	Dates []openapi_types.Date `json:"dates"`
+	Dates   []openapi_types.Date `json:"dates"`
+	EndDate *openapi_types.Date  `json:"endDate,omitempty"`
 
 	// MaxNights Maximum stay for an arrival on these dates. Sent to Airbnb and Booking.com. Vrbo has no per-date maximum stay, so it is not sent there.
 	MaxNights *int `json:"maxNights,omitempty"`
 	MinNights *int `json:"minNights,omitempty"`
 
+	// Notes Airbnb: the nights' note.
+	Notes *string `json:"notes,omitempty"`
+
+	// Operations Several changes in one write, each with its own nights, applied to every property. Instead of `dates` + values.
+	Operations *[]ChannelScopedAvailabilityChange `json:"operations,omitempty"`
+
 	// Price Nightly base price.
 	Price       *float32 `json:"price,omitempty"`
 	PropertyIds []int    `json:"propertyIds"`
+
+	// StartDate With `endDate`, instead of `dates` (inclusive).
+	StartDate *openapi_types.Date `json:"startDate,omitempty"`
 }
+
+// AvailabilityBatchWriteRequestBusySubtype Airbnb: why blocked nights are blocked.
+type AvailabilityBatchWriteRequestBusySubtype string
+
+// AvailabilityBatchWriteRequestChannels defines model for AvailabilityBatchWriteRequest.Channels.
+type AvailabilityBatchWriteRequestChannels string
 
 // AvailabilityList defines model for AvailabilityList.
 type AvailabilityList struct {
@@ -24341,6 +24834,20 @@ type AvailabilityList struct {
 type AvailabilityList_Data_Item struct {
 	union json.RawMessage
 }
+
+// AvailabilityOperationsWrite Different values per night in ONE write, pushed to every connected channel (Airbnb, Booking.com, Vrbo, Expedia, …) — or only to `channels` when sent. Each operation names its nights (`dates`, or `startDate` + `endDate`, inclusive) and the values to set on them; a night named by two operations takes the later one's values, field by field. At most 731 operations and 731 distinct nights per call. Every field other than `channels` goes inside the operations.
+//
+// Example: {"operations":[{"dates":["2027-01-01"],"minNights":2,"price":189},{"dates":["2027-01-02"],"price":174},{"endDate":"2027-01-09","minNights":1,"price":152,"startDate":"2027-01-03"},{"available":false,"dates":["2027-01-10:2027-01-12"]}]}
+type AvailabilityOperationsWrite struct {
+	// Channels Optional. Send the change to these channels only (the calendar is written either way). A `price` with `channels` is the price those channels show.
+	Channels *[]AvailabilityOperationsWriteChannels `json:"channels,omitempty"`
+
+	// Operations The changes, each with its own nights and values.
+	Operations []ChannelScopedAvailabilityChange `json:"operations"`
+}
+
+// AvailabilityOperationsWriteChannels defines model for AvailabilityOperationsWrite.Channels.
+type AvailabilityOperationsWriteChannels string
 
 // AvailabilityWriteRequest defines model for AvailabilityWriteRequest.
 type AvailabilityWriteRequest struct {
@@ -24375,6 +24882,11 @@ type AvailabilityWriteResult struct {
 	// KeptClosed Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
 	KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
 	ListingIds *[]string          `json:"listingIds,omitempty"`
+
+	// Operations How many operations were applied: the length of `operations[]`, or 1 for a write with one value set.
+	//
+	// Example: 365
+	Operations *int `json:"operations,omitempty"`
 
 	// Synced Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
 	Synced *struct {
@@ -26575,6 +27087,69 @@ type ChannelRatePlanNight struct {
 	// Example: booking:69881241
 	RatePlanId string `json:"ratePlanId"`
 }
+
+// ChannelScopedAvailabilityChange defines model for ChannelScopedAvailabilityChange.
+type ChannelScopedAvailabilityChange struct {
+	Available      *bool `json:"available,omitempty"`
+	AvailableUnits *int  `json:"availableUnits,omitempty"`
+
+	// BusySubtype Airbnb: why a blocked night is blocked.
+	BusySubtype       *ChannelScopedAvailabilityChangeBusySubtype `json:"busySubtype,omitempty"`
+	ClosedToArrival   *bool                                       `json:"closedToArrival,omitempty"`
+	ClosedToDeparture *bool                                       `json:"closedToDeparture,omitempty"`
+
+	// Dates ISO dates, or inclusive ranges `YYYY-MM-DD:YYYY-MM-DD`.
+	Dates *[]string `json:"dates,omitempty"`
+
+	// EndDate Inclusive.
+	EndDate *openapi_types.Date `json:"endDate,omitempty"`
+
+	// MaxNights 1-1125; -1 (the listing default) with `channels: ["airbnb"]` only.
+	MaxNights *int `json:"maxNights,omitempty"`
+
+	// MinNights 1-1125; -1 (the listing default) with `channels: ["airbnb"]` only.
+	MinNights *int `json:"minNights,omitempty"`
+
+	// Notes Airbnb: the night's note.
+	Notes     *string             `json:"notes,omitempty"`
+	Price     *float32            `json:"price,omitempty"`
+	StartDate *openapi_types.Date `json:"startDate,omitempty"`
+}
+
+// ChannelScopedAvailabilityChangeBusySubtype Airbnb: why a blocked night is blocked.
+type ChannelScopedAvailabilityChangeBusySubtype string
+
+// ChannelScopedAvailabilityWrite A calendar write whose push is limited to the channels named in `channels`. Repull's calendar is written as for any write; only the push goes to those channels now (the others get the new values on their next push). A `price` is the price those channels show — their markup is not added. Either `operations[]` (each with its own dates and values), or one change at the top level.
+//
+// Example: {"channels":["booking","vrbo"],"operations":[{"endDate":"2027-03-05","price":210,"startDate":"2027-03-01"},{"available":false,"dates":["2027-03-12"]}]}
+type ChannelScopedAvailabilityWrite struct {
+	Available      *bool                                      `json:"available,omitempty"`
+	AvailableUnits *int                                       `json:"availableUnits,omitempty"`
+	BusySubtype    *ChannelScopedAvailabilityWriteBusySubtype `json:"busySubtype,omitempty"`
+
+	// Channels Example: ["airbnb","vrbo"]
+	Channels          []ChannelScopedAvailabilityWriteChannels `json:"channels"`
+	ClosedToArrival   *bool                                    `json:"closedToArrival,omitempty"`
+	ClosedToDeparture *bool                                    `json:"closedToDeparture,omitempty"`
+
+	// Dates ISO dates, or inclusive ranges `YYYY-MM-DD:YYYY-MM-DD`.
+	Dates     *[]string           `json:"dates,omitempty"`
+	EndDate   *openapi_types.Date `json:"endDate,omitempty"`
+	MaxNights *int                `json:"maxNights,omitempty"`
+	MinNights *int                `json:"minNights,omitempty"`
+	Notes     *string             `json:"notes,omitempty"`
+
+	// Operations Several changes in one write, each with its own dates (at most 731).
+	Operations *[]ChannelScopedAvailabilityChange `json:"operations,omitempty"`
+	Price      *float32                           `json:"price,omitempty"`
+	StartDate  *openapi_types.Date                `json:"startDate,omitempty"`
+}
+
+// ChannelScopedAvailabilityWriteBusySubtype defines model for ChannelScopedAvailabilityWrite.BusySubtype.
+type ChannelScopedAvailabilityWriteBusySubtype string
+
+// ChannelScopedAvailabilityWriteChannels defines model for ChannelScopedAvailabilityWrite.Channels.
+type ChannelScopedAvailabilityWriteChannels string
 
 // ChannelSyncFailedEvent defines model for ChannelSyncFailedEvent.
 type ChannelSyncFailedEvent struct {
@@ -32340,10 +32915,11 @@ type PostalAddress struct {
 	State *string `json:"state"`
 }
 
-// Promotion One promotion on one listing. Airbnb sets the discount for its promotions (`discount.setBy: channel`); Booking.com promotions belong to the property and list the rooms they cover in `appliesTo`.
+// Promotion One promotion on one listing. Airbnb sets the discount for its promotions (`discount.setBy: channel`); Booking.com promotions belong to the property and list the rooms they cover in `appliesTo`. Expedia promotions belong to the Expedia property the listing is a unit of and list the rate plans they cover in `appliesTo.ratePlans`; their `id` is Expedia’s promotion id (a UUID for a member-only deal with tiers).
 type Promotion struct {
-	// AppliesTo Booking.com only. An empty `rooms` list means every room on the property.
+	// AppliesTo Booking.com: the rooms (an empty `rooms` list means every room on the property). Expedia: the rate plans in `ratePlans`.
 	AppliesTo *struct {
+		// RatePlans Expedia: the rate plan ids the promotion covers (`GET /v1/listings/{id}/rate-plans`).
 		RatePlans *[]string `json:"ratePlans,omitempty"`
 		Rooms     *[]string `json:"rooms,omitempty"`
 	} `json:"appliesTo,omitempty"`
@@ -32359,10 +32935,10 @@ type Promotion struct {
 	} `json:"blackoutQuota,omitempty"`
 	Channel *PromotionChannel `json:"channel,omitempty"`
 
-	// ChannelPropertyId Airbnb listing id, or the Booking.com property (hotel id) the promotion belongs to.
+	// ChannelPropertyId Airbnb listing id, or the Booking.com property (hotel id) / Expedia property id the promotion belongs to.
 	ChannelPropertyId *string `json:"channelPropertyId,omitempty"`
 
-	// ChannelType The channel’s own name, e.g. `HIGH_RATED_GUEST_DISCOUNT`, `basic`, `campaign_getaway`.
+	// ChannelType The channel’s own name, e.g. `HIGH_RATED_GUEST_DISCOUNT`, `basic`, `campaign_getaway`. Expedia: `basic`, `early_booking`, `last_minute`, `same_day`, `mobile`, `members_only`, `package`, `international`.
 	ChannelType *string `json:"channelType,omitempty"`
 	Discount    *struct {
 		Percent *float32                `json:"percent,omitempty"`
@@ -32378,7 +32954,7 @@ type Promotion struct {
 	Id        *string `json:"id,omitempty"`
 	ListingId *string `json:"listingId,omitempty"`
 
-	// ManagedBy `channel`: created in the channel’s own tools and read-only here (Airbnb Custom promotions).
+	// ManagedBy `channel`: created in the channel’s own tools and read-only here (Airbnb Custom promotions, Expedia contracted deals).
 	ManagedBy *PromotionManagedBy `json:"managedBy,omitempty"`
 
 	// ManagedKey Set when it comes from the listing’s weekly or monthly discount in its pricing settings — change those instead.
@@ -32389,11 +32965,11 @@ type Promotion struct {
 	// Rules Which rules a type supports depends on the channel — see the catalog.
 	Rules *PromotionRules `json:"rules,omitempty"`
 
-	// Status `eligible`: the listing qualifies but is not enrolled (Airbnb new listing promotion). `inactive`: switched off; Booking.com keeps deactivated promotions.
+	// Status `eligible`: the listing qualifies but is not enrolled (Airbnb new listing promotion). `inactive`: switched off; Booking.com keeps deactivated promotions, and an Expedia promotion is paused (Expedia has no delete).
 	Status   *PromotionStatus `json:"status,omitempty"`
 	SyncedAt *time.Time       `json:"syncedAt,omitempty"`
 
-	// Type The same idea on both channels shares a type: `mobile` is Airbnb’s mobile-only discount or Booking.com’s mobile rate; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; the deal, last-minute, early-booker, country and campaign types are Booking.com only; `custom` (Airbnb Custom promotion) is read-only.
+	// Type The same idea on every channel shares a type: `mobile` is Airbnb’s mobile-only discount, Booking.com’s mobile rate or Expedia’s mobile deal; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; `campaign` is Booking.com only; `deal`, `last_minute` and `early_booker` are Booking.com’s basic / last-minute / early booker deals and Expedia’s basic, last-minute (days) or same-day (hours), and early booking deals — on Expedia a `deal` with `rules.audience: subscribers` is its member-only deal and with `packages` its package deal. `country` is Booking.com’s country rate, or an Expedia international deal (read-only). `custom` (Airbnb Custom promotion) is read-only.
 	Type  *PromotionType `json:"type,omitempty"`
 	Usage *struct {
 		Bookings          *int `json:"bookings,omitempty"`
@@ -32419,13 +32995,13 @@ type PromotionChannel string
 // PromotionDiscountSetBy defines model for Promotion.Discount.SetBy.
 type PromotionDiscountSetBy string
 
-// PromotionManagedBy `channel`: created in the channel’s own tools and read-only here (Airbnb Custom promotions).
+// PromotionManagedBy `channel`: created in the channel’s own tools and read-only here (Airbnb Custom promotions, Expedia contracted deals).
 type PromotionManagedBy string
 
 // PromotionManagedKey Set when it comes from the listing’s weekly or monthly discount in its pricing settings — change those instead.
 type PromotionManagedKey string
 
-// PromotionStatus `eligible`: the listing qualifies but is not enrolled (Airbnb new listing promotion). `inactive`: switched off; Booking.com keeps deactivated promotions.
+// PromotionStatus `eligible`: the listing qualifies but is not enrolled (Airbnb new listing promotion). `inactive`: switched off; Booking.com keeps deactivated promotions, and an Expedia promotion is paused (Expedia has no delete).
 type PromotionStatus string
 
 // PromotionBlackoutDatesChange Airbnb top-rated guests and mobile-only discounts: blackout dates to add and remove, YYYY-MM-DD. Send alone. 30 per calendar year; from today, up to 2 years ahead.
@@ -32436,7 +33012,7 @@ type PromotionBlackoutDatesChange struct {
 
 // PromotionBulkRequest defines model for PromotionBulkRequest.
 type PromotionBulkRequest struct {
-	// Action `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only).
+	// Action `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only). Expedia: `add` creates the promotion once per Expedia property (it belongs to the property) and answers it for each of that property’s listings; `remove` pauses the property’s running promotions of that type and audience.
 	Action PromotionBulkRequestAction `json:"action"`
 
 	// BlackoutDates Airbnb top-rated guests and mobile-only discounts: blackout dates to add and remove, YYYY-MM-DD. Send alone. 30 per calendar year; from today, up to 2 years ahead.
@@ -32445,7 +33021,7 @@ type PromotionBulkRequest struct {
 	Promotion     PromotionInput                `json:"promotion"`
 }
 
-// PromotionBulkRequestAction `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only).
+// PromotionBulkRequestAction `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only). Expedia: `add` creates the promotion once per Expedia property (it belongs to the property) and answers it for each of that property’s listings; `remove` pauses the property’s running promotions of that type and audience.
 type PromotionBulkRequestAction string
 
 // PromotionBulkResponse defines model for PromotionBulkResponse.
@@ -32459,8 +33035,11 @@ type PromotionBulkResponse struct {
 		ListingId *string `json:"listingId,omitempty"`
 		Ok        *bool   `json:"ok,omitempty"`
 
-		// Promotion One promotion on one listing. Airbnb sets the discount for its promotions (`discount.setBy: channel`); Booking.com promotions belong to the property and list the rooms they cover in `appliesTo`.
+		// Promotion One promotion on one listing. Airbnb sets the discount for its promotions (`discount.setBy: channel`); Booking.com promotions belong to the property and list the rooms they cover in `appliesTo`. Expedia promotions belong to the Expedia property the listing is a unit of and list the rate plans they cover in `appliesTo.ratePlans`; their `id` is Expedia’s promotion id (a UUID for a member-only deal with tiers).
 		Promotion *Promotion `json:"promotion,omitempty"`
+
+		// Promotions Expedia `remove`: every promotion paused on the listing’s property, when it was more than one (`promotion` is the first).
+		Promotions *[]Promotion `json:"promotions,omitempty"`
 	} `json:"data,omitempty"`
 	Summary *struct {
 		Failed    *int `json:"failed,omitempty"`
@@ -32475,7 +33054,7 @@ type PromotionCatalog struct {
 		Connected *bool                            `json:"connected,omitempty"`
 		Entries   *[]PromotionCatalogEntry         `json:"entries,omitempty"`
 
-		// Properties Booking.com properties the listing has a room on.
+		// Properties Booking.com properties the listing has a room on, or the Expedia property it is a unit of.
 		Properties *[]string `json:"properties,omitempty"`
 		Reason     *string   `json:"reason,omitempty"`
 	} `json:"channels,omitempty"`
@@ -32505,7 +33084,7 @@ type PromotionCatalogEntry struct {
 	// Single Only one at a time (Airbnb types; Booking.com mobile and country rates per property).
 	Single *bool `json:"single,omitempty"`
 
-	// Type The same idea on both channels shares a type: `mobile` is Airbnb’s mobile-only discount or Booking.com’s mobile rate; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; the deal, last-minute, early-booker, country and campaign types are Booking.com only; `custom` (Airbnb Custom promotion) is read-only.
+	// Type The same idea on every channel shares a type: `mobile` is Airbnb’s mobile-only discount, Booking.com’s mobile rate or Expedia’s mobile deal; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; `campaign` is Booking.com only; `deal`, `last_minute` and `early_booker` are Booking.com’s basic / last-minute / early booker deals and Expedia’s basic, last-minute (days) or same-day (hours), and early booking deals — on Expedia a `deal` with `rules.audience: subscribers` is its member-only deal and with `packages` its package deal. `country` is Booking.com’s country rate, or an Expedia international deal (read-only). `custom` (Airbnb Custom promotion) is read-only.
 	Type              *PromotionType `json:"type,omitempty"`
 	UnavailableReason *string        `json:"unavailableReason,omitempty"`
 }
@@ -32539,19 +33118,22 @@ type PromotionCatalogResponse struct {
 type PromotionCreateRequest struct {
 	Channel PromotionCreateRequestChannel `json:"channel"`
 
-	// DiscountPercent Booking.com only — Airbnb sets its own rates. Limits per type are in the catalog.
+	// DiscountPercent Booking.com and Expedia (1–75) — Airbnb sets its own rates. Limits per type are in the catalog. On an Expedia member-only deal it is the Blue tier (`rules.memberTiers`).
 	DiscountPercent *int `json:"discountPercent,omitempty"`
 
 	// HotelId Booking.com: required when the listing has a room on more than one property (see `properties` in the catalog).
 	HotelId *string `json:"hotelId,omitempty"`
 
-	// Name Booking.com only; only you see it.
+	// Name Booking.com and Expedia (required there; no "_"); only you see it.
 	Name *string `json:"name,omitempty"`
+
+	// RatePlanIds Expedia only: the rate plans the promotion covers (`GET /v1/listings/{id}/rate-plans`). Omitted: every rate plan of the property.
+	RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
 
 	// Rules Which rules a type supports depends on the channel — see the catalog.
 	Rules *PromotionRules `json:"rules,omitempty"`
 
-	// Type The same idea on both channels shares a type: `mobile` is Airbnb’s mobile-only discount or Booking.com’s mobile rate; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; the deal, last-minute, early-booker, country and campaign types are Booking.com only; `custom` (Airbnb Custom promotion) is read-only.
+	// Type The same idea on every channel shares a type: `mobile` is Airbnb’s mobile-only discount, Booking.com’s mobile rate or Expedia’s mobile deal; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; `campaign` is Booking.com only; `deal`, `last_minute` and `early_booker` are Booking.com’s basic / last-minute / early booker deals and Expedia’s basic, last-minute (days) or same-day (hours), and early booking deals — on Expedia a `deal` with `rules.audience: subscribers` is its member-only deal and with `packages` its package deal. `country` is Booking.com’s country rate, or an Expedia international deal (read-only). `custom` (Airbnb Custom promotion) is read-only.
 	Type PromotionType `json:"type"`
 }
 
@@ -32570,16 +33152,19 @@ type PromotionDeleteResponse struct {
 type PromotionInput struct {
 	Channel PromotionInputChannel `json:"channel"`
 
-	// DiscountPercent Booking.com only — Airbnb sets its own rates. Limits per type are in the catalog.
+	// DiscountPercent Booking.com and Expedia (1–75) — Airbnb sets its own rates. Limits per type are in the catalog. On an Expedia member-only deal it is the Blue tier (`rules.memberTiers`).
 	DiscountPercent *int `json:"discountPercent,omitempty"`
 
-	// Name Booking.com only; only you see it.
+	// Name Booking.com and Expedia (required there; no "_"); only you see it.
 	Name *string `json:"name,omitempty"`
+
+	// RatePlanIds Expedia only: the rate plans the promotion covers (`GET /v1/listings/{id}/rate-plans`). Omitted: every rate plan of the property.
+	RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
 
 	// Rules Which rules a type supports depends on the channel — see the catalog.
 	Rules *PromotionRules `json:"rules,omitempty"`
 
-	// Type The same idea on both channels shares a type: `mobile` is Airbnb’s mobile-only discount or Booking.com’s mobile rate; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; the deal, last-minute, early-booker, country and campaign types are Booking.com only; `custom` (Airbnb Custom promotion) is read-only.
+	// Type The same idea on every channel shares a type: `mobile` is Airbnb’s mobile-only discount, Booking.com’s mobile rate or Expedia’s mobile deal; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; `campaign` is Booking.com only; `deal`, `last_minute` and `early_booker` are Booking.com’s basic / last-minute / early booker deals and Expedia’s basic, last-minute (days) or same-day (hours), and early booking deals — on Expedia a `deal` with `rules.audience: subscribers` is its member-only deal and with `packages` its package deal. `country` is Booking.com’s country rate, or an Expedia international deal (read-only). `custom` (Airbnb Custom promotion) is read-only.
 	Type PromotionType `json:"type"`
 }
 
@@ -32607,13 +33192,13 @@ type PromotionRefreshResponse struct {
 
 // PromotionResponse defines model for PromotionResponse.
 type PromotionResponse struct {
-	// Data One promotion on one listing. Airbnb sets the discount for its promotions (`discount.setBy: channel`); Booking.com promotions belong to the property and list the rooms they cover in `appliesTo`.
+	// Data One promotion on one listing. Airbnb sets the discount for its promotions (`discount.setBy: channel`); Booking.com promotions belong to the property and list the rooms they cover in `appliesTo`. Expedia promotions belong to the Expedia property the listing is a unit of and list the rate plans they cover in `appliesTo.ratePlans`; their `id` is Expedia’s promotion id (a UUID for a member-only deal with tiers).
 	Data *Promotion `json:"data,omitempty"`
 }
 
 // PromotionRules Which rules a type supports depends on the channel — see the catalog.
 type PromotionRules struct {
-	// Audience `public`, `subscribers` (members only, at least 10%), `app`, `all` (app and mobile web), or a country id from the catalog (e.g. `united_kingdom_pos`).
+	// Audience `public`, `subscribers` (members only, at least 10%; on Expedia a `deal` with it is the member-only deal), `app`, `all` (app and mobile web), `packages` (Expedia: travellers booking the stay in a package with a flight or car), or a country id from the catalog (e.g. `united_kingdom_pos`).
 	Audience *string `json:"audience,omitempty"`
 
 	// BlackoutDates Airbnb top-rated guests and mobile-only discounts, as read (prefer the promotion’s top-level `blackoutDates`). Not taken on create — set them with `PATCH` and `blackoutDates: { add, remove }`.
@@ -32632,12 +33217,30 @@ type PromotionRules struct {
 	} `json:"bookingWindow,omitempty"`
 
 	// Campaign Booking.com campaigns: `black_friday`, `getaway`, `late_escape`, `early_year`.
-	Campaign        *string `json:"campaign,omitempty"`
-	EarlyBookerDays *int    `json:"earlyBookerDays,omitempty"`
-	LastMinute      *struct {
+	Campaign *string `json:"campaign,omitempty"`
+
+	// EarlyBookerDays Bookings made at least this many days before arrival. Expedia: 31–500 (1–30 is a `last_minute` deal).
+	EarlyBookerDays *int `json:"earlyBookerDays,omitempty"`
+
+	// LastMinute Bookings made at most `value` days or hours before arrival. Expedia: `{"unit": "day", "value": 1–30}` is its last-minute deal, `{"unit": "hour", "value": 24}` its same-day deal.
+	LastMinute *struct {
 		Unit  *PromotionRulesLastMinuteUnit `json:"unit,omitempty"`
 		Value *int                          `json:"value,omitempty"`
 	} `json:"lastMinute,omitempty"`
+
+	// MaxNights Expedia only: maximum nights (1–28). Absent when the promotion has no maximum.
+	MaxNights *int `json:"maxNights,omitempty"`
+
+	// MemberTiers Expedia member-only deal (`type: deal`, `audience: subscribers`): the discount per Expedia Group member tier, whole percents. Blue 10–73 (also `discount.percent`), Silver 11–74, Gold + Platinum 12–75; each tier higher than the one below. Send Blue alone (or `discountPercent`) for one discount for every member. `null` for a tier the deal does not set.
+	MemberTiers *struct {
+		Blue int `json:"blue"`
+
+		// Gold Gold and Platinum members.
+		Gold   *int `json:"gold,omitempty"`
+		Silver *int `json:"silver,omitempty"`
+	} `json:"memberTiers,omitempty"`
+
+	// MinNights Minimum nights. Expedia: 1–28.
 	MinNights     *int  `json:"minNights,omitempty"`
 	NonRefundable *bool `json:"nonRefundable,omitempty"`
 	StayWindow    *struct {
@@ -32655,11 +33258,14 @@ type PromotionRulesLastMinuteUnit string
 // PromotionRulesStayWindowWeekdays defines model for PromotionRules.StayWindow.Weekdays.
 type PromotionRulesStayWindowWeekdays string
 
-// PromotionType The same idea on both channels shares a type: `mobile` is Airbnb’s mobile-only discount or Booking.com’s mobile rate; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; the deal, last-minute, early-booker, country and campaign types are Booking.com only; `custom` (Airbnb Custom promotion) is read-only.
+// PromotionType The same idea on every channel shares a type: `mobile` is Airbnb’s mobile-only discount, Booking.com’s mobile rate or Expedia’s mobile deal; `new_listing` is Airbnb’s new listing promotion or Booking.com’s new property deal. `top_rated_guests` is Airbnb only; `campaign` is Booking.com only; `deal`, `last_minute` and `early_booker` are Booking.com’s basic / last-minute / early booker deals and Expedia’s basic, last-minute (days) or same-day (hours), and early booking deals — on Expedia a `deal` with `rules.audience: subscribers` is its member-only deal and with `packages` its package deal. `country` is Booking.com’s country rate, or an Expedia international deal (read-only). `custom` (Airbnb Custom promotion) is read-only.
 type PromotionType string
 
 // PromotionUpdateRequest defines model for PromotionUpdateRequest.
 type PromotionUpdateRequest struct {
+	// Active Expedia only: `false` pauses the promotion (how Expedia ends one), `true` resumes it. Can be sent alone, or with the changes.
+	Active *bool `json:"active,omitempty"`
+
 	// BlackoutDates Airbnb top-rated guests and mobile-only discounts: blackout dates to add and remove, YYYY-MM-DD. Send alone. 30 per calendar year; from today, up to 2 years ahead.
 	BlackoutDates *PromotionBlackoutDatesChange `json:"blackoutDates,omitempty"`
 
@@ -32667,6 +33273,9 @@ type PromotionUpdateRequest struct {
 	ConfirmShared   *bool   `json:"confirmShared,omitempty"`
 	DiscountPercent *int    `json:"discountPercent,omitempty"`
 	Name            *string `json:"name,omitempty"`
+
+	// RatePlanIds Expedia only: the rate plans the promotion covers.
+	RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
 
 	// Rules Which rules a type supports depends on the channel — see the catalog.
 	Rules *PromotionRules `json:"rules,omitempty"`
@@ -36958,8 +37567,12 @@ type Transaction struct {
 	GrossAmount *float32 `json:"grossAmount,omitempty"`
 
 	// IsPayout `true` when this is money that reached the host (a payout).
-	IsPayout  bool `json:"isPayout"`
-	ListingId *int `json:"listingId,omitempty"`
+	IsPayout bool `json:"isPayout"`
+
+	// ListingId The Repull listing id. A string, like every id in API responses. The channel's own listing id is in `details` (e.g. `details.airbnb.airbnbListingId`).
+	//
+	// Example: 4118
+	ListingId *string `json:"listingId,omitempty"`
 
 	// OnInactiveListing Deprecated: always `false`. Rows on listings inactive in Repull (not billed) are never served, so no row is on one. Activate the listings to see their rows.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
@@ -36996,8 +37609,12 @@ type Transaction struct {
 	// Platform Normalized channel: `airbnb`, `booking` (Booking.com, however connected — never `booking_extranet`), `vrbo` or `expedia` (other sources, such as website payments, pass through as stored).
 	//
 	// Example: booking
-	Platform      *string `json:"platform"`
-	ReservationId *int    `json:"reservationId,omitempty"`
+	Platform *string `json:"platform"`
+
+	// ReservationId The Repull reservation id, when the reservation is in the workspace. A string, like every id in API responses.
+	//
+	// Example: 900123
+	ReservationId *string `json:"reservationId,omitempty"`
 
 	// Status Normalized settlement status: `COMPLETED` (paid out), `RELEASED` (Airbnb released it and has not paid it out yet — the payout is held or accumulating toward the next one; it becomes `COMPLETED` under its payout), `UPCOMING` (not released / scheduled). The stored value passes through when it maps to none.
 	//
@@ -37025,7 +37642,7 @@ type TransactionBookingPaymentsApiSource string
 // TransactionPayoutStatementUnavailableReason Why `statementUrl` is null although a statement is stored: `covers_inactive_listings` — the statement also lists bookings on listings inactive in Repull, and a statement cannot be redacted (`GET /v1/transactions/{id}/statement` answers `403 listing_inactive`). Activate those listings to download it. Null otherwise.
 type TransactionPayoutStatementUnavailableReason string
 
-// TransactionDetails The channel's own fields for this row: exactly one block is set — the row's `platform` — and the others are `null`. Always present.
+// TransactionDetails The channel's own fields for this row: at most one block is set — the row's `platform` — and the others are `null`. A row with no channel fields of its own (some Expedia rows) has all four `null`. Always present.
 type TransactionDetails struct {
 	// Airbnb Airbnb settlement-ledger fields (as `GET /v1/channels/airbnb/transactions` served them).
 	Airbnb *struct {
@@ -37420,7 +38037,7 @@ type VrboNotifications struct {
 // VrboNotificationsState `active`: notifications arrive for this account's guest messages. `missing`: Repull found new guest messages and no notification came for them — ask the host to add `address` on Vrbo (or turn its notifications back on). `unknown`: no guest messages yet to judge by.
 type VrboNotificationsState string
 
-// VrboOnlyAvailabilityWrite Vrbo only. Either `operations[]`, or one change at the top level.
+// VrboOnlyAvailabilityWrite The push goes to Vrbo only (a `ChannelScopedAvailabilityWrite` naming Vrbo, answered with the Vrbo calendar job). Either `operations[]`, or one change at the top level.
 //
 // Example: {"channels":["vrbo"],"operations":[{"endDate":"2027-01-12","minNights":2,"price":240,"startDate":"2027-01-10"},{"available":false,"dates":["2027-02-14"]}]}
 type VrboOnlyAvailabilityWrite struct {
@@ -37900,14 +38517,14 @@ type UpdateAvailabilityJSONBody struct {
 	union json.RawMessage
 }
 
-// UpdateAvailabilityJSONBody3 defines parameters for UpdateAvailability.
-type UpdateAvailabilityJSONBody3 struct {
+// UpdateAvailabilityJSONBody5 defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody5 struct {
 	Available      *bool                                   `json:"available,omitempty"`
 	AvailableUnits *int                                    `json:"availableUnits,omitempty"`
-	BusySubtype    *UpdateAvailabilityJSONBody3BusySubtype `json:"busySubtype,omitempty"`
+	BusySubtype    *UpdateAvailabilityJSONBody5BusySubtype `json:"busySubtype,omitempty"`
 
 	// Channels Example: ["airbnb"]
-	Channels          []UpdateAvailabilityJSONBody3Channels `json:"channels"`
+	Channels          []UpdateAvailabilityJSONBody5Channels `json:"channels"`
 	ClosedToArrival   *bool                                 `json:"closedToArrival,omitempty"`
 	ClosedToDeparture *bool                                 `json:"closedToDeparture,omitempty"`
 
@@ -37926,7 +38543,7 @@ type UpdateAvailabilityJSONBody3 struct {
 		AvailableUnits *int `json:"availableUnits,omitempty"`
 
 		// BusySubtype Why a blocked night is blocked. Defaults to `BLOCKED_BY_HOST`.
-		BusySubtype       *UpdateAvailabilityJSONBody3OperationsBusySubtype `json:"busySubtype,omitempty"`
+		BusySubtype       *UpdateAvailabilityJSONBody5OperationsBusySubtype `json:"busySubtype,omitempty"`
 		ClosedToArrival   *bool                                             `json:"closedToArrival,omitempty"`
 		ClosedToDeparture *bool                                             `json:"closedToDeparture,omitempty"`
 
@@ -37951,14 +38568,14 @@ type UpdateAvailabilityJSONBody3 struct {
 	StartDate *openapi_types.Date `json:"startDate,omitempty"`
 }
 
-// UpdateAvailabilityJSONBody3BusySubtype defines parameters for UpdateAvailability.
-type UpdateAvailabilityJSONBody3BusySubtype string
+// UpdateAvailabilityJSONBody5BusySubtype defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody5BusySubtype string
 
-// UpdateAvailabilityJSONBody3Channels defines parameters for UpdateAvailability.
-type UpdateAvailabilityJSONBody3Channels string
+// UpdateAvailabilityJSONBody5Channels defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody5Channels string
 
-// UpdateAvailabilityJSONBody3OperationsBusySubtype defines parameters for UpdateAvailability.
-type UpdateAvailabilityJSONBody3OperationsBusySubtype string
+// UpdateAvailabilityJSONBody5OperationsBusySubtype defines parameters for UpdateAvailability.
+type UpdateAvailabilityJSONBody5OperationsBusySubtype string
 
 // UpdateAvailability200JSONResponseBody2 defines parameters for UpdateAvailability.
 type UpdateAvailability200JSONResponseBody2 struct {
@@ -38883,6 +39500,58 @@ type UploadAirbnbListingPhotosJSONBodyPhotosListingId1 = int
 // UploadAirbnbListingPhotosJSONBody_Photos_ListingId defines parameters for UploadAirbnbListingPhotos.
 type UploadAirbnbListingPhotosJSONBody_Photos_ListingId struct {
 	union json.RawMessage
+}
+
+// UploadAirbnbListingPhotos201JSONResponseBody_Item defines parameters for UploadAirbnbListingPhotos.
+type UploadAirbnbListingPhotos201JSONResponseBody_Item struct {
+	// Caption Example:
+	Caption *string `json:"caption,omitempty"`
+
+	// Category `LISTING`, `ROOM`, `LISTING_AMENITY` or `ROOM_AMENITY`.
+	//
+	// Example: LISTING
+	Category *string `json:"category,omitempty"`
+
+	// Existing `true` when Airbnb already had this exact image on the listing: no copy was made and `id` is that photo's.
+	//
+	// Example: false
+	Existing *bool `json:"existing,omitempty"`
+
+	// ExtraMediumUrl Airbnb CDN url, medium size.
+	ExtraMediumUrl *string `json:"extraMediumUrl,omitempty"`
+
+	// Id The photo id: `photo_id` on `PATCH /photos`, `PUT /photos/cover` and `DELETE /photos`, an entry of `photo_ids` on `PUT /photos/order`, and `photoAirbnbId` on `GET /photos`.
+	//
+	// Example: 1234567890123456789_1000000001
+	Id string `json:"id"`
+
+	// ListingId The Airbnb listing id.
+	//
+	// Example: 1234567890123456789
+	ListingId *string `json:"listingId,omitempty"`
+
+	// MediaId Airbnb's media id (the part of `id` after the underscore).
+	//
+	// Example: 1000000001
+	MediaId *string `json:"mediaId,omitempty"`
+
+	// RoomId The Airbnb room the photo is filed under (`roomId` from `GET /rooms`), or null.
+	RoomId *string `json:"roomId,omitempty"`
+
+	// SmallUrl Airbnb CDN url, small size.
+	SmallUrl *string `json:"smallUrl,omitempty"`
+
+	// SortOrder Position in the tour.
+	//
+	// Example: 40
+	SortOrder *int `json:"sortOrder,omitempty"`
+
+	// SortOrderError Only when a requested `sort_order` could not be set: Airbnb's reason. The photo was uploaded.
+	SortOrderError *string `json:"sortOrderError,omitempty"`
+
+	// ThumbnailUrl Airbnb CDN url, thumbnail size.
+	ThumbnailUrl         *string                `json:"thumbnailUrl,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // SetAirbnbListingCoverPhotoJSONBody defines parameters for SetAirbnbListingCoverPhoto.
@@ -40397,6 +41066,15 @@ type UpdateExpediaListingAvailabilityJSONBody struct {
 	Price *float32 `json:"price,omitempty"`
 }
 
+// UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode defines parameters for UpdateExpediaListingAvailability.
+type UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode string
+
+// UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason defines parameters for UpdateExpediaListingAvailability.
+type UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason string
+
+// UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus defines parameters for UpdateExpediaListingAvailability.
+type UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus string
+
 // GetExpediaListingBookingSettingsParams defines parameters for GetExpediaListingBookingSettings.
 type GetExpediaListingBookingSettingsParams struct {
 	// Wait `false`: queue the Partner Central job and answer 202 at once.
@@ -40593,8 +41271,91 @@ type GetExpediaListingConnectivityParams struct {
 	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
 }
 
+// GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0 defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0 struct {
+	Available *bool `json:"available,omitempty"`
+}
+
+// GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1 defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1 struct {
+	Error *string `json:"error,omitempty"`
+}
+
+// GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch struct {
+	union json.RawMessage
+}
+
+// GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0 defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0 = []struct {
+	AvailabilityAndRates *bool   `json:"availabilityAndRates,omitempty"`
+	Name                 *string `json:"name,omitempty"`
+	ProviderId           *string `json:"providerId,omitempty"`
+	Services             *[]struct {
+		Id   *string `json:"id,omitempty"`
+		Name *string `json:"name,omitempty"`
+	} `json:"services,omitempty"`
+}
+
+// GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1 defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1 string
+
+// GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers struct {
+	union json.RawMessage
+}
+
+// GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0 defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0 struct {
+	// Eligible Partner Central offers Rate Auto-Renewal for this property (it cannot be turned on otherwise).
+	Eligible *bool `json:"eligible,omitempty"`
+
+	// Enabled Rate Auto-Renewal is on: Expedia extends the rates and availability forward by itself. `null`: Partner Central did not say.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1 defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1 struct {
+	Error *string `json:"error,omitempty"`
+}
+
+// GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal defines parameters for GetExpediaListingConnectivity.
+type GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal struct {
+	union json.RawMessage
+}
+
 // GetExpediaListingConnectivity202JSONResponseBodyStatus defines parameters for GetExpediaListingConnectivity.
 type GetExpediaListingConnectivity202JSONResponseBodyStatus string
+
+// PatchExpediaListingConnectivityJSONBody defines parameters for PatchExpediaListingConnectivity.
+type PatchExpediaListingConnectivityJSONBody struct {
+	// RateAutoRenewal `false`: Expedia stops extending the rates and availability by itself. `true`: it extends them again.
+	RateAutoRenewal bool `json:"rateAutoRenewal"`
+}
+
+// PatchExpediaListingConnectivityParams defines parameters for PatchExpediaListingConnectivity.
+type PatchExpediaListingConnectivityParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// PatchExpediaListingConnectivity202JSONResponseBodyStatus defines parameters for PatchExpediaListingConnectivity.
+type PatchExpediaListingConnectivity202JSONResponseBodyStatus string
+
+// UpdateExpediaListingConnectivityJSONBody defines parameters for UpdateExpediaListingConnectivity.
+type UpdateExpediaListingConnectivityJSONBody struct {
+	// RateAutoRenewal `false`: Expedia stops extending the rates and availability by itself. `true`: it extends them again.
+	RateAutoRenewal bool `json:"rateAutoRenewal"`
+}
+
+// UpdateExpediaListingConnectivityParams defines parameters for UpdateExpediaListingConnectivity.
+type UpdateExpediaListingConnectivityParams struct {
+	// Wait `false`: queue the Partner Central job and answer 202 at once.
+	Wait *bool `form:"wait,omitempty" json:"wait,omitempty"`
+}
+
+// UpdateExpediaListingConnectivity202JSONResponseBodyStatus defines parameters for UpdateExpediaListingConnectivity.
+type UpdateExpediaListingConnectivity202JSONResponseBodyStatus string
 
 // GetExpediaListingContentParams defines parameters for GetExpediaListingContent.
 type GetExpediaListingContentParams struct {
@@ -40951,6 +41712,15 @@ type UpdateExpediaListingPricingJSONBody struct {
 	// Price Nightly base price. Expedia is sent it plus the property's Expedia markup.
 	Price *float32 `json:"price,omitempty"`
 }
+
+// UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode defines parameters for UpdateExpediaListingPricing.
+type UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode string
+
+// UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason defines parameters for UpdateExpediaListingPricing.
+type UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason string
+
+// UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus defines parameters for UpdateExpediaListingPricing.
+type UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus string
 
 // GetExpediaListingQualityParams defines parameters for GetExpediaListingQuality.
 type GetExpediaListingQualityParams struct {
@@ -45348,7 +46118,7 @@ type SetLengthOfStayPrices200JSONResponseBodyDataResultsStatus string
 
 // ListListingPromotionsParams defines parameters for ListListingPromotions.
 type ListListingPromotionsParams struct {
-	// Refresh Re-read Airbnb and Booking.com before answering.
+	// Refresh Re-read Airbnb and Booking.com before answering (Expedia is always read live).
 	Refresh *bool `form:"refresh,omitempty" json:"refresh,omitempty"`
 
 	// Status `enabled` (default): every promotion except Airbnb promotions you disabled (Booking.com deactivated ones are listed as before, with `status: inactive`). `disabled`: only the switched-off ones — Airbnb promotions a `DELETE` disabled (read from Airbnb, including ones disabled before Repull saw them), and deactivated Booking.com promotions. `all`: both.
@@ -45357,6 +46127,33 @@ type ListListingPromotionsParams struct {
 
 // ListListingPromotionsParamsStatus defines parameters for ListListingPromotions.
 type ListListingPromotionsParamsStatus string
+
+// DeleteListingPromotionParams defines parameters for DeleteListingPromotion.
+type DeleteListingPromotionParams struct {
+	// Channel `expedia`: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
+	Channel *DeleteListingPromotionParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+}
+
+// DeleteListingPromotionParamsChannel defines parameters for DeleteListingPromotion.
+type DeleteListingPromotionParamsChannel string
+
+// GetListingPromotionParams defines parameters for GetListingPromotion.
+type GetListingPromotionParams struct {
+	// Channel `expedia`: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
+	Channel *GetListingPromotionParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+}
+
+// GetListingPromotionParamsChannel defines parameters for GetListingPromotion.
+type GetListingPromotionParamsChannel string
+
+// UpdateListingPromotionParams defines parameters for UpdateListingPromotion.
+type UpdateListingPromotionParams struct {
+	// Channel `expedia`: the id is an Expedia promotion id; go straight to Expedia. Optional — an id no other channel knows is looked up on Expedia when the listing is on Expedia.
+	Channel *UpdateListingPromotionParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+}
+
+// UpdateListingPromotionParamsChannel defines parameters for UpdateListingPromotion.
+type UpdateListingPromotionParamsChannel string
 
 // PublishListingToAirbnbParams defines parameters for PublishListingToAirbnb.
 type PublishListingToAirbnbParams struct {
@@ -46554,6 +47351,15 @@ type CreateReservationParams struct {
 	XAccountId *string `json:"X-Account-Id,omitempty"`
 }
 
+// ListGuestMisconductCategoriesParams defines parameters for ListGuestMisconductCategories.
+type ListGuestMisconductCategoriesParams struct {
+	// Channel Whose categories: `booking` (default) or `expedia`.
+	Channel *ListGuestMisconductCategoriesParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+}
+
+// ListGuestMisconductCategoriesParamsChannel defines parameters for ListGuestMisconductCategories.
+type ListGuestMisconductCategoriesParamsChannel string
+
 // QuoteReservationParams defines parameters for QuoteReservation.
 type QuoteReservationParams struct {
 	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
@@ -46748,6 +47554,24 @@ type DeclineReservationRequest200JSONResponseBodyStatus string
 
 // ReportGuestMisconductJSONBody defines parameters for ReportGuestMisconduct.
 type ReportGuestMisconductJSONBody struct {
+	union json.RawMessage
+}
+
+// ReportGuestMisconductParams defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconductParams struct {
+	// IdempotencyKey Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.
+	//
+	// - Same key while the first request is still in flight → `409 idempotency_key_in_use`.
+	// - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request.
+	// - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
+	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+
+	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
+	XAccountId *string `json:"X-Account-Id,omitempty"`
+}
+
+// ReportGuestMisconductJSONBody0 defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconductJSONBody0 struct {
 	// AllowRebooking `false`: stop this guest booking your property again.
 	AllowRebooking bool `json:"allowRebooking"`
 
@@ -46786,18 +47610,21 @@ type ReportGuestMisconductJSONBody struct {
 	SubcategoryId *string `json:"subcategoryId,omitempty"`
 }
 
-// ReportGuestMisconductParams defines parameters for ReportGuestMisconduct.
-type ReportGuestMisconductParams struct {
-	// IdempotencyKey Makes a retry of this request safe. Send a unique string (a UUID generated at the point you build the request) and the response is stored for 24 hours: a repeat with the SAME key replays that stored response — tagged `Idempotency-Status: cached` — without running the operation again, so no duplicate reservation, guest or guest message is created.
+// ReportGuestMisconductJSONBody1 defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconductJSONBody1 struct {
+	// CategoryId One of `GET /v1/reservations/guest-misconduct-categories?channel=expedia`.
 	//
-	// - Same key while the first request is still in flight → `409 idempotency_key_in_use`.
-	// - Same key with a DIFFERENT payload → `422 idempotency_key_reused`. Generate a new key per distinct request; reuse one only when retrying that exact request.
-	// - Retryable outcomes are deliberately not stored, so a retry with the same key runs for real: any status >= 500, `408`, `425` and `429`, and the refusals that happen before anything is done and tell you to fix something outside the request first — `connection_reauth_required`, `listing_inactive`, and the rate/daily limits. Every other answer, including a final refusal such as `422 airbnb_rejected`, is stored and replayed.
-	IdempotencyKey *IdempotencyKey `json:"Idempotency-Key,omitempty"`
+	// Example: damaged_property
+	CategoryId ReportGuestMisconductJSONBody1CategoryId `json:"categoryId"`
 
-	// XAccountId Restrict the request to one connected account (a Repull connection id, `GET /v1/connect` → `id`). A listing or reservation outside that account answers `404 not_found`. Omit it to act workspace-wide.
-	XAccountId *string `json:"X-Account-Id,omitempty"`
+	// Details What happened, in your words (Expedia's limit: 1000 characters).
+	//
+	// Example: Broke the coffee table and the balcony door.
+	Details string `json:"details"`
 }
+
+// ReportGuestMisconductJSONBody1CategoryId defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconductJSONBody1CategoryId string
 
 // ReportGuestMisconduct200JSONResponseBodyAction defines parameters for ReportGuestMisconduct.
 type ReportGuestMisconduct200JSONResponseBodyAction string
@@ -46811,10 +47638,12 @@ type ReportGuestMisconduct200JSONResponseBodyChannelStatus string
 // ReportGuestMisconduct200JSONResponseBodyStatus defines parameters for ReportGuestMisconduct.
 type ReportGuestMisconduct200JSONResponseBodyStatus string
 
+// ReportGuestMisconduct202JSONResponseBodyStatus defines parameters for ReportGuestMisconduct.
+type ReportGuestMisconduct202JSONResponseBodyStatus string
+
 // ReportInvalidCardJSONBody defines parameters for ReportInvalidCard.
 type ReportInvalidCardJSONBody struct {
-	// Cancel `true`: cancel the booking because the card is invalid, instead of only reporting it.
-	Cancel *bool `json:"cancel,omitempty"`
+	union json.RawMessage
 }
 
 // ReportInvalidCardParams defines parameters for ReportInvalidCard.
@@ -46830,6 +47659,26 @@ type ReportInvalidCardParams struct {
 	XAccountId *string `json:"X-Account-Id,omitempty"`
 }
 
+// ReportInvalidCardJSONBody0 defines parameters for ReportInvalidCard.
+type ReportInvalidCardJSONBody0 struct {
+	// Cancel `true`: cancel the booking because the card is invalid, instead of only reporting it.
+	Cancel *bool `json:"cancel,omitempty"`
+}
+
+// ReportInvalidCardJSONBody1 defines parameters for ReportInvalidCard.
+type ReportInvalidCardJSONBody1 struct {
+	// Message Optional: a note Expedia passes to the guest with the request for a new card.
+	Message *string `json:"message,omitempty"`
+
+	// Reason Why the card is invalid (Partner Central's reasons).
+	//
+	// Example: insufficient_funds
+	Reason ReportInvalidCardJSONBody1Reason `json:"reason"`
+}
+
+// ReportInvalidCardJSONBody1Reason defines parameters for ReportInvalidCard.
+type ReportInvalidCardJSONBody1Reason string
+
 // ReportInvalidCard200JSONResponseBodyAction defines parameters for ReportInvalidCard.
 type ReportInvalidCard200JSONResponseBodyAction string
 
@@ -46841,6 +47690,9 @@ type ReportInvalidCard200JSONResponseBodyChannelStatus string
 
 // ReportInvalidCard200JSONResponseBodyStatus defines parameters for ReportInvalidCard.
 type ReportInvalidCard200JSONResponseBodyStatus string
+
+// ReportInvalidCard202JSONResponseBodyStatus defines parameters for ReportInvalidCard.
+type ReportInvalidCard202JSONResponseBodyStatus string
 
 // ReportNoShowJSONBody defines parameters for ReportNoShow.
 type ReportNoShowJSONBody struct {
@@ -47471,6 +48323,12 @@ type UpdateExpediaListingCheckinGuideJSONRequestBody UpdateExpediaListingCheckin
 // CreateExpediaListingClosureJSONRequestBody defines body for CreateExpediaListingClosure for application/json ContentType.
 type CreateExpediaListingClosureJSONRequestBody CreateExpediaListingClosureJSONBody
 
+// PatchExpediaListingConnectivityJSONRequestBody defines body for PatchExpediaListingConnectivity for application/json ContentType.
+type PatchExpediaListingConnectivityJSONRequestBody PatchExpediaListingConnectivityJSONBody
+
+// UpdateExpediaListingConnectivityJSONRequestBody defines body for UpdateExpediaListingConnectivity for application/json ContentType.
+type UpdateExpediaListingConnectivityJSONRequestBody UpdateExpediaListingConnectivityJSONBody
+
 // RequestExpediaListingDetailsChangeJSONRequestBody defines body for RequestExpediaListingDetailsChange for application/json ContentType.
 type RequestExpediaListingDetailsChangeJSONRequestBody RequestExpediaListingDetailsChangeJSONBody
 
@@ -47508,6 +48366,8 @@ type ReorderExpediaListingPhotosJSONRequestBody ReorderExpediaListingPhotosJSONB
 type UpdateExpediaListingPointsOfInterestJSONRequestBody UpdateExpediaListingPointsOfInterestJSONBody
 
 // UpdateExpediaListingPricingJSONRequestBody defines body for UpdateExpediaListingPricing for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type UpdateExpediaListingPricingJSONRequestBody UpdateExpediaListingPricingJSONBody
 
 // CreateExpediaListingRatePlanJSONRequestBody defines body for CreateExpediaListingRatePlan for application/json ContentType.
@@ -47516,6 +48376,8 @@ type UpdateExpediaListingPricingJSONRequestBody UpdateExpediaListingPricingJSONB
 type CreateExpediaListingRatePlanJSONRequestBody CreateExpediaListingRatePlanJSONBody
 
 // BulkUpdateExpediaListingRatesJSONRequestBody defines body for BulkUpdateExpediaListingRates for application/json ContentType.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type BulkUpdateExpediaListingRatesJSONRequestBody BulkUpdateExpediaListingRatesJSONBody
 
 // UpdateExpediaListingRatePlanJSONRequestBody defines body for UpdateExpediaListingRatePlan for application/json ContentType.
@@ -51025,6 +51887,237 @@ func (a UpdateAirbnbHouseRules200JSONResponseBody1) MarshalJSON() ([]byte, error
 		object["written"], err = json.Marshal(a.Written)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'written': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UploadAirbnbListingPhotos201JSONResponseBody_Item. Returns the specified
+// element and whether it was found
+func (a UploadAirbnbListingPhotos201JSONResponseBody_Item) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UploadAirbnbListingPhotos201JSONResponseBody_Item
+func (a *UploadAirbnbListingPhotos201JSONResponseBody_Item) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UploadAirbnbListingPhotos201JSONResponseBody_Item to handle AdditionalProperties
+func (a *UploadAirbnbListingPhotos201JSONResponseBody_Item) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["caption"]; found {
+		err = json.Unmarshal(raw, &a.Caption)
+		if err != nil {
+			return fmt.Errorf("error reading 'caption': %w", err)
+		}
+		delete(object, "caption")
+	}
+
+	if raw, found := object["category"]; found {
+		err = json.Unmarshal(raw, &a.Category)
+		if err != nil {
+			return fmt.Errorf("error reading 'category': %w", err)
+		}
+		delete(object, "category")
+	}
+
+	if raw, found := object["existing"]; found {
+		err = json.Unmarshal(raw, &a.Existing)
+		if err != nil {
+			return fmt.Errorf("error reading 'existing': %w", err)
+		}
+		delete(object, "existing")
+	}
+
+	if raw, found := object["extraMediumUrl"]; found {
+		err = json.Unmarshal(raw, &a.ExtraMediumUrl)
+		if err != nil {
+			return fmt.Errorf("error reading 'extraMediumUrl': %w", err)
+		}
+		delete(object, "extraMediumUrl")
+	}
+
+	if raw, found := object["id"]; found {
+		err = json.Unmarshal(raw, &a.Id)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["listingId"]; found {
+		err = json.Unmarshal(raw, &a.ListingId)
+		if err != nil {
+			return fmt.Errorf("error reading 'listingId': %w", err)
+		}
+		delete(object, "listingId")
+	}
+
+	if raw, found := object["mediaId"]; found {
+		err = json.Unmarshal(raw, &a.MediaId)
+		if err != nil {
+			return fmt.Errorf("error reading 'mediaId': %w", err)
+		}
+		delete(object, "mediaId")
+	}
+
+	if raw, found := object["roomId"]; found {
+		err = json.Unmarshal(raw, &a.RoomId)
+		if err != nil {
+			return fmt.Errorf("error reading 'roomId': %w", err)
+		}
+		delete(object, "roomId")
+	}
+
+	if raw, found := object["smallUrl"]; found {
+		err = json.Unmarshal(raw, &a.SmallUrl)
+		if err != nil {
+			return fmt.Errorf("error reading 'smallUrl': %w", err)
+		}
+		delete(object, "smallUrl")
+	}
+
+	if raw, found := object["sortOrder"]; found {
+		err = json.Unmarshal(raw, &a.SortOrder)
+		if err != nil {
+			return fmt.Errorf("error reading 'sortOrder': %w", err)
+		}
+		delete(object, "sortOrder")
+	}
+
+	if raw, found := object["sortOrderError"]; found {
+		err = json.Unmarshal(raw, &a.SortOrderError)
+		if err != nil {
+			return fmt.Errorf("error reading 'sortOrderError': %w", err)
+		}
+		delete(object, "sortOrderError")
+	}
+
+	if raw, found := object["thumbnailUrl"]; found {
+		err = json.Unmarshal(raw, &a.ThumbnailUrl)
+		if err != nil {
+			return fmt.Errorf("error reading 'thumbnailUrl': %w", err)
+		}
+		delete(object, "thumbnailUrl")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UploadAirbnbListingPhotos201JSONResponseBody_Item to handle AdditionalProperties
+func (a UploadAirbnbListingPhotos201JSONResponseBody_Item) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.Caption != nil {
+		object["caption"], err = json.Marshal(a.Caption)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'caption': %w", err)
+		}
+	}
+
+	if a.Category != nil {
+		object["category"], err = json.Marshal(a.Category)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'category': %w", err)
+		}
+	}
+
+	if a.Existing != nil {
+		object["existing"], err = json.Marshal(a.Existing)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'existing': %w", err)
+		}
+	}
+
+	if a.ExtraMediumUrl != nil {
+		object["extraMediumUrl"], err = json.Marshal(a.ExtraMediumUrl)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'extraMediumUrl': %w", err)
+		}
+	}
+
+	object["id"], err = json.Marshal(a.Id)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	if a.ListingId != nil {
+		object["listingId"], err = json.Marshal(a.ListingId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'listingId': %w", err)
+		}
+	}
+
+	if a.MediaId != nil {
+		object["mediaId"], err = json.Marshal(a.MediaId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'mediaId': %w", err)
+		}
+	}
+
+	if a.RoomId != nil {
+		object["roomId"], err = json.Marshal(a.RoomId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'roomId': %w", err)
+		}
+	}
+
+	if a.SmallUrl != nil {
+		object["smallUrl"], err = json.Marshal(a.SmallUrl)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'smallUrl': %w", err)
+		}
+	}
+
+	if a.SortOrder != nil {
+		object["sortOrder"], err = json.Marshal(a.SortOrder)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'sortOrder': %w", err)
+		}
+	}
+
+	if a.SortOrderError != nil {
+		object["sortOrderError"], err = json.Marshal(a.SortOrderError)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'sortOrderError': %w", err)
+		}
+	}
+
+	if a.ThumbnailUrl != nil {
+		object["thumbnailUrl"], err = json.Marshal(a.ThumbnailUrl)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'thumbnailUrl': %w", err)
 		}
 	}
 
@@ -56816,6 +57909,32 @@ func (t *UpdateAvailabilityJSONBody) MergeAvailabilityWriteRequest(v Availabilit
 	return err
 }
 
+// AsAvailabilityOperationsWrite returns the union data inside the UpdateAvailabilityJSONBody as a AvailabilityOperationsWrite
+func (t UpdateAvailabilityJSONBody) AsAvailabilityOperationsWrite() (AvailabilityOperationsWrite, error) {
+	var body AvailabilityOperationsWrite
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAvailabilityOperationsWrite overwrites any union data inside the UpdateAvailabilityJSONBody as the provided AvailabilityOperationsWrite
+func (t *UpdateAvailabilityJSONBody) FromAvailabilityOperationsWrite(v AvailabilityOperationsWrite) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAvailabilityOperationsWrite performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided AvailabilityOperationsWrite
+func (t *UpdateAvailabilityJSONBody) MergeAvailabilityOperationsWrite(v AvailabilityOperationsWrite) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsRatePlanAvailabilityWriteRequest returns the union data inside the UpdateAvailabilityJSONBody as a RatePlanAvailabilityWriteRequest
 func (t UpdateAvailabilityJSONBody) AsRatePlanAvailabilityWriteRequest() (RatePlanAvailabilityWriteRequest, error) {
 	var body RatePlanAvailabilityWriteRequest
@@ -56868,22 +57987,48 @@ func (t *UpdateAvailabilityJSONBody) MergeVrboOnlyAvailabilityWrite(v VrboOnlyAv
 	return err
 }
 
-// AsUpdateAvailabilityJSONBody3 returns the union data inside the UpdateAvailabilityJSONBody as a UpdateAvailabilityJSONBody3
-func (t UpdateAvailabilityJSONBody) AsUpdateAvailabilityJSONBody3() (UpdateAvailabilityJSONBody3, error) {
-	var body UpdateAvailabilityJSONBody3
+// AsChannelScopedAvailabilityWrite returns the union data inside the UpdateAvailabilityJSONBody as a ChannelScopedAvailabilityWrite
+func (t UpdateAvailabilityJSONBody) AsChannelScopedAvailabilityWrite() (ChannelScopedAvailabilityWrite, error) {
+	var body ChannelScopedAvailabilityWrite
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromUpdateAvailabilityJSONBody3 overwrites any union data inside the UpdateAvailabilityJSONBody as the provided UpdateAvailabilityJSONBody3
-func (t *UpdateAvailabilityJSONBody) FromUpdateAvailabilityJSONBody3(v UpdateAvailabilityJSONBody3) error {
+// FromChannelScopedAvailabilityWrite overwrites any union data inside the UpdateAvailabilityJSONBody as the provided ChannelScopedAvailabilityWrite
+func (t *UpdateAvailabilityJSONBody) FromChannelScopedAvailabilityWrite(v ChannelScopedAvailabilityWrite) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeUpdateAvailabilityJSONBody3 performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided UpdateAvailabilityJSONBody3
-func (t *UpdateAvailabilityJSONBody) MergeUpdateAvailabilityJSONBody3(v UpdateAvailabilityJSONBody3) error {
+// MergeChannelScopedAvailabilityWrite performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided ChannelScopedAvailabilityWrite
+func (t *UpdateAvailabilityJSONBody) MergeChannelScopedAvailabilityWrite(v ChannelScopedAvailabilityWrite) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAvailabilityJSONBody5 returns the union data inside the UpdateAvailabilityJSONBody as a UpdateAvailabilityJSONBody5
+func (t UpdateAvailabilityJSONBody) AsUpdateAvailabilityJSONBody5() (UpdateAvailabilityJSONBody5, error) {
+	var body UpdateAvailabilityJSONBody5
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAvailabilityJSONBody5 overwrites any union data inside the UpdateAvailabilityJSONBody as the provided UpdateAvailabilityJSONBody5
+func (t *UpdateAvailabilityJSONBody) FromUpdateAvailabilityJSONBody5(v UpdateAvailabilityJSONBody5) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateAvailabilityJSONBody5 performs a merge with any union data inside the UpdateAvailabilityJSONBody, using the provided UpdateAvailabilityJSONBody5
+func (t *UpdateAvailabilityJSONBody) MergeUpdateAvailabilityJSONBody5(v UpdateAvailabilityJSONBody5) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -58854,6 +59999,192 @@ func (t UpdateExpediaListingCancellationPolicyJSONBody_Window) MarshalJSON() ([]
 }
 
 func (t *UpdateExpediaListingCancellationPolicyJSONBody_Window) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0 returns the union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch as a GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch) AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0() (GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0, error) {
+	var body GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0 overwrites any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch as the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch) FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0 performs a merge with any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch, using the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch) MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1 returns the union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch as a GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch) AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1() (GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1, error) {
+	var body GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1 overwrites any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch as the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch) FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1 performs a merge with any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch, using the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch) MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityAutoRateMatch1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0 returns the union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers as a GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers) AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0() (GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0, error) {
+	var body GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0 overwrites any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers as the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers) FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0 performs a merge with any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers, using the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers) MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1 returns the union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers as a GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers) AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1() (GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1, error) {
+	var body GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1 overwrites any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers as the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers) FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1 performs a merge with any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers, using the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers) MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityProviders1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0 returns the union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal as a GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal) AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0() (GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0, error) {
+	var body GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0 overwrites any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal as the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal) FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0 performs a merge with any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal, using the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal) MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1 returns the union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal as a GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal) AsGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1() (GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1, error) {
+	var body GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1 overwrites any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal as the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal) FromGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1 performs a merge with any union data inside the GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal, using the provided GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal) MergeGetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1(v GetExpediaListingConnectivity200JSONResponseBodyDataConnectivityRateAutoRenewal1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -63814,6 +65145,130 @@ func (t UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_
 }
 
 func (t *UpdateListingSettings200JSONResponseBody_Settings_Channels_Vrbo_CheckIn_Value_Start) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsReportGuestMisconductJSONBody0 returns the union data inside the ReportGuestMisconductJSONBody as a ReportGuestMisconductJSONBody0
+func (t ReportGuestMisconductJSONBody) AsReportGuestMisconductJSONBody0() (ReportGuestMisconductJSONBody0, error) {
+	var body ReportGuestMisconductJSONBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromReportGuestMisconductJSONBody0 overwrites any union data inside the ReportGuestMisconductJSONBody as the provided ReportGuestMisconductJSONBody0
+func (t *ReportGuestMisconductJSONBody) FromReportGuestMisconductJSONBody0(v ReportGuestMisconductJSONBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeReportGuestMisconductJSONBody0 performs a merge with any union data inside the ReportGuestMisconductJSONBody, using the provided ReportGuestMisconductJSONBody0
+func (t *ReportGuestMisconductJSONBody) MergeReportGuestMisconductJSONBody0(v ReportGuestMisconductJSONBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsReportGuestMisconductJSONBody1 returns the union data inside the ReportGuestMisconductJSONBody as a ReportGuestMisconductJSONBody1
+func (t ReportGuestMisconductJSONBody) AsReportGuestMisconductJSONBody1() (ReportGuestMisconductJSONBody1, error) {
+	var body ReportGuestMisconductJSONBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromReportGuestMisconductJSONBody1 overwrites any union data inside the ReportGuestMisconductJSONBody as the provided ReportGuestMisconductJSONBody1
+func (t *ReportGuestMisconductJSONBody) FromReportGuestMisconductJSONBody1(v ReportGuestMisconductJSONBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeReportGuestMisconductJSONBody1 performs a merge with any union data inside the ReportGuestMisconductJSONBody, using the provided ReportGuestMisconductJSONBody1
+func (t *ReportGuestMisconductJSONBody) MergeReportGuestMisconductJSONBody1(v ReportGuestMisconductJSONBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ReportGuestMisconductJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ReportGuestMisconductJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsReportInvalidCardJSONBody0 returns the union data inside the ReportInvalidCardJSONBody as a ReportInvalidCardJSONBody0
+func (t ReportInvalidCardJSONBody) AsReportInvalidCardJSONBody0() (ReportInvalidCardJSONBody0, error) {
+	var body ReportInvalidCardJSONBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromReportInvalidCardJSONBody0 overwrites any union data inside the ReportInvalidCardJSONBody as the provided ReportInvalidCardJSONBody0
+func (t *ReportInvalidCardJSONBody) FromReportInvalidCardJSONBody0(v ReportInvalidCardJSONBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeReportInvalidCardJSONBody0 performs a merge with any union data inside the ReportInvalidCardJSONBody, using the provided ReportInvalidCardJSONBody0
+func (t *ReportInvalidCardJSONBody) MergeReportInvalidCardJSONBody0(v ReportInvalidCardJSONBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsReportInvalidCardJSONBody1 returns the union data inside the ReportInvalidCardJSONBody as a ReportInvalidCardJSONBody1
+func (t ReportInvalidCardJSONBody) AsReportInvalidCardJSONBody1() (ReportInvalidCardJSONBody1, error) {
+	var body ReportInvalidCardJSONBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromReportInvalidCardJSONBody1 overwrites any union data inside the ReportInvalidCardJSONBody as the provided ReportInvalidCardJSONBody1
+func (t *ReportInvalidCardJSONBody) FromReportInvalidCardJSONBody1(v ReportInvalidCardJSONBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeReportInvalidCardJSONBody1 performs a merge with any union data inside the ReportInvalidCardJSONBody, using the provided ReportInvalidCardJSONBody1
+func (t *ReportInvalidCardJSONBody) MergeReportInvalidCardJSONBody1(v ReportInvalidCardJSONBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ReportInvalidCardJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ReportInvalidCardJSONBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

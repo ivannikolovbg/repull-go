@@ -103,7 +103,7 @@ type ClientInterface interface {
 
 	// BatchUpdateAvailabilityWithBody Update availability across many properties
 	//
-	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
+	// Applies ONE write across up to 500 properties and pushes the result to their connected channels — the same write path as `PUT /v1/availability/{propertyId}`: one settings object, or `operations[]` with their own dates and values (at most 731 operations and 731 distinct nights; every property gets every operation), and optionally `channels` to limit the push (the calendar is written either way). `synced.channels[]` reports each property on each channel; `operations` says how many operations were applied.
 	//
 	// Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 	//
@@ -120,7 +120,7 @@ type ClientInterface interface {
 
 	// BatchUpdateAvailability Update availability across many properties
 	//
-	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
+	// Applies ONE write across up to 500 properties and pushes the result to their connected channels — the same write path as `PUT /v1/availability/{propertyId}`: one settings object, or `operations[]` with their own dates and values (at most 731 operations and 731 distinct nights; every property gets every operation), and optionally `channels` to limit the push (the calendar is written either way). `synced.channels[]` reports each property on each channel; `operations` says how many operations were applied.
 	//
 	// Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 	//
@@ -156,19 +156,23 @@ type ClientInterface interface {
 
 	// UpdateAvailabilityWithBody Set prices, block or unblock dates
 	//
-	// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+	// Writes the calendar for one property and pushes it to its connected channels — one write path: Repull's calendar is written and Repull's calendar service sends the change to every channel (or the ones `channels` names). A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 	//
-	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
+	// **One value set, or different values per night (`operations[]`).** The top-level fields apply to every date in `dates`. To give nights different values — a year of nightly prices, say — send `operations[]` in ONE call, on every channel: each operation has its own nights (`dates`, or `startDate` + `endDate`, inclusive) and its own `available`, `price`, `minNights`, `maxNights`, `closedToArrival`, `closedToDeparture`, `availableUnits`. `dates` entries may also be inclusive ranges (`2026-09-15:2026-09-20`). A night named by two operations takes the later one's values, field by field. Limits: at most 731 operations and 731 distinct nights per call (Airbnb refuses calendar writes spanning more); over either is `422 invalid_params` naming `operations` or `dates`, and nothing is written. With `operations`, every other field goes inside the operations (only `channels` stays at the top).
+	//
+	// **How each channel gets it.** Repull's calendar is written once and each connected channel gets ONE push for the whole write: Airbnb one calendar batch with every night's values; Booking.com up to 31 nights per request, the requests sent in parallel; Vrbo one calendar job (`queued`); Expedia the room type's nights, recomputed from all its units and sent by its rates & availability push shortly after, consecutive nights with equal values as one range (`queued`) — this is the Expedia write that holds, since the listing calendar is what every later push sends. `synced.channels[]` reports each listing on each channel (`accepted`, `queued`, `failed` with the channel's reason, or `skipped` with why) and `operations` how many operations were applied. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com, Vrbo and Expedia. `maxNights` reaches Airbnb and Booking.com; Vrbo and Expedia take no per-night maximum stay.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
-	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, on every channel, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
-	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model), retries once, and answers with `pricingModelSet: "STANDARD"` and a `warning`; otherwise the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+	// **Limiting the push (`channels`).** `channels: ["airbnb", "vrbo", …]` sends the change to those channels only. Repull's calendar is still written, so the other channels get the new values on their next push. A `price` on such a write is the price those channels show (their markup is not added). A channel the listing is not on is refused before anything is written. Airbnb-only fields: `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and `minNights` / `maxNights` of -1 (back to the listing default, with `channels: ["airbnb"]` only); `availableUnits` on Airbnb multi-unit listings.
 	//
-	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+	// **Airbnb only (`channels: ["airbnb"]`)** answers as Airbnb's calendar write did: `{ success, keptClosed }`. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model) once and the write goes through, with `pricingModelSet: "STANDARD"` and a `warning`; when that is not possible the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, which is now an alias of it.
 	//
-	// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	// **Vrbo only (`channels: ["vrbo"]`)** answers with the Vrbo calendar job: `202`, the `jobId` and a `Location` header (`GET /v1/availability/{propertyId}/jobs/{jobId}`). Fields: `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. This replaces `PUT /v1/channels/vrbo/listings/{id}/availability`, now an alias of it. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	//
+	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Rate-plan and per-occupancy values are Booking.com's own, so Repull's calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -177,19 +181,23 @@ type ClientInterface interface {
 
 	// UpdateAvailability Set prices, block or unblock dates
 	//
-	// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+	// Writes the calendar for one property and pushes it to its connected channels — one write path: Repull's calendar is written and Repull's calendar service sends the change to every channel (or the ones `channels` names). A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 	//
-	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
+	// **One value set, or different values per night (`operations[]`).** The top-level fields apply to every date in `dates`. To give nights different values — a year of nightly prices, say — send `operations[]` in ONE call, on every channel: each operation has its own nights (`dates`, or `startDate` + `endDate`, inclusive) and its own `available`, `price`, `minNights`, `maxNights`, `closedToArrival`, `closedToDeparture`, `availableUnits`. `dates` entries may also be inclusive ranges (`2026-09-15:2026-09-20`). A night named by two operations takes the later one's values, field by field. Limits: at most 731 operations and 731 distinct nights per call (Airbnb refuses calendar writes spanning more); over either is `422 invalid_params` naming `operations` or `dates`, and nothing is written. With `operations`, every other field goes inside the operations (only `channels` stays at the top).
+	//
+	// **How each channel gets it.** Repull's calendar is written once and each connected channel gets ONE push for the whole write: Airbnb one calendar batch with every night's values; Booking.com up to 31 nights per request, the requests sent in parallel; Vrbo one calendar job (`queued`); Expedia the room type's nights, recomputed from all its units and sent by its rates & availability push shortly after, consecutive nights with equal values as one range (`queued`) — this is the Expedia write that holds, since the listing calendar is what every later push sends. `synced.channels[]` reports each listing on each channel (`accepted`, `queued`, `failed` with the channel's reason, or `skipped` with why) and `operations` how many operations were applied. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com, Vrbo and Expedia. `maxNights` reaches Airbnb and Booking.com; Vrbo and Expedia take no per-night maximum stay.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
-	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, on every channel, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
-	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model), retries once, and answers with `pricingModelSet: "STANDARD"` and a `warning`; otherwise the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+	// **Limiting the push (`channels`).** `channels: ["airbnb", "vrbo", …]` sends the change to those channels only. Repull's calendar is still written, so the other channels get the new values on their next push. A `price` on such a write is the price those channels show (their markup is not added). A channel the listing is not on is refused before anything is written. Airbnb-only fields: `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and `minNights` / `maxNights` of -1 (back to the listing default, with `channels: ["airbnb"]` only); `availableUnits` on Airbnb multi-unit listings.
 	//
-	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+	// **Airbnb only (`channels: ["airbnb"]`)** answers as Airbnb's calendar write did: `{ success, keptClosed }`. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model) once and the write goes through, with `pricingModelSet: "STANDARD"` and a `warning`; when that is not possible the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, which is now an alias of it.
 	//
-	// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	// **Vrbo only (`channels: ["vrbo"]`)** answers with the Vrbo calendar job: `202`, the `jobId` and a `Location` header (`GET /v1/availability/{propertyId}/jobs/{jobId}`). Fields: `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. This replaces `PUT /v1/channels/vrbo/listings/{id}/availability`, now an alias of it. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	//
+	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Rate-plan and per-occupancy values are Booking.com's own, so Repull's calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1251,7 +1259,7 @@ type ClientInterface interface {
 	//
 	// `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)
 	//
-	// Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.
+	// The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -1266,7 +1274,7 @@ type ClientInterface interface {
 	//
 	// `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)
 	//
-	// Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.
+	// The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -1366,7 +1374,11 @@ type ClientInterface interface {
 
 	// UpdateAirbnbListingPricingWithBody Update Airbnb pricing
 	//
-	// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.
+	// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`).
+	//
+	// **`type: "standard"` changes only the fields you send.** `{"type":"standard","settings":{"guests_included":2,"price_per_extra_person":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{"updated":false,"unchanged":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: "fees"` with `fees` merges by fee type (see the `fees` field); `type: "rate-plan"` replaces the whole rate-plan settings object.
+	//
+	// **`type: "calendar"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: ["airbnb"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: "default"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.
 	//
 	// `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
 	//
@@ -1376,7 +1388,7 @@ type ClientInterface interface {
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{"type":"model","modelType":"STANDARD"}` and retry. On Full access a `type: "calendar"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: "STANDARD"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 	//
-	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	// **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1385,7 +1397,11 @@ type ClientInterface interface {
 
 	// UpdateAirbnbListingPricing Update Airbnb pricing
 	//
-	// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.
+	// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`).
+	//
+	// **`type: "standard"` changes only the fields you send.** `{"type":"standard","settings":{"guests_included":2,"price_per_extra_person":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{"updated":false,"unchanged":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: "fees"` with `fees` merges by fee type (see the `fees` field); `type: "rate-plan"` replaces the whole rate-plan settings object.
+	//
+	// **`type: "calendar"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: ["airbnb"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: "default"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.
 	//
 	// `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
 	//
@@ -1395,7 +1411,7 @@ type ClientInterface interface {
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{"type":"model","modelType":"STANDARD"}` and retry. On Full access a `type: "calendar"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: "STANDARD"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 	//
-	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	// **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3505,7 +3521,7 @@ type ClientInterface interface {
 	//
 	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 	//
-	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+	// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3518,7 +3534,7 @@ type ClientInterface interface {
 	//
 	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 	//
-	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+	// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3661,10 +3677,46 @@ type ClientInterface interface {
 
 	// GetExpediaListingConnectivity Read the connectivity settings
 	//
-	// Which channel manager Partner Central has connected (if any) and whether automatic rate match is offered.
+	// Which channel manager Partner Central has connected (if any), whether automatic rate match is offered, and Rate Auto-Renewal (`rateAutoRenewal`): whether Expedia extends the property's rates and availability forward by itself. A part Partner Central could not read comes back as `{error}`.
 	//
 	// Corresponds with GET /v1/channels/expedia/listings/{id}/connectivity (the `GetExpediaListingConnectivity` operationId).
 	GetExpediaListingConnectivity(ctx context.Context, id int, params *GetExpediaListingConnectivityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchExpediaListingConnectivityWithBody Turn Rate Auto-Renewal off or on (PATCH)
+	//
+	// The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/channels/expedia/listings/{id}/connectivity (the `PatchExpediaListingConnectivity` operationId).
+	PatchExpediaListingConnectivityWithBody(ctx context.Context, id int, params *PatchExpediaListingConnectivityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchExpediaListingConnectivity Turn Rate Auto-Renewal off or on (PATCH)
+	//
+	// The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/channels/expedia/listings/{id}/connectivity (the `PatchExpediaListingConnectivity` operationId).
+	PatchExpediaListingConnectivity(ctx context.Context, id int, params *PatchExpediaListingConnectivityParams, body PatchExpediaListingConnectivityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateExpediaListingConnectivityWithBody Turn Rate Auto-Renewal off or on
+	//
+	// Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/channels/expedia/listings/{id}/connectivity (the `UpdateExpediaListingConnectivity` operationId).
+	UpdateExpediaListingConnectivityWithBody(ctx context.Context, id int, params *UpdateExpediaListingConnectivityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateExpediaListingConnectivity Turn Rate Auto-Renewal off or on
+	//
+	// Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/channels/expedia/listings/{id}/connectivity (the `UpdateExpediaListingConnectivity` operationId).
+	UpdateExpediaListingConnectivity(ctx context.Context, id int, params *UpdateExpediaListingConnectivityParams, body UpdateExpediaListingConnectivityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetExpediaListingContent Read every content section of the Expedia property
 	//
@@ -3968,20 +4020,28 @@ type ClientInterface interface {
 
 	// UpdateExpediaListingPricingWithBody Set the listing's Expedia prices
 	//
-	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+	//
+	// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/pricing (the `UpdateExpediaListingPricing` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingPricingWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateExpediaListingPricing Set the listing's Expedia prices
 	//
-	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+	//
+	// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/pricing (the `UpdateExpediaListingPricing` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingPricing(ctx context.Context, id int, body UpdateExpediaListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetExpediaListingQuality Read the content score
@@ -4037,20 +4097,28 @@ type ClientInterface interface {
 
 	// BulkUpdateExpediaListingRatesWithBody Bulk rates & restrictions
 	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.
+	//
 	// Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/channels/expedia/listings/{id}/rates/bulk (the `BulkUpdateExpediaListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	BulkUpdateExpediaListingRatesWithBody(ctx context.Context, id int, params *BulkUpdateExpediaListingRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BulkUpdateExpediaListingRates Bulk rates & restrictions
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.
 	//
 	// Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/channels/expedia/listings/{id}/rates/bulk (the `BulkUpdateExpediaListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	BulkUpdateExpediaListingRates(ctx context.Context, id int, params *BulkUpdateExpediaListingRatesParams, body BulkUpdateExpediaListingRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteExpediaListingRatePlan Delete a rate plan
@@ -7151,7 +7219,7 @@ type ClientInterface interface {
 	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: "reconnect_required"`).
 	//
-	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia: the import re-reads the account's properties and imports each property's reservations, conversations and reviews, recorded like every other import — `importId` is the run on `GET /v1/connections/{id}/imports`. An Expedia account whose latest import finished in full is imported again (`202`, a new `importId`) rather than answered `up_to_date`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -7181,7 +7249,7 @@ type ClientInterface interface {
 	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: "reconnect_required"`).
 	//
-	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia: the import re-reads the account's properties and imports each property's reservations, conversations and reviews, recorded like every other import — `importId` is the run on `GET /v1/connections/{id}/imports`. An Expedia account whose latest import finished in full is imported again (`202`, a new `importId`) rather than answered `up_to_date`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8520,7 +8588,7 @@ type ClientInterface interface {
 
 	// ListListingPromotions List a listing's promotions
 	//
-	// Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.
+	// Airbnb, Booking.com and Expedia promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Expedia promotions are those of the Expedia property the listing is a unit of — basic, early booking, last-minute, same-day, mobile, member-only (with its tiers in `rules.memberTiers`), package and international deals, paused ones included — read live from Expedia. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.
 	//
 	// Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).
 	//
@@ -8531,9 +8599,11 @@ type ClientInterface interface {
 
 	// CreateListingPromotionWithBody Add a promotion to a listing
 	//
-	// Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
+	// Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
 	//
 	// **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.
+	//
+	// **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no "_"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{"unit": "day", "value": 1–30}` (or `{"unit": "hour"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -8546,9 +8616,11 @@ type ClientInterface interface {
 
 	// CreateListingPromotion Add a promotion to a listing
 	//
-	// Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
+	// Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
 	//
 	// **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.
+	//
+	// **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no "_"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{"unit": "day", "value": 1–30}` (or `{"unit": "hour"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -8581,29 +8653,31 @@ type ClientInterface interface {
 
 	// DeleteListingPromotion Remove a promotion from a listing
 	//
-	// Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.
+	// Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Expedia: pauses the promotion — Expedia has no delete; it lists with `status: inactive` and `PATCH {"active": true}` resumes it. Airbnb Custom promotions can only be ended in Airbnb.
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
 	// Corresponds with DELETE /v1/listings/{id}/promotions/{promotionId} (the `DeleteListingPromotion` operationId).
-	DeleteListingPromotion(ctx context.Context, id int, promotionId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+	DeleteListingPromotion(ctx context.Context, id int, promotionId string, params *DeleteListingPromotionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetListingPromotion Get one promotion
 	//
-	// One promotion on the listing.
+	// One promotion on the listing. An Expedia promotion is read live from Expedia (add `?channel=expedia` to skip the other channels).
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
 	// Corresponds with GET /v1/listings/{id}/promotions/{promotionId} (the `GetListingPromotion` operationId).
-	GetListingPromotion(ctx context.Context, id int, promotionId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetListingPromotion(ctx context.Context, id int, promotionId string, params *GetListingPromotionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateListingPromotionWithBody Change a promotion
 	//
-	// Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
+	// Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
 	//
 	// **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.
+	//
+	// **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -8612,13 +8686,15 @@ type ClientInterface interface {
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /v1/listings/{id}/promotions/{promotionId} (the `UpdateListingPromotion` operationId).
-	UpdateListingPromotionWithBody(ctx context.Context, id int, promotionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateListingPromotionWithBody(ctx context.Context, id int, promotionId string, params *UpdateListingPromotionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdateListingPromotion Change a promotion
 	//
-	// Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
+	// Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
 	//
 	// **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.
+	//
+	// **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -8627,7 +8703,7 @@ type ClientInterface interface {
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PATCH /v1/listings/{id}/promotions/{promotionId} (the `UpdateListingPromotion` operationId).
-	UpdateListingPromotion(ctx context.Context, id int, promotionId int, body UpdateListingPromotionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UpdateListingPromotion(ctx context.Context, id int, promotionId string, params *UpdateListingPromotionParams, body UpdateListingPromotionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetListingPublishStatus Per-channel publish status
 	//
@@ -9434,8 +9510,10 @@ type ClientInterface interface {
 	//
 	// Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
 	//
+	// `?channel=expedia`: Expedia's categories (Partner Central's "Report this guest" dialog) — `violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud` — with no subcategories or extra fields, and `fetchedAt: null` (the list is fixed, not read live).
+	//
 	// Corresponds with GET /v1/reservations/guest-misconduct-categories (the `ListGuestMisconductCategories` operationId).
-	ListGuestMisconductCategories(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListGuestMisconductCategories(ctx context.Context, params *ListGuestMisconductCategoriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// QuoteReservationWithBody Quote a reservation in the PMS
 	//
@@ -9754,7 +9832,9 @@ type ClientInterface interface {
 	//
 	// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
 	//
-	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+	// **Expedia** (Partner Central's "Report this guest"): send `categoryId` — one of `GET /v1/reservations/guest-misconduct-categories?channel=expedia` (`violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud`) — and `details` (up to 1000 characters). `subcategoryId`, `escalate`, `allowRebooking` and `damage` are Booking.com only. Expedia records the report at once (it cannot be undone) and takes one per booking: a second answers `409 already_reported`. Its refusal comes back as `422 channel_rejected` with its words.
+	//
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 	//
@@ -9767,7 +9847,9 @@ type ClientInterface interface {
 	//
 	// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
 	//
-	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+	// **Expedia** (Partner Central's "Report this guest"): send `categoryId` — one of `GET /v1/reservations/guest-misconduct-categories?channel=expedia` (`violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud`) — and `details` (up to 1000 characters). `subcategoryId`, `escalate`, `allowRebooking` and `damage` are Booking.com only. Expedia records the report at once (it cannot be undone) and takes one per booking: a second answers `409 already_reported`. Its refusal comes back as `422 channel_rejected` with its words.
+	//
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 	//
@@ -9778,12 +9860,16 @@ type ClientInterface interface {
 
 	// ReportInvalidCardWithBody Report an invalid card
 	//
-	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. On **Booking.com** (official Booking.com connection) and **Expedia**.
+	//
+	// **Expedia** (Partner Central's "Request updated card"): send `reason` (why the card is invalid: `invalid_card_number`, `invalid_expiration_date`, `invalid_security_code`, `insufficient_funds`, `invalid_account`, `other`) and, optionally, `message` for the guest. Expedia asks the guest for a new card at once; it cannot be undone. Expedia decides per booking whether it takes the report (for example, once per booking); its refusal comes back as `422 channel_rejected` with its words. `cancel` is Booking.com only.
+	//
+	// **Booking.com**:
 	//
 	// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
 	// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
 	//
-	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 	//
@@ -9794,12 +9880,16 @@ type ClientInterface interface {
 
 	// ReportInvalidCard Report an invalid card
 	//
-	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. On **Booking.com** (official Booking.com connection) and **Expedia**.
+	//
+	// **Expedia** (Partner Central's "Request updated card"): send `reason` (why the card is invalid: `invalid_card_number`, `invalid_expiration_date`, `invalid_security_code`, `insufficient_funds`, `invalid_account`, `other`) and, optionally, `message` for the guest. Expedia asks the guest for a new card at once; it cannot be undone. Expedia decides per booking whether it takes the report (for example, once per booking); its refusal comes back as `422 channel_rejected` with its words. `cancel` is Booking.com only.
+	//
+	// **Booking.com**:
 	//
 	// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
 	// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
 	//
-	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 	//
@@ -10418,7 +10508,7 @@ func (c *Client) ListAvailability(ctx context.Context, params *ListAvailabilityP
 
 // BatchUpdateAvailabilityWithBody Update availability across many properties
 //
-// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
+// Applies ONE write across up to 500 properties and pushes the result to their connected channels — the same write path as `PUT /v1/availability/{propertyId}`: one settings object, or `operations[]` with their own dates and values (at most 731 operations and 731 distinct nights; every property gets every operation), and optionally `channels` to limit the push (the calendar is written either way). `synced.channels[]` reports each property on each channel; `operations` says how many operations were applied.
 //
 // Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 //
@@ -10445,7 +10535,7 @@ func (c *Client) BatchUpdateAvailabilityWithBody(ctx context.Context, contentTyp
 
 // BatchUpdateAvailability Update availability across many properties
 //
-// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
+// Applies ONE write across up to 500 properties and pushes the result to their connected channels — the same write path as `PUT /v1/availability/{propertyId}`: one settings object, or `operations[]` with their own dates and values (at most 731 operations and 731 distinct nights; every property gets every operation), and optionally `channels` to limit the push (the calendar is written either way). `synced.channels[]` reports each property on each channel; `operations` says how many operations were applied.
 //
 // Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 //
@@ -10501,19 +10591,23 @@ func (c *Client) GetAvailability(ctx context.Context, propertyId int, params *Ge
 
 // UpdateAvailabilityWithBody Set prices, block or unblock dates
 //
-// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+// Writes the calendar for one property and pushes it to its connected channels — one write path: Repull's calendar is written and Repull's calendar service sends the change to every channel (or the ones `channels` names). A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 //
-// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
+// **One value set, or different values per night (`operations[]`).** The top-level fields apply to every date in `dates`. To give nights different values — a year of nightly prices, say — send `operations[]` in ONE call, on every channel: each operation has its own nights (`dates`, or `startDate` + `endDate`, inclusive) and its own `available`, `price`, `minNights`, `maxNights`, `closedToArrival`, `closedToDeparture`, `availableUnits`. `dates` entries may also be inclusive ranges (`2026-09-15:2026-09-20`). A night named by two operations takes the later one's values, field by field. Limits: at most 731 operations and 731 distinct nights per call (Airbnb refuses calendar writes spanning more); over either is `422 invalid_params` naming `operations` or `dates`, and nothing is written. With `operations`, every other field goes inside the operations (only `channels` stays at the top).
+//
+// **How each channel gets it.** Repull's calendar is written once and each connected channel gets ONE push for the whole write: Airbnb one calendar batch with every night's values; Booking.com up to 31 nights per request, the requests sent in parallel; Vrbo one calendar job (`queued`); Expedia the room type's nights, recomputed from all its units and sent by its rates & availability push shortly after, consecutive nights with equal values as one range (`queued`) — this is the Expedia write that holds, since the listing calendar is what every later push sends. `synced.channels[]` reports each listing on each channel (`accepted`, `queued`, `failed` with the channel's reason, or `skipped` with why) and `operations` how many operations were applied. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com, Vrbo and Expedia. `maxNights` reaches Airbnb and Booking.com; Vrbo and Expedia take no per-night maximum stay.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
-// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, on every channel, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
-// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model), retries once, and answers with `pricingModelSet: "STANDARD"` and a `warning`; otherwise the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+// **Limiting the push (`channels`).** `channels: ["airbnb", "vrbo", …]` sends the change to those channels only. Repull's calendar is still written, so the other channels get the new values on their next push. A `price` on such a write is the price those channels show (their markup is not added). A channel the listing is not on is refused before anything is written. Airbnb-only fields: `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and `minNights` / `maxNights` of -1 (back to the listing default, with `channels: ["airbnb"]` only); `availableUnits` on Airbnb multi-unit listings.
 //
-// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+// **Airbnb only (`channels: ["airbnb"]`)** answers as Airbnb's calendar write did: `{ success, keptClosed }`. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model) once and the write goes through, with `pricingModelSet: "STANDARD"` and a `warning`; when that is not possible the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, which is now an alias of it.
 //
-// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+// **Vrbo only (`channels: ["vrbo"]`)** answers with the Vrbo calendar job: `202`, the `jobId` and a `Location` header (`GET /v1/availability/{propertyId}/jobs/{jobId}`). Fields: `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. This replaces `PUT /v1/channels/vrbo/listings/{id}/availability`, now an alias of it. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+//
+// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Rate-plan and per-occupancy values are Booking.com's own, so Repull's calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 //
 // Takes any type of body and a specified content type.
 //
@@ -10532,19 +10626,23 @@ func (c *Client) UpdateAvailabilityWithBody(ctx context.Context, propertyId int,
 
 // UpdateAvailability Set prices, block or unblock dates
 //
-// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+// Writes the calendar for one property and pushes it to its connected channels — one write path: Repull's calendar is written and Repull's calendar service sends the change to every channel (or the ones `channels` names). A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 //
-// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
+// **One value set, or different values per night (`operations[]`).** The top-level fields apply to every date in `dates`. To give nights different values — a year of nightly prices, say — send `operations[]` in ONE call, on every channel: each operation has its own nights (`dates`, or `startDate` + `endDate`, inclusive) and its own `available`, `price`, `minNights`, `maxNights`, `closedToArrival`, `closedToDeparture`, `availableUnits`. `dates` entries may also be inclusive ranges (`2026-09-15:2026-09-20`). A night named by two operations takes the later one's values, field by field. Limits: at most 731 operations and 731 distinct nights per call (Airbnb refuses calendar writes spanning more); over either is `422 invalid_params` naming `operations` or `dates`, and nothing is written. With `operations`, every other field goes inside the operations (only `channels` stays at the top).
+//
+// **How each channel gets it.** Repull's calendar is written once and each connected channel gets ONE push for the whole write: Airbnb one calendar batch with every night's values; Booking.com up to 31 nights per request, the requests sent in parallel; Vrbo one calendar job (`queued`); Expedia the room type's nights, recomputed from all its units and sent by its rates & availability push shortly after, consecutive nights with equal values as one range (`queued`) — this is the Expedia write that holds, since the listing calendar is what every later push sends. `synced.channels[]` reports each listing on each channel (`accepted`, `queued`, `failed` with the channel's reason, or `skipped` with why) and `operations` how many operations were applied. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com, Vrbo and Expedia. `maxNights` reaches Airbnb and Booking.com; Vrbo and Expedia take no per-night maximum stay.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
-// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, on every channel, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
-// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model), retries once, and answers with `pricingModelSet: "STANDARD"` and a `warning`; otherwise the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+// **Limiting the push (`channels`).** `channels: ["airbnb", "vrbo", …]` sends the change to those channels only. Repull's calendar is still written, so the other channels get the new values on their next push. A `price` on such a write is the price those channels show (their markup is not added). A channel the listing is not on is refused before anything is written. Airbnb-only fields: `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and `minNights` / `maxNights` of -1 (back to the listing default, with `channels: ["airbnb"]` only); `availableUnits` on Airbnb multi-unit listings.
 //
-// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+// **Airbnb only (`channels: ["airbnb"]`)** answers as Airbnb's calendar write did: `{ success, keptClosed }`. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model) once and the write goes through, with `pricingModelSet: "STANDARD"` and a `warning`; when that is not possible the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, which is now an alias of it.
 //
-// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+// **Vrbo only (`channels: ["vrbo"]`)** answers with the Vrbo calendar job: `202`, the `jobId` and a `Location` header (`GET /v1/availability/{propertyId}/jobs/{jobId}`). Fields: `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. This replaces `PUT /v1/channels/vrbo/listings/{id}/availability`, now an alias of it. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+//
+// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Rate-plan and per-occupancy values are Booking.com's own, so Repull's calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -12303,7 +12401,7 @@ func (c *Client) UpdateAirbnbListingPhoto(ctx context.Context, id string, body U
 //
 // `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)
 //
-// Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.
+// The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -12328,7 +12426,7 @@ func (c *Client) UploadAirbnbListingPhotosWithBody(ctx context.Context, id strin
 //
 // `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)
 //
-// Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.
+// The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -12488,7 +12586,11 @@ func (c *Client) GetAirbnbListingPricing(ctx context.Context, id string, reqEdit
 
 // UpdateAirbnbListingPricingWithBody Update Airbnb pricing
 //
-// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.
+// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`).
+//
+// **`type: "standard"` changes only the fields you send.** `{"type":"standard","settings":{"guests_included":2,"price_per_extra_person":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{"updated":false,"unchanged":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: "fees"` with `fees` merges by fee type (see the `fees` field); `type: "rate-plan"` replaces the whole rate-plan settings object.
+//
+// **`type: "calendar"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: ["airbnb"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: "default"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.
 //
 // `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
 //
@@ -12498,7 +12600,7 @@ func (c *Client) GetAirbnbListingPricing(ctx context.Context, id string, reqEdit
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{"type":"model","modelType":"STANDARD"}` and retry. On Full access a `type: "calendar"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: "STANDARD"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 //
-// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes any type of body and a specified content type.
 //
@@ -12517,7 +12619,11 @@ func (c *Client) UpdateAirbnbListingPricingWithBody(ctx context.Context, id stri
 
 // UpdateAirbnbListingPricing Update Airbnb pricing
 //
-// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.
+// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`).
+//
+// **`type: "standard"` changes only the fields you send.** `{"type":"standard","settings":{"guests_included":2,"price_per_extra_person":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{"updated":false,"unchanged":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: "fees"` with `fees` merges by fee type (see the `fees` field); `type: "rate-plan"` replaces the whole rate-plan settings object.
+//
+// **`type: "calendar"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: ["airbnb"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: "default"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.
 //
 // `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
 //
@@ -12527,7 +12633,7 @@ func (c *Client) UpdateAirbnbListingPricingWithBody(ctx context.Context, id stri
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{"type":"model","modelType":"STANDARD"}` and retry. On Full access a `type: "calendar"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: "STANDARD"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 //
-// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -15956,7 +16062,7 @@ func (c *Client) GetExpediaListingAvailability(ctx context.Context, id int, para
 //
 // **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 //
-// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -15978,7 +16084,7 @@ func (c *Client) UpdateExpediaListingAvailabilityWithBody(ctx context.Context, i
 //
 // **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 //
-// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -16290,11 +16396,87 @@ func (c *Client) CreateExpediaListingClosure(ctx context.Context, id int, params
 
 // GetExpediaListingConnectivity Read the connectivity settings
 //
-// Which channel manager Partner Central has connected (if any) and whether automatic rate match is offered.
+// Which channel manager Partner Central has connected (if any), whether automatic rate match is offered, and Rate Auto-Renewal (`rateAutoRenewal`): whether Expedia extends the property's rates and availability forward by itself. A part Partner Central could not read comes back as `{error}`.
 //
 // Corresponds with GET /v1/channels/expedia/listings/{id}/connectivity (the `GetExpediaListingConnectivity` operationId).
 func (c *Client) GetExpediaListingConnectivity(ctx context.Context, id int, params *GetExpediaListingConnectivityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetExpediaListingConnectivityRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchExpediaListingConnectivityWithBody Turn Rate Auto-Renewal off or on (PATCH)
+//
+// The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/channels/expedia/listings/{id}/connectivity (the `PatchExpediaListingConnectivity` operationId).
+func (c *Client) PatchExpediaListingConnectivityWithBody(ctx context.Context, id int, params *PatchExpediaListingConnectivityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchExpediaListingConnectivityRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PatchExpediaListingConnectivity Turn Rate Auto-Renewal off or on (PATCH)
+//
+// The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/channels/expedia/listings/{id}/connectivity (the `PatchExpediaListingConnectivity` operationId).
+func (c *Client) PatchExpediaListingConnectivity(ctx context.Context, id int, params *PatchExpediaListingConnectivityParams, body PatchExpediaListingConnectivityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchExpediaListingConnectivityRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateExpediaListingConnectivityWithBody Turn Rate Auto-Renewal off or on
+//
+// Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/channels/expedia/listings/{id}/connectivity (the `UpdateExpediaListingConnectivity` operationId).
+func (c *Client) UpdateExpediaListingConnectivityWithBody(ctx context.Context, id int, params *UpdateExpediaListingConnectivityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateExpediaListingConnectivityRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateExpediaListingConnectivity Turn Rate Auto-Renewal off or on
+//
+// Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/channels/expedia/listings/{id}/connectivity (the `UpdateExpediaListingConnectivity` operationId).
+func (c *Client) UpdateExpediaListingConnectivity(ctx context.Context, id int, params *UpdateExpediaListingConnectivityParams, body UpdateExpediaListingConnectivityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateExpediaListingConnectivityRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -16967,11 +17149,14 @@ func (c *Client) GetExpediaListingPricing(ctx context.Context, id int, params *G
 
 // UpdateExpediaListingPricingWithBody Set the listing's Expedia prices
 //
-// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
+// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/pricing (the `UpdateExpediaListingPricing` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateExpediaListingPricingWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateExpediaListingPricingRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
@@ -16986,11 +17171,14 @@ func (c *Client) UpdateExpediaListingPricingWithBody(ctx context.Context, id int
 
 // UpdateExpediaListingPricing Set the listing's Expedia prices
 //
-// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
+// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/pricing (the `UpdateExpediaListingPricing` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) UpdateExpediaListingPricing(ctx context.Context, id int, body UpdateExpediaListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateExpediaListingPricingRequest(c.Server, id, body)
 	if err != nil {
@@ -17103,11 +17291,14 @@ func (c *Client) CreateExpediaListingRatePlan(ctx context.Context, id int, param
 
 // BulkUpdateExpediaListingRatesWithBody Bulk rates & restrictions
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.
+//
 // Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
 //
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /v1/channels/expedia/listings/{id}/rates/bulk (the `BulkUpdateExpediaListingRates` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) BulkUpdateExpediaListingRatesWithBody(ctx context.Context, id int, params *BulkUpdateExpediaListingRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewBulkUpdateExpediaListingRatesRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
@@ -17122,11 +17313,14 @@ func (c *Client) BulkUpdateExpediaListingRatesWithBody(ctx context.Context, id i
 
 // BulkUpdateExpediaListingRates Bulk rates & restrictions
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.
+//
 // Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /v1/channels/expedia/listings/{id}/rates/bulk (the `BulkUpdateExpediaListingRates` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *Client) BulkUpdateExpediaListingRates(ctx context.Context, id int, params *BulkUpdateExpediaListingRatesParams, body BulkUpdateExpediaListingRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewBulkUpdateExpediaListingRatesRequest(c.Server, id, params, body)
 	if err != nil {
@@ -22701,7 +22895,7 @@ func (c *Client) ListConnectionImports(ctx context.Context, id string, params *L
 // - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 // - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: "reconnect_required"`).
 //
-// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia: the import re-reads the account's properties and imports each property's reservations, conversations and reviews, recorded like every other import — `importId` is the run on `GET /v1/connections/{id}/imports`. An Expedia account whose latest import finished in full is imported again (`202`, a new `importId`) rather than answered `up_to_date`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes any type of body and a specified content type.
 //
@@ -22741,7 +22935,7 @@ func (c *Client) StartConnectionImportWithBody(ctx context.Context, id string, c
 // - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 // - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: "reconnect_required"`).
 //
-// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia: the import re-reads the account's properties and imports each property's reservations, conversations and reviews, recorded like every other import — `importId` is the run on `GET /v1/connections/{id}/imports`. An Expedia account whose latest import finished in full is imported again (`202`, a new `importId`) rather than answered `up_to_date`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes a body of the `application/json` content type.
 //
@@ -25050,7 +25244,7 @@ func (c *Client) UpdateListingPricingStrategy(ctx context.Context, id int, body 
 
 // ListListingPromotions List a listing's promotions
 //
-// Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.
+// Airbnb, Booking.com and Expedia promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Expedia promotions are those of the Expedia property the listing is a unit of — basic, early booking, last-minute, same-day, mobile, member-only (with its tiers in `rules.memberTiers`), package and international deals, paused ones included — read live from Expedia. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.
 //
 // Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).
 //
@@ -25071,9 +25265,11 @@ func (c *Client) ListListingPromotions(ctx context.Context, id int, params *List
 
 // CreateListingPromotionWithBody Add a promotion to a listing
 //
-// Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
+// Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
 //
 // **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.
+//
+// **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no "_"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{"unit": "day", "value": 1–30}` (or `{"unit": "hour"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -25096,9 +25292,11 @@ func (c *Client) CreateListingPromotionWithBody(ctx context.Context, id int, con
 
 // CreateListingPromotion Add a promotion to a listing
 //
-// Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
+// Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
 //
 // **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.
+//
+// **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no "_"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{"unit": "day", "value": 1–30}` (or `{"unit": "hour"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -25161,15 +25359,15 @@ func (c *Client) RefreshListingPromotions(ctx context.Context, id int, reqEditor
 
 // DeleteListingPromotion Remove a promotion from a listing
 //
-// Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.
+// Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Expedia: pauses the promotion — Expedia has no delete; it lists with `status: inactive` and `PATCH {"active": true}` resumes it. Airbnb Custom promotions can only be ended in Airbnb.
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
 // Corresponds with DELETE /v1/listings/{id}/promotions/{promotionId} (the `DeleteListingPromotion` operationId).
-func (c *Client) DeleteListingPromotion(ctx context.Context, id int, promotionId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteListingPromotionRequest(c.Server, id, promotionId)
+func (c *Client) DeleteListingPromotion(ctx context.Context, id int, promotionId string, params *DeleteListingPromotionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteListingPromotionRequest(c.Server, id, promotionId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -25182,13 +25380,13 @@ func (c *Client) DeleteListingPromotion(ctx context.Context, id int, promotionId
 
 // GetListingPromotion Get one promotion
 //
-// One promotion on the listing.
+// One promotion on the listing. An Expedia promotion is read live from Expedia (add `?channel=expedia` to skip the other channels).
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
 // Corresponds with GET /v1/listings/{id}/promotions/{promotionId} (the `GetListingPromotion` operationId).
-func (c *Client) GetListingPromotion(ctx context.Context, id int, promotionId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetListingPromotionRequest(c.Server, id, promotionId)
+func (c *Client) GetListingPromotion(ctx context.Context, id int, promotionId string, params *GetListingPromotionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetListingPromotionRequest(c.Server, id, promotionId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -25201,9 +25399,11 @@ func (c *Client) GetListingPromotion(ctx context.Context, id int, promotionId in
 
 // UpdateListingPromotionWithBody Change a promotion
 //
-// Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
+// Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
 //
 // **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.
+//
+// **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -25212,8 +25412,8 @@ func (c *Client) GetListingPromotion(ctx context.Context, id int, promotionId in
 // Takes any type of body and a specified content type.
 //
 // Corresponds with PATCH /v1/listings/{id}/promotions/{promotionId} (the `UpdateListingPromotion` operationId).
-func (c *Client) UpdateListingPromotionWithBody(ctx context.Context, id int, promotionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateListingPromotionRequestWithBody(c.Server, id, promotionId, contentType, body)
+func (c *Client) UpdateListingPromotionWithBody(ctx context.Context, id int, promotionId string, params *UpdateListingPromotionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingPromotionRequestWithBody(c.Server, id, promotionId, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -25226,9 +25426,11 @@ func (c *Client) UpdateListingPromotionWithBody(ctx context.Context, id int, pro
 
 // UpdateListingPromotion Change a promotion
 //
-// Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
+// Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
 //
 // **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.
+//
+// **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -25237,8 +25439,8 @@ func (c *Client) UpdateListingPromotionWithBody(ctx context.Context, id int, pro
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PATCH /v1/listings/{id}/promotions/{promotionId} (the `UpdateListingPromotion` operationId).
-func (c *Client) UpdateListingPromotion(ctx context.Context, id int, promotionId int, body UpdateListingPromotionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateListingPromotionRequest(c.Server, id, promotionId, body)
+func (c *Client) UpdateListingPromotion(ctx context.Context, id int, promotionId string, params *UpdateListingPromotionParams, body UpdateListingPromotionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingPromotionRequest(c.Server, id, promotionId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -26564,9 +26766,11 @@ func (c *Client) CreateReservation(ctx context.Context, params *CreateReservatio
 //
 // Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
 //
+// `?channel=expedia`: Expedia's categories (Partner Central's "Report this guest" dialog) — `violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud` — with no subcategories or extra fields, and `fetchedAt: null` (the list is fixed, not read live).
+//
 // Corresponds with GET /v1/reservations/guest-misconduct-categories (the `ListGuestMisconductCategories` operationId).
-func (c *Client) ListGuestMisconductCategories(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListGuestMisconductCategoriesRequest(c.Server)
+func (c *Client) ListGuestMisconductCategories(ctx context.Context, params *ListGuestMisconductCategoriesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListGuestMisconductCategoriesRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -27024,7 +27228,9 @@ func (c *Client) DeclineReservationRequest(ctx context.Context, id int, params *
 //
 // Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
 //
-// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+// **Expedia** (Partner Central's "Report this guest"): send `categoryId` — one of `GET /v1/reservations/guest-misconduct-categories?channel=expedia` (`violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud`) — and `details` (up to 1000 characters). `subcategoryId`, `escalate`, `allowRebooking` and `damage` are Booking.com only. Expedia records the report at once (it cannot be undone) and takes one per booking: a second answers `409 already_reported`. Its refusal comes back as `422 channel_rejected` with its words.
+//
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 //
@@ -27047,7 +27253,9 @@ func (c *Client) ReportGuestMisconductWithBody(ctx context.Context, id int, para
 //
 // Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
 //
-// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+// **Expedia** (Partner Central's "Report this guest"): send `categoryId` — one of `GET /v1/reservations/guest-misconduct-categories?channel=expedia` (`violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud`) — and `details` (up to 1000 characters). `subcategoryId`, `escalate`, `allowRebooking` and `damage` are Booking.com only. Expedia records the report at once (it cannot be undone) and takes one per booking: a second answers `409 already_reported`. Its refusal comes back as `422 channel_rejected` with its words.
+//
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 //
@@ -27068,12 +27276,16 @@ func (c *Client) ReportGuestMisconduct(ctx context.Context, id int, params *Repo
 
 // ReportInvalidCardWithBody Report an invalid card
 //
-// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. On **Booking.com** (official Booking.com connection) and **Expedia**.
+//
+// **Expedia** (Partner Central's "Request updated card"): send `reason` (why the card is invalid: `invalid_card_number`, `invalid_expiration_date`, `invalid_security_code`, `insufficient_funds`, `invalid_account`, `other`) and, optionally, `message` for the guest. Expedia asks the guest for a new card at once; it cannot be undone. Expedia decides per booking whether it takes the report (for example, once per booking); its refusal comes back as `422 channel_rejected` with its words. `cancel` is Booking.com only.
+//
+// **Booking.com**:
 //
 // - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
 // - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
 //
-// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 //
@@ -27094,12 +27306,16 @@ func (c *Client) ReportInvalidCardWithBody(ctx context.Context, id int, params *
 
 // ReportInvalidCard Report an invalid card
 //
-// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. On **Booking.com** (official Booking.com connection) and **Expedia**.
+//
+// **Expedia** (Partner Central's "Request updated card"): send `reason` (why the card is invalid: `invalid_card_number`, `invalid_expiration_date`, `invalid_security_code`, `insufficient_funds`, `invalid_account`, `other`) and, optionally, `message` for the guest. Expedia asks the guest for a new card at once; it cannot be undone. Expedia decides per booking whether it takes the report (for example, once per booking); its refusal comes back as `422 channel_rejected` with its words. `cancel` is Booking.com only.
+//
+// **Booking.com**:
 //
 // - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
 // - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
 //
-// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 //
@@ -37378,6 +37594,154 @@ func NewGetExpediaListingConnectivityRequest(server string, id int, params *GetE
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewPatchExpediaListingConnectivityRequest calls the generic PatchExpediaListingConnectivity builder with application/json body
+func NewPatchExpediaListingConnectivityRequest(server string, id int, params *PatchExpediaListingConnectivityParams, body PatchExpediaListingConnectivityJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPatchExpediaListingConnectivityRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewPatchExpediaListingConnectivityRequestWithBody constructs an http.Request for the PatchExpediaListingConnectivity method, with any body, and a specified content type
+func NewPatchExpediaListingConnectivityRequestWithBody(server string, id int, params *PatchExpediaListingConnectivityParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/expedia/listings/%s/connectivity", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Wait != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "wait", *params.Wait, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUpdateExpediaListingConnectivityRequest calls the generic UpdateExpediaListingConnectivity builder with application/json body
+func NewUpdateExpediaListingConnectivityRequest(server string, id int, params *UpdateExpediaListingConnectivityParams, body UpdateExpediaListingConnectivityJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateExpediaListingConnectivityRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewUpdateExpediaListingConnectivityRequestWithBody constructs an http.Request for the UpdateExpediaListingConnectivity method, with any body, and a specified content type
+func NewUpdateExpediaListingConnectivityRequestWithBody(server string, id int, params *UpdateExpediaListingConnectivityParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/channels/expedia/listings/%s/connectivity", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Wait != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "wait", *params.Wait, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -53462,7 +53826,7 @@ func NewRefreshListingPromotionsRequest(server string, id int) (*http.Request, e
 }
 
 // NewDeleteListingPromotionRequest constructs an http.Request for the DeleteListingPromotion method
-func NewDeleteListingPromotionRequest(server string, id int, promotionId int) (*http.Request, error) {
+func NewDeleteListingPromotionRequest(server string, id int, promotionId string, params *DeleteListingPromotionParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -53474,7 +53838,7 @@ func NewDeleteListingPromotionRequest(server string, id int, promotionId int) (*
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "promotionId", promotionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "promotionId", promotionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -53492,6 +53856,33 @@ func NewDeleteListingPromotionRequest(server string, id int, promotionId int) (*
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
@@ -53503,7 +53894,7 @@ func NewDeleteListingPromotionRequest(server string, id int, promotionId int) (*
 }
 
 // NewGetListingPromotionRequest constructs an http.Request for the GetListingPromotion method
-func NewGetListingPromotionRequest(server string, id int, promotionId int) (*http.Request, error) {
+func NewGetListingPromotionRequest(server string, id int, promotionId string, params *GetListingPromotionParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -53515,7 +53906,7 @@ func NewGetListingPromotionRequest(server string, id int, promotionId int) (*htt
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "promotionId", promotionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "promotionId", promotionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -53533,6 +53924,33 @@ func NewGetListingPromotionRequest(server string, id int, promotionId int) (*htt
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -53544,18 +53962,18 @@ func NewGetListingPromotionRequest(server string, id int, promotionId int) (*htt
 }
 
 // NewUpdateListingPromotionRequest calls the generic UpdateListingPromotion builder with application/json body
-func NewUpdateListingPromotionRequest(server string, id int, promotionId int, body UpdateListingPromotionJSONRequestBody) (*http.Request, error) {
+func NewUpdateListingPromotionRequest(server string, id int, promotionId string, params *UpdateListingPromotionParams, body UpdateListingPromotionJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewUpdateListingPromotionRequestWithBody(server, id, promotionId, "application/json", bodyReader)
+	return NewUpdateListingPromotionRequestWithBody(server, id, promotionId, params, "application/json", bodyReader)
 }
 
 // NewUpdateListingPromotionRequestWithBody constructs an http.Request for the UpdateListingPromotion method, with any body, and a specified content type
-func NewUpdateListingPromotionRequestWithBody(server string, id int, promotionId int, contentType string, body io.Reader) (*http.Request, error) {
+func NewUpdateListingPromotionRequestWithBody(server string, id int, promotionId string, params *UpdateListingPromotionParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -53567,7 +53985,7 @@ func NewUpdateListingPromotionRequestWithBody(server string, id int, promotionId
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "promotionId", promotionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "promotionId", promotionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -53585,6 +54003,33 @@ func NewUpdateListingPromotionRequestWithBody(server string, id int, promotionId
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
@@ -56205,7 +56650,7 @@ func NewCreateReservationRequestWithBody(server string, params *CreateReservatio
 }
 
 // NewListGuestMisconductCategoriesRequest constructs an http.Request for the ListGuestMisconductCategories method
-func NewListGuestMisconductCategoriesRequest(server string) (*http.Request, error) {
+func NewListGuestMisconductCategoriesRequest(server string, params *ListGuestMisconductCategoriesParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -56221,6 +56666,33 @@ func NewListGuestMisconductCategoriesRequest(server string) (*http.Request, erro
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Channel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -59218,7 +59690,7 @@ type ClientWithResponsesInterface interface {
 
 	// BatchUpdateAvailabilityWithBodyWithResponse Update availability across many properties
 	//
-	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
+	// Applies ONE write across up to 500 properties and pushes the result to their connected channels — the same write path as `PUT /v1/availability/{propertyId}`: one settings object, or `operations[]` with their own dates and values (at most 731 operations and 731 distinct nights; every property gets every operation), and optionally `channels` to limit the push (the calendar is written either way). `synced.channels[]` reports each property on each channel; `operations` says how many operations were applied.
 	//
 	// Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 	//
@@ -59235,7 +59707,7 @@ type ClientWithResponsesInterface interface {
 
 	// BatchUpdateAvailabilityWithResponse Update availability across many properties
 	//
-	// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
+	// Applies ONE write across up to 500 properties and pushes the result to their connected channels — the same write path as `PUT /v1/availability/{propertyId}`: one settings object, or `operations[]` with their own dates and values (at most 731 operations and 731 distinct nights; every property gets every operation), and optionally `channels` to limit the push (the calendar is written either way). `synced.channels[]` reports each property on each channel; `operations` says how many operations were applied.
 	//
 	// Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 	//
@@ -59273,19 +59745,23 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAvailabilityWithBodyWithResponse Set prices, block or unblock dates
 	//
-	// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+	// Writes the calendar for one property and pushes it to its connected channels — one write path: Repull's calendar is written and Repull's calendar service sends the change to every channel (or the ones `channels` names). A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 	//
-	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
+	// **One value set, or different values per night (`operations[]`).** The top-level fields apply to every date in `dates`. To give nights different values — a year of nightly prices, say — send `operations[]` in ONE call, on every channel: each operation has its own nights (`dates`, or `startDate` + `endDate`, inclusive) and its own `available`, `price`, `minNights`, `maxNights`, `closedToArrival`, `closedToDeparture`, `availableUnits`. `dates` entries may also be inclusive ranges (`2026-09-15:2026-09-20`). A night named by two operations takes the later one's values, field by field. Limits: at most 731 operations and 731 distinct nights per call (Airbnb refuses calendar writes spanning more); over either is `422 invalid_params` naming `operations` or `dates`, and nothing is written. With `operations`, every other field goes inside the operations (only `channels` stays at the top).
+	//
+	// **How each channel gets it.** Repull's calendar is written once and each connected channel gets ONE push for the whole write: Airbnb one calendar batch with every night's values; Booking.com up to 31 nights per request, the requests sent in parallel; Vrbo one calendar job (`queued`); Expedia the room type's nights, recomputed from all its units and sent by its rates & availability push shortly after, consecutive nights with equal values as one range (`queued`) — this is the Expedia write that holds, since the listing calendar is what every later push sends. `synced.channels[]` reports each listing on each channel (`accepted`, `queued`, `failed` with the channel's reason, or `skipped` with why) and `operations` how many operations were applied. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com, Vrbo and Expedia. `maxNights` reaches Airbnb and Booking.com; Vrbo and Expedia take no per-night maximum stay.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
-	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, on every channel, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
-	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model), retries once, and answers with `pricingModelSet: "STANDARD"` and a `warning`; otherwise the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+	// **Limiting the push (`channels`).** `channels: ["airbnb", "vrbo", …]` sends the change to those channels only. Repull's calendar is still written, so the other channels get the new values on their next push. A `price` on such a write is the price those channels show (their markup is not added). A channel the listing is not on is refused before anything is written. Airbnb-only fields: `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and `minNights` / `maxNights` of -1 (back to the listing default, with `channels: ["airbnb"]` only); `availableUnits` on Airbnb multi-unit listings.
 	//
-	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+	// **Airbnb only (`channels: ["airbnb"]`)** answers as Airbnb's calendar write did: `{ success, keptClosed }`. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model) once and the write goes through, with `pricingModelSet: "STANDARD"` and a `warning`; when that is not possible the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, which is now an alias of it.
 	//
-	// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	// **Vrbo only (`channels: ["vrbo"]`)** answers with the Vrbo calendar job: `202`, the `jobId` and a `Location` header (`GET /v1/availability/{propertyId}/jobs/{jobId}`). Fields: `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. This replaces `PUT /v1/channels/vrbo/listings/{id}/availability`, now an alias of it. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	//
+	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Rate-plan and per-occupancy values are Booking.com's own, so Repull's calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -59294,19 +59770,23 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAvailabilityWithResponse Set prices, block or unblock dates
 	//
-	// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+	// Writes the calendar for one property and pushes it to its connected channels — one write path: Repull's calendar is written and Repull's calendar service sends the change to every channel (or the ones `channels` names). A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 	//
-	// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
+	// **One value set, or different values per night (`operations[]`).** The top-level fields apply to every date in `dates`. To give nights different values — a year of nightly prices, say — send `operations[]` in ONE call, on every channel: each operation has its own nights (`dates`, or `startDate` + `endDate`, inclusive) and its own `available`, `price`, `minNights`, `maxNights`, `closedToArrival`, `closedToDeparture`, `availableUnits`. `dates` entries may also be inclusive ranges (`2026-09-15:2026-09-20`). A night named by two operations takes the later one's values, field by field. Limits: at most 731 operations and 731 distinct nights per call (Airbnb refuses calendar writes spanning more); over either is `422 invalid_params` naming `operations` or `dates`, and nothing is written. With `operations`, every other field goes inside the operations (only `channels` stays at the top).
+	//
+	// **How each channel gets it.** Repull's calendar is written once and each connected channel gets ONE push for the whole write: Airbnb one calendar batch with every night's values; Booking.com up to 31 nights per request, the requests sent in parallel; Vrbo one calendar job (`queued`); Expedia the room type's nights, recomputed from all its units and sent by its rates & availability push shortly after, consecutive nights with equal values as one range (`queued`) — this is the Expedia write that holds, since the listing calendar is what every later push sends. `synced.channels[]` reports each listing on each channel (`accepted`, `queued`, `failed` with the channel's reason, or `skipped` with why) and `operations` how many operations were applied. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com, Vrbo and Expedia. `maxNights` reaches Airbnb and Booking.com; Vrbo and Expedia take no per-night maximum stay.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
-	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, on every channel, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
-	// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model), retries once, and answers with `pricingModelSet: "STANDARD"` and a `warning`; otherwise the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+	// **Limiting the push (`channels`).** `channels: ["airbnb", "vrbo", …]` sends the change to those channels only. Repull's calendar is still written, so the other channels get the new values on their next push. A `price` on such a write is the price those channels show (their markup is not added). A channel the listing is not on is refused before anything is written. Airbnb-only fields: `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and `minNights` / `maxNights` of -1 (back to the listing default, with `channels: ["airbnb"]` only); `availableUnits` on Airbnb multi-unit listings.
 	//
-	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+	// **Airbnb only (`channels: ["airbnb"]`)** answers as Airbnb's calendar write did: `{ success, keptClosed }`. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model) once and the write goes through, with `pricingModelSet: "STANDARD"` and a `warning`; when that is not possible the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, which is now an alias of it.
 	//
-	// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	// **Vrbo only (`channels: ["vrbo"]`)** answers with the Vrbo calendar job: `202`, the `jobId` and a `Location` header (`GET /v1/availability/{propertyId}/jobs/{jobId}`). Fields: `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. This replaces `PUT /v1/channels/vrbo/listings/{id}/availability`, now an alias of it. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+	//
+	// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Rate-plan and per-occupancy values are Booking.com's own, so Repull's calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -60418,7 +60898,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)
 	//
-	// Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.
+	// The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -60433,7 +60913,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)
 	//
-	// Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.
+	// The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -60535,7 +61015,11 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAirbnbListingPricingWithBodyWithResponse Update Airbnb pricing
 	//
-	// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.
+	// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`).
+	//
+	// **`type: "standard"` changes only the fields you send.** `{"type":"standard","settings":{"guests_included":2,"price_per_extra_person":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{"updated":false,"unchanged":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: "fees"` with `fees` merges by fee type (see the `fees` field); `type: "rate-plan"` replaces the whole rate-plan settings object.
+	//
+	// **`type: "calendar"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: ["airbnb"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: "default"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.
 	//
 	// `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
 	//
@@ -60545,7 +61029,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{"type":"model","modelType":"STANDARD"}` and retry. On Full access a `type: "calendar"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: "STANDARD"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 	//
-	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	// **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -60554,7 +61038,11 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateAirbnbListingPricingWithResponse Update Airbnb pricing
 	//
-	// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.
+	// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`).
+	//
+	// **`type: "standard"` changes only the fields you send.** `{"type":"standard","settings":{"guests_included":2,"price_per_extra_person":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{"updated":false,"unchanged":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: "fees"` with `fees` merges by fee type (see the `fees` field); `type: "rate-plan"` replaces the whole rate-plan settings object.
+	//
+	// **`type: "calendar"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: ["airbnb"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: "default"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.
 	//
 	// `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
 	//
@@ -60564,7 +61052,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{"type":"model","modelType":"STANDARD"}` and retry. On Full access a `type: "calendar"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: "STANDARD"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 	//
-	// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+	// **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -62774,7 +63262,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 	//
-	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+	// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -62787,7 +63275,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 	//
-	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+	// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -62942,12 +63430,48 @@ type ClientWithResponsesInterface interface {
 
 	// GetExpediaListingConnectivityWithResponse Read the connectivity settings
 	//
-	// Which channel manager Partner Central has connected (if any) and whether automatic rate match is offered.
+	// Which channel manager Partner Central has connected (if any), whether automatic rate match is offered, and Rate Auto-Renewal (`rateAutoRenewal`): whether Expedia extends the property's rates and availability forward by itself. A part Partner Central could not read comes back as `{error}`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/channels/expedia/listings/{id}/connectivity (the `GetExpediaListingConnectivity` operationId).
 	GetExpediaListingConnectivityWithResponse(ctx context.Context, id int, params *GetExpediaListingConnectivityParams, reqEditors ...RequestEditorFn) (*GetExpediaListingConnectivityClientResponse, error)
+
+	// PatchExpediaListingConnectivityWithBodyWithResponse Turn Rate Auto-Renewal off or on (PATCH)
+	//
+	// The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/channels/expedia/listings/{id}/connectivity (the `PatchExpediaListingConnectivity` operationId).
+	PatchExpediaListingConnectivityWithBodyWithResponse(ctx context.Context, id int, params *PatchExpediaListingConnectivityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchExpediaListingConnectivityClientResponse, error)
+
+	// PatchExpediaListingConnectivityWithResponse Turn Rate Auto-Renewal off or on (PATCH)
+	//
+	// The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/channels/expedia/listings/{id}/connectivity (the `PatchExpediaListingConnectivity` operationId).
+	PatchExpediaListingConnectivityWithResponse(ctx context.Context, id int, params *PatchExpediaListingConnectivityParams, body PatchExpediaListingConnectivityJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchExpediaListingConnectivityClientResponse, error)
+
+	// UpdateExpediaListingConnectivityWithBodyWithResponse Turn Rate Auto-Renewal off or on
+	//
+	// Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/expedia/listings/{id}/connectivity (the `UpdateExpediaListingConnectivity` operationId).
+	UpdateExpediaListingConnectivityWithBodyWithResponse(ctx context.Context, id int, params *UpdateExpediaListingConnectivityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateExpediaListingConnectivityClientResponse, error)
+
+	// UpdateExpediaListingConnectivityWithResponse Turn Rate Auto-Renewal off or on
+	//
+	// Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/channels/expedia/listings/{id}/connectivity (the `UpdateExpediaListingConnectivity` operationId).
+	UpdateExpediaListingConnectivityWithResponse(ctx context.Context, id int, params *UpdateExpediaListingConnectivityParams, body UpdateExpediaListingConnectivityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateExpediaListingConnectivityClientResponse, error)
 
 	// GetExpediaListingContentWithResponse Read every content section of the Expedia property
 	//
@@ -63275,20 +63799,28 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateExpediaListingPricingWithBodyWithResponse Set the listing's Expedia prices
 	//
-	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+	//
+	// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/pricing (the `UpdateExpediaListingPricing` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingPricingWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateExpediaListingPricingClientResponse, error)
 
 	// UpdateExpediaListingPricingWithResponse Set the listing's Expedia prices
 	//
-	// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+	// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+	//
+	// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/channels/expedia/listings/{id}/pricing (the `UpdateExpediaListingPricing` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	UpdateExpediaListingPricingWithResponse(ctx context.Context, id int, body UpdateExpediaListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateExpediaListingPricingClientResponse, error)
 
 	// GetExpediaListingQualityWithResponse Read the content score
@@ -63350,20 +63882,28 @@ type ClientWithResponsesInterface interface {
 
 	// BulkUpdateExpediaListingRatesWithBodyWithResponse Bulk rates & restrictions
 	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.
+	//
 	// Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/expedia/listings/{id}/rates/bulk (the `BulkUpdateExpediaListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	BulkUpdateExpediaListingRatesWithBodyWithResponse(ctx context.Context, id int, params *BulkUpdateExpediaListingRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BulkUpdateExpediaListingRatesClientResponse, error)
 
 	// BulkUpdateExpediaListingRatesWithResponse Bulk rates & restrictions
+	//
+	// **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.
 	//
 	// Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/expedia/listings/{id}/rates/bulk (the `BulkUpdateExpediaListingRates` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	BulkUpdateExpediaListingRatesWithResponse(ctx context.Context, id int, params *BulkUpdateExpediaListingRatesParams, body BulkUpdateExpediaListingRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*BulkUpdateExpediaListingRatesClientResponse, error)
 
 	// DeleteExpediaListingRatePlanWithResponse Delete a rate plan
@@ -66616,7 +67156,7 @@ type ClientWithResponsesInterface interface {
 	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: "reconnect_required"`).
 	//
-	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia: the import re-reads the account's properties and imports each property's reservations, conversations and reviews, recorded like every other import — `importId` is the run on `GET /v1/connections/{id}/imports`. An Expedia account whose latest import finished in full is imported again (`202`, a new `importId`) rather than answered `up_to_date`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -66646,7 +67186,7 @@ type ClientWithResponsesInterface interface {
 	// - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 	// - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: "reconnect_required"`).
 	//
-	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+	// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia: the import re-reads the account's properties and imports each property's reservations, conversations and reviews, recorded like every other import — `importId` is the run on `GET /v1/connections/{id}/imports`. An Expedia account whose latest import finished in full is imported again (`202`, a new `importId`) rather than answered `up_to_date`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -68065,7 +68605,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListListingPromotionsWithResponse List a listing's promotions
 	//
-	// Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.
+	// Airbnb, Booking.com and Expedia promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Expedia promotions are those of the Expedia property the listing is a unit of — basic, early booking, last-minute, same-day, mobile, member-only (with its tiers in `rules.memberTiers`), package and international deals, paused ones included — read live from Expedia. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.
 	//
 	// Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).
 	//
@@ -68078,9 +68618,11 @@ type ClientWithResponsesInterface interface {
 
 	// CreateListingPromotionWithBodyWithResponse Add a promotion to a listing
 	//
-	// Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
+	// Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
 	//
 	// **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.
+	//
+	// **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no "_"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{"unit": "day", "value": 1–30}` (or `{"unit": "hour"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -68093,9 +68635,11 @@ type ClientWithResponsesInterface interface {
 
 	// CreateListingPromotionWithResponse Add a promotion to a listing
 	//
-	// Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
+	// Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
 	//
 	// **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.
+	//
+	// **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no "_"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{"unit": "day", "value": 1–30}` (or `{"unit": "hour"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -68132,7 +68676,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteListingPromotionWithResponse Remove a promotion from a listing
 	//
-	// Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.
+	// Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Expedia: pauses the promotion — Expedia has no delete; it lists with `status: inactive` and `PATCH {"active": true}` resumes it. Airbnb Custom promotions can only be ended in Airbnb.
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -68141,24 +68685,26 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /v1/listings/{id}/promotions/{promotionId} (the `DeleteListingPromotion` operationId).
-	DeleteListingPromotionWithResponse(ctx context.Context, id int, promotionId int, reqEditors ...RequestEditorFn) (*DeleteListingPromotionClientResponse, error)
+	DeleteListingPromotionWithResponse(ctx context.Context, id int, promotionId string, params *DeleteListingPromotionParams, reqEditors ...RequestEditorFn) (*DeleteListingPromotionClientResponse, error)
 
 	// GetListingPromotionWithResponse Get one promotion
 	//
-	// One promotion on the listing.
+	// One promotion on the listing. An Expedia promotion is read live from Expedia (add `?channel=expedia` to skip the other channels).
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/listings/{id}/promotions/{promotionId} (the `GetListingPromotion` operationId).
-	GetListingPromotionWithResponse(ctx context.Context, id int, promotionId int, reqEditors ...RequestEditorFn) (*GetListingPromotionClientResponse, error)
+	GetListingPromotionWithResponse(ctx context.Context, id int, promotionId string, params *GetListingPromotionParams, reqEditors ...RequestEditorFn) (*GetListingPromotionClientResponse, error)
 
 	// UpdateListingPromotionWithBodyWithResponse Change a promotion
 	//
-	// Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
+	// Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
 	//
 	// **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.
+	//
+	// **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -68167,13 +68713,15 @@ type ClientWithResponsesInterface interface {
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /v1/listings/{id}/promotions/{promotionId} (the `UpdateListingPromotion` operationId).
-	UpdateListingPromotionWithBodyWithResponse(ctx context.Context, id int, promotionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingPromotionClientResponse, error)
+	UpdateListingPromotionWithBodyWithResponse(ctx context.Context, id int, promotionId string, params *UpdateListingPromotionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingPromotionClientResponse, error)
 
 	// UpdateListingPromotionWithResponse Change a promotion
 	//
-	// Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
+	// Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
 	//
 	// **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.
+	//
+	// **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).
 	//
 	// A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 	//
@@ -68182,7 +68730,7 @@ type ClientWithResponsesInterface interface {
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /v1/listings/{id}/promotions/{promotionId} (the `UpdateListingPromotion` operationId).
-	UpdateListingPromotionWithResponse(ctx context.Context, id int, promotionId int, body UpdateListingPromotionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingPromotionClientResponse, error)
+	UpdateListingPromotionWithResponse(ctx context.Context, id int, promotionId string, params *UpdateListingPromotionParams, body UpdateListingPromotionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingPromotionClientResponse, error)
 
 	// GetListingPublishStatusWithResponse Per-channel publish status
 	//
@@ -69039,10 +69587,12 @@ type ClientWithResponsesInterface interface {
 	//
 	// Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
 	//
+	// `?channel=expedia`: Expedia's categories (Partner Central's "Report this guest" dialog) — `violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud` — with no subcategories or extra fields, and `fetchedAt: null` (the list is fixed, not read live).
+	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/reservations/guest-misconduct-categories (the `ListGuestMisconductCategories` operationId).
-	ListGuestMisconductCategoriesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListGuestMisconductCategoriesClientResponse, error)
+	ListGuestMisconductCategoriesWithResponse(ctx context.Context, params *ListGuestMisconductCategoriesParams, reqEditors ...RequestEditorFn) (*ListGuestMisconductCategoriesClientResponse, error)
 
 	// QuoteReservationWithBodyWithResponse Quote a reservation in the PMS
 	//
@@ -69367,7 +69917,9 @@ type ClientWithResponsesInterface interface {
 	//
 	// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
 	//
-	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+	// **Expedia** (Partner Central's "Report this guest"): send `categoryId` — one of `GET /v1/reservations/guest-misconduct-categories?channel=expedia` (`violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud`) — and `details` (up to 1000 characters). `subcategoryId`, `escalate`, `allowRebooking` and `damage` are Booking.com only. Expedia records the report at once (it cannot be undone) and takes one per booking: a second answers `409 already_reported`. Its refusal comes back as `422 channel_rejected` with its words.
+	//
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 	//
@@ -69380,7 +69932,9 @@ type ClientWithResponsesInterface interface {
 	//
 	// Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
 	//
-	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+	// **Expedia** (Partner Central's "Report this guest"): send `categoryId` — one of `GET /v1/reservations/guest-misconduct-categories?channel=expedia` (`violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud`) — and `details` (up to 1000 characters). `subcategoryId`, `escalate`, `allowRebooking` and `damage` are Booking.com only. Expedia records the report at once (it cannot be undone) and takes one per booking: a second answers `409 already_reported`. Its refusal comes back as `422 channel_rejected` with its words.
+	//
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 	//
@@ -69391,12 +69945,16 @@ type ClientWithResponsesInterface interface {
 
 	// ReportInvalidCardWithBodyWithResponse Report an invalid card
 	//
-	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. On **Booking.com** (official Booking.com connection) and **Expedia**.
+	//
+	// **Expedia** (Partner Central's "Request updated card"): send `reason` (why the card is invalid: `invalid_card_number`, `invalid_expiration_date`, `invalid_security_code`, `insufficient_funds`, `invalid_account`, `other`) and, optionally, `message` for the guest. Expedia asks the guest for a new card at once; it cannot be undone. Expedia decides per booking whether it takes the report (for example, once per booking); its refusal comes back as `422 channel_rejected` with its words. `cancel` is Booking.com only.
+	//
+	// **Booking.com**:
 	//
 	// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
 	// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
 	//
-	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 	//
@@ -69407,12 +69965,16 @@ type ClientWithResponsesInterface interface {
 
 	// ReportInvalidCardWithResponse Report an invalid card
 	//
-	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+	// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. On **Booking.com** (official Booking.com connection) and **Expedia**.
+	//
+	// **Expedia** (Partner Central's "Request updated card"): send `reason` (why the card is invalid: `invalid_card_number`, `invalid_expiration_date`, `invalid_security_code`, `insufficient_funds`, `invalid_account`, `other`) and, optionally, `message` for the guest. Expedia asks the guest for a new card at once; it cannot be undone. Expedia decides per booking whether it takes the report (for example, once per booking); its refusal comes back as `422 channel_rejected` with its words. `cancel` is Booking.com only.
+	//
+	// **Booking.com**:
 	//
 	// - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
 	// - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
 	//
-	// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+	// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
 	//
 	// Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 	//
@@ -75791,6 +76353,8 @@ func (r UpdateAirbnbListingPhotoClientResponse) ContentType() string {
 type UploadAirbnbListingPhotosClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *[]UploadAirbnbListingPhotos201JSONResponseBody_Item
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -75801,6 +76365,11 @@ type UploadAirbnbListingPhotosClientResponse struct {
 	JSON422 *UnprocessableEntity
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r UploadAirbnbListingPhotosClientResponse) GetJSON201() *[]UploadAirbnbListingPhotos201JSONResponseBody_Item {
+	return r.JSON201
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -86209,7 +86778,111 @@ type UpdateExpediaListingAvailabilityClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *map[string]interface{}
+	JSON200 *struct {
+		// Dates How many dates were written.
+		Dates *int `json:"dates,omitempty"`
+
+		// Expedia The Expedia room type this listing is a unit of.
+		Expedia *struct {
+			ConnectionId *string `json:"connectionId,omitempty"`
+			Currency     *string `json:"currency,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
+			PropertyId   *string `json:"propertyId,omitempty"`
+
+			// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
+			RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
+			RoomTypeId          *string `json:"roomTypeId,omitempty"`
+			RoomTypeName        *string `json:"roomTypeName,omitempty"`
+
+			// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
+			SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+			UnitListingIds *[]string `json:"unitListingIds,omitempty"`
+		} `json:"expedia,omitempty"`
+
+		// KeptClosed Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
+		KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+		ListingIds *[]string          `json:"listingIds,omitempty"`
+
+		// Operations How many operations were applied: the length of `operations[]`, or 1 for a write with one value set.
+		//
+		// Example: 365
+		Operations *int `json:"operations,omitempty"`
+
+		// Synced Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
+		Synced *struct {
+			Attempted *int `json:"attempted,omitempty"`
+
+			// AuthErrors Channels whose token has expired — these need reconnecting, not retrying.
+			AuthErrors *int `json:"authErrors,omitempty"`
+
+			// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it — plus each connected PMS the write was not sent to, as `skipped` with the reason. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
+			Channels *[]struct {
+				// AuthError True when the channel's authorization has expired: reconnect, don't retry.
+				AuthError *bool `json:"authError,omitempty"`
+
+				// Channel `airbnb`, `booking`, `vrbo`, or another connected channel.
+				//
+				// Example: booking
+				Channel *string `json:"channel,omitempty"`
+
+				// ChannelListingId The channel's own id for the listing or room.
+				ChannelListingId *string `json:"channelListingId,omitempty"`
+
+				// Currency FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
+				//
+				// Example: EUR
+				Currency *string `json:"currency,omitempty"`
+				Error    *string `json:"error,omitempty"`
+
+				// FxMarkupPct Percent added on top of the converted price (`fx.markupPct`).
+				//
+				// Example: 0
+				FxMarkupPct *float32 `json:"fxMarkupPct,omitempty"`
+
+				// FxRate Units of `currency` per 1 `sourceCurrency` — the ECB euro reference rate used, before the markup.
+				//
+				// Example: 0.961538
+				FxRate *float32 `json:"fxRate,omitempty"`
+
+				// FxRateDate The ECB reference date of `fxRate`.
+				//
+				// Example: 2026-12-23
+				FxRateDate *openapi_types.Date `json:"fxRateDate,omitempty"`
+				ListingId  *string             `json:"listingId,omitempty"`
+
+				// PriceRefused The price was NOT sent to this channel because the channel's currency differs from the listing's; availability and restrictions were. The response is then `422 currency_mismatch` / `currency_conversion_unavailable`.
+				PriceRefused *struct {
+					// ChannelCurrency Example: EUR
+					ChannelCurrency *string                                                                            `json:"channelCurrency,omitempty"`
+					Code            *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode `json:"code,omitempty"`
+					Dates           *[]openapi_types.Date                                                              `json:"dates,omitempty"`
+
+					// ListingCurrency Example: USD
+					ListingCurrency *string `json:"listingCurrency,omitempty"`
+					Message         *string `json:"message,omitempty"`
+				} `json:"priceRefused,omitempty"`
+
+				// SkipReason `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+				SkipReason *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason `json:"skipReason,omitempty"`
+
+				// SourceCurrency FX conversion on: the listing's currency the price was set in.
+				//
+				// Example: USD
+				SourceCurrency *string `json:"sourceCurrency,omitempty"`
+
+				// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
+				Status *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus `json:"status,omitempty"`
+			} `json:"channels,omitempty"`
+			Failed *int `json:"failed,omitempty"`
+
+			// Skipped Connected PMSs the write was not sent to (listed in `channels` with `status: "skipped"` and the reason).
+			Skipped   *int `json:"skipped,omitempty"`
+			Succeeded *int `json:"succeeded,omitempty"`
+		} `json:"synced,omitempty"`
+
+		// Warning Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
+		Warning *string `json:"warning,omitempty"`
+	}
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -86221,7 +86894,111 @@ type UpdateExpediaListingAvailabilityClientResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r UpdateExpediaListingAvailabilityClientResponse) GetJSON200() *map[string]interface{} {
+func (r UpdateExpediaListingAvailabilityClientResponse) GetJSON200() *struct {
+	// Dates How many dates were written.
+	Dates *int `json:"dates,omitempty"`
+
+	// Expedia The Expedia room type this listing is a unit of.
+	Expedia *struct {
+		ConnectionId *string `json:"connectionId,omitempty"`
+		Currency     *string `json:"currency,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
+		PropertyId   *string `json:"propertyId,omitempty"`
+
+		// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
+		RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
+		RoomTypeId          *string `json:"roomTypeId,omitempty"`
+		RoomTypeName        *string `json:"roomTypeName,omitempty"`
+
+		// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
+		SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+		UnitListingIds *[]string `json:"unitListingIds,omitempty"`
+	} `json:"expedia,omitempty"`
+
+	// KeptClosed Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
+	KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+	ListingIds *[]string          `json:"listingIds,omitempty"`
+
+	// Operations How many operations were applied: the length of `operations[]`, or 1 for a write with one value set.
+	//
+	// Example: 365
+	Operations *int `json:"operations,omitempty"`
+
+	// Synced Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
+	Synced *struct {
+		Attempted *int `json:"attempted,omitempty"`
+
+		// AuthErrors Channels whose token has expired — these need reconnecting, not retrying.
+		AuthErrors *int `json:"authErrors,omitempty"`
+
+		// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it — plus each connected PMS the write was not sent to, as `skipped` with the reason. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
+		Channels *[]struct {
+			// AuthError True when the channel's authorization has expired: reconnect, don't retry.
+			AuthError *bool `json:"authError,omitempty"`
+
+			// Channel `airbnb`, `booking`, `vrbo`, or another connected channel.
+			//
+			// Example: booking
+			Channel *string `json:"channel,omitempty"`
+
+			// ChannelListingId The channel's own id for the listing or room.
+			ChannelListingId *string `json:"channelListingId,omitempty"`
+
+			// Currency FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
+			//
+			// Example: EUR
+			Currency *string `json:"currency,omitempty"`
+			Error    *string `json:"error,omitempty"`
+
+			// FxMarkupPct Percent added on top of the converted price (`fx.markupPct`).
+			//
+			// Example: 0
+			FxMarkupPct *float32 `json:"fxMarkupPct,omitempty"`
+
+			// FxRate Units of `currency` per 1 `sourceCurrency` — the ECB euro reference rate used, before the markup.
+			//
+			// Example: 0.961538
+			FxRate *float32 `json:"fxRate,omitempty"`
+
+			// FxRateDate The ECB reference date of `fxRate`.
+			//
+			// Example: 2026-12-23
+			FxRateDate *openapi_types.Date `json:"fxRateDate,omitempty"`
+			ListingId  *string             `json:"listingId,omitempty"`
+
+			// PriceRefused The price was NOT sent to this channel because the channel's currency differs from the listing's; availability and restrictions were. The response is then `422 currency_mismatch` / `currency_conversion_unavailable`.
+			PriceRefused *struct {
+				// ChannelCurrency Example: EUR
+				ChannelCurrency *string                                                                            `json:"channelCurrency,omitempty"`
+				Code            *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode `json:"code,omitempty"`
+				Dates           *[]openapi_types.Date                                                              `json:"dates,omitempty"`
+
+				// ListingCurrency Example: USD
+				ListingCurrency *string `json:"listingCurrency,omitempty"`
+				Message         *string `json:"message,omitempty"`
+			} `json:"priceRefused,omitempty"`
+
+			// SkipReason `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+			SkipReason *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason `json:"skipReason,omitempty"`
+
+			// SourceCurrency FX conversion on: the listing's currency the price was set in.
+			//
+			// Example: USD
+			SourceCurrency *string `json:"sourceCurrency,omitempty"`
+
+			// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
+			Status *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus `json:"status,omitempty"`
+		} `json:"channels,omitempty"`
+		Failed *int `json:"failed,omitempty"`
+
+		// Skipped Connected PMSs the write was not sent to (listed in `channels` with `status: "skipped"` and the reason).
+		Skipped   *int `json:"skipped,omitempty"`
+		Succeeded *int `json:"succeeded,omitempty"`
+	} `json:"synced,omitempty"`
+
+	// Warning Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
+	Warning *string `json:"warning,omitempty"`
+} {
 	return r.JSON200
 }
 
@@ -87802,7 +88579,21 @@ type GetExpediaListingConnectivityClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		Data *map[string]interface{} `json:"data,omitempty"`
+		Data *struct {
+			Connectivity *struct {
+				AutoRateMatch  *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch `json:"autoRateMatch,omitempty"`
+				CanAddProvider *bool                                                                             `json:"canAddProvider,omitempty"`
+
+				// Connected Partner Central's own "connected property" flag; `null` = can't tell.
+				Connected *bool                     `json:"connected,omitempty"`
+				Errors    *[]map[string]interface{} `json:"errors,omitempty"`
+
+				// Providers The connected channel managers / connectivity providers, or `unknown` when Partner Central lists none (never read as "no channel manager").
+				Providers       *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers       `json:"providers,omitempty"`
+				RateAutoRenewal *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal `json:"rateAutoRenewal,omitempty"`
+			} `json:"connectivity,omitempty"`
+			PropertyId *string `json:"propertyId,omitempty"`
+		} `json:"data,omitempty"`
 
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
@@ -87849,7 +88640,21 @@ type GetExpediaListingConnectivityClientResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetExpediaListingConnectivityClientResponse) GetJSON200() *struct {
-	Data *map[string]interface{} `json:"data,omitempty"`
+	Data *struct {
+		Connectivity *struct {
+			AutoRateMatch  *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch `json:"autoRateMatch,omitempty"`
+			CanAddProvider *bool                                                                             `json:"canAddProvider,omitempty"`
+
+			// Connected Partner Central's own "connected property" flag; `null` = can't tell.
+			Connected *bool                     `json:"connected,omitempty"`
+			Errors    *[]map[string]interface{} `json:"errors,omitempty"`
+
+			// Providers The connected channel managers / connectivity providers, or `unknown` when Partner Central lists none (never read as "no channel manager").
+			Providers       *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers       `json:"providers,omitempty"`
+			RateAutoRenewal *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal `json:"rateAutoRenewal,omitempty"`
+		} `json:"connectivity,omitempty"`
+		PropertyId *string `json:"propertyId,omitempty"`
+	} `json:"data,omitempty"`
 
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
@@ -87936,6 +88741,320 @@ func (r GetExpediaListingConnectivityClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetExpediaListingConnectivityClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PatchExpediaListingConnectivityClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			PropertyId      *string `json:"propertyId,omitempty"`
+			RateAutoRenewal *struct {
+				// Changed `false`: it was already at that value; nothing was sent.
+				Changed *bool `json:"changed,omitempty"`
+
+				// Eligible Partner Central offers Rate Auto-Renewal for this property (it cannot be turned on otherwise).
+				Eligible *bool `json:"eligible,omitempty"`
+
+				// Enabled Rate Auto-Renewal is on: Expedia extends the rates and availability forward by itself. `null`: Partner Central did not say.
+				Enabled *bool `json:"enabled,omitempty"`
+			} `json:"rateAutoRenewal,omitempty"`
+		} `json:"data,omitempty"`
+
+		// Expedia The Expedia property and room type the listing is a unit of.
+		Expedia *struct {
+			ConnectionId *string `json:"connectionId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
+			PropertyId   *string `json:"propertyId,omitempty"`
+			RoomTypeId   *string `json:"roomTypeId,omitempty"`
+		} `json:"expedia,omitempty"`
+
+		// JobId The Partner Central job that answered.
+		JobId *string `json:"jobId,omitempty"`
+	}
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		// Expedia The Expedia property and room type the listing is a unit of.
+		Expedia *struct {
+			ConnectionId *string `json:"connectionId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
+			PropertyId   *string `json:"propertyId,omitempty"`
+			RoomTypeId   *string `json:"roomTypeId,omitempty"`
+		} `json:"expedia,omitempty"`
+		JobId   *string                                                   `json:"jobId,omitempty"`
+		Message *string                                                   `json:"message,omitempty"`
+		Poll    *string                                                   `json:"poll,omitempty"`
+		Status  *PatchExpediaListingConnectivity202JSONResponseBodyStatus `json:"status,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PatchExpediaListingConnectivityClientResponse) GetJSON200() *struct {
+	Data *struct {
+		PropertyId      *string `json:"propertyId,omitempty"`
+		RateAutoRenewal *struct {
+			// Changed `false`: it was already at that value; nothing was sent.
+			Changed *bool `json:"changed,omitempty"`
+
+			// Eligible Partner Central offers Rate Auto-Renewal for this property (it cannot be turned on otherwise).
+			Eligible *bool `json:"eligible,omitempty"`
+
+			// Enabled Rate Auto-Renewal is on: Expedia extends the rates and availability forward by itself. `null`: Partner Central did not say.
+			Enabled *bool `json:"enabled,omitempty"`
+		} `json:"rateAutoRenewal,omitempty"`
+	} `json:"data,omitempty"`
+
+	// Expedia The Expedia property and room type the listing is a unit of.
+	Expedia *struct {
+		ConnectionId *string `json:"connectionId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
+		PropertyId   *string `json:"propertyId,omitempty"`
+		RoomTypeId   *string `json:"roomTypeId,omitempty"`
+	} `json:"expedia,omitempty"`
+
+	// JobId The Partner Central job that answered.
+	JobId *string `json:"jobId,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PatchExpediaListingConnectivityClientResponse) GetJSON202() *struct {
+	// Expedia The Expedia property and room type the listing is a unit of.
+	Expedia *struct {
+		ConnectionId *string `json:"connectionId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
+		PropertyId   *string `json:"propertyId,omitempty"`
+		RoomTypeId   *string `json:"roomTypeId,omitempty"`
+	} `json:"expedia,omitempty"`
+	JobId   *string                                                   `json:"jobId,omitempty"`
+	Message *string                                                   `json:"message,omitempty"`
+	Poll    *string                                                   `json:"poll,omitempty"`
+	Status  *PatchExpediaListingConnectivity202JSONResponseBodyStatus `json:"status,omitempty"`
+} {
+	return r.JSON202
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PatchExpediaListingConnectivityClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PatchExpediaListingConnectivityClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PatchExpediaListingConnectivityClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PatchExpediaListingConnectivityClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r PatchExpediaListingConnectivityClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r PatchExpediaListingConnectivityClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PatchExpediaListingConnectivityClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PatchExpediaListingConnectivityClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PatchExpediaListingConnectivityClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateExpediaListingConnectivityClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			PropertyId      *string `json:"propertyId,omitempty"`
+			RateAutoRenewal *struct {
+				// Changed `false`: it was already at that value; nothing was sent.
+				Changed *bool `json:"changed,omitempty"`
+
+				// Eligible Partner Central offers Rate Auto-Renewal for this property (it cannot be turned on otherwise).
+				Eligible *bool `json:"eligible,omitempty"`
+
+				// Enabled Rate Auto-Renewal is on: Expedia extends the rates and availability forward by itself. `null`: Partner Central did not say.
+				Enabled *bool `json:"enabled,omitempty"`
+			} `json:"rateAutoRenewal,omitempty"`
+		} `json:"data,omitempty"`
+
+		// Expedia The Expedia property and room type the listing is a unit of.
+		Expedia *struct {
+			ConnectionId *string `json:"connectionId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
+			PropertyId   *string `json:"propertyId,omitempty"`
+			RoomTypeId   *string `json:"roomTypeId,omitempty"`
+		} `json:"expedia,omitempty"`
+
+		// JobId The Partner Central job that answered.
+		JobId *string `json:"jobId,omitempty"`
+	}
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		// Expedia The Expedia property and room type the listing is a unit of.
+		Expedia *struct {
+			ConnectionId *string `json:"connectionId,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
+			PropertyId   *string `json:"propertyId,omitempty"`
+			RoomTypeId   *string `json:"roomTypeId,omitempty"`
+		} `json:"expedia,omitempty"`
+		JobId   *string                                                    `json:"jobId,omitempty"`
+		Message *string                                                    `json:"message,omitempty"`
+		Poll    *string                                                    `json:"poll,omitempty"`
+		Status  *UpdateExpediaListingConnectivity202JSONResponseBodyStatus `json:"status,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ListingInactive
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateExpediaListingConnectivityClientResponse) GetJSON200() *struct {
+	Data *struct {
+		PropertyId      *string `json:"propertyId,omitempty"`
+		RateAutoRenewal *struct {
+			// Changed `false`: it was already at that value; nothing was sent.
+			Changed *bool `json:"changed,omitempty"`
+
+			// Eligible Partner Central offers Rate Auto-Renewal for this property (it cannot be turned on otherwise).
+			Eligible *bool `json:"eligible,omitempty"`
+
+			// Enabled Rate Auto-Renewal is on: Expedia extends the rates and availability forward by itself. `null`: Partner Central did not say.
+			Enabled *bool `json:"enabled,omitempty"`
+		} `json:"rateAutoRenewal,omitempty"`
+	} `json:"data,omitempty"`
+
+	// Expedia The Expedia property and room type the listing is a unit of.
+	Expedia *struct {
+		ConnectionId *string `json:"connectionId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
+		PropertyId   *string `json:"propertyId,omitempty"`
+		RoomTypeId   *string `json:"roomTypeId,omitempty"`
+	} `json:"expedia,omitempty"`
+
+	// JobId The Partner Central job that answered.
+	JobId *string `json:"jobId,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r UpdateExpediaListingConnectivityClientResponse) GetJSON202() *struct {
+	// Expedia The Expedia property and room type the listing is a unit of.
+	Expedia *struct {
+		ConnectionId *string `json:"connectionId,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
+		PropertyId   *string `json:"propertyId,omitempty"`
+		RoomTypeId   *string `json:"roomTypeId,omitempty"`
+	} `json:"expedia,omitempty"`
+	JobId   *string                                                    `json:"jobId,omitempty"`
+	Message *string                                                    `json:"message,omitempty"`
+	Poll    *string                                                    `json:"poll,omitempty"`
+	Status  *UpdateExpediaListingConnectivity202JSONResponseBodyStatus `json:"status,omitempty"`
+} {
+	return r.JSON202
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateExpediaListingConnectivityClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateExpediaListingConnectivityClientResponse) GetJSON403() *ListingInactive {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateExpediaListingConnectivityClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateExpediaListingConnectivityClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r UpdateExpediaListingConnectivityClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateExpediaListingConnectivityClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateExpediaListingConnectivityClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateExpediaListingConnectivityClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateExpediaListingConnectivityClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -91258,7 +92377,111 @@ type UpdateExpediaListingPricingClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *map[string]interface{}
+	JSON200 *struct {
+		// Dates How many dates were written.
+		Dates *int `json:"dates,omitempty"`
+
+		// Expedia The Expedia room type this listing is a unit of.
+		Expedia *struct {
+			ConnectionId *string `json:"connectionId,omitempty"`
+			Currency     *string `json:"currency,omitempty"`
+			ListingId    *string `json:"listingId,omitempty"`
+			PropertyId   *string `json:"propertyId,omitempty"`
+
+			// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
+			RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
+			RoomTypeId          *string `json:"roomTypeId,omitempty"`
+			RoomTypeName        *string `json:"roomTypeName,omitempty"`
+
+			// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
+			SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+			UnitListingIds *[]string `json:"unitListingIds,omitempty"`
+		} `json:"expedia,omitempty"`
+
+		// KeptClosed Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
+		KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+		ListingIds *[]string          `json:"listingIds,omitempty"`
+
+		// Operations How many operations were applied: the length of `operations[]`, or 1 for a write with one value set.
+		//
+		// Example: 365
+		Operations *int `json:"operations,omitempty"`
+
+		// Synced Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
+		Synced *struct {
+			Attempted *int `json:"attempted,omitempty"`
+
+			// AuthErrors Channels whose token has expired — these need reconnecting, not retrying.
+			AuthErrors *int `json:"authErrors,omitempty"`
+
+			// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it — plus each connected PMS the write was not sent to, as `skipped` with the reason. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
+			Channels *[]struct {
+				// AuthError True when the channel's authorization has expired: reconnect, don't retry.
+				AuthError *bool `json:"authError,omitempty"`
+
+				// Channel `airbnb`, `booking`, `vrbo`, or another connected channel.
+				//
+				// Example: booking
+				Channel *string `json:"channel,omitempty"`
+
+				// ChannelListingId The channel's own id for the listing or room.
+				ChannelListingId *string `json:"channelListingId,omitempty"`
+
+				// Currency FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
+				//
+				// Example: EUR
+				Currency *string `json:"currency,omitempty"`
+				Error    *string `json:"error,omitempty"`
+
+				// FxMarkupPct Percent added on top of the converted price (`fx.markupPct`).
+				//
+				// Example: 0
+				FxMarkupPct *float32 `json:"fxMarkupPct,omitempty"`
+
+				// FxRate Units of `currency` per 1 `sourceCurrency` — the ECB euro reference rate used, before the markup.
+				//
+				// Example: 0.961538
+				FxRate *float32 `json:"fxRate,omitempty"`
+
+				// FxRateDate The ECB reference date of `fxRate`.
+				//
+				// Example: 2026-12-23
+				FxRateDate *openapi_types.Date `json:"fxRateDate,omitempty"`
+				ListingId  *string             `json:"listingId,omitempty"`
+
+				// PriceRefused The price was NOT sent to this channel because the channel's currency differs from the listing's; availability and restrictions were. The response is then `422 currency_mismatch` / `currency_conversion_unavailable`.
+				PriceRefused *struct {
+					// ChannelCurrency Example: EUR
+					ChannelCurrency *string                                                                       `json:"channelCurrency,omitempty"`
+					Code            *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode `json:"code,omitempty"`
+					Dates           *[]openapi_types.Date                                                         `json:"dates,omitempty"`
+
+					// ListingCurrency Example: USD
+					ListingCurrency *string `json:"listingCurrency,omitempty"`
+					Message         *string `json:"message,omitempty"`
+				} `json:"priceRefused,omitempty"`
+
+				// SkipReason `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+				SkipReason *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason `json:"skipReason,omitempty"`
+
+				// SourceCurrency FX conversion on: the listing's currency the price was set in.
+				//
+				// Example: USD
+				SourceCurrency *string `json:"sourceCurrency,omitempty"`
+
+				// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
+				Status *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus `json:"status,omitempty"`
+			} `json:"channels,omitempty"`
+			Failed *int `json:"failed,omitempty"`
+
+			// Skipped Connected PMSs the write was not sent to (listed in `channels` with `status: "skipped"` and the reason).
+			Skipped   *int `json:"skipped,omitempty"`
+			Succeeded *int `json:"succeeded,omitempty"`
+		} `json:"synced,omitempty"`
+
+		// Warning Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
+		Warning *string `json:"warning,omitempty"`
+	}
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -91270,7 +92493,111 @@ type UpdateExpediaListingPricingClientResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r UpdateExpediaListingPricingClientResponse) GetJSON200() *map[string]interface{} {
+func (r UpdateExpediaListingPricingClientResponse) GetJSON200() *struct {
+	// Dates How many dates were written.
+	Dates *int `json:"dates,omitempty"`
+
+	// Expedia The Expedia room type this listing is a unit of.
+	Expedia *struct {
+		ConnectionId *string `json:"connectionId,omitempty"`
+		Currency     *string `json:"currency,omitempty"`
+		ListingId    *string `json:"listingId,omitempty"`
+		PropertyId   *string `json:"propertyId,omitempty"`
+
+		// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
+		RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
+		RoomTypeId          *string `json:"roomTypeId,omitempty"`
+		RoomTypeName        *string `json:"roomTypeName,omitempty"`
+
+		// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
+		SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+		UnitListingIds *[]string `json:"unitListingIds,omitempty"`
+	} `json:"expedia,omitempty"`
+
+	// KeptClosed Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
+	KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+	ListingIds *[]string          `json:"listingIds,omitempty"`
+
+	// Operations How many operations were applied: the length of `operations[]`, or 1 for a write with one value set.
+	//
+	// Example: 365
+	Operations *int `json:"operations,omitempty"`
+
+	// Synced Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
+	Synced *struct {
+		Attempted *int `json:"attempted,omitempty"`
+
+		// AuthErrors Channels whose token has expired — these need reconnecting, not retrying.
+		AuthErrors *int `json:"authErrors,omitempty"`
+
+		// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it — plus each connected PMS the write was not sent to, as `skipped` with the reason. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
+		Channels *[]struct {
+			// AuthError True when the channel's authorization has expired: reconnect, don't retry.
+			AuthError *bool `json:"authError,omitempty"`
+
+			// Channel `airbnb`, `booking`, `vrbo`, or another connected channel.
+			//
+			// Example: booking
+			Channel *string `json:"channel,omitempty"`
+
+			// ChannelListingId The channel's own id for the listing or room.
+			ChannelListingId *string `json:"channelListingId,omitempty"`
+
+			// Currency FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
+			//
+			// Example: EUR
+			Currency *string `json:"currency,omitempty"`
+			Error    *string `json:"error,omitempty"`
+
+			// FxMarkupPct Percent added on top of the converted price (`fx.markupPct`).
+			//
+			// Example: 0
+			FxMarkupPct *float32 `json:"fxMarkupPct,omitempty"`
+
+			// FxRate Units of `currency` per 1 `sourceCurrency` — the ECB euro reference rate used, before the markup.
+			//
+			// Example: 0.961538
+			FxRate *float32 `json:"fxRate,omitempty"`
+
+			// FxRateDate The ECB reference date of `fxRate`.
+			//
+			// Example: 2026-12-23
+			FxRateDate *openapi_types.Date `json:"fxRateDate,omitempty"`
+			ListingId  *string             `json:"listingId,omitempty"`
+
+			// PriceRefused The price was NOT sent to this channel because the channel's currency differs from the listing's; availability and restrictions were. The response is then `422 currency_mismatch` / `currency_conversion_unavailable`.
+			PriceRefused *struct {
+				// ChannelCurrency Example: EUR
+				ChannelCurrency *string                                                                       `json:"channelCurrency,omitempty"`
+				Code            *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode `json:"code,omitempty"`
+				Dates           *[]openapi_types.Date                                                         `json:"dates,omitempty"`
+
+				// ListingCurrency Example: USD
+				ListingCurrency *string `json:"listingCurrency,omitempty"`
+				Message         *string `json:"message,omitempty"`
+			} `json:"priceRefused,omitempty"`
+
+			// SkipReason `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+			SkipReason *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason `json:"skipReason,omitempty"`
+
+			// SourceCurrency FX conversion on: the listing's currency the price was set in.
+			//
+			// Example: USD
+			SourceCurrency *string `json:"sourceCurrency,omitempty"`
+
+			// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
+			Status *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus `json:"status,omitempty"`
+		} `json:"channels,omitempty"`
+		Failed *int `json:"failed,omitempty"`
+
+		// Skipped Connected PMSs the write was not sent to (listed in `channels` with `status: "skipped"` and the reason).
+		Skipped   *int `json:"skipped,omitempty"`
+		Succeeded *int `json:"succeeded,omitempty"`
+	} `json:"synced,omitempty"`
+
+	// Warning Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
+	Warning *string `json:"warning,omitempty"`
+} {
 	return r.JSON200
 }
 
@@ -127237,6 +128564,8 @@ type ListGuestMisconductCategoriesClientResponse struct {
 	}
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *Error
 }
@@ -127289,6 +128618,11 @@ func (r ListGuestMisconductCategoriesClientResponse) GetJSON200() *struct {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r ListGuestMisconductCategoriesClientResponse) GetJSON401() *Unauthorized {
 	return r.JSON401
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListGuestMisconductCategoriesClientResponse) GetJSON422() *Error {
+	return r.JSON422
 }
 
 // GetJSON502 returns the response for an HTTP 502 `application/json` response
@@ -129108,6 +130442,15 @@ type ReportGuestMisconductClientResponse struct {
 		// Example: false
 		WaivedFees *bool `json:"waivedFees"`
 	}
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		JobId   *string `json:"jobId,omitempty"`
+		Message *string `json:"message,omitempty"`
+
+		// Poll Example: /v1/channels/expedia/jobs/9c2f…
+		Poll   *string                                         `json:"poll,omitempty"`
+		Status *ReportGuestMisconduct202JSONResponseBodyStatus `json:"status,omitempty"`
+	}
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -129189,6 +130532,18 @@ func (r ReportGuestMisconductClientResponse) GetJSON200() *struct {
 	WaivedFees *bool `json:"waivedFees"`
 } {
 	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r ReportGuestMisconductClientResponse) GetJSON202() *struct {
+	JobId   *string `json:"jobId,omitempty"`
+	Message *string `json:"message,omitempty"`
+
+	// Poll Example: /v1/channels/expedia/jobs/9c2f…
+	Poll   *string                                         `json:"poll,omitempty"`
+	Status *ReportGuestMisconduct202JSONResponseBodyStatus `json:"status,omitempty"`
+} {
+	return r.JSON202
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -129325,6 +130680,15 @@ type ReportInvalidCardClientResponse struct {
 		// Example: false
 		WaivedFees *bool `json:"waivedFees"`
 	}
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *struct {
+		JobId   *string `json:"jobId,omitempty"`
+		Message *string `json:"message,omitempty"`
+
+		// Poll Example: /v1/channels/expedia/jobs/9c2f…
+		Poll   *string                                     `json:"poll,omitempty"`
+		Status *ReportInvalidCard202JSONResponseBodyStatus `json:"status,omitempty"`
+	}
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -129406,6 +130770,18 @@ func (r ReportInvalidCardClientResponse) GetJSON200() *struct {
 	WaivedFees *bool `json:"waivedFees"`
 } {
 	return r.JSON200
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r ReportInvalidCardClientResponse) GetJSON202() *struct {
+	JobId   *string `json:"jobId,omitempty"`
+	Message *string `json:"message,omitempty"`
+
+	// Poll Example: /v1/channels/expedia/jobs/9c2f…
+	Poll   *string                                     `json:"poll,omitempty"`
+	Status *ReportInvalidCard202JSONResponseBodyStatus `json:"status,omitempty"`
+} {
+	return r.JSON202
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -133018,7 +134394,7 @@ func (c *ClientWithResponses) ListAvailabilityWithResponse(ctx context.Context, 
 
 // BatchUpdateAvailabilityWithBodyWithResponse Update availability across many properties
 //
-// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
+// Applies ONE write across up to 500 properties and pushes the result to their connected channels — the same write path as `PUT /v1/availability/{propertyId}`: one settings object, or `operations[]` with their own dates and values (at most 731 operations and 731 distinct nights; every property gets every operation), and optionally `channels` to limit the push (the calendar is written either way). `synced.channels[]` reports each property on each channel; `operations` says how many operations were applied.
 //
 // Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 //
@@ -133041,7 +134417,7 @@ func (c *ClientWithResponses) BatchUpdateAvailabilityWithBodyWithResponse(ctx co
 
 // BatchUpdateAvailabilityWithResponse Update availability across many properties
 //
-// Applies ONE settings object across up to 500 properties and pushes the result to every connected channel whose sync is on.
+// Applies ONE write across up to 500 properties and pushes the result to their connected channels — the same write path as `PUT /v1/availability/{propertyId}`: one settings object, or `operations[]` with their own dates and values (at most 731 operations and 731 distinct nights; every property gets every operation), and optionally `channels` to limit the push (the calendar is written either way). `synced.channels[]` reports each property on each channel; `operations` says how many operations were applied.
 //
 // Ownership is checked before anything is written: a batch containing a property from another workspace is refused as a whole and names the offending ids, rather than being partially applied.
 //
@@ -133091,19 +134467,23 @@ func (c *ClientWithResponses) GetAvailabilityWithResponse(ctx context.Context, p
 
 // UpdateAvailabilityWithBodyWithResponse Set prices, block or unblock dates
 //
-// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+// Writes the calendar for one property and pushes it to its connected channels — one write path: Repull's calendar is written and Repull's calendar service sends the change to every channel (or the ones `channels` names). A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 //
-// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
+// **One value set, or different values per night (`operations[]`).** The top-level fields apply to every date in `dates`. To give nights different values — a year of nightly prices, say — send `operations[]` in ONE call, on every channel: each operation has its own nights (`dates`, or `startDate` + `endDate`, inclusive) and its own `available`, `price`, `minNights`, `maxNights`, `closedToArrival`, `closedToDeparture`, `availableUnits`. `dates` entries may also be inclusive ranges (`2026-09-15:2026-09-20`). A night named by two operations takes the later one's values, field by field. Limits: at most 731 operations and 731 distinct nights per call (Airbnb refuses calendar writes spanning more); over either is `422 invalid_params` naming `operations` or `dates`, and nothing is written. With `operations`, every other field goes inside the operations (only `channels` stays at the top).
+//
+// **How each channel gets it.** Repull's calendar is written once and each connected channel gets ONE push for the whole write: Airbnb one calendar batch with every night's values; Booking.com up to 31 nights per request, the requests sent in parallel; Vrbo one calendar job (`queued`); Expedia the room type's nights, recomputed from all its units and sent by its rates & availability push shortly after, consecutive nights with equal values as one range (`queued`) — this is the Expedia write that holds, since the listing calendar is what every later push sends. `synced.channels[]` reports each listing on each channel (`accepted`, `queued`, `failed` with the channel's reason, or `skipped` with why) and `operations` how many operations were applied. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com, Vrbo and Expedia. `maxNights` reaches Airbnb and Booking.com; Vrbo and Expedia take no per-night maximum stay.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
-// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, on every channel, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
-// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model), retries once, and answers with `pricingModelSet: "STANDARD"` and a `warning`; otherwise the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+// **Limiting the push (`channels`).** `channels: ["airbnb", "vrbo", …]` sends the change to those channels only. Repull's calendar is still written, so the other channels get the new values on their next push. A `price` on such a write is the price those channels show (their markup is not added). A channel the listing is not on is refused before anything is written. Airbnb-only fields: `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and `minNights` / `maxNights` of -1 (back to the listing default, with `channels: ["airbnb"]` only); `availableUnits` on Airbnb multi-unit listings.
 //
-// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+// **Airbnb only (`channels: ["airbnb"]`)** answers as Airbnb's calendar write did: `{ success, keptClosed }`. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model) once and the write goes through, with `pricingModelSet: "STANDARD"` and a `warning`; when that is not possible the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, which is now an alias of it.
 //
-// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+// **Vrbo only (`channels: ["vrbo"]`)** answers with the Vrbo calendar job: `202`, the `jobId` and a `Location` header (`GET /v1/availability/{propertyId}/jobs/{jobId}`). Fields: `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. This replaces `PUT /v1/channels/vrbo/listings/{id}/availability`, now an alias of it. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+//
+// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Rate-plan and per-occupancy values are Booking.com's own, so Repull's calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -133118,19 +134498,23 @@ func (c *ClientWithResponses) UpdateAvailabilityWithBodyWithResponse(ctx context
 
 // UpdateAvailabilityWithResponse Set prices, block or unblock dates
 //
-// Writes the calendar for one property AND pushes to every connected channel whose sync is on, in the same step. A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
+// Writes the calendar for one property and pushes it to its connected channels — one write path: Repull's calendar is written and Repull's calendar service sends the change to every channel (or the ones `channels` names). A write that only changed our copy would leave the OTA calendars stale and eventually double-book a guest.
 //
-// The fields apply to every date in `dates`; to give nights different values, send one request per group of nights. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com and Vrbo. `maxNights` reaches Airbnb and Booking.com; Vrbo has no per-date maximum stay.
+// **One value set, or different values per night (`operations[]`).** The top-level fields apply to every date in `dates`. To give nights different values — a year of nightly prices, say — send `operations[]` in ONE call, on every channel: each operation has its own nights (`dates`, or `startDate` + `endDate`, inclusive) and its own `available`, `price`, `minNights`, `maxNights`, `closedToArrival`, `closedToDeparture`, `availableUnits`. `dates` entries may also be inclusive ranges (`2026-09-15:2026-09-20`). A night named by two operations takes the later one's values, field by field. Limits: at most 731 operations and 731 distinct nights per call (Airbnb refuses calendar writes spanning more); over either is `422 invalid_params` naming `operations` or `dates`, and nothing is written. With `operations`, every other field goes inside the operations (only `channels` stays at the top).
+//
+// **How each channel gets it.** Repull's calendar is written once and each connected channel gets ONE push for the whole write: Airbnb one calendar batch with every night's values; Booking.com up to 31 nights per request, the requests sent in parallel; Vrbo one calendar job (`queued`); Expedia the room type's nights, recomputed from all its units and sent by its rates & availability push shortly after, consecutive nights with equal values as one range (`queued`) — this is the Expedia write that holds, since the listing calendar is what every later push sends. `synced.channels[]` reports each listing on each channel (`accepted`, `queued`, `failed` with the channel's reason, or `skipped` with why) and `operations` how many operations were applied. `closedToArrival` and `closedToDeparture` reach Airbnb, Booking.com, Vrbo and Expedia. `maxNights` reaches Airbnb and Booking.com; Vrbo and Expedia take no per-night maximum stay.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
-// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// **Nights a reservation holds are not opened.** `available: true` (or `availableUnits` above 0) on a night a reservation holds leaves that night unchanged, on every channel, because a second guest could book it. Each such night is listed in `keptClosed` with the reservation, and `warning` is set; every other night is applied as asked. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
-// **Airbnb only (`channels: ["airbnb"]`).** Writes Airbnb's calendar without touching other channels, with everything Airbnb's calendar takes: date ranges (`startDate` + `endDate`, inclusive, or ranges inside `dates` as `2026-09-15:2026-09-20`), `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and several changes in one call (`operations[]`, each with its own dates). Fields per change: `available`, `price`, `minNights`, `maxNights` (-1 = back to the listing default), `closedToArrival`, `closedToDeparture`, `availableUnits` (Airbnb multi-unit listings). Repull's calendar is updated once Airbnb accepts; a night a reservation holds stays closed in Repull's calendar and is listed in `keptClosed`. Like any channel-only change, the next calendar push from Repull sends Repull's own values to Airbnb again. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model), retries once, and answers with `pricingModelSet: "STANDARD"` and a `warning`; otherwise the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`.
+// **Limiting the push (`channels`).** `channels: ["airbnb", "vrbo", …]` sends the change to those channels only. Repull's calendar is still written, so the other channels get the new values on their next push. A `price` on such a write is the price those channels show (their markup is not added). A channel the listing is not on is refused before anything is written. Airbnb-only fields: `busySubtype` on a blocked night (`BLOCKED_BY_HOST`, the default, or `OUTSIDE_RESERVATION`), `notes`, and `minNights` / `maxNights` of -1 (back to the listing default, with `channels: ["airbnb"]` only); `availableUnits` on Airbnb multi-unit listings.
 //
-// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Repull's stored calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
+// **Airbnb only (`channels: ["airbnb"]`)** answers as Airbnb's calendar write did: `{ success, keptClosed }`. Airbnb refuses calendar writes on a listing with no pricing model set: on a Full access connection Repull then sets STANDARD (Airbnb's default per-night model) once and the write goes through, with `pricingModelSet: "STANDARD"` and a `warning`; when that is not possible the answer is `422 airbnb_pricing_model_required`, whose `fix` is the call that sets the model. This replaces `PUT /v1/channels/airbnb/listings/{id}/availability` with `type: "calendar"`, which is now an alias of it.
 //
-// **Vrbo only (`channels: ["vrbo"]`).** Queues the change on Vrbo alone — the write `PUT /v1/channels/vrbo/listings/{id}/availability` makes, with the same Vrbo calendar job: `operations[]` (or one change at the top level), each with `dates` or `startDate` + `endDate` and any of `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. Answers `202` with the `jobId` and a `Location` header: `GET /v1/availability/{propertyId}/jobs/{jobId}`. Repull's calendar is not changed, and its next push for those nights sends its own values again. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+// **Vrbo only (`channels: ["vrbo"]`)** answers with the Vrbo calendar job: `202`, the `jobId` and a `Location` header (`GET /v1/availability/{propertyId}/jobs/{jobId}`). Fields: `available`, `price`, `minNights`, `closedToArrival`, `closedToDeparture`. This replaces `PUT /v1/channels/vrbo/listings/{id}/availability`, now an alias of it. Weekday prices and stay discounts: `PUT /v1/listings/{id}/base-rates`.
+//
+// **One Booking.com rate plan.** With `ratePlanId` (`booking:<id>`) the write goes to that rate plan on Booking.com only — the write `PUT /v1/channels/booking/availability` makes, with the same answer under `rates` and `availability`: `price` or `occupancyPrices`, `minNights`, `maxNights`, `minNightsArrival`, `maxNightsArrival`, the advance booking window `minAdvanceRes` / `maxAdvanceRes` (`"2D"`, `"12H"`, `"1D6H"`, at most `"360D"`; `"0D"` removes it), `closedToArrival`, `closedToDeparture`, `available` / `closed` (stop-sell), `availableUnits` (rooms to sell), `currency` and `verify` (read back, default `true`). Rate-plan and per-occupancy values are Booking.com's own, so Repull's calendar is not changed by it. `occupancyPrices`, `minNightsArrival`, `maxNightsArrival`, `closed`, `currency` and `verify` need `ratePlanId`. A listing whose Booking.com room is not mapped answers `422 booking_room_not_mapped`, naming `POST /v1/channels/booking/listings/map`. Many listings and rate plans in one call: `PATCH /v1/availability/batch` with `items[]`. Occupancy rules (derived pricing) are on `PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` (`occupancyRules`).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -134661,7 +136045,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingPhotoWithResponse(ctx context.C
 //
 // `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)
 //
-// Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.
+// The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -134682,7 +136066,7 @@ func (c *ClientWithResponses) UploadAirbnbListingPhotosWithBodyWithResponse(ctx 
 //
 // `image` is base64 image DATA, not a url — a `data:image/jpeg;base64,…` prefix is accepted and stripped, and the decoded image must be under 25 MB. (This operation previously documented public image urls that Airbnb would fetch. It never did: a url arrived at Airbnb as a ~60-byte image.)
 //
-// Airbnb assigns the photo id and CDN urls, so the newly uploaded photos appear in `GET /photos` after the next sync. Caption, order and room assignment can be set straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover`.
+// The answer is `201` with one entry per uploaded photo, in the order sent, each carrying the new photo's `id` — the `photo_id` that `PATCH /photos`, `PUT /photos/order`, `PUT /photos/cover` and `DELETE /photos` take, and the `photoAirbnbId` that `GET /photos` shows. `room_id` (`roomId` from `GET /rooms`) files the photo under that room on upload; the answer shows it as `roomId`. `existing: true` means Airbnb already had this exact image on the listing, so no copy was made and `id` is that photo's. When a requested `sort_order` could not be set, the photo is still uploaded and its entry carries `sortOrderError` with Airbnb's reason. The uploaded photos appear in `GET /photos` after the next sync; caption, order and room can be changed straight away with `PATCH /photos`, `PUT /photos/order` and `PUT /photos/cover` using the returned `id`.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -134820,7 +136204,11 @@ func (c *ClientWithResponses) GetAirbnbListingPricingWithResponse(ctx context.Co
 
 // UpdateAirbnbListingPricingWithBodyWithResponse Update Airbnb pricing
 //
-// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.
+// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`).
+//
+// **`type: "standard"` changes only the fields you send.** `{"type":"standard","settings":{"guests_included":2,"price_per_extra_person":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{"updated":false,"unchanged":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: "fees"` with `fees` merges by fee type (see the `fees` field); `type: "rate-plan"` replaces the whole rate-plan settings object.
+//
+// **`type: "calendar"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: ["airbnb"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: "default"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.
 //
 // `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
 //
@@ -134830,7 +136218,7 @@ func (c *ClientWithResponses) GetAirbnbListingPricingWithResponse(ctx context.Co
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{"type":"model","modelType":"STANDARD"}` and retry. On Full access a `type: "calendar"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: "STANDARD"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 //
-// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -134845,7 +136233,11 @@ func (c *ClientWithResponses) UpdateAirbnbListingPricingWithBodyWithResponse(ctx
 
 // UpdateAirbnbListingPricingWithResponse Update Airbnb pricing
 //
-// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`). For settings sub-resources the full object is replaced — GET first, mutate locally, then PUT the whole object.
+// Push pricing changes to Airbnb. The `type` discriminator selects the sub-resource (model, standard settings, LOS, rate-plan, fees, currency, rule, or per-date `calendar`). `type: "calendar"` carries the full per-date restriction set — nightly price, min/max nights, closed-to-arrival, closed-to-departure, and stop-sell (`availability: "unavailable"`).
+//
+// **`type: "standard"` changes only the fields you send.** `{"type":"standard","settings":{"guests_included":2,"price_per_extra_person":10}}` sets those two and leaves every other setting as Airbnb holds it; there is no need to GET first. Airbnb's snake_case names and the camelCase names GET returns are both accepted, read-only fields (`host_fee_percent`, `guest_fee_percent`, `airbnb_collected_taxes`, ids, timestamps) are dropped, and a field equal to what GET returns is not re-sent. Lists inside it are sent whole: `default_pricing_rules` (early-bird `BOOKED_BEYOND_AT_LEAST_X_DAYS`, last-minute `BOOKED_WITHIN_AT_MOST_X_DAYS`, length of stay `STAYED_AT_LEAST_X_DAYS` with `threshold_one` 7 for weekly and 28 for monthly) and `pass_through_taxes` are what Airbnb keeps, so to change or delete one rule send the list with it changed or left out, and `[]` removes them all. The answer is Airbnb's, `{}` with 200 (`{"updated":false,"unchanged":true}` when nothing differed and nothing was sent); to see what Airbnb kept, `POST /v1/listings/{id}/pull/airbnb` and GET again. `type: "fees"` with `fees` merges by fee type (see the `fees` field); `type: "rate-plan"` replaces the whole rate-plan settings object.
+//
+// **`type: "calendar"` is deprecated** — use `PUT /v1/availability/{id}` with `channels: ["airbnb"]` and `operations[]` (each with its own dates and values), which this type is now an alias of: same write, same answer. `availability: "default"` is still taken: the night is opened and the push applies the listing's own rules (booking window, advance notice). The settings types (`model`, `standard`, `los`, `rate-plan`, `fees`, `currency`, `rule`) are not deprecated.
 //
 // `{id}` is the **Repull listing id** (from `GET /v1/properties` or `GET /v1/channels/airbnb/listings`), not the Airbnb listing id — Repull translates it before calling Airbnb.
 //
@@ -134855,7 +136247,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingPricingWithBodyWithResponse(ctx
 //
 // **Errors:** `403 listing_not_api_connected` — Airbnb was never told to sync this listing (its `syncCategory` is `none`); reconnect the Airbnb account with Full access (the import that follows switches every listing on) or use the `relist` action on `POST /v1/channels/airbnb/listings/{id}`; there is no setting for it in Airbnb. `403 connection_reauth_required` — Airbnb no longer accepts the connection at all (reconnect; retrying won't help). `403 listing_inactive` — the listing is inactive. `404 not_found` — no Airbnb-connected listing with this id in the workspace. `422 airbnb_rejected` — Airbnb refused the change; `message` carries its reason. `422 airbnb_pricing_model_required` — Airbnb has no pricing model set for the listing; set one with `PUT /v1/channels/airbnb/listings/{id}/pricing` `{"type":"model","modelType":"STANDARD"}` and retry. On Full access a `type: "calendar"` write sets STANDARD itself when Airbnb reports no model and retries once; the response then carries `pricingModelSet: "STANDARD"` and a `warning`. `429 airbnb_rate_limited` — back off. `502 airbnb_error` — Airbnb outage or timeout; retry.
 //
-// **Nights a reservation holds.** Airbnb receives every operation as sent, but Repull's calendar never opens a night a reservation (from any channel) holds, so the next calendar push from Repull closes that night on Airbnb again. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
+// **Nights a reservation holds** (from any channel) are never opened, on Airbnb or in Repull's calendar: the rest of the operation (price, stay rules) is applied. Each such night is listed in `keptClosed` with the reservation, and `warning` is set. To release a booked night, cancel the reservation: `POST /v1/reservations/{id}/cancel` (with `scope: "repull"` for a channel booking).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -137865,7 +139257,7 @@ func (c *ClientWithResponses) GetExpediaListingAvailabilityWithResponse(ctx cont
 //
 // **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 //
-// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -137884,7 +139276,7 @@ func (c *ClientWithResponses) UpdateExpediaListingAvailabilityWithBodyWithRespon
 //
 // **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
 //
-// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
+// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -138140,7 +139532,7 @@ func (c *ClientWithResponses) CreateExpediaListingClosureWithResponse(ctx contex
 
 // GetExpediaListingConnectivityWithResponse Read the connectivity settings
 //
-// Which channel manager Partner Central has connected (if any) and whether automatic rate match is offered.
+// Which channel manager Partner Central has connected (if any), whether automatic rate match is offered, and Rate Auto-Renewal (`rateAutoRenewal`): whether Expedia extends the property's rates and availability forward by itself. A part Partner Central could not read comes back as `{error}`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -138151,6 +139543,66 @@ func (c *ClientWithResponses) GetExpediaListingConnectivityWithResponse(ctx cont
 		return nil, err
 	}
 	return ParseGetExpediaListingConnectivityClientResponse(rsp)
+}
+
+// PatchExpediaListingConnectivityWithBodyWithResponse Turn Rate Auto-Renewal off or on (PATCH)
+//
+// The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/channels/expedia/listings/{id}/connectivity (the `PatchExpediaListingConnectivity` operationId).
+func (c *ClientWithResponses) PatchExpediaListingConnectivityWithBodyWithResponse(ctx context.Context, id int, params *PatchExpediaListingConnectivityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchExpediaListingConnectivityClientResponse, error) {
+	rsp, err := c.PatchExpediaListingConnectivityWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchExpediaListingConnectivityClientResponse(rsp)
+}
+
+// PatchExpediaListingConnectivityWithResponse Turn Rate Auto-Renewal off or on (PATCH)
+//
+// The same as PUT: `rateAutoRenewal` is the one connectivity setting Repull writes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/channels/expedia/listings/{id}/connectivity (the `PatchExpediaListingConnectivity` operationId).
+func (c *ClientWithResponses) PatchExpediaListingConnectivityWithResponse(ctx context.Context, id int, params *PatchExpediaListingConnectivityParams, body PatchExpediaListingConnectivityJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchExpediaListingConnectivityClientResponse, error) {
+	rsp, err := c.PatchExpediaListingConnectivity(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchExpediaListingConnectivityClientResponse(rsp)
+}
+
+// UpdateExpediaListingConnectivityWithBodyWithResponse Turn Rate Auto-Renewal off or on
+//
+// Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/expedia/listings/{id}/connectivity (the `UpdateExpediaListingConnectivity` operationId).
+func (c *ClientWithResponses) UpdateExpediaListingConnectivityWithBodyWithResponse(ctx context.Context, id int, params *UpdateExpediaListingConnectivityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateExpediaListingConnectivityClientResponse, error) {
+	rsp, err := c.UpdateExpediaListingConnectivityWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateExpediaListingConnectivityClientResponse(rsp)
+}
+
+// UpdateExpediaListingConnectivityWithResponse Turn Rate Auto-Renewal off or on
+//
+// Partner Central's Rates and inventory → Auto renewal for the listing's Expedia property: `rateAutoRenewal: false` stops Expedia extending the rates and availability by itself (what you want while Repull pushes the calendar), `true` turns it back on. Read back from Partner Central before answering; already at that value → `changed: false` and nothing is sent. Works whether or not Repull manages the property's rates. The channel manager connection and automatic rate match are read only.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/channels/expedia/listings/{id}/connectivity (the `UpdateExpediaListingConnectivity` operationId).
+func (c *ClientWithResponses) UpdateExpediaListingConnectivityWithResponse(ctx context.Context, id int, params *UpdateExpediaListingConnectivityParams, body UpdateExpediaListingConnectivityJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateExpediaListingConnectivityClientResponse, error) {
+	rsp, err := c.UpdateExpediaListingConnectivity(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateExpediaListingConnectivityClientResponse(rsp)
 }
 
 // GetExpediaListingContentWithResponse Read every content section of the Expedia property
@@ -138695,11 +140147,15 @@ func (c *ClientWithResponses) GetExpediaListingPricingWithResponse(ctx context.C
 
 // UpdateExpediaListingPricingWithBodyWithResponse Set the listing's Expedia prices
 //
-// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
+// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/pricing (the `UpdateExpediaListingPricing` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateExpediaListingPricingWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateExpediaListingPricingClientResponse, error) {
 	rsp, err := c.UpdateExpediaListingPricingWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
@@ -138710,11 +140166,14 @@ func (c *ClientWithResponses) UpdateExpediaListingPricingWithBodyWithResponse(ct
 
 // UpdateExpediaListingPricingWithResponse Set the listing's Expedia prices
 //
-// Writes the listing's calendar for `dates` (the same writer as `PUT /v1/availability/{propertyId}`) and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
+// **Deprecated** — use `PUT /v1/availability/{id}`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-availability). It is removed only once no one calls it.
+//
+// An alias of `PUT /v1/availability/{propertyId}` (the same write and answer, plus `expedia`), which also takes `operations[]` with different values per night. `channels` can only be `["expedia"]` here (any other is `422 invalid_params` on `channels`); without it the write goes to every channel the listing is on. Writes the listing's calendar for `dates` and marks its Expedia room type's nights for the next rates & availability push, which recomputes the room type from all its units. The calendar is the listing's own: every channel the listing is on gets the change. The `expedia` entry in `synced.channels` is `queued`. Open or close nights with `PUT /v1/channels/expedia/listings/{id}/availability`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/channels/expedia/listings/{id}/pricing (the `UpdateExpediaListingPricing` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) UpdateExpediaListingPricingWithResponse(ctx context.Context, id int, body UpdateExpediaListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateExpediaListingPricingClientResponse, error) {
 	rsp, err := c.UpdateExpediaListingPricing(ctx, id, body, reqEditors...)
 	if err != nil {
@@ -138811,11 +140270,15 @@ func (c *ClientWithResponses) CreateExpediaListingRatePlanWithResponse(ctx conte
 
 // BulkUpdateExpediaListingRatesWithBodyWithResponse Bulk rates & restrictions
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.
+//
 // Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/channels/expedia/listings/{id}/rates/bulk (the `BulkUpdateExpediaListingRates` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) BulkUpdateExpediaListingRatesWithBodyWithResponse(ctx context.Context, id int, params *BulkUpdateExpediaListingRatesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BulkUpdateExpediaListingRatesClientResponse, error) {
 	rsp, err := c.BulkUpdateExpediaListingRatesWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
@@ -138826,11 +140289,14 @@ func (c *ClientWithResponses) BulkUpdateExpediaListingRatesWithBodyWithResponse(
 
 // BulkUpdateExpediaListingRatesWithResponse Bulk rates & restrictions
 //
+// **Deprecated** — use `PUT /v1/availability/{id} with `operations[]` (each with its own dates, price, minNights, maxNights, available, closedToArrival, closedToDeparture)`, which does the same for every channel. This endpoint keeps working; every response carries `Deprecation: true` and a `Link` to the [migration guide](https://repull.dev/docs/channel-endpoints-migration#expedia-rates-bulk). It is removed only once no one calls it.
+//
 // Rates, min/max stay, closed, closed to arrival / departure straight onto rate plans over date ranges (default: this room type's plans), read back from Partner Central's calendar. While sync is on, the next push of the same nights from the listing calendar overwrites these.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /v1/channels/expedia/listings/{id}/rates/bulk (the `BulkUpdateExpediaListingRates` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 func (c *ClientWithResponses) BulkUpdateExpediaListingRatesWithResponse(ctx context.Context, id int, params *BulkUpdateExpediaListingRatesParams, body BulkUpdateExpediaListingRatesJSONRequestBody, reqEditors ...RequestEditorFn) (*BulkUpdateExpediaListingRatesClientResponse, error) {
 	rsp, err := c.BulkUpdateExpediaListingRates(ctx, id, params, body, reqEditors...)
 	if err != nil {
@@ -143572,7 +145038,7 @@ func (c *ClientWithResponses) ListConnectionImportsWithResponse(ctx context.Cont
 // - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 // - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: "reconnect_required"`).
 //
-// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia: the import re-reads the account's properties and imports each property's reservations, conversations and reviews, recorded like every other import — `importId` is the run on `GET /v1/connections/{id}/imports`. An Expedia account whose latest import finished in full is imported again (`202`, a new `importId`) rather than answered `up_to_date`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -143608,7 +145074,7 @@ func (c *ClientWithResponses) StartConnectionImportWithBodyWithResponse(ctx cont
 // - `200`, `status: "up_to_date"`: the latest import finished in full. There is nothing to resume.
 // - `409 connection_reauth_required`: the login is signed out, so only the host can fix it. Send them to the connection's `fixUrl` on `GET /v1/connect`. When Booking.com refuses the Extranet user's sign-in, the error also carries that link as `fixUrl`, and the connection's `action` (`reason: "reconnect_required"`).
 //
-// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia re-reads the account's properties and their reservations; Expedia imports are not recorded on `GET /v1/connections/{id}/imports` yet, so its `importId` is `null`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
+// `scope` is always `full` for these channels (`listings` is for Airbnb and PMS connections). Expedia: the import re-reads the account's properties and imports each property's reservations, conversations and reviews, recorded like every other import — `importId` is the run on `GET /v1/connections/{id}/imports`. An Expedia account whose latest import finished in full is imported again (`202`, a new `importId`) rather than answered `up_to_date`. The same resume is behind the `import_incomplete` action and its `fixUrl` on `GET /v1/connect`. See [Resume an import](https://repull.dev/docs/imports#resume-an-import).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -145609,7 +147075,7 @@ func (c *ClientWithResponses) UpdateListingPricingStrategyWithResponse(ctx conte
 
 // ListListingPromotionsWithResponse List a listing's promotions
 //
-// Airbnb and Booking.com promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.
+// Airbnb, Booking.com and Expedia promotions on the listing, in one model. Includes Airbnb promotions running or available (the new listing promotion shows as `eligible` when the listing qualifies), Airbnb Custom promotions (read-only — they override your prices on Airbnb), and Booking.com promotions covering the listing's room, including deactivated ones. Expedia promotions are those of the Expedia property the listing is a unit of — basic, early booking, last-minute, same-day, mobile, member-only (with its tiers in `rules.memberTiers`), package and international deals, paused ones included — read live from Expedia. Airbnb promotions you removed are disabled, not deleted: list them with `status=disabled`. Each Airbnb promotion's `usage.lastAppliedAt` / `lastAppliedAmount` come from the latest booking that names it, and the top-rated guests and mobile-only discounts carry `blackoutDates` and `blackoutQuota`.
 //
 // Pass `refresh=true` to re-read the channels first; otherwise the stored copy is returned (kept current by Airbnb's notifications and a sync every 30 minutes).
 //
@@ -145628,9 +147094,11 @@ func (c *ClientWithResponses) ListListingPromotionsWithResponse(ctx context.Cont
 
 // CreateListingPromotionWithBodyWithResponse Add a promotion to a listing
 //
-// Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
+// Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
 //
 // **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.
+//
+// **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no "_"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{"unit": "day", "value": 1–30}` (or `{"unit": "hour"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -145649,9 +147117,11 @@ func (c *ClientWithResponses) CreateListingPromotionWithBodyWithResponse(ctx con
 
 // CreateListingPromotionWithResponse Add a promotion to a listing
 //
-// Adds an Airbnb or Booking.com promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
+// Adds an Airbnb, Booking.com or Expedia promotion. Read `GET /v1/listings/{id}/promotions/catalog` first for the types and fields the listing's channels accept.
 //
 // **Airbnb:** send `channel` and `type` only (`top_rated_guests`, `mobile`, `new_listing`) — Airbnb sets the discount. **Booking.com:** a listing's promotion covers that listing's room; send `discountPercent` and the rules the type takes, and `hotelId` when the listing is on several properties.
+//
+// **Expedia:** the promotion is made on the Expedia property the listing is a unit of and covers its rate plans (`ratePlanIds`, default every rate plan). Send `name` (no "_"), `discountPercent` (1–75) and `rules.stayWindow`; `early_booker` takes `rules.earlyBookerDays` (31–500), `last_minute` takes `rules.lastMinute` `{"unit": "day", "value": 1–30}` (or `{"unit": "hour"}` for a same-day deal), a `deal` with `rules.audience: subscribers` is a member-only deal with `rules.memberTiers` (Blue / Silver / Gold + Platinum), and `rules.audience: packages` limits it to package travellers. The answer is the promotion as Expedia reads it back.
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -145706,7 +147176,7 @@ func (c *ClientWithResponses) RefreshListingPromotionsWithResponse(ctx context.C
 
 // DeleteListingPromotionWithResponse Remove a promotion from a listing
 //
-// Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Airbnb Custom promotions can only be ended in Airbnb.
+// Airbnb: ends the listing's enrolment. Airbnb disables the promotion rather than deleting it: it keeps its id and blackout dates, lists with `GET …/promotions?status=disabled`, and adding the same type again turns the same promotion (same `id`) back on. Booking.com: takes the listing's room off the promotion — it keeps running for any other rooms it covers, and is deactivated when none are left. Expedia: pauses the promotion — Expedia has no delete; it lists with `status: inactive` and `PATCH {"active": true}` resumes it. Airbnb Custom promotions can only be ended in Airbnb.
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -145715,8 +147185,8 @@ func (c *ClientWithResponses) RefreshListingPromotionsWithResponse(ctx context.C
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with DELETE /v1/listings/{id}/promotions/{promotionId} (the `DeleteListingPromotion` operationId).
-func (c *ClientWithResponses) DeleteListingPromotionWithResponse(ctx context.Context, id int, promotionId int, reqEditors ...RequestEditorFn) (*DeleteListingPromotionClientResponse, error) {
-	rsp, err := c.DeleteListingPromotion(ctx, id, promotionId, reqEditors...)
+func (c *ClientWithResponses) DeleteListingPromotionWithResponse(ctx context.Context, id int, promotionId string, params *DeleteListingPromotionParams, reqEditors ...RequestEditorFn) (*DeleteListingPromotionClientResponse, error) {
+	rsp, err := c.DeleteListingPromotion(ctx, id, promotionId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -145725,15 +147195,15 @@ func (c *ClientWithResponses) DeleteListingPromotionWithResponse(ctx context.Con
 
 // GetListingPromotionWithResponse Get one promotion
 //
-// One promotion on the listing.
+// One promotion on the listing. An Expedia promotion is read live from Expedia (add `?channel=expedia` to skip the other channels).
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/listings/{id}/promotions/{promotionId} (the `GetListingPromotion` operationId).
-func (c *ClientWithResponses) GetListingPromotionWithResponse(ctx context.Context, id int, promotionId int, reqEditors ...RequestEditorFn) (*GetListingPromotionClientResponse, error) {
-	rsp, err := c.GetListingPromotion(ctx, id, promotionId, reqEditors...)
+func (c *ClientWithResponses) GetListingPromotionWithResponse(ctx context.Context, id int, promotionId string, params *GetListingPromotionParams, reqEditors ...RequestEditorFn) (*GetListingPromotionClientResponse, error) {
+	rsp, err := c.GetListingPromotion(ctx, id, promotionId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -145742,9 +147212,11 @@ func (c *ClientWithResponses) GetListingPromotionWithResponse(ctx context.Contex
 
 // UpdateListingPromotionWithBodyWithResponse Change a promotion
 //
-// Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
+// Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
 //
 // **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.
+//
+// **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -145753,8 +147225,8 @@ func (c *ClientWithResponses) GetListingPromotionWithResponse(ctx context.Contex
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PATCH /v1/listings/{id}/promotions/{promotionId} (the `UpdateListingPromotion` operationId).
-func (c *ClientWithResponses) UpdateListingPromotionWithBodyWithResponse(ctx context.Context, id int, promotionId int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingPromotionClientResponse, error) {
-	rsp, err := c.UpdateListingPromotionWithBody(ctx, id, promotionId, contentType, body, reqEditors...)
+func (c *ClientWithResponses) UpdateListingPromotionWithBodyWithResponse(ctx context.Context, id int, promotionId string, params *UpdateListingPromotionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingPromotionClientResponse, error) {
+	rsp, err := c.UpdateListingPromotionWithBody(ctx, id, promotionId, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -145763,9 +147235,11 @@ func (c *ClientWithResponses) UpdateListingPromotionWithBodyWithResponse(ctx con
 
 // UpdateListingPromotionWithResponse Change a promotion
 //
-// Booking.com promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
+// Booking.com and Expedia promotions, and blackout dates on Airbnb discounts. **Airbnb blackout dates:** on the top-rated guests and mobile-only discounts, send `blackoutDates: { add: [...], remove: [...] }` (YYYY-MM-DD) alone. Airbnb allows 30 blackout dates per discount, listing and calendar year (no rollover; a removed date frees its place); dates must be from today and at most 2 years ahead; dates that already have bookings are fine. The answer is the promotion read back from Airbnb, with `blackoutDates` and `blackoutQuota` per year. Over the quota: `422 promotion_blackout_quota_exceeded` with `remaining` per year, and nothing is changed; a past date: `422 promotion_blackout_date_in_past`; over 2 years ahead: `422 promotion_blackout_date_too_far`. Airbnb Custom promotions are refused with `422 promotion_channel_managed`. Other Airbnb promotions have nothing to change.
 //
 // **Booking.com:** `rules`, when sent, replaces the promotion's rules whole. A promotion that also covers other listings' rooms changes for them too, so it needs `confirmShared: true` (otherwise `409 promotion_shared_promotion`). Promotions that come from the listing's weekly or monthly discount are changed in its pricing settings.
+//
+// **Expedia:** send only what changes — `name`, `discountPercent`, `rules` (`stayWindow`, `bookingWindow`, `earlyBookerDays`, `lastMinute`, `minNights`, `maxNights`, `memberTiers`) or `ratePlanIds` — and/or `active: false` to pause it (how Expedia ends a promotion) or `active: true` to resume it. Everything not sent keeps its value; a paused promotion stays paused after an edit. Expedia contracted deals and international deals are read-only (`editable: false`).
 //
 // A request a channel can't take is refused with `422` and a `promotion_*` code; the message names the channel and the field and says what to do, and `channel` / `field` are set. Booking.com writes return once Booking.com shows the change (it lags its own writes by a few seconds).
 //
@@ -145774,8 +147248,8 @@ func (c *ClientWithResponses) UpdateListingPromotionWithBodyWithResponse(ctx con
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PATCH /v1/listings/{id}/promotions/{promotionId} (the `UpdateListingPromotion` operationId).
-func (c *ClientWithResponses) UpdateListingPromotionWithResponse(ctx context.Context, id int, promotionId int, body UpdateListingPromotionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingPromotionClientResponse, error) {
-	rsp, err := c.UpdateListingPromotion(ctx, id, promotionId, body, reqEditors...)
+func (c *ClientWithResponses) UpdateListingPromotionWithResponse(ctx context.Context, id int, promotionId string, params *UpdateListingPromotionParams, body UpdateListingPromotionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingPromotionClientResponse, error) {
+	rsp, err := c.UpdateListingPromotion(ctx, id, promotionId, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -146943,11 +148417,13 @@ func (c *ClientWithResponses) CreateReservationWithResponse(ctx context.Context,
 //
 // Booking.com's guest misconduct categories, with their subcategories and the extra fields a category takes (the property-damage category takes `damage` on `POST /v1/reservations/{id}/guest-misconduct`). The list is Booking.com's and the same for every property; Repull reads it from Booking.com at most once a day (`fetchedAt`).
 //
+// `?channel=expedia`: Expedia's categories (Partner Central's "Report this guest" dialog) — `violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud` — with no subcategories or extra fields, and `fetchedAt: null` (the list is fixed, not read live).
+//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/reservations/guest-misconduct-categories (the `ListGuestMisconductCategories` operationId).
-func (c *ClientWithResponses) ListGuestMisconductCategoriesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListGuestMisconductCategoriesClientResponse, error) {
-	rsp, err := c.ListGuestMisconductCategories(ctx, reqEditors...)
+func (c *ClientWithResponses) ListGuestMisconductCategoriesWithResponse(ctx context.Context, params *ListGuestMisconductCategoriesParams, reqEditors ...RequestEditorFn) (*ListGuestMisconductCategoriesClientResponse, error) {
+	rsp, err := c.ListGuestMisconductCategories(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -147355,7 +148831,9 @@ func (c *ClientWithResponses) DeclineReservationRequestWithResponse(ctx context.
 //
 // Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
 //
-// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+// **Expedia** (Partner Central's "Report this guest"): send `categoryId` — one of `GET /v1/reservations/guest-misconduct-categories?channel=expedia` (`violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud`) — and `details` (up to 1000 characters). `subcategoryId`, `escalate`, `allowRebooking` and `damage` are Booking.com only. Expedia records the report at once (it cannot be undone) and takes one per booking: a second answers `409 already_reported`. Its refusal comes back as `422 channel_rejected` with its words.
+//
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 //
@@ -147374,7 +148852,9 @@ func (c *ClientWithResponses) ReportGuestMisconductWithBodyWithResponse(ctx cont
 //
 // Report a guest's misconduct — property damage, house rules broken, and the other categories Booking.com lists — to **Booking.com**, on the official Booking.com connection. Pick the category (and subcategory) from `GET /v1/reservations/guest-misconduct-categories`; the property-damage category also takes `damage`. Booking.com takes it from the check-in date until 7 days after the check-out date. The booking itself does not change.
 //
-// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
+// **Expedia** (Partner Central's "Report this guest"): send `categoryId` — one of `GET /v1/reservations/guest-misconduct-categories?channel=expedia` (`violated_policies`, `drug_activity`, `aggressive_behavior`, `damaged_property`, `fraud`) — and `details` (up to 1000 characters). `subcategoryId`, `escalate`, `allowRebooking` and `damage` are Booking.com only. Expedia records the report at once (it cannot be undone) and takes one per booking: a second answers `409 already_reported`. Its refusal comes back as `422 channel_rejected` with its words.
+//
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportMisconduct` says beforehand whether it applies.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 //
@@ -147391,12 +148871,16 @@ func (c *ClientWithResponses) ReportGuestMisconductWithResponse(ctx context.Cont
 
 // ReportInvalidCardWithBodyWithResponse Report an invalid card
 //
-// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. On **Booking.com** (official Booking.com connection) and **Expedia**.
+//
+// **Expedia** (Partner Central's "Request updated card"): send `reason` (why the card is invalid: `invalid_card_number`, `invalid_expiration_date`, `invalid_security_code`, `insufficient_funds`, `invalid_account`, `other`) and, optionally, `message` for the guest. Expedia asks the guest for a new card at once; it cannot be undone. Expedia decides per booking whether it takes the report (for example, once per booking); its refusal comes back as `422 channel_rejected` with its words. `cancel` is Booking.com only.
+//
+// **Booking.com**:
 //
 // - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
 // - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
 //
-// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 //
@@ -147413,12 +148897,16 @@ func (c *ClientWithResponses) ReportInvalidCardWithBodyWithResponse(ctx context.
 
 // ReportInvalidCardWithResponse Report an invalid card
 //
-// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. **Booking.com** only, on the official Booking.com connection.
+// Report that the guest's card is invalid (expired, wrong number, declined), or cancel the booking because it is. On **Booking.com** (official Booking.com connection) and **Expedia**.
+//
+// **Expedia** (Partner Central's "Request updated card"): send `reason` (why the card is invalid: `invalid_card_number`, `invalid_expiration_date`, `invalid_security_code`, `insufficient_funds`, `invalid_account`, `other`) and, optionally, `message` for the guest. Expedia asks the guest for a new card at once; it cannot be undone. Expedia decides per booking whether it takes the report (for example, once per booking); its refusal comes back as `422 channel_rejected` with its words. `cancel` is Booking.com only.
+//
+// **Booking.com**:
 //
 // - **`{}`** (or `"cancel": false`): Booking.com emails and texts the guest asking for a new card. Booking.com takes it from the booking until 00:00 on the check-in date (property time), for the whole reservation. `financials.cardStatus` and `reservation.card.status_changed` follow what Booking.com does next.
 // - **`"cancel": true`**: Booking.com cancels the booking because the card is invalid (usually after the guest did not give a new one). The reservation becomes `status: cancelled` with `statusDetail: cancelled_invalid_card`, its nights reopen on your other channels (`released`), and `reservation.cancelled` fires with `cancelledIn: "channel"`.
 //
-// Expedia and other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
+// Other channels: `422 channel_not_supported`. A property connected only through the Booking.com Extranet login: `422 not_available_on_extranet`. `GET /v1/reservations/{id}` → `capabilities.canReportInvalidCard` says beforehand whether it applies.
 //
 // Send `Idempotency-Key`: a repeat with the same key replays the first response instead of reporting twice (a `409 idempotency_key_in_use` while the first is still running). A 5xx is not stored — nothing was reported — so retrying with the same key reaches the channel again.
 //
@@ -152444,8 +153932,12 @@ func ParseUploadAirbnbListingPhotosClientResponse(rsp *http.Response) (*UploadAi
 	}
 
 	switch {
-	case rsp.StatusCode == 201:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest []UploadAirbnbListingPhotos201JSONResponseBody_Item
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
@@ -160024,7 +161516,111 @@ func ParseUpdateExpediaListingAvailabilityClientResponse(rsp *http.Response) (*U
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest map[string]interface{}
+		var dest struct {
+			// Dates How many dates were written.
+			Dates *int `json:"dates,omitempty"`
+
+			// Expedia The Expedia room type this listing is a unit of.
+			Expedia *struct {
+				ConnectionId *string `json:"connectionId,omitempty"`
+				Currency     *string `json:"currency,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
+				PropertyId   *string `json:"propertyId,omitempty"`
+
+				// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
+				RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
+				RoomTypeId          *string `json:"roomTypeId,omitempty"`
+				RoomTypeName        *string `json:"roomTypeName,omitempty"`
+
+				// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
+				SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+				UnitListingIds *[]string `json:"unitListingIds,omitempty"`
+			} `json:"expedia,omitempty"`
+
+			// KeptClosed Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
+			KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+			ListingIds *[]string          `json:"listingIds,omitempty"`
+
+			// Operations How many operations were applied: the length of `operations[]`, or 1 for a write with one value set.
+			//
+			// Example: 365
+			Operations *int `json:"operations,omitempty"`
+
+			// Synced Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
+			Synced *struct {
+				Attempted *int `json:"attempted,omitempty"`
+
+				// AuthErrors Channels whose token has expired — these need reconnecting, not retrying.
+				AuthErrors *int `json:"authErrors,omitempty"`
+
+				// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it — plus each connected PMS the write was not sent to, as `skipped` with the reason. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
+				Channels *[]struct {
+					// AuthError True when the channel's authorization has expired: reconnect, don't retry.
+					AuthError *bool `json:"authError,omitempty"`
+
+					// Channel `airbnb`, `booking`, `vrbo`, or another connected channel.
+					//
+					// Example: booking
+					Channel *string `json:"channel,omitempty"`
+
+					// ChannelListingId The channel's own id for the listing or room.
+					ChannelListingId *string `json:"channelListingId,omitempty"`
+
+					// Currency FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
+					//
+					// Example: EUR
+					Currency *string `json:"currency,omitempty"`
+					Error    *string `json:"error,omitempty"`
+
+					// FxMarkupPct Percent added on top of the converted price (`fx.markupPct`).
+					//
+					// Example: 0
+					FxMarkupPct *float32 `json:"fxMarkupPct,omitempty"`
+
+					// FxRate Units of `currency` per 1 `sourceCurrency` — the ECB euro reference rate used, before the markup.
+					//
+					// Example: 0.961538
+					FxRate *float32 `json:"fxRate,omitempty"`
+
+					// FxRateDate The ECB reference date of `fxRate`.
+					//
+					// Example: 2026-12-23
+					FxRateDate *openapi_types.Date `json:"fxRateDate,omitempty"`
+					ListingId  *string             `json:"listingId,omitempty"`
+
+					// PriceRefused The price was NOT sent to this channel because the channel's currency differs from the listing's; availability and restrictions were. The response is then `422 currency_mismatch` / `currency_conversion_unavailable`.
+					PriceRefused *struct {
+						// ChannelCurrency Example: EUR
+						ChannelCurrency *string                                                                            `json:"channelCurrency,omitempty"`
+						Code            *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsPriceRefusedCode `json:"code,omitempty"`
+						Dates           *[]openapi_types.Date                                                              `json:"dates,omitempty"`
+
+						// ListingCurrency Example: USD
+						ListingCurrency *string `json:"listingCurrency,omitempty"`
+						Message         *string `json:"message,omitempty"`
+					} `json:"priceRefused,omitempty"`
+
+					// SkipReason `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+					SkipReason *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsSkipReason `json:"skipReason,omitempty"`
+
+					// SourceCurrency FX conversion on: the listing's currency the price was set in.
+					//
+					// Example: USD
+					SourceCurrency *string `json:"sourceCurrency,omitempty"`
+
+					// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
+					Status *UpdateExpediaListingAvailability200JSONResponseBodySyncedChannelsStatus `json:"status,omitempty"`
+				} `json:"channels,omitempty"`
+				Failed *int `json:"failed,omitempty"`
+
+				// Skipped Connected PMSs the write was not sent to (listed in `channels` with `status: "skipped"` and the reason).
+				Skipped   *int `json:"skipped,omitempty"`
+				Succeeded *int `json:"succeeded,omitempty"`
+			} `json:"synced,omitempty"`
+
+			// Warning Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
+			Warning *string `json:"warning,omitempty"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -161132,7 +162728,21 @@ func ParseGetExpediaListingConnectivityClientResponse(rsp *http.Response) (*GetE
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			Data *map[string]interface{} `json:"data,omitempty"`
+			Data *struct {
+				Connectivity *struct {
+					AutoRateMatch  *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_AutoRateMatch `json:"autoRateMatch,omitempty"`
+					CanAddProvider *bool                                                                             `json:"canAddProvider,omitempty"`
+
+					// Connected Partner Central's own "connected property" flag; `null` = can't tell.
+					Connected *bool                     `json:"connected,omitempty"`
+					Errors    *[]map[string]interface{} `json:"errors,omitempty"`
+
+					// Providers The connected channel managers / connectivity providers, or `unknown` when Partner Central lists none (never read as "no channel manager").
+					Providers       *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_Providers       `json:"providers,omitempty"`
+					RateAutoRenewal *GetExpediaListingConnectivity200JSONResponseBody_Data_Connectivity_RateAutoRenewal `json:"rateAutoRenewal,omitempty"`
+				} `json:"connectivity,omitempty"`
+				PropertyId *string `json:"propertyId,omitempty"`
+			} `json:"data,omitempty"`
 
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
@@ -161169,6 +162779,216 @@ func ParseGetExpediaListingConnectivityClientResponse(rsp *http.Response) (*GetE
 			Message      *string                                                 `json:"message,omitempty"`
 			Poll         *string                                                 `json:"poll,omitempty"`
 			Status       *GetExpediaListingConnectivity202JSONResponseBodyStatus `json:"status,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePatchExpediaListingConnectivityClientResponse parses an HTTP response from a PatchExpediaListingConnectivityWithResponse call
+func ParsePatchExpediaListingConnectivityClientResponse(rsp *http.Response) (*PatchExpediaListingConnectivityClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PatchExpediaListingConnectivityClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				PropertyId      *string `json:"propertyId,omitempty"`
+				RateAutoRenewal *struct {
+					// Changed `false`: it was already at that value; nothing was sent.
+					Changed *bool `json:"changed,omitempty"`
+
+					// Eligible Partner Central offers Rate Auto-Renewal for this property (it cannot be turned on otherwise).
+					Eligible *bool `json:"eligible,omitempty"`
+
+					// Enabled Rate Auto-Renewal is on: Expedia extends the rates and availability forward by itself. `null`: Partner Central did not say.
+					Enabled *bool `json:"enabled,omitempty"`
+				} `json:"rateAutoRenewal,omitempty"`
+			} `json:"data,omitempty"`
+
+			// Expedia The Expedia property and room type the listing is a unit of.
+			Expedia *struct {
+				ConnectionId *string `json:"connectionId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
+				PropertyId   *string `json:"propertyId,omitempty"`
+				RoomTypeId   *string `json:"roomTypeId,omitempty"`
+			} `json:"expedia,omitempty"`
+
+			// JobId The Partner Central job that answered.
+			JobId *string `json:"jobId,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			// Expedia The Expedia property and room type the listing is a unit of.
+			Expedia *struct {
+				ConnectionId *string `json:"connectionId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
+				PropertyId   *string `json:"propertyId,omitempty"`
+				RoomTypeId   *string `json:"roomTypeId,omitempty"`
+			} `json:"expedia,omitempty"`
+			JobId   *string                                                   `json:"jobId,omitempty"`
+			Message *string                                                   `json:"message,omitempty"`
+			Poll    *string                                                   `json:"poll,omitempty"`
+			Status  *PatchExpediaListingConnectivity202JSONResponseBodyStatus `json:"status,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ListingInactive
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateExpediaListingConnectivityClientResponse parses an HTTP response from a UpdateExpediaListingConnectivityWithResponse call
+func ParseUpdateExpediaListingConnectivityClientResponse(rsp *http.Response) (*UpdateExpediaListingConnectivityClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateExpediaListingConnectivityClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				PropertyId      *string `json:"propertyId,omitempty"`
+				RateAutoRenewal *struct {
+					// Changed `false`: it was already at that value; nothing was sent.
+					Changed *bool `json:"changed,omitempty"`
+
+					// Eligible Partner Central offers Rate Auto-Renewal for this property (it cannot be turned on otherwise).
+					Eligible *bool `json:"eligible,omitempty"`
+
+					// Enabled Rate Auto-Renewal is on: Expedia extends the rates and availability forward by itself. `null`: Partner Central did not say.
+					Enabled *bool `json:"enabled,omitempty"`
+				} `json:"rateAutoRenewal,omitempty"`
+			} `json:"data,omitempty"`
+
+			// Expedia The Expedia property and room type the listing is a unit of.
+			Expedia *struct {
+				ConnectionId *string `json:"connectionId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
+				PropertyId   *string `json:"propertyId,omitempty"`
+				RoomTypeId   *string `json:"roomTypeId,omitempty"`
+			} `json:"expedia,omitempty"`
+
+			// JobId The Partner Central job that answered.
+			JobId *string `json:"jobId,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			// Expedia The Expedia property and room type the listing is a unit of.
+			Expedia *struct {
+				ConnectionId *string `json:"connectionId,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
+				PropertyId   *string `json:"propertyId,omitempty"`
+				RoomTypeId   *string `json:"roomTypeId,omitempty"`
+			} `json:"expedia,omitempty"`
+			JobId   *string                                                    `json:"jobId,omitempty"`
+			Message *string                                                    `json:"message,omitempty"`
+			Poll    *string                                                    `json:"poll,omitempty"`
+			Status  *UpdateExpediaListingConnectivity202JSONResponseBodyStatus `json:"status,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -163508,7 +165328,111 @@ func ParseUpdateExpediaListingPricingClientResponse(rsp *http.Response) (*Update
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest map[string]interface{}
+		var dest struct {
+			// Dates How many dates were written.
+			Dates *int `json:"dates,omitempty"`
+
+			// Expedia The Expedia room type this listing is a unit of.
+			Expedia *struct {
+				ConnectionId *string `json:"connectionId,omitempty"`
+				Currency     *string `json:"currency,omitempty"`
+				ListingId    *string `json:"listingId,omitempty"`
+				PropertyId   *string `json:"propertyId,omitempty"`
+
+				// RateSourceListingId The unit whose price and stay rules the room type uses; null = the lowest price among the free units.
+				RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
+				RoomTypeId          *string `json:"roomTypeId,omitempty"`
+				RoomTypeName        *string `json:"roomTypeName,omitempty"`
+
+				// SyncEnabled Rates & availability sync is on for the property: writes reach Expedia only when true.
+				SyncEnabled    *bool     `json:"syncEnabled,omitempty"`
+				UnitListingIds *[]string `json:"unitListingIds,omitempty"`
+			} `json:"expedia,omitempty"`
+
+			// KeptClosed Nights this write asked to open but did not apply, because a reservation holds them. Nothing in the write changed those nights; every night not listed was applied as asked. Empty when every night was applied.
+			KeptClosed *[]KeptClosedNight `json:"keptClosed,omitempty"`
+			ListingIds *[]string          `json:"listingIds,omitempty"`
+
+			// Operations How many operations were applied: the length of `operations[]`, or 1 for a write with one value set.
+			//
+			// Example: 365
+			Operations *int `json:"operations,omitempty"`
+
+			// Synced Per-channel push outcome, always present. The counts cover only the channels the write was sent to. A partial failure is surfaced, not swallowed: "saved locally but the channel rejected it" is precisely the state a caller must know about. A channel with sync off is not listed; `attempted: 0` with an empty `channels` list means the change was saved in Repull but not sent to any channel.
+			Synced *struct {
+				Attempted *int `json:"attempted,omitempty"`
+
+				// AuthErrors Channels whose token has expired — these need reconnecting, not retrying.
+				AuthErrors *int `json:"authErrors,omitempty"`
+
+				// Channels One entry per listing per channel the write was sent to: which channel took the write and which refused it — plus each connected PMS the write was not sent to, as `skipped` with the reason. A channel whose sync is off is not listed, and neither is an Expedia property whose availability and rates another channel manager holds.
+				Channels *[]struct {
+					// AuthError True when the channel's authorization has expired: reconnect, don't retry.
+					AuthError *bool `json:"authError,omitempty"`
+
+					// Channel `airbnb`, `booking`, `vrbo`, or another connected channel.
+					//
+					// Example: booking
+					Channel *string `json:"channel,omitempty"`
+
+					// ChannelListingId The channel's own id for the listing or room.
+					ChannelListingId *string `json:"channelListingId,omitempty"`
+
+					// Currency FX conversion on: the channel's currency the price was sent in. Absent when no conversion happened.
+					//
+					// Example: EUR
+					Currency *string `json:"currency,omitempty"`
+					Error    *string `json:"error,omitempty"`
+
+					// FxMarkupPct Percent added on top of the converted price (`fx.markupPct`).
+					//
+					// Example: 0
+					FxMarkupPct *float32 `json:"fxMarkupPct,omitempty"`
+
+					// FxRate Units of `currency` per 1 `sourceCurrency` — the ECB euro reference rate used, before the markup.
+					//
+					// Example: 0.961538
+					FxRate *float32 `json:"fxRate,omitempty"`
+
+					// FxRateDate The ECB reference date of `fxRate`.
+					//
+					// Example: 2026-12-23
+					FxRateDate *openapi_types.Date `json:"fxRateDate,omitempty"`
+					ListingId  *string             `json:"listingId,omitempty"`
+
+					// PriceRefused The price was NOT sent to this channel because the channel's currency differs from the listing's; availability and restrictions were. The response is then `422 currency_mismatch` / `currency_conversion_unavailable`.
+					PriceRefused *struct {
+						// ChannelCurrency Example: EUR
+						ChannelCurrency *string                                                                       `json:"channelCurrency,omitempty"`
+						Code            *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsPriceRefusedCode `json:"code,omitempty"`
+						Dates           *[]openapi_types.Date                                                         `json:"dates,omitempty"`
+
+						// ListingCurrency Example: USD
+						ListingCurrency *string `json:"listingCurrency,omitempty"`
+						Message         *string `json:"message,omitempty"`
+					} `json:"priceRefused,omitempty"`
+
+					// SkipReason `skipped` only. `pms_write_policy_off`: the PMS connection's calendar write policy is off for what the write set (turn it on with `PATCH /v1/connect/{provider}/write-policy`). `pms_calendar_write_unsupported`: the PMS's API takes no calendar changes. `pms_link_inactive`: the listing is inactive (archived or unlisted) in the PMS.
+					SkipReason *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsSkipReason `json:"skipReason,omitempty"`
+
+					// SourceCurrency FX conversion on: the listing's currency the price was set in.
+					//
+					// Example: USD
+					SourceCurrency *string `json:"sourceCurrency,omitempty"`
+
+					// Status `accepted`: the channel took the write in this request. `queued` (Vrbo and Expedia): the change is on its way and is read back or pushed shortly after; for Vrbo, `GET /v1/listings/{id}/calendar-sync` shows the outcome. `failed`: the channel refused the push; see `error`. `skipped`: a connected PMS (Guesty, Hostaway, …) the write was not sent to; `skipReason` and `error` say why. Not counted in `attempted` or `failed`.
+					Status *UpdateExpediaListingPricing200JSONResponseBodySyncedChannelsStatus `json:"status,omitempty"`
+				} `json:"channels,omitempty"`
+				Failed *int `json:"failed,omitempty"`
+
+				// Skipped Connected PMSs the write was not sent to (listed in `channels` with `status: "skipped"` and the reason).
+				Skipped   *int `json:"skipped,omitempty"`
+				Succeeded *int `json:"succeeded,omitempty"`
+			} `json:"synced,omitempty"`
+
+			// Warning Present only when something did not go as asked: a night was not applied (see `keptClosed`) or a channel push failed (see `synced.channels`).
+			Warning *string `json:"warning,omitempty"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -188040,6 +189964,13 @@ func ParseListGuestMisconductCategoriesClientResponse(rsp *http.Response) (*List
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
 		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -189218,6 +191149,20 @@ func ParseReportGuestMisconductClientResponse(rsp *http.Response) (*ReportGuestM
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			JobId   *string `json:"jobId,omitempty"`
+			Message *string `json:"message,omitempty"`
+
+			// Poll Example: /v1/channels/expedia/jobs/9c2f…
+			Poll   *string                                         `json:"poll,omitempty"`
+			Status *ReportGuestMisconduct202JSONResponseBodyStatus `json:"status,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -189359,6 +191304,20 @@ func ParseReportInvalidCardClientResponse(rsp *http.Response) (*ReportInvalidCar
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest struct {
+			JobId   *string `json:"jobId,omitempty"`
+			Message *string `json:"message,omitempty"`
+
+			// Poll Example: /v1/channels/expedia/jobs/9c2f…
+			Poll   *string                                     `json:"poll,omitempty"`
+			Status *ReportInvalidCard202JSONResponseBodyStatus `json:"status,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest Error
