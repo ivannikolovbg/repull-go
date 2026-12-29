@@ -1759,6 +1759,78 @@ func (e BookingAvailabilityUpdateRequestType) Valid() bool {
 	}
 }
 
+// Defines values for BookingBulkVerifyHotelResultCode.
+const (
+	BookingBulkVerifyHotelResultCodeAuthFailure BookingBulkVerifyHotelResultCode = "auth_failure"
+	BookingBulkVerifyHotelResultCodeUnknown     BookingBulkVerifyHotelResultCode = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the BookingBulkVerifyHotelResultCode enum.
+func (e BookingBulkVerifyHotelResultCode) Valid() bool {
+	switch e {
+	case BookingBulkVerifyHotelResultCodeAuthFailure:
+		return true
+	case BookingBulkVerifyHotelResultCodeUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingBulkVerifyHotelResultMissingCapabilities.
+const (
+	BookingBulkVerifyHotelResultMissingCapabilitiesContent      BookingBulkVerifyHotelResultMissingCapabilities = "content"
+	BookingBulkVerifyHotelResultMissingCapabilitiesMessaging    BookingBulkVerifyHotelResultMissingCapabilities = "messaging"
+	BookingBulkVerifyHotelResultMissingCapabilitiesRates        BookingBulkVerifyHotelResultMissingCapabilities = "rates"
+	BookingBulkVerifyHotelResultMissingCapabilitiesReservations BookingBulkVerifyHotelResultMissingCapabilities = "reservations"
+)
+
+// Valid indicates whether the value is a known member of the BookingBulkVerifyHotelResultMissingCapabilities enum.
+func (e BookingBulkVerifyHotelResultMissingCapabilities) Valid() bool {
+	switch e {
+	case BookingBulkVerifyHotelResultMissingCapabilitiesContent:
+		return true
+	case BookingBulkVerifyHotelResultMissingCapabilitiesMessaging:
+		return true
+	case BookingBulkVerifyHotelResultMissingCapabilitiesRates:
+		return true
+	case BookingBulkVerifyHotelResultMissingCapabilitiesReservations:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BookingBulkVerifyHotelResultStatus.
+const (
+	BookingBulkVerifyHotelResultStatusAwaitingDesignation      BookingBulkVerifyHotelResultStatus = "awaiting_designation"
+	BookingBulkVerifyHotelResultStatusClaimed                  BookingBulkVerifyHotelResultStatus = "claimed"
+	BookingBulkVerifyHotelResultStatusError                    BookingBulkVerifyHotelResultStatus = "error"
+	BookingBulkVerifyHotelResultStatusInvalidFormat            BookingBulkVerifyHotelResultStatus = "invalid_format"
+	BookingBulkVerifyHotelResultStatusNotFound                 BookingBulkVerifyHotelResultStatus = "not_found"
+	BookingBulkVerifyHotelResultStatusPropertyAlreadyConnected BookingBulkVerifyHotelResultStatus = "property_already_connected"
+)
+
+// Valid indicates whether the value is a known member of the BookingBulkVerifyHotelResultStatus enum.
+func (e BookingBulkVerifyHotelResultStatus) Valid() bool {
+	switch e {
+	case BookingBulkVerifyHotelResultStatusAwaitingDesignation:
+		return true
+	case BookingBulkVerifyHotelResultStatusClaimed:
+		return true
+	case BookingBulkVerifyHotelResultStatusError:
+		return true
+	case BookingBulkVerifyHotelResultStatusInvalidFormat:
+		return true
+	case BookingBulkVerifyHotelResultStatusNotFound:
+		return true
+	case BookingBulkVerifyHotelResultStatusPropertyAlreadyConnected:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for BookingConnectRoomsResponseMissingCapabilities.
 const (
 	BookingConnectRoomsResponseMissingCapabilitiesContent      BookingConnectRoomsResponseMissingCapabilities = "content"
@@ -11878,6 +11950,36 @@ func (e SyncAirbnbTransactionsJSONBodyTransactionType) Valid() bool {
 	}
 }
 
+// Defines values for GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode.
+const (
+	GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModeINCALCULABLE      GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode = "INCALCULABLE"
+	GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERCENTAGE        GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode = "PERCENTAGE"
+	GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERNIGHT          GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode = "PER_NIGHT"
+	GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERPERSONPERNIGHT GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode = "PER_PERSON_PER_NIGHT"
+	GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERPERSONPERSTAY  GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode = "PER_PERSON_PER_STAY"
+	GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERSTAY           GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode = "PER_STAY"
+)
+
+// Valid indicates whether the value is a known member of the GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode enum.
+func (e GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode) Valid() bool {
+	switch e {
+	case GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModeINCALCULABLE:
+		return true
+	case GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERCENTAGE:
+		return true
+	case GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERNIGHT:
+		return true
+	case GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERPERSONPERNIGHT:
+		return true
+	case GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERPERSONPERSTAY:
+		return true
+	case GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountModePERSTAY:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetBookingContentParamsType.
 const (
 	GetBookingContentParamsTypeCheckinMethods GetBookingContentParamsType = "checkin_methods"
@@ -18868,6 +18970,72 @@ func (e SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus) Valid() bo
 	}
 }
 
+// Defines values for GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied.
+const (
+	GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsAppliedUnverified GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied = "unverified"
+)
+
+// Valid indicates whether the value is a known member of the GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied enum.
+func (e GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied) Valid() bool {
+	switch e {
+	case GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsAppliedUnverified:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel.
+const (
+	GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannelAirbnb  GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel = "airbnb"
+	GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannelBooking GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel = "booking"
+)
+
+// Valid indicates whether the value is a known member of the GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel enum.
+func (e GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel) Valid() bool {
+	switch e {
+	case GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannelAirbnb:
+		return true
+	case GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannelBooking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus.
+const (
+	GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatusAccepted GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus = "accepted"
+	GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatusFailed   GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus = "failed"
+)
+
+// Valid indicates whether the value is a known member of the GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus enum.
+func (e GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus) Valid() bool {
+	switch e {
+	case GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatusAccepted:
+		return true
+	case GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatusFailed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetLengthOfStayPrices200JSONResponseBodyDataSource.
+const (
+	RepullCopy GetLengthOfStayPrices200JSONResponseBodyDataSource = "repull_copy"
+)
+
+// Valid indicates whether the value is a known member of the GetLengthOfStayPrices200JSONResponseBodyDataSource enum.
+func (e GetLengthOfStayPrices200JSONResponseBodyDataSource) Valid() bool {
+	switch e {
+	case RepullCopy:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SetLengthOfStayPricesJSONBodyChannels.
 const (
 	SetLengthOfStayPricesJSONBodyChannelsAirbnb  SetLengthOfStayPricesJSONBodyChannels = "airbnb"
@@ -19321,6 +19489,48 @@ func (e PublishListingToVrbo202JSONResponseBodyMode) Valid() bool {
 	case PublishListingToVrbo202JSONResponseBodyModeCreate:
 		return true
 	case PublishListingToVrbo202JSONResponseBodyModeUpdate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PullListingFromBooking200JSONResponseBodyChannel.
+const (
+	PullListingFromBooking200JSONResponseBodyChannelBooking PullListingFromBooking200JSONResponseBodyChannel = "booking"
+)
+
+// Valid indicates whether the value is a known member of the PullListingFromBooking200JSONResponseBodyChannel enum.
+func (e PullListingFromBooking200JSONResponseBodyChannel) Valid() bool {
+	switch e {
+	case PullListingFromBooking200JSONResponseBodyChannelBooking:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PullListingFromBooking200JSONResponseBodySections.
+const (
+	PullListingFromBooking200JSONResponseBodySectionsDescription PullListingFromBooking200JSONResponseBodySections = "description"
+	PullListingFromBooking200JSONResponseBodySectionsDetails     PullListingFromBooking200JSONResponseBodySections = "details"
+	PullListingFromBooking200JSONResponseBodySectionsPhotos      PullListingFromBooking200JSONResponseBodySections = "photos"
+	PullListingFromBooking200JSONResponseBodySectionsPolicies    PullListingFromBooking200JSONResponseBodySections = "policies"
+	PullListingFromBooking200JSONResponseBodySectionsRooms       PullListingFromBooking200JSONResponseBodySections = "rooms"
+)
+
+// Valid indicates whether the value is a known member of the PullListingFromBooking200JSONResponseBodySections enum.
+func (e PullListingFromBooking200JSONResponseBodySections) Valid() bool {
+	switch e {
+	case PullListingFromBooking200JSONResponseBodySectionsDescription:
+		return true
+	case PullListingFromBooking200JSONResponseBodySectionsDetails:
+		return true
+	case PullListingFromBooking200JSONResponseBodySectionsPhotos:
+		return true
+	case PullListingFromBooking200JSONResponseBodySectionsPolicies:
+		return true
+	case PullListingFromBooking200JSONResponseBodySectionsRooms:
 		return true
 	default:
 		return false
@@ -26578,6 +26788,84 @@ type BookingAvailabilityUpdateRequest_Updates_Item struct {
 	union json.RawMessage
 }
 
+// BookingBulkVerifyHotelResult What happened to one Hotel ID of a bulk claim.
+type BookingBulkVerifyHotelResult struct {
+	City *string `json:"city,omitempty"`
+
+	// Code On `error` only: the underlying failure.
+	Code *BookingBulkVerifyHotelResultCode `json:"code,omitempty"`
+
+	// ConnectionId `claimed` only: Repull id of the workspace's Booking.com connection.
+	//
+	// Example: 4812
+	ConnectionId *string `json:"connectionId,omitempty"`
+	Country      *string `json:"country,omitempty"`
+
+	// HotelId Example: 1234567
+	HotelId   string  `json:"hotelId"`
+	HotelName *string `json:"hotelName,omitempty"`
+	HotelType *string `json:"hotelType,omitempty"`
+
+	// Imported `claimed` only: whether the rooms import finished. `false`: the property is claimed but its rooms are not in Repull yet; send the same Hotel ID again to retry.
+	Imported *bool `json:"imported,omitempty"`
+
+	// Message Plain-words reason, on every status except `claimed`.
+	Message *string `json:"message,omitempty"`
+
+	// MissingCapabilities `claimed` only: capabilities Booking.com refused for this property, usually empty (see `BookingVerifyHotelResponse`).
+	MissingCapabilities *[]BookingBulkVerifyHotelResultMissingCapabilities `json:"missingCapabilities,omitempty"`
+
+	// SessionId The Connect session this Hotel ID ran under. Use it with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms`. Absent on `invalid_format`.
+	//
+	// Example: cs_8gQrT2v9k3M4nLp7wJxYzAbCdEfGhIjKlMnOp
+	SessionId *string `json:"sessionId,omitempty"`
+
+	// Status `claimed`: connected to this workspace (also when it already was) and its rooms imported. `awaiting_designation`: the host has not picked our connectivity provider in the Booking.com Extranet yet; the Hotel ID is kept for 48 hours and connected automatically once Booking.com approves it. `property_already_connected`: another workspace holds it; nothing was written. `not_found`: Booking.com does not let us reach the property. `invalid_format`: not a Hotel ID. `error`: Booking.com failed; send this Hotel ID again later.
+	Status BookingBulkVerifyHotelResultStatus `json:"status"`
+}
+
+// BookingBulkVerifyHotelResultCode On `error` only: the underlying failure.
+type BookingBulkVerifyHotelResultCode string
+
+// BookingBulkVerifyHotelResultMissingCapabilities defines model for BookingBulkVerifyHotelResult.MissingCapabilities.
+type BookingBulkVerifyHotelResultMissingCapabilities string
+
+// BookingBulkVerifyHotelResultStatus `claimed`: connected to this workspace (also when it already was) and its rooms imported. `awaiting_designation`: the host has not picked our connectivity provider in the Booking.com Extranet yet; the Hotel ID is kept for 48 hours and connected automatically once Booking.com approves it. `property_already_connected`: another workspace holds it; nothing was written. `not_found`: Booking.com does not let us reach the property. `invalid_format`: not a Hotel ID. `error`: Booking.com failed; send this Hotel ID again later.
+type BookingBulkVerifyHotelResultStatus string
+
+// BookingBulkVerifyHotelsRequest Bulk body for `POST /v1/connect/booking/verify`, sent with an API key: claim several Booking.com properties for the key's workspace in one call. Do not send `sessionId` or `hotelId` with it.
+type BookingBulkVerifyHotelsRequest struct {
+	// HotelIds Booking.com Hotel IDs (6 or more digits), up to 25 per call. Duplicates are claimed once.
+	//
+	// Example: ["1234567","7654321"]
+	HotelIds []string `json:"hotelIds"`
+}
+
+// BookingBulkVerifyHotelsResponse Bulk claim answer: one result per Hotel ID, in the order sent.
+type BookingBulkVerifyHotelsResponse struct {
+	// Counts How many Hotel IDs ended in each status.
+	Counts struct {
+		// AwaitingDesignation Example: 1
+		AwaitingDesignation int `json:"awaitingDesignation"`
+
+		// Claimed Example: 2
+		Claimed int `json:"claimed"`
+
+		// Error Example: 0
+		Error int `json:"error"`
+
+		// InvalidFormat Example: 0
+		InvalidFormat int `json:"invalidFormat"`
+
+		// NotFound Example: 0
+		NotFound int `json:"notFound"`
+
+		// PropertyAlreadyConnected Example: 1
+		PropertyAlreadyConnected int `json:"propertyAlreadyConnected"`
+	} `json:"counts"`
+	Results []BookingBulkVerifyHotelResult `json:"results"`
+}
+
 // BookingConnectListingOption A Repull listing the customer can map a Booking room to. Mirrors the minimal shape needed for a select dropdown.
 type BookingConnectListingOption struct {
 	City *string `json:"city,omitempty"`
@@ -28244,7 +28532,9 @@ type BookingVerifyHotelRequest struct {
 type BookingVerifyHotelResponse struct {
 	City *string `json:"city,omitempty"`
 
-	// ConnectionId Repull-side `pms_connections.id` for the linked Booking account.
+	// ConnectionId Repull id of the workspace's Booking.com connection.
+	//
+	// Example: 4812
 	ConnectionId string  `json:"connectionId"`
 	Country      *string `json:"country,omitempty"`
 	HotelId      string  `json:"hotelId"`
@@ -29918,7 +30208,7 @@ type ExpediaPropertyDetail struct {
 		RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 		RoomTypeId          *string `json:"roomTypeId,omitempty"`
 
-		// Units How many units this room type sells, when known.
+		// Units How many units this room type sells: Partner Central's count for it, or, when Partner Central gives none (a room type made in the onboarding wizard shows 0 of its own), the listings mapped as its units — what every rates & availability push sells it with. `null` only when neither is known.
 		Units *int `json:"units,omitempty"`
 	} `json:"roomTypes,omitempty"`
 }
@@ -29950,7 +30240,9 @@ type ExpediaPropertyListItem struct {
 		// RoomTypeId Example: 800000001
 		RoomTypeId string `json:"roomTypeId"`
 
-		// Units Example: 1
+		// Units Partner Central's count for the room type, else the listings mapped as its units. `null` only when neither is known.
+		//
+		// Example: 1
 		Units *int `json:"units"`
 	} `json:"roomTypes"`
 
@@ -29958,7 +30250,7 @@ type ExpediaPropertyListItem struct {
 	Status      *string `json:"status,omitempty"`
 	SyncEnabled *bool   `json:"syncEnabled,omitempty"`
 
-	// Units Units Expedia sells of the property: the sum of its room types' units. `null` while any room type's count has not been read from Partner Central yet.
+	// Units Units Expedia sells of the property: the sum of its room types' units. `null` while any room type's count is unknown (no count from Partner Central and no listing mapped as its units).
 	//
 	// Example: 3
 	Units *int `json:"units"`
@@ -34556,25 +34848,34 @@ type PromotionBlackoutDatesChange struct {
 
 // PromotionBulkRequest defines model for PromotionBulkRequest.
 type PromotionBulkRequest struct {
-	// Action `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only). Expedia: `add` creates the promotion once per Expedia property (it belongs to the property) and answers it for each of that property’s listings; `remove` pauses the property’s running promotions of that type and audience.
+	// Action `update`: change each listing’s running promotion of that channel and type — with `changes` (the fields of `PATCH /v1/listings/{id}/promotions/{promotionId}`, e.g. a Booking.com deal’s `discountPercent` or `rules`), or with `blackoutDates` (Airbnb top-rated guests or mobile-only). Expedia: `add` creates the promotion once per Expedia property (it belongs to the property) and answers it for each of that property’s listings; `remove` pauses the property’s running promotions of that type and audience.
 	Action PromotionBulkRequestAction `json:"action"`
 
 	// BlackoutDates Airbnb top-rated guests and mobile-only discounts: blackout dates to add and remove, YYYY-MM-DD. Send alone. 30 per calendar year; from today, up to 2 years ahead.
 	BlackoutDates *PromotionBlackoutDatesChange `json:"blackoutDates,omitempty"`
-	ListingIds    []int                         `json:"listingIds"`
-	Promotion     PromotionInput                `json:"promotion"`
+
+	// Changes `update` only: the same fields as updating one promotion, applied to each listing’s promotion of `promotion.channel` and `promotion.type` (narrowed by `promotion.name` when the listing has several). `rules`, when sent, replace the old rules whole. A Booking.com promotion that also covers other listings’ rooms needs `confirmShared: true`, and is changed once even when several of those listings are in `listingIds`.
+	Changes *PromotionUpdateRequest `json:"changes,omitempty"`
+
+	// ListingIds Repull listing ids. The ids as reads return them (strings such as `"4118"`) are accepted too.
+	ListingIds []int          `json:"listingIds"`
+	Promotion  PromotionInput `json:"promotion"`
 }
 
-// PromotionBulkRequestAction `update`: set `blackoutDates` on each listing’s running promotion of that channel and type (Airbnb top-rated guests or mobile-only). Expedia: `add` creates the promotion once per Expedia property (it belongs to the property) and answers it for each of that property’s listings; `remove` pauses the property’s running promotions of that type and audience.
+// PromotionBulkRequestAction `update`: change each listing’s running promotion of that channel and type — with `changes` (the fields of `PATCH /v1/listings/{id}/promotions/{promotionId}`, e.g. a Booking.com deal’s `discountPercent` or `rules`), or with `blackoutDates` (Airbnb top-rated guests or mobile-only). Expedia: `add` creates the promotion once per Expedia property (it belongs to the property) and answers it for each of that property’s listings; `remove` pauses the property’s running promotions of that type and audience.
 type PromotionBulkRequestAction string
 
 // PromotionBulkResponse defines model for PromotionBulkResponse.
 type PromotionBulkResponse struct {
 	Data *[]struct {
 		Error *struct {
+			// Code E.g. `not_found` (no running promotion of that type), `shared_promotion` (send `confirmShared: true`), `ambiguous_promotion` (several of that type — name one with `promotion.name`), or the channel’s refusal.
 			Code    *string `json:"code,omitempty"`
 			Field   *string `json:"field,omitempty"`
 			Message *string `json:"message,omitempty"`
+
+			// PromotionIds `ambiguous_promotion`: the promotions it could be.
+			PromotionIds *[]string `json:"promotionIds,omitempty"`
 		} `json:"error,omitempty"`
 		ListingId *string `json:"listingId,omitempty"`
 		Ok        *bool   `json:"ok,omitempty"`
@@ -42187,6 +42488,9 @@ type GetBookingChargesParams struct {
 	PropertyId string `form:"property_id" json:"property_id"`
 }
 
+// GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode defines parameters for GetBookingCharges.
+type GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode string
+
 // UpdateBookingChargesJSONBody defines parameters for UpdateBookingCharges.
 type UpdateBookingChargesJSONBody struct {
 	// Charges Charges to set or remove, in Booking.com's Charges API shape. Only the charge types named are changed. A period with `configuration: null` removes the charge for that period.
@@ -42196,10 +42500,28 @@ type UpdateBookingChargesJSONBody struct {
 	PropertyId string `json:"property_id"`
 }
 
+// UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item defines parameters for UpdateBookingCharges.
+type UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item struct {
+	ChargeKey *struct {
+		// GuestOrigin Example: ANY
+		GuestOrigin *string `json:"guest_origin,omitempty"`
+
+		// TravelPurpose Example: ANY
+		TravelPurpose *string `json:"travel_purpose,omitempty"`
+
+		// Type Example: CLEANINGFEE
+		Type *string `json:"type,omitempty"`
+	} `json:"charge_key,omitempty"`
+
+	// ChargePeriods `{ applicable: { from }, configuration: { amount: { value, mode, base }, excluded } | null }` — `configuration: null` removes the charge for that period.
+	ChargePeriods        *[]map[string]interface{} `json:"charge_periods,omitempty"`
+	AdditionalProperties map[string]interface{}    `json:"-"`
+}
+
 // UpdateBookingChargesJSONBody_Charges defines parameters for UpdateBookingCharges.
 type UpdateBookingChargesJSONBody_Charges struct {
 	// PropertyCharges Property-level charges: `{ charge_key: { type, guest_origin, travel_purpose }, charge_periods: [{ applicable: { from }, configuration: { amount: { value, mode, base }, excluded } | null }] }`.
-	PropertyCharges *[]map[string]interface{} `json:"property_charges,omitempty"`
+	PropertyCharges *[]UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item `json:"property_charges,omitempty"`
 
 	// RoomCharges Room-level charges, each with a `room_id`. Leave empty to leave room charges alone.
 	RoomCharges          *[]map[string]interface{} `json:"room_charges,omitempty"`
@@ -42631,7 +42953,7 @@ type BookingSetupJSONBody struct {
 	// LegalEntityId Optional override for `create-property`. Omit it: the legal entity this workspace already uses is resolved automatically. An id that carries another workspace's properties is refused with `403 legal_entity_not_yours`. `legalEntityId` is accepted as an alias.
 	LegalEntityId *int `json:"legal_entity_id,omitempty"`
 
-	// Leid Legal entity id — required for `check-legal-status`, which always answers 404.
+	// Leid Legal entity id — required for `check-legal-status`. Only this workspace's own legal entities answer; any other id is `404`.
 	Leid *int `json:"leid,omitempty"`
 
 	// ListingId Repull listing id — required for `create-property`, `add-room` and `add-unit`. NOT a Booking.com Hotel ID. `listingId` is accepted as an alias.
@@ -46574,6 +46896,16 @@ type ListConnectBookingRoomsParams struct {
 	SessionId string `form:"sessionId" json:"sessionId"`
 }
 
+// VerifyBookingHotelJSONBody defines parameters for VerifyBookingHotel.
+type VerifyBookingHotelJSONBody struct {
+	union json.RawMessage
+}
+
+// VerifyBookingHotel200JSONResponseBody defines parameters for VerifyBookingHotel.
+type VerifyBookingHotel200JSONResponseBody struct {
+	union json.RawMessage
+}
+
 // SubmitBookingsyncCredentialsJSONBody defines parameters for SubmitBookingsyncCredentials.
 type SubmitBookingsyncCredentialsJSONBody struct {
 	// Credentials OAuth client credentials issued by BookingSync.
@@ -47932,6 +48264,18 @@ type SetLengthOfStayDiscounts200JSONResponseBodyDataResultsPromotionsAction stri
 // SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus defines parameters for SetLengthOfStayDiscounts.
 type SetLengthOfStayDiscounts200JSONResponseBodyDataResultsStatus string
 
+// GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied defines parameters for GetLengthOfStayPrices.
+type GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied string
+
+// GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel defines parameters for GetLengthOfStayPrices.
+type GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel string
+
+// GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus defines parameters for GetLengthOfStayPrices.
+type GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus string
+
+// GetLengthOfStayPrices200JSONResponseBodyDataSource defines parameters for GetLengthOfStayPrices.
+type GetLengthOfStayPrices200JSONResponseBodyDataSource string
+
 // SetLengthOfStayPricesJSONBody defines parameters for SetLengthOfStayPrices.
 type SetLengthOfStayPricesJSONBody struct {
 	// Channels Default: every connected Airbnb / Booking.com channel.
@@ -48152,6 +48496,26 @@ type PublishListingToVrbo202JSONResponseBodyJobStatus string
 
 // PublishListingToVrbo202JSONResponseBodyMode defines parameters for PublishListingToVrbo.
 type PublishListingToVrbo202JSONResponseBodyMode string
+
+// PullListingFromBookingJSONBody defines parameters for PullListingFromBooking.
+type PullListingFromBookingJSONBody struct {
+	// HotelId The Booking.com property to pull from, when the listing is mapped under several.
+	//
+	// Example: 1234567
+	HotelId *string `json:"hotelId,omitempty"`
+}
+
+// PullListingFromBookingParams defines parameters for PullListingFromBooking.
+type PullListingFromBookingParams struct {
+	// HotelId The Booking.com property to pull from, when the listing is mapped under several. Same as `hotelId` in the body.
+	HotelId *string `form:"hotel_id,omitempty" json:"hotel_id,omitempty"`
+}
+
+// PullListingFromBooking200JSONResponseBodyChannel defines parameters for PullListingFromBooking.
+type PullListingFromBooking200JSONResponseBodyChannel string
+
+// PullListingFromBooking200JSONResponseBodySections defines parameters for PullListingFromBooking.
+type PullListingFromBooking200JSONResponseBodySections string
 
 // PullListingFromVrboJSONBody defines parameters for PullListingFromVrbo.
 type PullListingFromVrboJSONBody struct {
@@ -50618,7 +50982,7 @@ type BookingConnectCallbackJSONRequestBody BookingConnectCallbackJSONBody
 type MapConnectBookingRoomsJSONRequestBody = MapConnectBookingRoomsRequest
 
 // VerifyBookingHotelJSONRequestBody defines body for VerifyBookingHotel for application/json ContentType.
-type VerifyBookingHotelJSONRequestBody = BookingVerifyHotelRequest
+type VerifyBookingHotelJSONRequestBody VerifyBookingHotelJSONBody
 
 // SubmitBookingsyncCredentialsJSONRequestBody defines body for SubmitBookingsyncCredentials for application/json ContentType.
 type SubmitBookingsyncCredentialsJSONRequestBody SubmitBookingsyncCredentialsJSONBody
@@ -50802,6 +51166,9 @@ type PublishListingToVrboJSONRequestBody PublishListingToVrboJSONBody
 
 // PullListingFromAirbnbJSONRequestBody defines body for PullListingFromAirbnb for application/json ContentType.
 type PullListingFromAirbnbJSONRequestBody = ListingPullAirbnbRequest
+
+// PullListingFromBookingJSONRequestBody defines body for PullListingFromBooking for application/json ContentType.
+type PullListingFromBookingJSONRequestBody PullListingFromBookingJSONBody
 
 // PullListingFromVrboJSONRequestBody defines body for PullListingFromVrbo for application/json ContentType.
 type PullListingFromVrboJSONRequestBody PullListingFromVrboJSONBody
@@ -54511,6 +54878,89 @@ func (a GetAirbnbListingTaxes200JSONResponseBody_Data_Item) MarshalJSON() ([]byt
 		object["taxableBase"], err = json.Marshal(a.TaxableBase)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'taxableBase': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item. Returns the specified
+// element and whether it was found
+func (a UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item
+func (a *UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item to handle AdditionalProperties
+func (a *UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["charge_key"]; found {
+		err = json.Unmarshal(raw, &a.ChargeKey)
+		if err != nil {
+			return fmt.Errorf("error reading 'charge_key': %w", err)
+		}
+		delete(object, "charge_key")
+	}
+
+	if raw, found := object["charge_periods"]; found {
+		err = json.Unmarshal(raw, &a.ChargePeriods)
+		if err != nil {
+			return fmt.Errorf("error reading 'charge_periods': %w", err)
+		}
+		delete(object, "charge_periods")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item to handle AdditionalProperties
+func (a UpdateBookingChargesJSONBody_Charges_PropertyCharges_Item) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.ChargeKey != nil {
+		object["charge_key"], err = json.Marshal(a.ChargeKey)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'charge_key': %w", err)
+		}
+	}
+
+	if a.ChargePeriods != nil {
+		object["charge_periods"], err = json.Marshal(a.ChargePeriods)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'charge_periods': %w", err)
 		}
 	}
 
@@ -65698,6 +66148,130 @@ func (t CreateVrboOffer201JSONResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CreateVrboOffer201JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBookingVerifyHotelRequest returns the union data inside the VerifyBookingHotelJSONBody as a BookingVerifyHotelRequest
+func (t VerifyBookingHotelJSONBody) AsBookingVerifyHotelRequest() (BookingVerifyHotelRequest, error) {
+	var body BookingVerifyHotelRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingVerifyHotelRequest overwrites any union data inside the VerifyBookingHotelJSONBody as the provided BookingVerifyHotelRequest
+func (t *VerifyBookingHotelJSONBody) FromBookingVerifyHotelRequest(v BookingVerifyHotelRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingVerifyHotelRequest performs a merge with any union data inside the VerifyBookingHotelJSONBody, using the provided BookingVerifyHotelRequest
+func (t *VerifyBookingHotelJSONBody) MergeBookingVerifyHotelRequest(v BookingVerifyHotelRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingBulkVerifyHotelsRequest returns the union data inside the VerifyBookingHotelJSONBody as a BookingBulkVerifyHotelsRequest
+func (t VerifyBookingHotelJSONBody) AsBookingBulkVerifyHotelsRequest() (BookingBulkVerifyHotelsRequest, error) {
+	var body BookingBulkVerifyHotelsRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingBulkVerifyHotelsRequest overwrites any union data inside the VerifyBookingHotelJSONBody as the provided BookingBulkVerifyHotelsRequest
+func (t *VerifyBookingHotelJSONBody) FromBookingBulkVerifyHotelsRequest(v BookingBulkVerifyHotelsRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingBulkVerifyHotelsRequest performs a merge with any union data inside the VerifyBookingHotelJSONBody, using the provided BookingBulkVerifyHotelsRequest
+func (t *VerifyBookingHotelJSONBody) MergeBookingBulkVerifyHotelsRequest(v BookingBulkVerifyHotelsRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t VerifyBookingHotelJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *VerifyBookingHotelJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBookingVerifyHotelResponse returns the union data inside the VerifyBookingHotel200JSONResponseBody as a BookingVerifyHotelResponse
+func (t VerifyBookingHotel200JSONResponseBody) AsBookingVerifyHotelResponse() (BookingVerifyHotelResponse, error) {
+	var body BookingVerifyHotelResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingVerifyHotelResponse overwrites any union data inside the VerifyBookingHotel200JSONResponseBody as the provided BookingVerifyHotelResponse
+func (t *VerifyBookingHotel200JSONResponseBody) FromBookingVerifyHotelResponse(v BookingVerifyHotelResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingVerifyHotelResponse performs a merge with any union data inside the VerifyBookingHotel200JSONResponseBody, using the provided BookingVerifyHotelResponse
+func (t *VerifyBookingHotel200JSONResponseBody) MergeBookingVerifyHotelResponse(v BookingVerifyHotelResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBookingBulkVerifyHotelsResponse returns the union data inside the VerifyBookingHotel200JSONResponseBody as a BookingBulkVerifyHotelsResponse
+func (t VerifyBookingHotel200JSONResponseBody) AsBookingBulkVerifyHotelsResponse() (BookingBulkVerifyHotelsResponse, error) {
+	var body BookingBulkVerifyHotelsResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBookingBulkVerifyHotelsResponse overwrites any union data inside the VerifyBookingHotel200JSONResponseBody as the provided BookingBulkVerifyHotelsResponse
+func (t *VerifyBookingHotel200JSONResponseBody) FromBookingBulkVerifyHotelsResponse(v BookingBulkVerifyHotelsResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBookingBulkVerifyHotelsResponse performs a merge with any union data inside the VerifyBookingHotel200JSONResponseBody, using the provided BookingBulkVerifyHotelsResponse
+func (t *VerifyBookingHotel200JSONResponseBody) MergeBookingBulkVerifyHotelsResponse(v BookingBulkVerifyHotelsResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t VerifyBookingHotel200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *VerifyBookingHotel200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

@@ -1464,7 +1464,7 @@ type ClientInterface interface {
 
 	// ListAirbnbListingRooms List Airbnb rooms
 	//
-	// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds` and its fixtures in `roomAmenities`. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
+	// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`, its accessibility features in `roomAccessibilityFeatures` (as Airbnb returns them) and the fixtures written through Repull in `roomAmenities` (Airbnb does not return fixtures on its rooms read). Only the rooms of the Airbnb listing the connection is live on are returned. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -2395,6 +2395,10 @@ type ClientInterface interface {
 	//
 	// Fetch the extra-charge set (cleaning fee, resort fee, city tax, etc.) configured for a Booking.com property. Pass the Booking.com `property_id` as a query param — required.
 	//
+	// The answer is Booking.com's envelope as before (`data.propertyCharges`, `data.roomCharges`, `errors`, `warnings`, `meta`) with `data.propertyId` and `data.currency` added: the property's Booking.com currency, in which every fixed `amount.value` is charged (`null` when Booking.com has not reported it yet). Each charge keeps Booking.com's structure (`chargeKey` + `chargePeriods`), so one read here can be sent back to `PUT` as is.
+	//
+	// A property whose access Booking.com withdrew (Booking.com 403, code 497 "Authorization error") answers `403 connection_reauth_required`: reconnect it with `POST /v1/connect/booking`; retrying will not help.
+	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 	//
 	// Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
@@ -2463,7 +2467,7 @@ type ClientInterface interface {
 	// | `type` | What it is |
 	// |---|---|
 	// | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-	// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+	// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 	// | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 	// | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 	// | `policies` | Cancellation and prepayment policies. |
@@ -2489,7 +2493,7 @@ type ClientInterface interface {
 	// | `type` | What it is |
 	// |---|---|
 	// | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-	// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+	// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 	// | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 	// | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 	// | `policies` | Cancellation and prepayment policies. |
@@ -2528,7 +2532,7 @@ type ClientInterface interface {
 	// | `type` | What it is |
 	// |---|---|
 	// | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-	// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+	// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 	// | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 	// | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 	// | `policies` | Cancellation and prepayment policies. |
@@ -3303,8 +3307,8 @@ type ClientInterface interface {
 	//
 	// ## Account and policy steps
 	//
-	// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below.
-	// - `check-legal-status` — always `404`. A legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, and nothing records which workspace registered which entity, so no entity can be shown to be yours. `create-property` resolves it for you.
+	// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below. Repull records that this workspace created it.
+	// - `check-legal-status` — the status of one of this workspace's own legal entities (`leid`): one it created through Repull (`create-legal-entity`, or the one `create-property` registered), or one its Booking.com properties already run under. Returns `{ action, legalEntityId, legalEntity }`, `legalEntity` being Booking.com's legal details for it. Any other id answers `404 not_found`, the same as an unknown id: a legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, so Repull shows them only to the workspace that owns the entity.
 	// - `check-readiness` — whether a property is ready to open (`property_id`): `ready` and `blockers`, without trying to open it.
 	// - `open-property` — open the property for sale (`property_id`). Refused with `422 booking_rejected` naming the blockers when it is not ready.
 	// - `set-contacts` — set property contacts (`property_id`, `contacts` in Booking.com's Contacts API shape; at most one carries the `general` profile).
@@ -3370,8 +3374,8 @@ type ClientInterface interface {
 	//
 	// ## Account and policy steps
 	//
-	// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below.
-	// - `check-legal-status` — always `404`. A legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, and nothing records which workspace registered which entity, so no entity can be shown to be yours. `create-property` resolves it for you.
+	// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below. Repull records that this workspace created it.
+	// - `check-legal-status` — the status of one of this workspace's own legal entities (`leid`): one it created through Repull (`create-legal-entity`, or the one `create-property` registered), or one its Booking.com properties already run under. Returns `{ action, legalEntityId, legalEntity }`, `legalEntity` being Booking.com's legal details for it. Any other id answers `404 not_found`, the same as an unknown id: a legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, so Repull shows them only to the workspace that owns the entity.
 	// - `check-readiness` — whether a property is ready to open (`property_id`): `ready` and `blockers`, without trying to open it.
 	// - `open-property` — open the property for sale (`property_id`). Refused with `422 booking_rejected` naming the blockers when it is not ready.
 	// - `set-contacts` — set property contacts (`property_id`, `contacts` in Booking.com's Contacts API shape; at most one carries the `general` profile).
@@ -4303,7 +4307,7 @@ type ClientInterface interface {
 
 	// ListExpediaProperties List Expedia properties
 	//
-	// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). Read from what Repull holds, with no Partner Central call.
+	// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). A room type's units are Partner Central's count for it, or, when Partner Central gives none, the listings mapped as its units. Read from what Repull holds, with no Partner Central call.
 	//
 	// Corresponds with GET /v1/channels/expedia/properties (the `ListExpediaProperties` operationId).
 	ListExpediaProperties(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6392,26 +6396,26 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/connect/booking/rooms (the `ListConnectBookingRooms` operationId).
 	ListConnectBookingRooms(ctx context.Context, params *ListConnectBookingRoomsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// VerifyBookingHotelWithBody Verify a Booking.com hotel ID for a Connect session
+	// VerifyBookingHotelWithBody Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 	//
-	// Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.
+	// Two ways to call it.
 	//
-	// Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.
+	// **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.
 	//
-	// No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+	// **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/connect/booking/verify (the `VerifyBookingHotel` operationId).
 	VerifyBookingHotelWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// VerifyBookingHotel Verify a Booking.com hotel ID for a Connect session
+	// VerifyBookingHotel Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 	//
-	// Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.
+	// Two ways to call it.
 	//
-	// Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.
+	// **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.
 	//
-	// No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+	// **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -7933,18 +7937,18 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/listings/pricing/bulk (the `BulkApplyPricing` operationId).
 	BulkApplyPricing(ctx context.Context, body BulkApplyPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// BulkListingPromotionsWithBody Add or remove a promotion on many listings
+	// BulkListingPromotionsWithBody Add, update or remove a promotion on many listings
 	//
-	// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+	// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/listings/promotions/bulk (the `BulkListingPromotions` operationId).
 	BulkListingPromotionsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// BulkListingPromotions Add or remove a promotion on many listings
+	// BulkListingPromotions Add, update or remove a promotion on many listings
 	//
-	// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+	// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8502,9 +8506,9 @@ type ClientInterface interface {
 	//
 	// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
 	//
-	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -8520,9 +8524,9 @@ type ClientInterface interface {
 	//
 	// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
 	//
-	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -8585,6 +8589,17 @@ type ClientInterface interface {
 	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
 	SetLengthOfStayDiscounts(ctx context.Context, id int, body SetLengthOfStayDiscountsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetLengthOfStayPrices Read back the length-of-stay prices Repull sent (beta)
+	//
+	// Repull’s own copy of the length-of-stay prices it sent for this listing — NOT read from the channel. Neither Booking.com nor Airbnb can read length-of-stay prices back, so this is the only record of them: every write the channels answered (`PUT` on this path returning 200) is kept, and returned here newest first (the last 20), each with `sentAt`, the `rates` as sent, and each channel’s answer at the time. `source` is always `repull_copy`. A price changed since in the channel’s own extranet does not show here.
+	//
+	// Prices are as sent to Repull, in the listing currency; a channel in another currency received them converted.
+	//
+	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise).
+	//
+	// Corresponds with GET /v1/listings/{id}/pricing/length-of-stay/prices (the `GetLengthOfStayPrices` operationId).
+	GetLengthOfStayPrices(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SetLengthOfStayPricesWithBody Set length-of-stay prices (beta)
 	//
 	// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
@@ -8593,7 +8608,7 @@ type ClientInterface interface {
 	// - **Airbnb**: listings on Airbnb's length-of-stay records.
 	// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
 	//
-	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.
 	//
 	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
 	//
@@ -8610,7 +8625,7 @@ type ClientInterface interface {
 	// - **Airbnb**: listings on Airbnb's length-of-stay records.
 	// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
 	//
-	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.
 	//
 	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
 	//
@@ -9044,6 +9059,56 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/listings/{id}/pull/airbnb (the `PullListingFromAirbnb` operationId).
 	PullListingFromAirbnb(ctx context.Context, id int, body PullListingFromAirbnbJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PullListingFromBookingWithBody Refresh a listing from Booking.com
+	//
+	// Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.
+	//
+	// **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
+	//
+	// **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.
+	//
+	// **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.
+	//
+	// **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.
+	//
+	// **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.
+	//
+	// `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.
+	//
+	// **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/listings/{id}/pull/booking (the `PullListingFromBooking` operationId).
+	PullListingFromBookingWithBody(ctx context.Context, id int, params *PullListingFromBookingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PullListingFromBooking Refresh a listing from Booking.com
+	//
+	// Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.
+	//
+	// **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
+	//
+	// **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.
+	//
+	// **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.
+	//
+	// **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.
+	//
+	// **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.
+	//
+	// `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.
+	//
+	// **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/listings/{id}/pull/booking (the `PullListingFromBooking` operationId).
+	PullListingFromBooking(ctx context.Context, id int, params *PullListingFromBookingParams, body PullListingFromBookingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PullListingFromVrboWithBody Refresh a listing from Vrbo
 	//
 	// Re-read every content section of the listing's Vrbo listing from Vrbo and keep it as Repull's copy, then report what was refreshed and when — the counterpart of `POST /v1/listings/{id}/pull/airbnb`. Use it after the host changed something on Vrbo, so the `/v1/channels/vrbo/listings/{id}/…` reads answer with what Vrbo holds now.
@@ -9384,18 +9449,18 @@ type ClientInterface interface {
 
 	// ListSeasonalRuleGroups List seasonal rule groups
 	//
-	// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Corresponds with GET /v1/pricing/seasonal-rule-groups (the `ListSeasonalRuleGroups` operationId).
 	ListSeasonalRuleGroups(ctx context.Context, params *ListSeasonalRuleGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateSeasonalRuleGroupWithBody Create a seasonal rule group
 	//
-	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -9404,9 +9469,9 @@ type ClientInterface interface {
 
 	// CreateSeasonalRuleGroup Create a seasonal rule group
 	//
-	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -9415,27 +9480,27 @@ type ClientInterface interface {
 
 	// DeleteSeasonalRuleGroup Delete a seasonal rule group
 	//
-	// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Corresponds with DELETE /v1/pricing/seasonal-rule-groups/{id} (the `DeleteSeasonalRuleGroup` operationId).
 	DeleteSeasonalRuleGroup(ctx context.Context, id string, params *DeleteSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSeasonalRuleGroup Get a seasonal rule group
 	//
-	// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Corresponds with GET /v1/pricing/seasonal-rule-groups/{id} (the `GetSeasonalRuleGroup` operationId).
 	GetSeasonalRuleGroup(ctx context.Context, id string, params *GetSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReplaceSeasonalRuleGroupWithBody Replace a seasonal rule group
 	//
-	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -9444,9 +9509,9 @@ type ClientInterface interface {
 
 	// ReplaceSeasonalRuleGroup Replace a seasonal rule group
 	//
-	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -12861,7 +12926,7 @@ func (c *Client) DeleteAirbnbListingRoom(ctx context.Context, id string, params 
 
 // ListAirbnbListingRooms List Airbnb rooms
 //
-// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds` and its fixtures in `roomAmenities`. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
+// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`, its accessibility features in `roomAccessibilityFeatures` (as Airbnb returns them) and the fixtures written through Repull in `roomAmenities` (Airbnb does not return fixtures on its rooms read). Only the rooms of the Airbnb listing the connection is live on are returned. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -14375,6 +14440,10 @@ func (c *Client) UpdateBookingAvailability(ctx context.Context, body UpdateBooki
 //
 // Fetch the extra-charge set (cleaning fee, resort fee, city tax, etc.) configured for a Booking.com property. Pass the Booking.com `property_id` as a query param — required.
 //
+// The answer is Booking.com's envelope as before (`data.propertyCharges`, `data.roomCharges`, `errors`, `warnings`, `meta`) with `data.propertyId` and `data.currency` added: the property's Booking.com currency, in which every fixed `amount.value` is charged (`null` when Booking.com has not reported it yet). Each charge keeps Booking.com's structure (`chargeKey` + `chargePeriods`), so one read here can be sent back to `PUT` as is.
+//
+// A property whose access Booking.com withdrew (Booking.com 403, code 497 "Authorization error") answers `403 connection_reauth_required`: reconnect it with `POST /v1/connect/booking`; retrying will not help.
+//
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 //
 // Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
@@ -14473,7 +14542,7 @@ func (c *Client) UpdateBookingCharges(ctx context.Context, body UpdateBookingCha
 // | `type` | What it is |
 // |---|---|
 // | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 // | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 // | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 // | `policies` | Cancellation and prepayment policies. |
@@ -14509,7 +14578,7 @@ func (c *Client) GetBookingContent(ctx context.Context, params *GetBookingConten
 // | `type` | What it is |
 // |---|---|
 // | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 // | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 // | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 // | `policies` | Cancellation and prepayment policies. |
@@ -14558,7 +14627,7 @@ func (c *Client) UpdateBookingContentWithBody(ctx context.Context, contentType s
 // | `type` | What it is |
 // |---|---|
 // | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 // | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 // | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 // | `policies` | Cancellation and prepayment policies. |
@@ -15844,8 +15913,8 @@ func (c *Client) ReplyBookingReview(ctx context.Context, body ReplyBookingReview
 //
 // ## Account and policy steps
 //
-// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below.
-// - `check-legal-status` — always `404`. A legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, and nothing records which workspace registered which entity, so no entity can be shown to be yours. `create-property` resolves it for you.
+// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below. Repull records that this workspace created it.
+// - `check-legal-status` — the status of one of this workspace's own legal entities (`leid`): one it created through Repull (`create-legal-entity`, or the one `create-property` registered), or one its Booking.com properties already run under. Returns `{ action, legalEntityId, legalEntity }`, `legalEntity` being Booking.com's legal details for it. Any other id answers `404 not_found`, the same as an unknown id: a legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, so Repull shows them only to the workspace that owns the entity.
 // - `check-readiness` — whether a property is ready to open (`property_id`): `ready` and `blockers`, without trying to open it.
 // - `open-property` — open the property for sale (`property_id`). Refused with `422 booking_rejected` naming the blockers when it is not ready.
 // - `set-contacts` — set property contacts (`property_id`, `contacts` in Booking.com's Contacts API shape; at most one carries the `general` profile).
@@ -15922,8 +15991,8 @@ func (c *Client) BookingSetupWithBody(ctx context.Context, contentType string, b
 //
 // ## Account and policy steps
 //
-// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below.
-// - `check-legal-status` — always `404`. A legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, and nothing records which workspace registered which entity, so no entity can be shown to be yours. `create-property` resolves it for you.
+// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below. Repull records that this workspace created it.
+// - `check-legal-status` — the status of one of this workspace's own legal entities (`leid`): one it created through Repull (`create-legal-entity`, or the one `create-property` registered), or one its Booking.com properties already run under. Returns `{ action, legalEntityId, legalEntity }`, `legalEntity` being Booking.com's legal details for it. Any other id answers `404 not_found`, the same as an unknown id: a legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, so Repull shows them only to the workspace that owns the entity.
 // - `check-readiness` — whether a property is ready to open (`property_id`): `ready` and `blockers`, without trying to open it.
 // - `open-property` — open the property for sale (`property_id`). Refused with `422 booking_rejected` naming the blockers when it is not ready.
 // - `set-contacts` — set property contacts (`property_id`, `contacts` in Booking.com's Contacts API shape; at most one carries the `general` profile).
@@ -17815,7 +17884,7 @@ func (c *Client) AddExpediaListingVideo(ctx context.Context, id int, params *Add
 
 // ListExpediaProperties List Expedia properties
 //
-// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). Read from what Repull holds, with no Partner Central call.
+// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). A room type's units are Partner Central's count for it, or, when Partner Central gives none, the listings mapped as its units. Read from what Repull holds, with no Partner Central call.
 //
 // Corresponds with GET /v1/channels/expedia/properties (the `ListExpediaProperties` operationId).
 func (c *Client) ListExpediaProperties(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -21593,13 +21662,13 @@ func (c *Client) ListConnectBookingRooms(ctx context.Context, params *ListConnec
 	return c.Client.Do(req)
 }
 
-// VerifyBookingHotelWithBody Verify a Booking.com hotel ID for a Connect session
+// VerifyBookingHotelWithBody Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 //
-// Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.
+// Two ways to call it.
 //
-// Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.
+// **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.
 //
-// No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+// **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 //
 // Takes any type of body and a specified content type.
 //
@@ -21616,13 +21685,13 @@ func (c *Client) VerifyBookingHotelWithBody(ctx context.Context, contentType str
 	return c.Client.Do(req)
 }
 
-// VerifyBookingHotel Verify a Booking.com hotel ID for a Connect session
+// VerifyBookingHotel Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 //
-// Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.
+// Two ways to call it.
 //
-// Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.
+// **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.
 //
-// No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+// **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -24284,9 +24353,9 @@ func (c *Client) BulkApplyPricing(ctx context.Context, body BulkApplyPricingJSON
 	return c.Client.Do(req)
 }
 
-// BulkListingPromotionsWithBody Add or remove a promotion on many listings
+// BulkListingPromotionsWithBody Add, update or remove a promotion on many listings
 //
-// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24303,9 +24372,9 @@ func (c *Client) BulkListingPromotionsWithBody(ctx context.Context, contentType 
 	return c.Client.Do(req)
 }
 
-// BulkListingPromotions Add or remove a promotion on many listings
+// BulkListingPromotions Add, update or remove a promotion on many listings
 //
-// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -25213,9 +25282,9 @@ func (c *Client) ApplyListingPricing(ctx context.Context, id int, body ApplyList
 //
 // Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
 //
-// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes any type of body and a specified content type.
 //
@@ -25241,9 +25310,9 @@ func (c *Client) UpdateListingPricingWithBody(ctx context.Context, id int, conte
 //
 // Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
 //
-// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes a body of the `application/json` content type.
 //
@@ -25356,6 +25425,27 @@ func (c *Client) SetLengthOfStayDiscounts(ctx context.Context, id int, body SetL
 	return c.Client.Do(req)
 }
 
+// GetLengthOfStayPrices Read back the length-of-stay prices Repull sent (beta)
+//
+// Repull’s own copy of the length-of-stay prices it sent for this listing — NOT read from the channel. Neither Booking.com nor Airbnb can read length-of-stay prices back, so this is the only record of them: every write the channels answered (`PUT` on this path returning 200) is kept, and returned here newest first (the last 20), each with `sentAt`, the `rates` as sent, and each channel’s answer at the time. `source` is always `repull_copy`. A price changed since in the channel’s own extranet does not show here.
+//
+// Prices are as sent to Repull, in the listing currency; a channel in another currency received them converted.
+//
+// Beta: enabled per workspace (`403 feature_not_enabled` otherwise).
+//
+// Corresponds with GET /v1/listings/{id}/pricing/length-of-stay/prices (the `GetLengthOfStayPrices` operationId).
+func (c *Client) GetLengthOfStayPrices(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetLengthOfStayPricesRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // SetLengthOfStayPricesWithBody Set length-of-stay prices (beta)
 //
 // Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
@@ -25364,7 +25454,7 @@ func (c *Client) SetLengthOfStayDiscounts(ctx context.Context, id int, body SetL
 // - **Airbnb**: listings on Airbnb's length-of-stay records.
 // - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
 //
-// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.
 //
 // Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
 //
@@ -25391,7 +25481,7 @@ func (c *Client) SetLengthOfStayPricesWithBody(ctx context.Context, id int, cont
 // - **Airbnb**: listings on Airbnb's length-of-stay records.
 // - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
 //
-// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.
 //
 // Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
 //
@@ -26105,6 +26195,76 @@ func (c *Client) PullListingFromAirbnb(ctx context.Context, id int, body PullLis
 	return c.Client.Do(req)
 }
 
+// PullListingFromBookingWithBody Refresh a listing from Booking.com
+//
+// Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.
+//
+// **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
+//
+// **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.
+//
+// **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.
+//
+// **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.
+//
+// **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.
+//
+// `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.
+//
+// **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.
+//
+// Returns `403 listing_inactive` when the listing is inactive.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/listings/{id}/pull/booking (the `PullListingFromBooking` operationId).
+func (c *Client) PullListingFromBookingWithBody(ctx context.Context, id int, params *PullListingFromBookingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPullListingFromBookingRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PullListingFromBooking Refresh a listing from Booking.com
+//
+// Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.
+//
+// **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
+//
+// **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.
+//
+// **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.
+//
+// **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.
+//
+// **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.
+//
+// `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.
+//
+// **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.
+//
+// Returns `403 listing_inactive` when the listing is inactive.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/listings/{id}/pull/booking (the `PullListingFromBooking` operationId).
+func (c *Client) PullListingFromBooking(ctx context.Context, id int, params *PullListingFromBookingParams, body PullListingFromBookingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPullListingFromBookingRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PullListingFromVrboWithBody Refresh a listing from Vrbo
 //
 // Re-read every content section of the listing's Vrbo listing from Vrbo and keep it as Repull's copy, then report what was refreshed and when — the counterpart of `POST /v1/listings/{id}/pull/airbnb`. Use it after the host changed something on Vrbo, so the `/v1/channels/vrbo/listings/{id}/…` reads answer with what Vrbo holds now.
@@ -26745,9 +26905,9 @@ func (c *Client) GetMigrationReport(ctx context.Context, workspaceId int, reqEdi
 
 // ListSeasonalRuleGroups List seasonal rule groups
 //
-// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Corresponds with GET /v1/pricing/seasonal-rule-groups (the `ListSeasonalRuleGroups` operationId).
 func (c *Client) ListSeasonalRuleGroups(ctx context.Context, params *ListSeasonalRuleGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -26764,9 +26924,9 @@ func (c *Client) ListSeasonalRuleGroups(ctx context.Context, params *ListSeasona
 
 // CreateSeasonalRuleGroupWithBody Create a seasonal rule group
 //
-// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes any type of body and a specified content type.
 //
@@ -26785,9 +26945,9 @@ func (c *Client) CreateSeasonalRuleGroupWithBody(ctx context.Context, params *Cr
 
 // CreateSeasonalRuleGroup Create a seasonal rule group
 //
-// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes a body of the `application/json` content type.
 //
@@ -26806,9 +26966,9 @@ func (c *Client) CreateSeasonalRuleGroup(ctx context.Context, params *CreateSeas
 
 // DeleteSeasonalRuleGroup Delete a seasonal rule group
 //
-// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Corresponds with DELETE /v1/pricing/seasonal-rule-groups/{id} (the `DeleteSeasonalRuleGroup` operationId).
 func (c *Client) DeleteSeasonalRuleGroup(ctx context.Context, id string, params *DeleteSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -26825,9 +26985,9 @@ func (c *Client) DeleteSeasonalRuleGroup(ctx context.Context, id string, params 
 
 // GetSeasonalRuleGroup Get a seasonal rule group
 //
-// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Corresponds with GET /v1/pricing/seasonal-rule-groups/{id} (the `GetSeasonalRuleGroup` operationId).
 func (c *Client) GetSeasonalRuleGroup(ctx context.Context, id string, params *GetSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -26844,9 +27004,9 @@ func (c *Client) GetSeasonalRuleGroup(ctx context.Context, id string, params *Ge
 
 // ReplaceSeasonalRuleGroupWithBody Replace a seasonal rule group
 //
-// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes any type of body and a specified content type.
 //
@@ -26865,9 +27025,9 @@ func (c *Client) ReplaceSeasonalRuleGroupWithBody(ctx context.Context, id string
 
 // ReplaceSeasonalRuleGroup Replace a seasonal rule group
 //
-// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes a body of the `application/json` content type.
 //
@@ -53960,6 +54120,40 @@ func NewSetLengthOfStayDiscountsRequestWithBody(server string, id int, contentTy
 	return req, nil
 }
 
+// NewGetLengthOfStayPricesRequest constructs an http.Request for the GetLengthOfStayPrices method
+func NewGetLengthOfStayPricesRequest(server string, id int) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/pricing/length-of-stay/prices", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSetLengthOfStayPricesRequest calls the generic SetLengthOfStayPrices builder with application/json body
 func NewSetLengthOfStayPricesRequest(server string, id int, body SetLengthOfStayPricesJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -54981,6 +55175,80 @@ func NewPullListingFromAirbnbRequestWithBody(server string, id int, contentType 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPullListingFromBookingRequest calls the generic PullListingFromBooking builder with application/json body
+func NewPullListingFromBookingRequest(server string, id int, params *PullListingFromBookingParams, body PullListingFromBookingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPullListingFromBookingRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewPullListingFromBookingRequestWithBody constructs an http.Request for the PullListingFromBooking method, with any body, and a specified content type
+func NewPullListingFromBookingRequestWithBody(server string, id int, params *PullListingFromBookingParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/pull/booking", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.HotelId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "hotel_id", *params.HotelId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
@@ -61949,7 +62217,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListAirbnbListingRoomsWithResponse List Airbnb rooms
 	//
-	// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds` and its fixtures in `roomAmenities`. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
+	// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`, its accessibility features in `roomAccessibilityFeatures` (as Airbnb returns them) and the fixtures written through Repull in `roomAmenities` (Airbnb does not return fixtures on its rooms read). Only the rooms of the Airbnb listing the connection is live on are returned. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -62926,6 +63194,10 @@ type ClientWithResponsesInterface interface {
 	//
 	// Fetch the extra-charge set (cleaning fee, resort fee, city tax, etc.) configured for a Booking.com property. Pass the Booking.com `property_id` as a query param — required.
 	//
+	// The answer is Booking.com's envelope as before (`data.propertyCharges`, `data.roomCharges`, `errors`, `warnings`, `meta`) with `data.propertyId` and `data.currency` added: the property's Booking.com currency, in which every fixed `amount.value` is charged (`null` when Booking.com has not reported it yet). Each charge keeps Booking.com's structure (`chargeKey` + `chargePeriods`), so one read here can be sent back to `PUT` as is.
+	//
+	// A property whose access Booking.com withdrew (Booking.com 403, code 497 "Authorization error") answers `403 connection_reauth_required`: reconnect it with `POST /v1/connect/booking`; retrying will not help.
+	//
 	// `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 	//
 	// Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
@@ -62996,7 +63268,7 @@ type ClientWithResponsesInterface interface {
 	// | `type` | What it is |
 	// |---|---|
 	// | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-	// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+	// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 	// | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 	// | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 	// | `policies` | Cancellation and prepayment policies. |
@@ -63024,7 +63296,7 @@ type ClientWithResponsesInterface interface {
 	// | `type` | What it is |
 	// |---|---|
 	// | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-	// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+	// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 	// | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 	// | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 	// | `policies` | Cancellation and prepayment policies. |
@@ -63063,7 +63335,7 @@ type ClientWithResponsesInterface interface {
 	// | `type` | What it is |
 	// |---|---|
 	// | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-	// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+	// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 	// | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 	// | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 	// | `policies` | Cancellation and prepayment policies. |
@@ -63870,8 +64142,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// ## Account and policy steps
 	//
-	// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below.
-	// - `check-legal-status` — always `404`. A legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, and nothing records which workspace registered which entity, so no entity can be shown to be yours. `create-property` resolves it for you.
+	// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below. Repull records that this workspace created it.
+	// - `check-legal-status` — the status of one of this workspace's own legal entities (`leid`): one it created through Repull (`create-legal-entity`, or the one `create-property` registered), or one its Booking.com properties already run under. Returns `{ action, legalEntityId, legalEntity }`, `legalEntity` being Booking.com's legal details for it. Any other id answers `404 not_found`, the same as an unknown id: a legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, so Repull shows them only to the workspace that owns the entity.
 	// - `check-readiness` — whether a property is ready to open (`property_id`): `ready` and `blockers`, without trying to open it.
 	// - `open-property` — open the property for sale (`property_id`). Refused with `422 booking_rejected` naming the blockers when it is not ready.
 	// - `set-contacts` — set property contacts (`property_id`, `contacts` in Booking.com's Contacts API shape; at most one carries the `general` profile).
@@ -63937,8 +64209,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// ## Account and policy steps
 	//
-	// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below.
-	// - `check-legal-status` — always `404`. A legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, and nothing records which workspace registered which entity, so no entity can be shown to be yours. `create-property` resolves it for you.
+	// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below. Repull records that this workspace created it.
+	// - `check-legal-status` — the status of one of this workspace's own legal entities (`leid`): one it created through Repull (`create-legal-entity`, or the one `create-property` registered), or one its Booking.com properties already run under. Returns `{ action, legalEntityId, legalEntity }`, `legalEntity` being Booking.com's legal details for it. Any other id answers `404 not_found`, the same as an unknown id: a legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, so Repull shows them only to the workspace that owns the entity.
 	// - `check-readiness` — whether a property is ready to open (`property_id`): `ready` and `blockers`, without trying to open it.
 	// - `open-property` — open the property for sale (`property_id`). Refused with `422 booking_rejected` naming the blockers when it is not ready.
 	// - `set-contacts` — set property contacts (`property_id`, `contacts` in Booking.com's Contacts API shape; at most one carries the `general` profile).
@@ -64936,7 +65208,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListExpediaPropertiesWithResponse List Expedia properties
 	//
-	// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). Read from what Repull holds, with no Partner Central call.
+	// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). A room type's units are Partner Central's count for it, or, when Partner Central gives none, the listings mapped as its units. Read from what Repull holds, with no Partner Central call.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -67141,26 +67413,26 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/connect/booking/rooms (the `ListConnectBookingRooms` operationId).
 	ListConnectBookingRoomsWithResponse(ctx context.Context, params *ListConnectBookingRoomsParams, reqEditors ...RequestEditorFn) (*ListConnectBookingRoomsClientResponse, error)
 
-	// VerifyBookingHotelWithBodyWithResponse Verify a Booking.com hotel ID for a Connect session
+	// VerifyBookingHotelWithBodyWithResponse Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 	//
-	// Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.
+	// Two ways to call it.
 	//
-	// Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.
+	// **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.
 	//
-	// No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+	// **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/connect/booking/verify (the `VerifyBookingHotel` operationId).
 	VerifyBookingHotelWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VerifyBookingHotelClientResponse, error)
 
-	// VerifyBookingHotelWithResponse Verify a Booking.com hotel ID for a Connect session
+	// VerifyBookingHotelWithResponse Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 	//
-	// Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.
+	// Two ways to call it.
 	//
-	// Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.
+	// **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.
 	//
-	// No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+	// **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -68764,18 +69036,18 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/listings/pricing/bulk (the `BulkApplyPricing` operationId).
 	BulkApplyPricingWithResponse(ctx context.Context, body BulkApplyPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*BulkApplyPricingClientResponse, error)
 
-	// BulkListingPromotionsWithBodyWithResponse Add or remove a promotion on many listings
+	// BulkListingPromotionsWithBodyWithResponse Add, update or remove a promotion on many listings
 	//
-	// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+	// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/listings/promotions/bulk (the `BulkListingPromotions` operationId).
 	BulkListingPromotionsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BulkListingPromotionsClientResponse, error)
 
-	// BulkListingPromotionsWithResponse Add or remove a promotion on many listings
+	// BulkListingPromotionsWithResponse Add, update or remove a promotion on many listings
 	//
-	// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+	// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69353,9 +69625,9 @@ type ClientWithResponsesInterface interface {
 	//
 	// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
 	//
-	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69371,9 +69643,9 @@ type ClientWithResponsesInterface interface {
 	//
 	// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
 	//
-	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -69440,6 +69712,19 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /v1/listings/{id}/pricing/length-of-stay (the `SetLengthOfStayDiscounts` operationId).
 	SetLengthOfStayDiscountsWithResponse(ctx context.Context, id int, body SetLengthOfStayDiscountsJSONRequestBody, reqEditors ...RequestEditorFn) (*SetLengthOfStayDiscountsClientResponse, error)
 
+	// GetLengthOfStayPricesWithResponse Read back the length-of-stay prices Repull sent (beta)
+	//
+	// Repull’s own copy of the length-of-stay prices it sent for this listing — NOT read from the channel. Neither Booking.com nor Airbnb can read length-of-stay prices back, so this is the only record of them: every write the channels answered (`PUT` on this path returning 200) is kept, and returned here newest first (the last 20), each with `sentAt`, the `rates` as sent, and each channel’s answer at the time. `source` is always `repull_copy`. A price changed since in the channel’s own extranet does not show here.
+	//
+	// Prices are as sent to Repull, in the listing currency; a channel in another currency received them converted.
+	//
+	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/listings/{id}/pricing/length-of-stay/prices (the `GetLengthOfStayPrices` operationId).
+	GetLengthOfStayPricesWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*GetLengthOfStayPricesClientResponse, error)
+
 	// SetLengthOfStayPricesWithBodyWithResponse Set length-of-stay prices (beta)
 	//
 	// Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
@@ -69448,7 +69733,7 @@ type ClientWithResponsesInterface interface {
 	// - **Airbnb**: listings on Airbnb's length-of-stay records.
 	// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
 	//
-	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.
 	//
 	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
 	//
@@ -69465,7 +69750,7 @@ type ClientWithResponsesInterface interface {
 	// - **Airbnb**: listings on Airbnb's length-of-stay records.
 	// - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
 	//
-	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+	// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.
 	//
 	// Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
 	//
@@ -69917,6 +70202,56 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/listings/{id}/pull/airbnb (the `PullListingFromAirbnb` operationId).
 	PullListingFromAirbnbWithResponse(ctx context.Context, id int, body PullListingFromAirbnbJSONRequestBody, reqEditors ...RequestEditorFn) (*PullListingFromAirbnbClientResponse, error)
 
+	// PullListingFromBookingWithBodyWithResponse Refresh a listing from Booking.com
+	//
+	// Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.
+	//
+	// **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
+	//
+	// **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.
+	//
+	// **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.
+	//
+	// **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.
+	//
+	// **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.
+	//
+	// `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.
+	//
+	// **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/listings/{id}/pull/booking (the `PullListingFromBooking` operationId).
+	PullListingFromBookingWithBodyWithResponse(ctx context.Context, id int, params *PullListingFromBookingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullListingFromBookingClientResponse, error)
+
+	// PullListingFromBookingWithResponse Refresh a listing from Booking.com
+	//
+	// Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.
+	//
+	// **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
+	//
+	// **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.
+	//
+	// **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.
+	//
+	// **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.
+	//
+	// **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.
+	//
+	// `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.
+	//
+	// **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.
+	//
+	// Returns `403 listing_inactive` when the listing is inactive.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/listings/{id}/pull/booking (the `PullListingFromBooking` operationId).
+	PullListingFromBookingWithResponse(ctx context.Context, id int, params *PullListingFromBookingParams, body PullListingFromBookingJSONRequestBody, reqEditors ...RequestEditorFn) (*PullListingFromBookingClientResponse, error)
+
 	// PullListingFromVrboWithBodyWithResponse Refresh a listing from Vrbo
 	//
 	// Re-read every content section of the listing's Vrbo listing from Vrbo and keep it as Repull's copy, then report what was refreshed and when — the counterpart of `POST /v1/listings/{id}/pull/airbnb`. Use it after the host changed something on Vrbo, so the `/v1/channels/vrbo/listings/{id}/…` reads answer with what Vrbo holds now.
@@ -70293,9 +70628,9 @@ type ClientWithResponsesInterface interface {
 
 	// ListSeasonalRuleGroupsWithResponse List seasonal rule groups
 	//
-	// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -70304,9 +70639,9 @@ type ClientWithResponsesInterface interface {
 
 	// CreateSeasonalRuleGroupWithBodyWithResponse Create a seasonal rule group
 	//
-	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70315,9 +70650,9 @@ type ClientWithResponsesInterface interface {
 
 	// CreateSeasonalRuleGroupWithResponse Create a seasonal rule group
 	//
-	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70326,9 +70661,9 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteSeasonalRuleGroupWithResponse Delete a seasonal rule group
 	//
-	// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -70337,9 +70672,9 @@ type ClientWithResponsesInterface interface {
 
 	// GetSeasonalRuleGroupWithResponse Get a seasonal rule group
 	//
-	// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -70348,9 +70683,9 @@ type ClientWithResponsesInterface interface {
 
 	// ReplaceSeasonalRuleGroupWithBodyWithResponse Replace a seasonal rule group
 	//
-	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70359,9 +70694,9 @@ type ClientWithResponsesInterface interface {
 
 	// ReplaceSeasonalRuleGroupWithResponse Replace a seasonal rule group
 	//
-	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 	//
-	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -78576,7 +78911,10 @@ type ListAirbnbListingRoomsClientResponse struct {
 			// ListingAirbnbId Repull's id for the Airbnb connection of the listing.
 			ListingAirbnbId string `json:"listingAirbnbId"`
 
-			// RoomAmenities The room's fixtures, exactly as Airbnb returns them. `null` until the listing is next synced after this field shipped (Dec 2026); `[]` when the room has none.
+			// RoomAccessibilityFeatures The room's accessibility features, exactly as Airbnb returns them on its rooms read. `[]` when the room has none; `null` until the listing is next synced after this field shipped (Dec 2026).
+			RoomAccessibilityFeatures *[]interface{} `json:"roomAccessibilityFeatures"`
+
+			// RoomAmenities The room's fixtures as last written through `POST`/`PUT …/rooms` (`room_amenities`). Airbnb accepts them on a write but does not return them when rooms are read, so Repull keeps what it wrote, and a sync does not erase it. `null` when no fixtures were written through Repull.
 			RoomAmenities *[]map[string]interface{} `json:"roomAmenities"`
 
 			// RoomId Airbnb's room id — the `?roomId=` of PUT and DELETE.
@@ -78631,7 +78969,10 @@ func (r ListAirbnbListingRoomsClientResponse) GetJSON200() *struct {
 		// ListingAirbnbId Repull's id for the Airbnb connection of the listing.
 		ListingAirbnbId string `json:"listingAirbnbId"`
 
-		// RoomAmenities The room's fixtures, exactly as Airbnb returns them. `null` until the listing is next synced after this field shipped (Dec 2026); `[]` when the room has none.
+		// RoomAccessibilityFeatures The room's accessibility features, exactly as Airbnb returns them on its rooms read. `[]` when the room has none; `null` until the listing is next synced after this field shipped (Dec 2026).
+		RoomAccessibilityFeatures *[]interface{} `json:"roomAccessibilityFeatures"`
+
+		// RoomAmenities The room's fixtures as last written through `POST`/`PUT …/rooms` (`room_amenities`). Airbnb accepts them on a write but does not return them when rooms are read, so Repull keeps what it wrote, and a sync does not erase it. `null` when no fixtures were written through Repull.
 		RoomAmenities *[]map[string]interface{} `json:"roomAmenities"`
 
 		// RoomId Airbnb's room id — the `?roomId=` of PUT and DELETE.
@@ -82828,18 +83169,145 @@ func (r UpdateBookingAvailabilityClientResponse) ContentType() string {
 type GetBookingChargesClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data struct {
+			// Currency ISO 4217 currency of the property on Booking.com, in which every fixed `amount.value` is charged. Null when Booking.com has not reported the property's currency to Repull yet.
+			//
+			// Example: EUR
+			Currency *string `json:"currency"`
+
+			// PropertyCharges Property-level charges.
+			PropertyCharges []struct {
+				ChargeKey struct {
+					// GuestOrigin Example: ANY
+					GuestOrigin *string `json:"guestOrigin,omitempty"`
+
+					// TravelPurpose Example: ANY
+					TravelPurpose *string `json:"travelPurpose,omitempty"`
+
+					// Type Booking.com's charge type, e.g. `CLEANINGFEE`, `VAT`, `CITYTAX`, `PETFEE`, `RESORTFEE`.
+					//
+					// Example: CLEANINGFEE
+					Type string `json:"type"`
+				} `json:"chargeKey"`
+				ChargePeriods []struct {
+					Applicable *struct {
+						From *openapi_types.Date `json:"from,omitempty"`
+						To   *openapi_types.Date `json:"to,omitempty"`
+					} `json:"applicable,omitempty"`
+					Configuration *struct {
+						Amount *struct {
+							// Base What a `PERCENTAGE` is taken of, e.g. `NET_ROOM_PRICE`.
+							Base *[]string                                                                                    `json:"base,omitempty"`
+							Mode *GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode `json:"mode,omitempty"`
+
+							// Value A fixed amount in `currency`, or a percentage when `mode` is `PERCENTAGE`.
+							Value *float32 `json:"value,omitempty"`
+						} `json:"amount,omitempty"`
+						ChildAges *[]interface{} `json:"childAges,omitempty"`
+
+						// Excluded True when the charge is not included in the room price.
+						Excluded *bool `json:"excluded,omitempty"`
+					} `json:"configuration,omitempty"`
+				} `json:"chargePeriods"`
+			} `json:"propertyCharges"`
+
+			// PropertyId The Booking.com property id.
+			PropertyId string `json:"propertyId"`
+
+			// RoomCharges Room-level charges, each with Booking.com's room id. Usually empty.
+			RoomCharges []map[string]interface{} `json:"roomCharges"`
+		} `json:"data"`
+
+		// Errors Booking.com's errors for the read. Empty on a successful read.
+		Errors []map[string]interface{} `json:"errors"`
+
+		// Meta Booking.com's request metadata (`ruid`, its request id).
+		Meta *map[string]interface{} `json:"meta,omitempty"`
+
+		// Warnings Booking.com's warnings for the read, usually empty.
+		Warnings []map[string]interface{} `json:"warnings"`
+	}
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ListingInactive
+	JSON403 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *UnprocessableEntity
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *Error
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetBookingChargesClientResponse) GetJSON200() *struct {
+	Data struct {
+		// Currency ISO 4217 currency of the property on Booking.com, in which every fixed `amount.value` is charged. Null when Booking.com has not reported the property's currency to Repull yet.
+		//
+		// Example: EUR
+		Currency *string `json:"currency"`
+
+		// PropertyCharges Property-level charges.
+		PropertyCharges []struct {
+			ChargeKey struct {
+				// GuestOrigin Example: ANY
+				GuestOrigin *string `json:"guestOrigin,omitempty"`
+
+				// TravelPurpose Example: ANY
+				TravelPurpose *string `json:"travelPurpose,omitempty"`
+
+				// Type Booking.com's charge type, e.g. `CLEANINGFEE`, `VAT`, `CITYTAX`, `PETFEE`, `RESORTFEE`.
+				//
+				// Example: CLEANINGFEE
+				Type string `json:"type"`
+			} `json:"chargeKey"`
+			ChargePeriods []struct {
+				Applicable *struct {
+					From *openapi_types.Date `json:"from,omitempty"`
+					To   *openapi_types.Date `json:"to,omitempty"`
+				} `json:"applicable,omitempty"`
+				Configuration *struct {
+					Amount *struct {
+						// Base What a `PERCENTAGE` is taken of, e.g. `NET_ROOM_PRICE`.
+						Base *[]string                                                                                    `json:"base,omitempty"`
+						Mode *GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode `json:"mode,omitempty"`
+
+						// Value A fixed amount in `currency`, or a percentage when `mode` is `PERCENTAGE`.
+						Value *float32 `json:"value,omitempty"`
+					} `json:"amount,omitempty"`
+					ChildAges *[]interface{} `json:"childAges,omitempty"`
+
+					// Excluded True when the charge is not included in the room price.
+					Excluded *bool `json:"excluded,omitempty"`
+				} `json:"configuration,omitempty"`
+			} `json:"chargePeriods"`
+		} `json:"propertyCharges"`
+
+		// PropertyId The Booking.com property id.
+		PropertyId string `json:"propertyId"`
+
+		// RoomCharges Room-level charges, each with Booking.com's room id. Usually empty.
+		RoomCharges []map[string]interface{} `json:"roomCharges"`
+	} `json:"data"`
+
+	// Errors Booking.com's errors for the read. Empty on a successful read.
+	Errors []map[string]interface{} `json:"errors"`
+
+	// Meta Booking.com's request metadata (`ruid`, its request id).
+	Meta *map[string]interface{} `json:"meta,omitempty"`
+
+	// Warnings Booking.com's warnings for the read, usually empty.
+	Warnings []map[string]interface{} `json:"warnings"`
+} {
+	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
@@ -82853,7 +83321,7 @@ func (r GetBookingChargesClientResponse) GetJSON401() *Unauthorized {
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetBookingChargesClientResponse) GetJSON403() *ListingInactive {
+func (r GetBookingChargesClientResponse) GetJSON403() *Error {
 	return r.JSON403
 }
 
@@ -82867,9 +83335,19 @@ func (r GetBookingChargesClientResponse) GetJSON422() *UnprocessableEntity {
 	return r.JSON422
 }
 
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetBookingChargesClientResponse) GetJSON429() *Error {
+	return r.JSON429
+}
+
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
 func (r GetBookingChargesClientResponse) GetJSON500() *InternalError {
 	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetBookingChargesClientResponse) GetJSON502() *Error {
+	return r.JSON502
 }
 
 // GetBody returns the raw response body bytes
@@ -82985,7 +83463,7 @@ type GetBookingContentClientResponse struct {
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *ListingInactive
+	JSON403 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -83005,7 +83483,7 @@ func (r GetBookingContentClientResponse) GetJSON401() *Unauthorized {
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetBookingContentClientResponse) GetJSON403() *ListingInactive {
+func (r GetBookingContentClientResponse) GetJSON403() *Error {
 	return r.JSON403
 }
 
@@ -96479,7 +96957,7 @@ type GetExpediaPropertyClientResponse struct {
 			RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 			RoomTypeId          *string `json:"roomTypeId,omitempty"`
 
-			// Units How many units this room type sells, when known.
+			// Units How many units this room type sells: Partner Central's count for it, or, when Partner Central gives none (a room type made in the onboarding wizard shows 0 of its own), the listings mapped as its units — what every rates & availability push sells it with. `null` only when neither is known.
 			Units *int `json:"units,omitempty"`
 		} `json:"roomTypes,omitempty"`
 	}
@@ -96506,7 +96984,7 @@ func (r GetExpediaPropertyClientResponse) GetJSON200() *struct {
 		RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 		RoomTypeId          *string `json:"roomTypeId,omitempty"`
 
-		// Units How many units this room type sells, when known.
+		// Units How many units this room type sells: Partner Central's count for it, or, when Partner Central gives none (a room type made in the onboarding wizard shows 0 of its own), the listings mapped as its units — what every rates & availability push sells it with. `null` only when neither is known.
 		Units *int `json:"units,omitempty"`
 	} `json:"roomTypes,omitempty"`
 } {
@@ -113097,9 +113575,11 @@ type VerifyBookingHotelClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *BookingVerifyHotelResponse
+	JSON200 *VerifyBookingHotel200JSONResponseBody
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
@@ -113115,13 +113595,18 @@ type VerifyBookingHotelClientResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r VerifyBookingHotelClientResponse) GetJSON200() *BookingVerifyHotelResponse {
+func (r VerifyBookingHotelClientResponse) GetJSON200() *VerifyBookingHotel200JSONResponseBody {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
 func (r VerifyBookingHotelClientResponse) GetJSON400() *BadRequest {
 	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r VerifyBookingHotelClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -123547,6 +124032,155 @@ func (r SetLengthOfStayDiscountsClientResponse) ContentType() string {
 	return ""
 }
 
+type GetLengthOfStayPricesClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data *struct {
+			// LastSentAt When the newest send went out; `null` when nothing was sent.
+			LastSentAt *time.Time `json:"lastSentAt,omitempty"`
+			ListingId  *string    `json:"listingId,omitempty"`
+			Note       *string    `json:"note,omitempty"`
+
+			// Sends Newest first, up to 20.
+			Sends *[]struct {
+				Currency   *string `json:"currency,omitempty"`
+				RatePlanId *string `json:"ratePlanId,omitempty"`
+				Rates      *[]struct {
+					CheckIn *struct {
+						End   *openapi_types.Date `json:"end,omitempty"`
+						Start *openapi_types.Date `json:"start,omitempty"`
+					} `json:"checkIn,omitempty"`
+					Guests *int `json:"guests,omitempty"`
+					Prices *[]struct {
+						Nights *int     `json:"nights,omitempty"`
+						Total  *float32 `json:"total,omitempty"`
+					} `json:"prices,omitempty"`
+				} `json:"rates,omitempty"`
+				Results *[]struct {
+					Applied *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied `json:"applied,omitempty"`
+					Channel *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel `json:"channel,omitempty"`
+
+					// ChannelListingIds Airbnb: the listing written.
+					ChannelListingIds *[]string `json:"channelListingIds,omitempty"`
+					Error             *struct {
+						Code    *string `json:"code,omitempty"`
+						Message *string `json:"message,omitempty"`
+					} `json:"error,omitempty"`
+					RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
+
+					// Records Airbnb: records sent (one per check-in date and party size).
+					Records *int                                                            `json:"records,omitempty"`
+					Status  *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus `json:"status,omitempty"`
+				} `json:"results,omitempty"`
+				SentAt *time.Time `json:"sentAt,omitempty"`
+			} `json:"sends,omitempty"`
+
+			// Source Always `repull_copy`: what Repull sent, not what the channel holds.
+			Source *GetLengthOfStayPrices200JSONResponseBodyDataSource `json:"source,omitempty"`
+		} `json:"data,omitempty"`
+
+		// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+		ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+	}
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetLengthOfStayPricesClientResponse) GetJSON200() *struct {
+	Data *struct {
+		// LastSentAt When the newest send went out; `null` when nothing was sent.
+		LastSentAt *time.Time `json:"lastSentAt,omitempty"`
+		ListingId  *string    `json:"listingId,omitempty"`
+		Note       *string    `json:"note,omitempty"`
+
+		// Sends Newest first, up to 20.
+		Sends *[]struct {
+			Currency   *string `json:"currency,omitempty"`
+			RatePlanId *string `json:"ratePlanId,omitempty"`
+			Rates      *[]struct {
+				CheckIn *struct {
+					End   *openapi_types.Date `json:"end,omitempty"`
+					Start *openapi_types.Date `json:"start,omitempty"`
+				} `json:"checkIn,omitempty"`
+				Guests *int `json:"guests,omitempty"`
+				Prices *[]struct {
+					Nights *int     `json:"nights,omitempty"`
+					Total  *float32 `json:"total,omitempty"`
+				} `json:"prices,omitempty"`
+			} `json:"rates,omitempty"`
+			Results *[]struct {
+				Applied *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied `json:"applied,omitempty"`
+				Channel *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel `json:"channel,omitempty"`
+
+				// ChannelListingIds Airbnb: the listing written.
+				ChannelListingIds *[]string `json:"channelListingIds,omitempty"`
+				Error             *struct {
+					Code    *string `json:"code,omitempty"`
+					Message *string `json:"message,omitempty"`
+				} `json:"error,omitempty"`
+				RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
+
+				// Records Airbnb: records sent (one per check-in date and party size).
+				Records *int                                                            `json:"records,omitempty"`
+				Status  *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus `json:"status,omitempty"`
+			} `json:"results,omitempty"`
+			SentAt *time.Time `json:"sentAt,omitempty"`
+		} `json:"sends,omitempty"`
+
+		// Source Always `repull_copy`: what Repull sent, not what the channel holds.
+		Source *GetLengthOfStayPrices200JSONResponseBodyDataSource `json:"source,omitempty"`
+	} `json:"data,omitempty"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetLengthOfStayPricesClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetLengthOfStayPricesClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetLengthOfStayPricesClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetLengthOfStayPricesClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetLengthOfStayPricesClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetLengthOfStayPricesClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type SetLengthOfStayPricesClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -125374,6 +126008,168 @@ func (r PullListingFromAirbnbClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PullListingFromAirbnbClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PullListingFromBookingClientResponse429Headers the declared response headers of an HTTP 429 response for PullListingFromBooking
+type PullListingFromBookingClientResponse429Headers struct {
+	RetryAfter          *int
+	XRateLimitLimit     *int
+	XRateLimitRemaining *int
+	XRateLimitReset     *time.Time
+}
+
+type PullListingFromBookingClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Channel PullListingFromBooking200JSONResponseBodyChannel `json:"channel"`
+
+		// ConnectionId The Booking.com property connection the values came from.
+		//
+		// Example: 4812
+		ConnectionId *string `json:"connectionId,omitempty"`
+
+		// ExternalId The Booking.com hotel id.
+		//
+		// Example: 1234567
+		ExternalId string `json:"externalId"`
+
+		// ListingId Example: 48213
+		ListingId string `json:"listingId"`
+
+		// MinIntervalSeconds Example: 900
+		MinIntervalSeconds int `json:"minIntervalSeconds"`
+
+		// NextPullAvailableAt Earliest time another pull of this listing is accepted.
+		NextPullAvailableAt time.Time `json:"nextPullAvailableAt"`
+		PulledAt            time.Time `json:"pulledAt"`
+
+		// RefreshError Present when `refreshedFromChannel` is false: why Booking.com did not answer.
+		RefreshError *string `json:"refreshError,omitempty"`
+
+		// RefreshedFromChannel True when Booking.com answered and the stored copy was rewritten from it.
+		RefreshedFromChannel bool `json:"refreshedFromChannel"`
+
+		// Sections Example: ["details","description","photos","rooms","policies"]
+		Sections []PullListingFromBooking200JSONResponseBodySections `json:"sections"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *TooManyRequests
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *Error
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *PullListingFromBookingClientResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PullListingFromBookingClientResponse) GetJSON200() *struct {
+	Channel PullListingFromBooking200JSONResponseBodyChannel `json:"channel"`
+
+	// ConnectionId The Booking.com property connection the values came from.
+	//
+	// Example: 4812
+	ConnectionId *string `json:"connectionId,omitempty"`
+
+	// ExternalId The Booking.com hotel id.
+	//
+	// Example: 1234567
+	ExternalId string `json:"externalId"`
+
+	// ListingId Example: 48213
+	ListingId string `json:"listingId"`
+
+	// MinIntervalSeconds Example: 900
+	MinIntervalSeconds int `json:"minIntervalSeconds"`
+
+	// NextPullAvailableAt Earliest time another pull of this listing is accepted.
+	NextPullAvailableAt time.Time `json:"nextPullAvailableAt"`
+	PulledAt            time.Time `json:"pulledAt"`
+
+	// RefreshError Present when `refreshedFromChannel` is false: why Booking.com did not answer.
+	RefreshError *string `json:"refreshError,omitempty"`
+
+	// RefreshedFromChannel True when Booking.com answered and the stored copy was rewritten from it.
+	RefreshedFromChannel bool `json:"refreshedFromChannel"`
+
+	// Sections Example: ["details","description","photos","rooms","policies"]
+	Sections []PullListingFromBooking200JSONResponseBodySections `json:"sections"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PullListingFromBookingClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PullListingFromBookingClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PullListingFromBookingClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PullListingFromBookingClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r PullListingFromBookingClientResponse) GetJSON422() *Error {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PullListingFromBookingClientResponse) GetJSON429() *TooManyRequests {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r PullListingFromBookingClientResponse) GetJSON502() *Error {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r PullListingFromBookingClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PullListingFromBookingClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PullListingFromBookingClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PullListingFromBookingClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -138725,7 +139521,7 @@ func (c *ClientWithResponses) DeleteAirbnbListingRoomWithResponse(ctx context.Co
 
 // ListAirbnbListingRoomsWithResponse List Airbnb rooms
 //
-// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds` and its fixtures in `roomAmenities`. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
+// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`, its accessibility features in `roomAccessibilityFeatures` (as Airbnb returns them) and the fixtures written through Repull in `roomAmenities` (Airbnb does not return fixtures on its rooms read). Only the rooms of the Airbnb listing the connection is live on are returned. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -140057,6 +140853,10 @@ func (c *ClientWithResponses) UpdateBookingAvailabilityWithResponse(ctx context.
 //
 // Fetch the extra-charge set (cleaning fee, resort fee, city tax, etc.) configured for a Booking.com property. Pass the Booking.com `property_id` as a query param — required.
 //
+// The answer is Booking.com's envelope as before (`data.propertyCharges`, `data.roomCharges`, `errors`, `warnings`, `meta`) with `data.propertyId` and `data.currency` added: the property's Booking.com currency, in which every fixed `amount.value` is charged (`null` when Booking.com has not reported it yet). Each charge keeps Booking.com's structure (`chargeKey` + `chargePeriods`), so one read here can be sent back to `PUT` as is.
+//
+// A property whose access Booking.com withdrew (Booking.com 403, code 497 "Authorization error") answers `403 connection_reauth_required`: reconnect it with `POST /v1/connect/booking`; retrying will not help.
+//
 // `property_id` must be a Booking.com property connected to this workspace (`GET /v1/channels/booking/properties` lists them). Any other id — including one connected to a different workspace — returns `404 not_found`, the same answer as an id that does not exist.
 //
 // Returns `403 listing_inactive` when any listing mapped to the Booking.com property is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
@@ -140145,7 +140945,7 @@ func (c *ClientWithResponses) UpdateBookingChargesWithResponse(ctx context.Conte
 // | `type` | What it is |
 // |---|---|
 // | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 // | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 // | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 // | `policies` | Cancellation and prepayment policies. |
@@ -140179,7 +140979,7 @@ func (c *ClientWithResponses) GetBookingContentWithResponse(ctx context.Context,
 // | `type` | What it is |
 // |---|---|
 // | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 // | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 // | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 // | `policies` | Cancellation and prepayment policies. |
@@ -140224,7 +141024,7 @@ func (c *ClientWithResponses) UpdateBookingContentWithBodyWithResponse(ctx conte
 // | `type` | What it is |
 // |---|---|
 // | `photos` | The property's photos, across every page of Booking.com's photo list (if Repull has to stop early the answer says `truncated: true` with `truncatedReason`). Add `room_id` to read one room's gallery. To delete photos, set the order, the main photo or tags, use `/v1/channels/booking/listings/{id}/photos` (and `/photos/order`, `/photos/cover`), the same photo routes Airbnb and Vrbo have. |
-// | `facilities` | Property facilities, or a room's with `room_id` (Booking.com's ids — `GET` returns them). |
+// | `facilities` | Property facilities, or a room's with `room_id`. `GET` returns Booking.com's id with `name` — Booking.com's own name for it (`PARKING`, `WIRELESS_LAN`), from its Facilities meta list — and `category: null` (Booking.com's official API has no facility categories). Write back with the ids. |
 // | `description` | The property description. Booking.com rewrites what you send into its own multilingual copy; allow about 3 hours to appear. |
 // | `settings` | House rules, pets, children, damage deposit, invoice recipient, booking model. |
 // | `policies` | Cancellation and prepayment policies. |
@@ -141338,8 +142138,8 @@ func (c *ClientWithResponses) ReplyBookingReviewWithResponse(ctx context.Context
 //
 // ## Account and policy steps
 //
-// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below.
-// - `check-legal-status` — always `404`. A legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, and nothing records which workspace registered which entity, so no entity can be shown to be yours. `create-property` resolves it for you.
+// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below. Repull records that this workspace created it.
+// - `check-legal-status` — the status of one of this workspace's own legal entities (`leid`): one it created through Repull (`create-legal-entity`, or the one `create-property` registered), or one its Booking.com properties already run under. Returns `{ action, legalEntityId, legalEntity }`, `legalEntity` being Booking.com's legal details for it. Any other id answers `404 not_found`, the same as an unknown id: a legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, so Repull shows them only to the workspace that owns the entity.
 // - `check-readiness` — whether a property is ready to open (`property_id`): `ready` and `blockers`, without trying to open it.
 // - `open-property` — open the property for sale (`property_id`). Refused with `422 booking_rejected` naming the blockers when it is not ready.
 // - `set-contacts` — set property contacts (`property_id`, `contacts` in Booking.com's Contacts API shape; at most one carries the `general` profile).
@@ -141412,8 +142212,8 @@ func (c *ClientWithResponses) BookingSetupWithBodyWithResponse(ctx context.Conte
 //
 // ## Account and policy steps
 //
-// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below.
-// - `check-legal-status` — always `404`. A legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, and nothing records which workspace registered which entity, so no entity can be shown to be yours. `create-property` resolves it for you.
+// - `create-legal-entity` — register a legal entity directly (returns 201). Not normally needed: see the legal-entity rules below. Repull records that this workspace created it.
+// - `check-legal-status` — the status of one of this workspace's own legal entities (`leid`): one it created through Repull (`create-legal-entity`, or the one `create-property` registered), or one its Booking.com properties already run under. Returns `{ action, legalEntityId, legalEntity }`, `legalEntity` being Booking.com's legal details for it. Any other id answers `404 not_found`, the same as an unknown id: a legal entity's details are readable for any id on the connectivity-provider credentials every workspace shares, so Repull shows them only to the workspace that owns the entity.
 // - `check-readiness` — whether a property is ready to open (`property_id`): `ready` and `blockers`, without trying to open it.
 // - `open-property` — open the property for sale (`property_id`). Refused with `422 booking_rejected` naming the blockers when it is not ready.
 // - `set-contacts` — set property contacts (`property_id`, `contacts` in Booking.com's Contacts API shape; at most one carries the `general` profile).
@@ -142992,7 +143792,7 @@ func (c *ClientWithResponses) AddExpediaListingVideoWithResponse(ctx context.Con
 
 // ListExpediaPropertiesWithResponse List Expedia properties
 //
-// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). Read from what Repull holds, with no Partner Central call.
+// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). A room type's units are Partner Central's count for it, or, when Partner Central gives none, the listings mapped as its units. Read from what Repull holds, with no Partner Central call.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -146214,13 +147014,13 @@ func (c *ClientWithResponses) ListConnectBookingRoomsWithResponse(ctx context.Co
 	return ParseListConnectBookingRoomsClientResponse(rsp)
 }
 
-// VerifyBookingHotelWithBodyWithResponse Verify a Booking.com hotel ID for a Connect session
+// VerifyBookingHotelWithBodyWithResponse Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 //
-// Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.
+// Two ways to call it.
 //
-// Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.
+// **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.
 //
-// No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+// **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -146233,13 +147033,13 @@ func (c *ClientWithResponses) VerifyBookingHotelWithBodyWithResponse(ctx context
 	return ParseVerifyBookingHotelClientResponse(rsp)
 }
 
-// VerifyBookingHotelWithResponse Verify a Booking.com hotel ID for a Connect session
+// VerifyBookingHotelWithResponse Verify Booking.com Hotel IDs: one in a Connect session, or many with an API key
 //
-// Manual-paste fallback that closes the Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker.
+// Two ways to call it.
 //
-// Validates the hotel against Booking's property API, persists the `pms_connections` row, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`.
+// **One Hotel ID in a Connect session** (`{ sessionId, hotelId }`, no API key): the manual-paste fallback that closes the hosted Booking.com claim flow. Call this after the customer completes Stage 1 designation in their Booking Extranet (selecting our connectivity provider, named on the hosted Connect page) and pastes their Hotel ID into the hosted picker. Validates the hotel against Booking's property API, persists the connection, kicks off the room import, and transitions the Connect session to `awaiting_room_mapping`. The `sessionId` is the capability token. Sessions in any terminal state are rejected.
 //
-// No API key required — the `sessionId` is the capability token. Sessions in any terminal state are rejected.
+// **Many Hotel IDs with an API key** (`{ hotelIds: [...] }`, up to 25 per call): claims each property for the API key's workspace and answers `200` with one result per Hotel ID: `claimed`, `awaiting_designation`, `property_already_connected`, `not_found`, `invalid_format` or `error`. Each Hotel ID goes through the same two checks as the hosted claim: Booking.com has authorised us for the property, and no other workspace holds it. A property this workspace already holds answers `claimed` again (its rooms are re-imported). Each Hotel ID runs under its own Connect session (`sessionId` in its result), so its rooms are read and mapped with `GET /v1/connect/booking/rooms?sessionId=` and `POST /v1/connect/booking/map-rooms` exactly like a hosted claim. A Hotel ID still `awaiting_designation` is kept for 48 hours and connected automatically once Booking.com approves it.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -148527,9 +149327,9 @@ func (c *ClientWithResponses) BulkApplyPricingWithResponse(ctx context.Context, 
 	return ParseBulkApplyPricingClientResponse(rsp)
 }
 
-// BulkListingPromotionsWithBodyWithResponse Add or remove a promotion on many listings
+// BulkListingPromotionsWithBodyWithResponse Add, update or remove a promotion on many listings
 //
-// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -148542,9 +149342,9 @@ func (c *ClientWithResponses) BulkListingPromotionsWithBodyWithResponse(ctx cont
 	return ParseBulkListingPromotionsClientResponse(rsp)
 }
 
-// BulkListingPromotionsWithResponse Add or remove a promotion on many listings
+// BulkListingPromotionsWithResponse Add, update or remove a promotion on many listings
 //
-// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
+// Applies one promotion to up to 100 listings — `add` it, `remove` the listing's running promotion of that channel and type, or `update` it: with `changes` — the same fields as updating one promotion (`name`, `discountPercent`, `rules`, `confirmShared`) — change each listing's Booking.com promotion of that type (a promotion covering several listings' rooms is changed once and needs `confirmShared: true`); with `blackoutDates: { add, remove }`, set the same Airbnb blackout dates on each listing's top-rated guests or mobile-only discount (30 per calendar year each). Each listing gets its own result with the channel's reason when refused, so one refusal doesn't stop the rest. Returns `403 listing_inactive` before doing anything when any listing is inactive.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -149332,9 +150132,9 @@ func (c *ClientWithResponses) ApplyListingPricingWithResponse(ctx context.Contex
 //
 // Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
 //
-// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -149356,9 +150156,9 @@ func (c *ClientWithResponses) UpdateListingPricingWithBodyWithResponse(ctx conte
 //
 // Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
 //
-// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -149455,6 +150255,25 @@ func (c *ClientWithResponses) SetLengthOfStayDiscountsWithResponse(ctx context.C
 	return ParseSetLengthOfStayDiscountsClientResponse(rsp)
 }
 
+// GetLengthOfStayPricesWithResponse Read back the length-of-stay prices Repull sent (beta)
+//
+// Repull’s own copy of the length-of-stay prices it sent for this listing — NOT read from the channel. Neither Booking.com nor Airbnb can read length-of-stay prices back, so this is the only record of them: every write the channels answered (`PUT` on this path returning 200) is kept, and returned here newest first (the last 20), each with `sentAt`, the `rates` as sent, and each channel’s answer at the time. `source` is always `repull_copy`. A price changed since in the channel’s own extranet does not show here.
+//
+// Prices are as sent to Repull, in the listing currency; a channel in another currency received them converted.
+//
+// Beta: enabled per workspace (`403 feature_not_enabled` otherwise).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/listings/{id}/pricing/length-of-stay/prices (the `GetLengthOfStayPrices` operationId).
+func (c *ClientWithResponses) GetLengthOfStayPricesWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*GetLengthOfStayPricesClientResponse, error) {
+	rsp, err := c.GetLengthOfStayPrices(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetLengthOfStayPricesClientResponse(rsp)
+}
+
 // SetLengthOfStayPricesWithBodyWithResponse Set length-of-stay prices (beta)
 //
 // Whole-stay prices per check-in date and number of nights, for listings a channel prices by length of stay:
@@ -149463,7 +150282,7 @@ func (c *ClientWithResponses) SetLengthOfStayDiscountsWithResponse(ctx context.C
 // - **Airbnb**: listings on Airbnb's length-of-stay records.
 // - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
 //
-// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.
 //
 // Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
 //
@@ -149486,7 +150305,7 @@ func (c *ClientWithResponses) SetLengthOfStayPricesWithBodyWithResponse(ctx cont
 // - **Airbnb**: listings on Airbnb's length-of-stay records.
 // - **Vrbo** has no length-of-stay prices (`422 los_prices_not_supported`).
 //
-// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`.
+// Every targeted channel is checked first; a refusal sends nothing. Neither channel can read these prices back, so a write the channel accepted is reported as `applied: "unverified"`; `GET` on this path returns Repull’s copy of what it sent, with `sentAt`.
 //
 // Beta: enabled per workspace (`403 feature_not_enabled` otherwise). For discounts on every channel, use `PUT /v1/listings/{id}/pricing/length-of-stay`.
 //
@@ -150106,6 +150925,68 @@ func (c *ClientWithResponses) PullListingFromAirbnbWithResponse(ctx context.Cont
 	return ParsePullListingFromAirbnbClientResponse(rsp)
 }
 
+// PullListingFromBookingWithBodyWithResponse Refresh a listing from Booking.com
+//
+// Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.
+//
+// **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
+//
+// **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.
+//
+// **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.
+//
+// **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.
+//
+// **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.
+//
+// `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.
+//
+// **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.
+//
+// Returns `403 listing_inactive` when the listing is inactive.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/listings/{id}/pull/booking (the `PullListingFromBooking` operationId).
+func (c *ClientWithResponses) PullListingFromBookingWithBodyWithResponse(ctx context.Context, id int, params *PullListingFromBookingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PullListingFromBookingClientResponse, error) {
+	rsp, err := c.PullListingFromBookingWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePullListingFromBookingClientResponse(rsp)
+}
+
+// PullListingFromBookingWithResponse Refresh a listing from Booking.com
+//
+// Re-read this listing's Booking.com property from Booking.com and update your stored copy, then report what was refreshed and when — the Booking.com counterpart of `POST /v1/listings/{id}/pull/airbnb` and `/pull/vrbo`. Use it after the host changed something on Booking.com, or after a publish, to see what Booking.com kept.
+//
+// **Official Booking.com connection only.** The property is read through Booking.com's official APIs. A property connected through the Booking.com Extranet login answers `422 not_available_on_extranet`.
+//
+// **What it refreshes:** the property details (property type, rooms, capacity, check-in and check-out times), descriptions, photos, rooms and beds, and policies (children, smoking, pets, damage deposit). After it returns, those values are what `GET /v1/listings/{id}?include=content,details` serves. Booking.com facilities are kept on the Booking.com copy only (`GET /v1/channels/booking/content?type=facilities`). A read never changes the property on Booking.com.
+//
+// **What it does NOT refresh:** the calendar (rates and availability), reservations, messages, reviews or payouts. Those arrive through the channel's own sync.
+//
+// **Which property:** a listing mapped under several Booking.com properties needs `hotelId` (body) or `?hotel_id=`; without it the call answers `409 ambiguous_booking_mapping` with the ids to choose from.
+//
+// **Runs synchronously** — the response is the result, not a job id. Expect around 30 seconds.
+//
+// `refreshedFromChannel: false` means Booking.com did not answer this time and your stored copy was used; `refreshError` gives the reason.
+//
+// **One pull per listing per 15 minutes.** A second call inside the window returns `429 rate_limit_exceeded` with `Retry-After` and `nextPullAvailableAt`, and makes no Booking.com calls.
+//
+// Returns `403 listing_inactive` when the listing is inactive.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/listings/{id}/pull/booking (the `PullListingFromBooking` operationId).
+func (c *ClientWithResponses) PullListingFromBookingWithResponse(ctx context.Context, id int, params *PullListingFromBookingParams, body PullListingFromBookingJSONRequestBody, reqEditors ...RequestEditorFn) (*PullListingFromBookingClientResponse, error) {
+	rsp, err := c.PullListingFromBooking(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePullListingFromBookingClientResponse(rsp)
+}
+
 // PullListingFromVrboWithBodyWithResponse Refresh a listing from Vrbo
 //
 // Re-read every content section of the listing's Vrbo listing from Vrbo and keep it as Repull's copy, then report what was refreshed and when — the counterpart of `POST /v1/listings/{id}/pull/airbnb`. Use it after the host changed something on Vrbo, so the `/v1/channels/vrbo/listings/{id}/…` reads answer with what Vrbo holds now.
@@ -150662,9 +151543,9 @@ func (c *ClientWithResponses) GetMigrationReportWithResponse(ctx context.Context
 
 // ListSeasonalRuleGroupsWithResponse List seasonal rule groups
 //
-// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -150679,9 +151560,9 @@ func (c *ClientWithResponses) ListSeasonalRuleGroupsWithResponse(ctx context.Con
 
 // CreateSeasonalRuleGroupWithBodyWithResponse Create a seasonal rule group
 //
-// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -150696,9 +151577,9 @@ func (c *ClientWithResponses) CreateSeasonalRuleGroupWithBodyWithResponse(ctx co
 
 // CreateSeasonalRuleGroupWithResponse Create a seasonal rule group
 //
-// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -150713,9 +151594,9 @@ func (c *ClientWithResponses) CreateSeasonalRuleGroupWithResponse(ctx context.Co
 
 // DeleteSeasonalRuleGroupWithResponse Delete a seasonal rule group
 //
-// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -150730,9 +151611,9 @@ func (c *ClientWithResponses) DeleteSeasonalRuleGroupWithResponse(ctx context.Co
 
 // GetSeasonalRuleGroupWithResponse Get a seasonal rule group
 //
-// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -150747,9 +151628,9 @@ func (c *ClientWithResponses) GetSeasonalRuleGroupWithResponse(ctx context.Conte
 
 // ReplaceSeasonalRuleGroupWithBodyWithResponse Replace a seasonal rule group
 //
-// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -150764,9 +151645,9 @@ func (c *ClientWithResponses) ReplaceSeasonalRuleGroupWithBodyWithResponse(ctx c
 
 // ReplaceSeasonalRuleGroupWithResponse Replace a seasonal rule group
 //
-// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host. Creating and changing groups needs Airbnb to have enabled the seasonal-rules feature for the integration; until it has, writes answer `403 airbnb_feature_not_enabled` (reads work).
 //
-// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+// **Errors:** `403 airbnb_feature_not_enabled` (Airbnb has not enabled the feature for this integration yet; not about the host's connection, reconnecting will not help; the error carries `feature`). `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -157321,7 +158202,10 @@ func ParseListAirbnbListingRoomsClientResponse(rsp *http.Response) (*ListAirbnbL
 				// ListingAirbnbId Repull's id for the Airbnb connection of the listing.
 				ListingAirbnbId string `json:"listingAirbnbId"`
 
-				// RoomAmenities The room's fixtures, exactly as Airbnb returns them. `null` until the listing is next synced after this field shipped (Dec 2026); `[]` when the room has none.
+				// RoomAccessibilityFeatures The room's accessibility features, exactly as Airbnb returns them on its rooms read. `[]` when the room has none; `null` until the listing is next synced after this field shipped (Dec 2026).
+				RoomAccessibilityFeatures *[]interface{} `json:"roomAccessibilityFeatures"`
+
+				// RoomAmenities The room's fixtures as last written through `POST`/`PUT …/rooms` (`room_amenities`). Airbnb accepts them on a write but does not return them when rooms are read, so Repull keeps what it wrote, and a sync does not erase it. `null` when no fixtures were written through Repull.
 				RoomAmenities *[]map[string]interface{} `json:"roomAmenities"`
 
 				// RoomId Airbnb's room id — the `?roomId=` of PUT and DELETE.
@@ -160425,8 +161309,70 @@ func ParseGetBookingChargesClientResponse(rsp *http.Response) (*GetBookingCharge
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data struct {
+				// Currency ISO 4217 currency of the property on Booking.com, in which every fixed `amount.value` is charged. Null when Booking.com has not reported the property's currency to Repull yet.
+				//
+				// Example: EUR
+				Currency *string `json:"currency"`
+
+				// PropertyCharges Property-level charges.
+				PropertyCharges []struct {
+					ChargeKey struct {
+						// GuestOrigin Example: ANY
+						GuestOrigin *string `json:"guestOrigin,omitempty"`
+
+						// TravelPurpose Example: ANY
+						TravelPurpose *string `json:"travelPurpose,omitempty"`
+
+						// Type Booking.com's charge type, e.g. `CLEANINGFEE`, `VAT`, `CITYTAX`, `PETFEE`, `RESORTFEE`.
+						//
+						// Example: CLEANINGFEE
+						Type string `json:"type"`
+					} `json:"chargeKey"`
+					ChargePeriods []struct {
+						Applicable *struct {
+							From *openapi_types.Date `json:"from,omitempty"`
+							To   *openapi_types.Date `json:"to,omitempty"`
+						} `json:"applicable,omitempty"`
+						Configuration *struct {
+							Amount *struct {
+								// Base What a `PERCENTAGE` is taken of, e.g. `NET_ROOM_PRICE`.
+								Base *[]string                                                                                    `json:"base,omitempty"`
+								Mode *GetBookingCharges200JSONResponseBodyDataPropertyChargesChargePeriodsConfigurationAmountMode `json:"mode,omitempty"`
+
+								// Value A fixed amount in `currency`, or a percentage when `mode` is `PERCENTAGE`.
+								Value *float32 `json:"value,omitempty"`
+							} `json:"amount,omitempty"`
+							ChildAges *[]interface{} `json:"childAges,omitempty"`
+
+							// Excluded True when the charge is not included in the room price.
+							Excluded *bool `json:"excluded,omitempty"`
+						} `json:"configuration,omitempty"`
+					} `json:"chargePeriods"`
+				} `json:"propertyCharges"`
+
+				// PropertyId The Booking.com property id.
+				PropertyId string `json:"propertyId"`
+
+				// RoomCharges Room-level charges, each with Booking.com's room id. Usually empty.
+				RoomCharges []map[string]interface{} `json:"roomCharges"`
+			} `json:"data"`
+
+			// Errors Booking.com's errors for the read. Empty on a successful read.
+			Errors []map[string]interface{} `json:"errors"`
+
+			// Meta Booking.com's request metadata (`ruid`, its request id).
+			Meta *map[string]interface{} `json:"meta,omitempty"`
+
+			// Warnings Booking.com's warnings for the read, usually empty.
+			Warnings []map[string]interface{} `json:"warnings"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest BadRequest
@@ -160443,7 +161389,7 @@ func ParseGetBookingChargesClientResponse(rsp *http.Response) (*GetBookingCharge
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ListingInactive
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -160463,12 +161409,26 @@ func ParseGetBookingChargesClientResponse(rsp *http.Response) (*GetBookingCharge
 		}
 		response.JSON422 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	}
 
@@ -160568,7 +161528,7 @@ func ParseGetBookingContentClientResponse(rsp *http.Response) (*GetBookingConten
 		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ListingInactive
+		var dest Error
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -169934,7 +170894,7 @@ func ParseGetExpediaPropertyClientResponse(rsp *http.Response) (*GetExpediaPrope
 				RateSourceListingId *string `json:"rateSourceListingId,omitempty"`
 				RoomTypeId          *string `json:"roomTypeId,omitempty"`
 
-				// Units How many units this room type sells, when known.
+				// Units How many units this room type sells: Partner Central's count for it, or, when Partner Central gives none (a room type made in the onboarding wizard shows 0 of its own), the listings mapped as its units — what every rates & availability push sells it with. `null` only when neither is known.
 				Units *int `json:"units,omitempty"`
 			} `json:"roomTypes,omitempty"`
 		}
@@ -181327,7 +182287,7 @@ func ParseVerifyBookingHotelClientResponse(rsp *http.Response) (*VerifyBookingHo
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest BookingVerifyHotelResponse
+		var dest VerifyBookingHotel200JSONResponseBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -181339,6 +182299,13 @@ func ParseVerifyBookingHotelClientResponse(rsp *http.Response) (*VerifyBookingHo
 			return nil, err
 		}
 		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
@@ -188446,6 +189413,93 @@ func ParseSetLengthOfStayDiscountsClientResponse(rsp *http.Response) (*SetLength
 	return response, nil
 }
 
+// ParseGetLengthOfStayPricesClientResponse parses an HTTP response from a GetLengthOfStayPricesWithResponse call
+func ParseGetLengthOfStayPricesClientResponse(rsp *http.Response) (*GetLengthOfStayPricesClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetLengthOfStayPricesClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data *struct {
+				// LastSentAt When the newest send went out; `null` when nothing was sent.
+				LastSentAt *time.Time `json:"lastSentAt,omitempty"`
+				ListingId  *string    `json:"listingId,omitempty"`
+				Note       *string    `json:"note,omitempty"`
+
+				// Sends Newest first, up to 20.
+				Sends *[]struct {
+					Currency   *string `json:"currency,omitempty"`
+					RatePlanId *string `json:"ratePlanId,omitempty"`
+					Rates      *[]struct {
+						CheckIn *struct {
+							End   *openapi_types.Date `json:"end,omitempty"`
+							Start *openapi_types.Date `json:"start,omitempty"`
+						} `json:"checkIn,omitempty"`
+						Guests *int `json:"guests,omitempty"`
+						Prices *[]struct {
+							Nights *int     `json:"nights,omitempty"`
+							Total  *float32 `json:"total,omitempty"`
+						} `json:"prices,omitempty"`
+					} `json:"rates,omitempty"`
+					Results *[]struct {
+						Applied *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsApplied `json:"applied,omitempty"`
+						Channel *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsChannel `json:"channel,omitempty"`
+
+						// ChannelListingIds Airbnb: the listing written.
+						ChannelListingIds *[]string `json:"channelListingIds,omitempty"`
+						Error             *struct {
+							Code    *string `json:"code,omitempty"`
+							Message *string `json:"message,omitempty"`
+						} `json:"error,omitempty"`
+						RatePlanIds *[]string `json:"ratePlanIds,omitempty"`
+
+						// Records Airbnb: records sent (one per check-in date and party size).
+						Records *int                                                            `json:"records,omitempty"`
+						Status  *GetLengthOfStayPrices200JSONResponseBodyDataSendsResultsStatus `json:"status,omitempty"`
+					} `json:"results,omitempty"`
+					SentAt *time.Time `json:"sentAt,omitempty"`
+				} `json:"sends,omitempty"`
+
+				// Source Always `repull_copy`: what Repull sent, not what the channel holds.
+				Source *GetLengthOfStayPrices200JSONResponseBodyDataSource `json:"source,omitempty"`
+			} `json:"data,omitempty"`
+
+			// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+			ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSetLengthOfStayPricesClientResponse parses an HTTP response from a SetLengthOfStayPricesWithResponse call
 func ParseSetLengthOfStayPricesClientResponse(rsp *http.Response) (*SetLengthOfStayPricesClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -189822,6 +190876,146 @@ func ParsePullListingFromAirbnbClientResponse(rsp *http.Response) (*PullListingF
 	switch {
 	case rsp.StatusCode == 429:
 		var headers PullListingFromAirbnbClientResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Limit"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Limit", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitLimit = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Remaining"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Remaining", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitRemaining = &value
+		}
+		if values := rsp.Header.Values("X-RateLimit-Reset"); len(values) > 0 {
+			var value time.Time
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-RateLimit-Reset", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			}
+			headers.XRateLimitReset = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePullListingFromBookingClientResponse parses an HTTP response from a PullListingFromBookingWithResponse call
+func ParsePullListingFromBookingClientResponse(rsp *http.Response) (*PullListingFromBookingClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PullListingFromBookingClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Channel PullListingFromBooking200JSONResponseBodyChannel `json:"channel"`
+
+			// ConnectionId The Booking.com property connection the values came from.
+			//
+			// Example: 4812
+			ConnectionId *string `json:"connectionId,omitempty"`
+
+			// ExternalId The Booking.com hotel id.
+			//
+			// Example: 1234567
+			ExternalId string `json:"externalId"`
+
+			// ListingId Example: 48213
+			ListingId string `json:"listingId"`
+
+			// MinIntervalSeconds Example: 900
+			MinIntervalSeconds int `json:"minIntervalSeconds"`
+
+			// NextPullAvailableAt Earliest time another pull of this listing is accepted.
+			NextPullAvailableAt time.Time `json:"nextPullAvailableAt"`
+			PulledAt            time.Time `json:"pulledAt"`
+
+			// RefreshError Present when `refreshedFromChannel` is false: why Booking.com did not answer.
+			RefreshError *string `json:"refreshError,omitempty"`
+
+			// RefreshedFromChannel True when Booking.com answered and the stored copy was rewritten from it.
+			RefreshedFromChannel bool `json:"refreshedFromChannel"`
+
+			// Sections Example: ["details","description","photos","rooms","policies"]
+			Sections []PullListingFromBooking200JSONResponseBodySections `json:"sections"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest TooManyRequests
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers PullListingFromBookingClientResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
 			var value int
 			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
