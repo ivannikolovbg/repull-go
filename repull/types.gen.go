@@ -594,11 +594,12 @@ func (e AirbnbHostReviewSubmitCategoryRatingsCategory) Valid() bool {
 
 // Defines values for AirbnbListingActionRequestAction.
 const (
-	AirbnbListingActionRequestActionDelete  AirbnbListingActionRequestAction = "delete"
-	AirbnbListingActionRequestActionPublish AirbnbListingActionRequestAction = "publish"
-	AirbnbListingActionRequestActionPush    AirbnbListingActionRequestAction = "push"
-	AirbnbListingActionRequestActionRelist  AirbnbListingActionRequestAction = "relist"
-	AirbnbListingActionRequestActionUnlist  AirbnbListingActionRequestAction = "unlist"
+	AirbnbListingActionRequestActionDelete          AirbnbListingActionRequestAction = "delete"
+	AirbnbListingActionRequestActionPublish         AirbnbListingActionRequestAction = "publish"
+	AirbnbListingActionRequestActionPush            AirbnbListingActionRequestAction = "push"
+	AirbnbListingActionRequestActionRelist          AirbnbListingActionRequestAction = "relist"
+	AirbnbListingActionRequestActionSetSyncCategory AirbnbListingActionRequestAction = "set_sync_category"
+	AirbnbListingActionRequestActionUnlist          AirbnbListingActionRequestAction = "unlist"
 )
 
 // Valid indicates whether the value is a known member of the AirbnbListingActionRequestAction enum.
@@ -612,7 +613,27 @@ func (e AirbnbListingActionRequestAction) Valid() bool {
 		return true
 	case AirbnbListingActionRequestActionRelist:
 		return true
+	case AirbnbListingActionRequestActionSetSyncCategory:
+		return true
 	case AirbnbListingActionRequestActionUnlist:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbListingActionRequestSyncCategory.
+const (
+	AirbnbListingActionRequestSyncCategorySyncAll                  AirbnbListingActionRequestSyncCategory = "sync_all"
+	AirbnbListingActionRequestSyncCategorySyncRatesAndAvailability AirbnbListingActionRequestSyncCategory = "sync_rates_and_availability"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbListingActionRequestSyncCategory enum.
+func (e AirbnbListingActionRequestSyncCategory) Valid() bool {
+	switch e {
+	case AirbnbListingActionRequestSyncCategorySyncAll:
+		return true
+	case AirbnbListingActionRequestSyncCategorySyncRatesAndAvailability:
 		return true
 	default:
 		return false
@@ -1402,6 +1423,54 @@ const (
 func (e AirbnbSeamlessEntryDisconnectedPayloadStatus) Valid() bool {
 	switch e {
 	case AirbnbSeamlessEntryDisconnectedPayloadStatusDisconnected:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSyncCategorySwitchResponseAction.
+const (
+	AirbnbSyncCategorySwitchResponseActionSetSyncCategory AirbnbSyncCategorySwitchResponseAction = "set_sync_category"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSyncCategorySwitchResponseAction enum.
+func (e AirbnbSyncCategorySwitchResponseAction) Valid() bool {
+	switch e {
+	case AirbnbSyncCategorySwitchResponseActionSetSyncCategory:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSyncCategorySwitchResponseChannel.
+const (
+	AirbnbSyncCategorySwitchResponseChannelAirbnb AirbnbSyncCategorySwitchResponseChannel = "airbnb"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSyncCategorySwitchResponseChannel enum.
+func (e AirbnbSyncCategorySwitchResponseChannel) Valid() bool {
+	switch e {
+	case AirbnbSyncCategorySwitchResponseChannelAirbnb:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AirbnbSyncCategorySwitchResponseSyncCategory.
+const (
+	AirbnbSyncCategorySwitchResponseSyncCategorySyncAll                  AirbnbSyncCategorySwitchResponseSyncCategory = "sync_all"
+	AirbnbSyncCategorySwitchResponseSyncCategorySyncRatesAndAvailability AirbnbSyncCategorySwitchResponseSyncCategory = "sync_rates_and_availability"
+)
+
+// Valid indicates whether the value is a known member of the AirbnbSyncCategorySwitchResponseSyncCategory enum.
+func (e AirbnbSyncCategorySwitchResponseSyncCategory) Valid() bool {
+	switch e {
+	case AirbnbSyncCategorySwitchResponseSyncCategorySyncAll:
+		return true
+	case AirbnbSyncCategorySwitchResponseSyncCategorySyncRatesAndAvailability:
 		return true
 	default:
 		return false
@@ -3679,6 +3748,21 @@ func (e GuestPhoneType) Valid() bool {
 	case GuestPhoneTypeAirbnbRelay:
 		return true
 	case GuestPhoneTypeGuest:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GuestReputationChannel.
+const (
+	GuestReputationChannelAirbnb GuestReputationChannel = "airbnb"
+)
+
+// Valid indicates whether the value is a known member of the GuestReputationChannel enum.
+func (e GuestReputationChannel) Valid() bool {
+	switch e {
+	case GuestReputationChannelAirbnb:
 		return true
 	default:
 		return false
@@ -8899,6 +8983,69 @@ func (e ListAirbnbAlterationsParamsType) Valid() bool {
 	}
 }
 
+// Defines values for AcceptAirbnbAlteration200JSONResponseBodyStatus.
+const (
+	AcceptAirbnbAlteration200JSONResponseBodyStatusAccepted AcceptAirbnbAlteration200JSONResponseBodyStatus = "accepted"
+	AcceptAirbnbAlteration200JSONResponseBodyStatusCanceled AcceptAirbnbAlteration200JSONResponseBodyStatus = "canceled"
+	AcceptAirbnbAlteration200JSONResponseBodyStatusDeclined AcceptAirbnbAlteration200JSONResponseBodyStatus = "declined"
+)
+
+// Valid indicates whether the value is a known member of the AcceptAirbnbAlteration200JSONResponseBodyStatus enum.
+func (e AcceptAirbnbAlteration200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case AcceptAirbnbAlteration200JSONResponseBodyStatusAccepted:
+		return true
+	case AcceptAirbnbAlteration200JSONResponseBodyStatusCanceled:
+		return true
+	case AcceptAirbnbAlteration200JSONResponseBodyStatusDeclined:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelAirbnbAlteration200JSONResponseBodyStatus.
+const (
+	CancelAirbnbAlteration200JSONResponseBodyStatusAccepted CancelAirbnbAlteration200JSONResponseBodyStatus = "accepted"
+	CancelAirbnbAlteration200JSONResponseBodyStatusCanceled CancelAirbnbAlteration200JSONResponseBodyStatus = "canceled"
+	CancelAirbnbAlteration200JSONResponseBodyStatusDeclined CancelAirbnbAlteration200JSONResponseBodyStatus = "declined"
+)
+
+// Valid indicates whether the value is a known member of the CancelAirbnbAlteration200JSONResponseBodyStatus enum.
+func (e CancelAirbnbAlteration200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case CancelAirbnbAlteration200JSONResponseBodyStatusAccepted:
+		return true
+	case CancelAirbnbAlteration200JSONResponseBodyStatusCanceled:
+		return true
+	case CancelAirbnbAlteration200JSONResponseBodyStatusDeclined:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeclineAirbnbAlteration200JSONResponseBodyStatus.
+const (
+	DeclineAirbnbAlteration200JSONResponseBodyStatusAccepted DeclineAirbnbAlteration200JSONResponseBodyStatus = "accepted"
+	DeclineAirbnbAlteration200JSONResponseBodyStatusCanceled DeclineAirbnbAlteration200JSONResponseBodyStatus = "canceled"
+	DeclineAirbnbAlteration200JSONResponseBodyStatusDeclined DeclineAirbnbAlteration200JSONResponseBodyStatus = "declined"
+)
+
+// Valid indicates whether the value is a known member of the DeclineAirbnbAlteration200JSONResponseBodyStatus enum.
+func (e DeclineAirbnbAlteration200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case DeclineAirbnbAlteration200JSONResponseBodyStatusAccepted:
+		return true
+	case DeclineAirbnbAlteration200JSONResponseBodyStatusCanceled:
+		return true
+	case DeclineAirbnbAlteration200JSONResponseBodyStatusDeclined:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListAirbnbListingsParamsStatus.
 const (
 	ListAirbnbListingsParamsStatusActive   ListAirbnbListingsParamsStatus = "active"
@@ -8938,10 +9085,69 @@ func (e GetAirbnbBookingSettings200JSONResponseBodyDataBookingMode) Valid() bool
 	}
 }
 
+// Defines values for GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName.
+const (
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameFirm        GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName = "firm"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameFlexible    GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName = "flexible"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameLessThannil GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName = "<nil>"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameLimited     GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName = "limited"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameModerate    GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName = "moderate"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameStrict      GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName = "strict"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameSuperStrict GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName = "super_strict"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName enum.
+func (e GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName) Valid() bool {
+	switch e {
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameFirm:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameFlexible:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameLessThannil:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameLimited:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameModerate:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameStrict:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesNameSuperStrict:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay.
+const (
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStayLessThannil   GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay = "<nil>"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStayLong          GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay = "long"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStayNonRefundable GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay = "non_refundable"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStayShort         GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay = "short"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay enum.
+func (e GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay) Valid() bool {
+	switch e {
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStayLessThannil:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStayLong:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStayNonRefundable:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStayShort:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy.
 const (
 	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyFirm        GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy = "firm"
 	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyFlexible    GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy = "flexible"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyLessThannil GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy = "<nil>"
+	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyLimited     GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy = "limited"
 	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyModerate    GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy = "moderate"
 	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyStrict      GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy = "strict"
 	GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicySuperStrict GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy = "super_strict"
@@ -8953,6 +9159,10 @@ func (e GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPoli
 	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyFirm:
 		return true
 	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyFlexible:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyLessThannil:
+		return true
+	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyLimited:
 		return true
 	case GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicyModerate:
 		return true
@@ -9117,19 +9327,43 @@ func (e UpdateAirbnbBookingSettingsJSONBodyAdvanceNoticeHours) Valid() bool {
 
 // Defines values for UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy.
 const (
-	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyFirm        UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "firm"
-	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyFlexible    UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "flexible"
-	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyModerate    UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "moderate"
-	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyStrict      UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "strict"
-	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicySuperStrict UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "super_strict"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELBETTERSTRICTWITHGRACEPERIOD UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELFIRM14                      UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "CANCEL_FIRM_14"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELFLEXIBLE                    UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "CANCEL_FLEXIBLE"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELMODERATE                    UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "CANCEL_MODERATE"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELSTRICT14WITHGRACEPERIOD     UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "CANCEL_STRICT_14_WITH_GRACE_PERIOD"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELSUPERSTRICT30               UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "CANCEL_SUPER_STRICT_30"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELSUPERSTRICT60               UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "CANCEL_SUPER_STRICT_60"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyFirm                              UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "firm"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyFlexible                          UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "flexible"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyLimited                           UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "limited"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyModerate                          UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "moderate"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyStrict                            UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "strict"
+	UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicySuperStrict                       UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy = "super_strict"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy enum.
 func (e UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy) Valid() bool {
 	switch e {
+	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELBETTERSTRICTWITHGRACEPERIOD:
+		return true
+	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELFIRM14:
+		return true
+	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELFLEXIBLE:
+		return true
+	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELMODERATE:
+		return true
+	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELSTRICT14WITHGRACEPERIOD:
+		return true
+	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELSUPERSTRICT30:
+		return true
+	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyCANCELSUPERSTRICT60:
+		return true
 	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyFirm:
 		return true
 	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyFlexible:
+		return true
+	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyLimited:
 		return true
 	case UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicyModerate:
 		return true
@@ -9235,10 +9469,69 @@ func (e UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsBookingMode) V
 	}
 }
 
+// Defines values for UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName.
+const (
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameFirm        UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName = "firm"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameFlexible    UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName = "flexible"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameLessThannil UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName = "<nil>"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameLimited     UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName = "limited"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameModerate    UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName = "moderate"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameStrict      UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName = "strict"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameSuperStrict UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName = "super_strict"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName enum.
+func (e UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName) Valid() bool {
+	switch e {
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameFirm:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameFlexible:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameLessThannil:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameLimited:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameModerate:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameStrict:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesNameSuperStrict:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay.
+const (
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStayLessThannil   UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay = "<nil>"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStayLong          UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay = "long"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStayNonRefundable UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay = "non_refundable"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStayShort         UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay = "short"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay enum.
+func (e UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay) Valid() bool {
+	switch e {
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStayLessThannil:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStayLong:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStayNonRefundable:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStayShort:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy.
 const (
 	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyFirm        UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy = "firm"
 	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyFlexible    UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy = "flexible"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyLessThannil UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy = "<nil>"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyLimited     UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy = "limited"
 	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyModerate    UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy = "moderate"
 	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyStrict      UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy = "strict"
 	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicySuperStrict UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy = "super_strict"
@@ -9250,6 +9543,10 @@ func (e UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationSh
 	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyFirm:
 		return true
 	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyFlexible:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyLessThannil:
+		return true
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyLimited:
 		return true
 	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicyModerate:
 		return true
@@ -9316,10 +9613,69 @@ func (e UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGue
 	}
 }
 
+// Defines values for GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName.
+const (
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameFirm        GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName = "firm"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameFlexible    GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName = "flexible"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameLessThannil GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName = "<nil>"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameLimited     GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName = "limited"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameModerate    GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName = "moderate"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameStrict      GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName = "strict"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameSuperStrict GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName = "super_strict"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName enum.
+func (e GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName) Valid() bool {
+	switch e {
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameFirm:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameFlexible:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameLessThannil:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameLimited:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameModerate:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameStrict:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesNameSuperStrict:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay.
+const (
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStayLessThannil   GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay = "<nil>"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStayLong          GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay = "long"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStayNonRefundable GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay = "non_refundable"
+	GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStayShort         GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay = "short"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay enum.
+func (e GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay) Valid() bool {
+	switch e {
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStayLessThannil:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStayLong:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStayNonRefundable:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStayShort:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy.
 const (
 	GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyFirm        GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy = "firm"
 	GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyFlexible    GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy = "flexible"
+	GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyLessThannil GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy = "<nil>"
+	GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyLimited     GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy = "limited"
 	GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyModerate    GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy = "moderate"
 	GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyStrict      GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy = "strict"
 	GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicySuperStrict GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy = "super_strict"
@@ -9331,6 +9687,10 @@ func (e GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy) Vali
 	case GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyFirm:
 		return true
 	case GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyFlexible:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyLessThannil:
+		return true
+	case GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyLimited:
 		return true
 	case GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicyModerate:
 		return true
@@ -9345,19 +9705,43 @@ func (e GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy) Vali
 
 // Defines values for UpdateAirbnbListingCancellationJSONBodyShortStayPolicy.
 const (
-	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyFirm        UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "firm"
-	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyFlexible    UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "flexible"
-	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyModerate    UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "moderate"
-	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyStrict      UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "strict"
-	UpdateAirbnbListingCancellationJSONBodyShortStayPolicySuperStrict UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "super_strict"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELBETTERSTRICTWITHGRACEPERIOD UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELFIRM14                      UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "CANCEL_FIRM_14"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELFLEXIBLE                    UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "CANCEL_FLEXIBLE"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELMODERATE                    UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "CANCEL_MODERATE"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELSTRICT14WITHGRACEPERIOD     UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "CANCEL_STRICT_14_WITH_GRACE_PERIOD"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELSUPERSTRICT30               UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "CANCEL_SUPER_STRICT_30"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELSUPERSTRICT60               UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "CANCEL_SUPER_STRICT_60"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyFirm                              UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "firm"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyFlexible                          UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "flexible"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyLimited                           UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "limited"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyModerate                          UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "moderate"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicyStrict                            UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "strict"
+	UpdateAirbnbListingCancellationJSONBodyShortStayPolicySuperStrict                       UpdateAirbnbListingCancellationJSONBodyShortStayPolicy = "super_strict"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbListingCancellationJSONBodyShortStayPolicy enum.
 func (e UpdateAirbnbListingCancellationJSONBodyShortStayPolicy) Valid() bool {
 	switch e {
+	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELBETTERSTRICTWITHGRACEPERIOD:
+		return true
+	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELFIRM14:
+		return true
+	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELFLEXIBLE:
+		return true
+	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELMODERATE:
+		return true
+	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELSTRICT14WITHGRACEPERIOD:
+		return true
+	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELSUPERSTRICT30:
+		return true
+	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyCANCELSUPERSTRICT60:
+		return true
 	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyFirm:
 		return true
 	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyFlexible:
+		return true
+	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyLimited:
 		return true
 	case UpdateAirbnbListingCancellationJSONBodyShortStayPolicyModerate:
 		return true
@@ -9370,10 +9754,69 @@ func (e UpdateAirbnbListingCancellationJSONBodyShortStayPolicy) Valid() bool {
 	}
 }
 
+// Defines values for UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName.
+const (
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameFirm        UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName = "firm"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameFlexible    UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName = "flexible"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameLessThannil UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName = "<nil>"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameLimited     UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName = "limited"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameModerate    UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName = "moderate"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameStrict      UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName = "strict"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameSuperStrict UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName = "super_strict"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName enum.
+func (e UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName) Valid() bool {
+	switch e {
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameFirm:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameFlexible:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameLessThannil:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameLimited:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameModerate:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameStrict:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesNameSuperStrict:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay.
+const (
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStayLessThannil   UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay = "<nil>"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStayLong          UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay = "long"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStayNonRefundable UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay = "non_refundable"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStayShort         UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay = "short"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay enum.
+func (e UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay) Valid() bool {
+	switch e {
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStayLessThannil:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStayLong:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStayNonRefundable:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStayShort:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy.
 const (
 	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyFirm        UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy = "firm"
 	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyFlexible    UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy = "flexible"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyLessThannil UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy = "<nil>"
+	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyLimited     UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy = "limited"
 	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyModerate    UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy = "moderate"
 	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyStrict      UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy = "strict"
 	UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicySuperStrict UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy = "super_strict"
@@ -9385,6 +9828,10 @@ func (e UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortS
 	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyFirm:
 		return true
 	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyFlexible:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyLessThannil:
+		return true
+	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyLimited:
 		return true
 	case UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicyModerate:
 		return true
@@ -9763,6 +10210,63 @@ func (e UpdateAirbnbListingFeesJSONBodyFeesChargeType) Valid() bool {
 	}
 }
 
+// Defines values for UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType.
+const (
+	UpdateAirbnbListingFees200JSONResponseBodyFeesAmountTypeFlat    UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType = "flat"
+	UpdateAirbnbListingFees200JSONResponseBodyFeesAmountTypePercent UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType = "percent"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType enum.
+func (e UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType) Valid() bool {
+	switch e {
+	case UpdateAirbnbListingFees200JSONResponseBodyFeesAmountTypeFlat:
+		return true
+	case UpdateAirbnbListingFees200JSONResponseBodyFeesAmountTypePercent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod.
+const (
+	UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriodPERBOOKING UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod = "PER_BOOKING"
+	UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriodPERNIGHT   UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod = "PER_NIGHT"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod enum.
+func (e UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod) Valid() bool {
+	switch e {
+	case UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriodPERBOOKING:
+		return true
+	case UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriodPERNIGHT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType.
+const (
+	UpdateAirbnbListingFees200JSONResponseBodyFeesChargeTypePERGROUP  UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType = "PER_GROUP"
+	UpdateAirbnbListingFees200JSONResponseBodyFeesChargeTypePERPERSON UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType = "PER_PERSON"
+	UpdateAirbnbListingFees200JSONResponseBodyFeesChargeTypePERPET    UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType = "PER_PET"
+)
+
+// Valid indicates whether the value is a known member of the UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType enum.
+func (e UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType) Valid() bool {
+	switch e {
+	case UpdateAirbnbListingFees200JSONResponseBodyFeesChargeTypePERGROUP:
+		return true
+	case UpdateAirbnbListingFees200JSONResponseBodyFeesChargeTypePERPERSON:
+		return true
+	case UpdateAirbnbListingFees200JSONResponseBodyFeesChargeTypePERPET:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAirbnbHouseRulesParamsSource.
 const (
 	GetAirbnbHouseRulesParamsSourceLive   GetAirbnbHouseRulesParamsSource = "live"
@@ -9934,6 +10438,159 @@ func (e UploadAirbnbListingPhotosJSONBodyPhotosCategory) Valid() bool {
 	}
 }
 
+// Defines values for GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType.
+const (
+	GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountTypeFlat    GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType = "flat"
+	GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountTypePercent GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType = "percent"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType enum.
+func (e GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType) Valid() bool {
+	switch e {
+	case GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountTypeFlat:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountTypePercent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod.
+const (
+	GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriodPERBOOKING GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod = "PER_BOOKING"
+	GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriodPERNIGHT   GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod = "PER_NIGHT"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod enum.
+func (e GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod) Valid() bool {
+	switch e {
+	case GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriodPERBOOKING:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriodPERNIGHT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType.
+const (
+	GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeTypePERGROUP  GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType = "PER_GROUP"
+	GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeTypePERPERSON GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType = "PER_PERSON"
+	GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeTypePERPET    GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType = "PER_PET"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType enum.
+func (e GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType) Valid() bool {
+	switch e {
+	case GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeTypePERGROUP:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeTypePERPERSON:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeTypePERPET:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingPricing200JSONResponseBodyDataModelModelType.
+const (
+	GetAirbnbListingPricing200JSONResponseBodyDataModelModelTypeLOSRECORD GetAirbnbListingPricing200JSONResponseBodyDataModelModelType = "LOS_RECORD"
+	GetAirbnbListingPricing200JSONResponseBodyDataModelModelTypeRATEPLAN  GetAirbnbListingPricing200JSONResponseBodyDataModelModelType = "RATE_PLAN"
+	GetAirbnbListingPricing200JSONResponseBodyDataModelModelTypeSTANDARD  GetAirbnbListingPricing200JSONResponseBodyDataModelModelType = "STANDARD"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingPricing200JSONResponseBodyDataModelModelType enum.
+func (e GetAirbnbListingPricing200JSONResponseBodyDataModelModelType) Valid() bool {
+	switch e {
+	case GetAirbnbListingPricing200JSONResponseBodyDataModelModelTypeLOSRECORD:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataModelModelTypeRATEPLAN:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataModelModelTypeSTANDARD:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType.
+const (
+	GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountTypeFlat    GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType = "flat"
+	GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountTypePercent GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType = "percent"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType enum.
+func (e GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType) Valid() bool {
+	switch e {
+	case GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountTypeFlat:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountTypePercent:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod.
+const (
+	GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriodPERBOOKING GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod = "PER_BOOKING"
+	GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriodPERNIGHT   GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod = "PER_NIGHT"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod enum.
+func (e GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod) Valid() bool {
+	switch e {
+	case GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriodPERBOOKING:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriodPERNIGHT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType.
+const (
+	GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeTypePERGROUP  GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType = "PER_GROUP"
+	GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeTypePERPERSON GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType = "PER_PERSON"
+	GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeTypePERPET    GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType = "PER_PET"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType enum.
+func (e GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType) Valid() bool {
+	switch e {
+	case GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeTypePERGROUP:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeTypePERPERSON:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeTypePERPET:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetAirbnbListingPricing200JSONResponseBodyDataTaxesSource.
+const (
+	GetAirbnbListingPricing200JSONResponseBodyDataTaxesSourceAirbnbCollected GetAirbnbListingPricing200JSONResponseBodyDataTaxesSource = "airbnb_collected"
+	GetAirbnbListingPricing200JSONResponseBodyDataTaxesSourcePassThrough     GetAirbnbListingPricing200JSONResponseBodyDataTaxesSource = "pass_through"
+)
+
+// Valid indicates whether the value is a known member of the GetAirbnbListingPricing200JSONResponseBodyDataTaxesSource enum.
+func (e GetAirbnbListingPricing200JSONResponseBodyDataTaxesSource) Valid() bool {
+	switch e {
+	case GetAirbnbListingPricing200JSONResponseBodyDataTaxesSourceAirbnbCollected:
+		return true
+	case GetAirbnbListingPricing200JSONResponseBodyDataTaxesSourcePassThrough:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetAirbnbListingQualityParamsType.
 const (
 	GetAirbnbListingQualityParamsTypeAll       GetAirbnbListingQualityParamsType = "all"
@@ -9978,49 +10635,142 @@ func (e GetAirbnbListingQuality200JSONResponseBodyHostSource) Valid() bool {
 
 // Defines values for CreateAirbnbListingRoomJSONBodyRoomType.
 const (
-	CreateAirbnbListingRoomJSONBodyRoomTypeBathroom       CreateAirbnbListingRoomJSONBodyRoomType = "bathroom"
-	CreateAirbnbListingRoomJSONBodyRoomTypeBedroom        CreateAirbnbListingRoomJSONBodyRoomType = "bedroom"
-	CreateAirbnbListingRoomJSONBodyRoomTypeDiningRoom     CreateAirbnbListingRoomJSONBodyRoomType = "dining_room"
-	CreateAirbnbListingRoomJSONBodyRoomTypeEntranceToHome CreateAirbnbListingRoomJSONBodyRoomType = "entrance_to_home"
-	CreateAirbnbListingRoomJSONBodyRoomTypeFamilyRoom     CreateAirbnbListingRoomJSONBodyRoomType = "family_room"
-	CreateAirbnbListingRoomJSONBodyRoomTypeGarage         CreateAirbnbListingRoomJSONBodyRoomType = "garage"
-	CreateAirbnbListingRoomJSONBodyRoomTypeKitchen        CreateAirbnbListingRoomJSONBodyRoomType = "kitchen"
-	CreateAirbnbListingRoomJSONBodyRoomTypeLaundryRoom    CreateAirbnbListingRoomJSONBodyRoomType = "laundry_room"
-	CreateAirbnbListingRoomJSONBodyRoomTypeLivingRoom     CreateAirbnbListingRoomJSONBodyRoomType = "living_room"
-	CreateAirbnbListingRoomJSONBodyRoomTypeOffice         CreateAirbnbListingRoomJSONBodyRoomType = "office"
-	CreateAirbnbListingRoomJSONBodyRoomTypeOutdoorSpace   CreateAirbnbListingRoomJSONBodyRoomType = "outdoor_space"
-	CreateAirbnbListingRoomJSONBodyRoomTypeRecreationArea CreateAirbnbListingRoomJSONBodyRoomType = "recreation_area"
-	CreateAirbnbListingRoomJSONBodyRoomTypeStudio         CreateAirbnbListingRoomJSONBodyRoomType = "studio"
+	CreateAirbnbListingRoomJSONBodyRoomTypeBackyard          CreateAirbnbListingRoomJSONBodyRoomType = "backyard"
+	CreateAirbnbListingRoomJSONBodyRoomTypeBalcony           CreateAirbnbListingRoomJSONBodyRoomType = "balcony"
+	CreateAirbnbListingRoomJSONBodyRoomTypeBathroom          CreateAirbnbListingRoomJSONBodyRoomType = "bathroom"
+	CreateAirbnbListingRoomJSONBodyRoomTypeBedroom           CreateAirbnbListingRoomJSONBodyRoomType = "bedroom"
+	CreateAirbnbListingRoomJSONBodyRoomTypeBowlingAlley      CreateAirbnbListingRoomJSONBodyRoomType = "bowling_alley"
+	CreateAirbnbListingRoomJSONBodyRoomTypeChildrensPlayroom CreateAirbnbListingRoomJSONBodyRoomType = "childrens_playroom"
+	CreateAirbnbListingRoomJSONBodyRoomTypeCommonSpaces      CreateAirbnbListingRoomJSONBodyRoomType = "common_spaces"
+	CreateAirbnbListingRoomJSONBodyRoomTypeCourtyard         CreateAirbnbListingRoomJSONBodyRoomType = "courtyard"
+	CreateAirbnbListingRoomJSONBodyRoomTypeDeck              CreateAirbnbListingRoomJSONBodyRoomType = "deck"
+	CreateAirbnbListingRoomJSONBodyRoomTypeDiningRoom        CreateAirbnbListingRoomJSONBodyRoomType = "dining_room"
+	CreateAirbnbListingRoomJSONBodyRoomTypeEntranceToHome    CreateAirbnbListingRoomJSONBodyRoomType = "entrance_to_home"
+	CreateAirbnbListingRoomJSONBodyRoomTypeEventRoom         CreateAirbnbListingRoomJSONBodyRoomType = "event_room"
+	CreateAirbnbListingRoomJSONBodyRoomTypeExterior          CreateAirbnbListingRoomJSONBodyRoomType = "exterior"
+	CreateAirbnbListingRoomJSONBodyRoomTypeFamilyRoom        CreateAirbnbListingRoomJSONBodyRoomType = "family_room"
+	CreateAirbnbListingRoomJSONBodyRoomTypeFrontYard         CreateAirbnbListingRoomJSONBodyRoomType = "front_yard"
+	CreateAirbnbListingRoomJSONBodyRoomTypeFullBathroom      CreateAirbnbListingRoomJSONBodyRoomType = "full_bathroom"
+	CreateAirbnbListingRoomJSONBodyRoomTypeGameRoom          CreateAirbnbListingRoomJSONBodyRoomType = "game_room"
+	CreateAirbnbListingRoomJSONBodyRoomTypeGarage            CreateAirbnbListingRoomJSONBodyRoomType = "garage"
+	CreateAirbnbListingRoomJSONBodyRoomTypeGarden            CreateAirbnbListingRoomJSONBodyRoomType = "garden"
+	CreateAirbnbListingRoomJSONBodyRoomTypeGym               CreateAirbnbListingRoomJSONBodyRoomType = "gym"
+	CreateAirbnbListingRoomJSONBodyRoomTypeHalfBathroom      CreateAirbnbListingRoomJSONBodyRoomType = "half_bathroom"
+	CreateAirbnbListingRoomJSONBodyRoomTypeHotTub            CreateAirbnbListingRoomJSONBodyRoomType = "hot_tub"
+	CreateAirbnbListingRoomJSONBodyRoomTypeKitchen           CreateAirbnbListingRoomJSONBodyRoomType = "kitchen"
+	CreateAirbnbListingRoomJSONBodyRoomTypeKitchenette       CreateAirbnbListingRoomJSONBodyRoomType = "kitchenette"
+	CreateAirbnbListingRoomJSONBodyRoomTypeLaundryRoom       CreateAirbnbListingRoomJSONBodyRoomType = "laundry_room"
+	CreateAirbnbListingRoomJSONBodyRoomTypeLibrary           CreateAirbnbListingRoomJSONBodyRoomType = "library"
+	CreateAirbnbListingRoomJSONBodyRoomTypeLivingRoom        CreateAirbnbListingRoomJSONBodyRoomType = "living_room"
+	CreateAirbnbListingRoomJSONBodyRoomTypeMovieTheater      CreateAirbnbListingRoomJSONBodyRoomType = "movie_theater"
+	CreateAirbnbListingRoomJSONBodyRoomTypeMusicStudio       CreateAirbnbListingRoomJSONBodyRoomType = "music_studio"
+	CreateAirbnbListingRoomJSONBodyRoomTypeOffice            CreateAirbnbListingRoomJSONBodyRoomType = "office"
+	CreateAirbnbListingRoomJSONBodyRoomTypeOutdoorSpace      CreateAirbnbListingRoomJSONBodyRoomType = "outdoor_space"
+	CreateAirbnbListingRoomJSONBodyRoomTypePatio             CreateAirbnbListingRoomJSONBodyRoomType = "patio"
+	CreateAirbnbListingRoomJSONBodyRoomTypePhotographyStudio CreateAirbnbListingRoomJSONBodyRoomType = "photography_studio"
+	CreateAirbnbListingRoomJSONBodyRoomTypePool              CreateAirbnbListingRoomJSONBodyRoomType = "pool"
+	CreateAirbnbListingRoomJSONBodyRoomTypePorch             CreateAirbnbListingRoomJSONBodyRoomType = "porch"
+	CreateAirbnbListingRoomJSONBodyRoomTypeRecreationArea    CreateAirbnbListingRoomJSONBodyRoomType = "recreation_area"
+	CreateAirbnbListingRoomJSONBodyRoomTypeRooftop           CreateAirbnbListingRoomJSONBodyRoomType = "rooftop"
+	CreateAirbnbListingRoomJSONBodyRoomTypeStudio            CreateAirbnbListingRoomJSONBodyRoomType = "studio"
+	CreateAirbnbListingRoomJSONBodyRoomTypeSunroom           CreateAirbnbListingRoomJSONBodyRoomType = "sunroom"
+	CreateAirbnbListingRoomJSONBodyRoomTypeTerrace           CreateAirbnbListingRoomJSONBodyRoomType = "terrace"
+	CreateAirbnbListingRoomJSONBodyRoomTypeThemeRoom         CreateAirbnbListingRoomJSONBodyRoomType = "theme_room"
+	CreateAirbnbListingRoomJSONBodyRoomTypeWineCellar        CreateAirbnbListingRoomJSONBodyRoomType = "wine_cellar"
+	CreateAirbnbListingRoomJSONBodyRoomTypeWorkshop          CreateAirbnbListingRoomJSONBodyRoomType = "workshop"
+	CreateAirbnbListingRoomJSONBodyRoomTypeWorkspace         CreateAirbnbListingRoomJSONBodyRoomType = "workspace"
 )
 
 // Valid indicates whether the value is a known member of the CreateAirbnbListingRoomJSONBodyRoomType enum.
 func (e CreateAirbnbListingRoomJSONBodyRoomType) Valid() bool {
 	switch e {
+	case CreateAirbnbListingRoomJSONBodyRoomTypeBackyard:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeBalcony:
+		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeBathroom:
 		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeBedroom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeBowlingAlley:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeChildrensPlayroom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeCommonSpaces:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeCourtyard:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeDeck:
 		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeDiningRoom:
 		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeEntranceToHome:
 		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeEventRoom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeExterior:
+		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeFamilyRoom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeFrontYard:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeFullBathroom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeGameRoom:
 		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeGarage:
 		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeGarden:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeGym:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeHalfBathroom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeHotTub:
+		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeKitchen:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeKitchenette:
 		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeLaundryRoom:
 		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeLibrary:
+		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeLivingRoom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeMovieTheater:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeMusicStudio:
 		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeOffice:
 		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeOutdoorSpace:
 		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypePatio:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypePhotographyStudio:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypePool:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypePorch:
+		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeRecreationArea:
 		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeRooftop:
+		return true
 	case CreateAirbnbListingRoomJSONBodyRoomTypeStudio:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeSunroom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeTerrace:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeThemeRoom:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeWineCellar:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeWorkshop:
+		return true
+	case CreateAirbnbListingRoomJSONBodyRoomTypeWorkspace:
 		return true
 	default:
 		return false
@@ -10029,49 +10779,142 @@ func (e CreateAirbnbListingRoomJSONBodyRoomType) Valid() bool {
 
 // Defines values for UpdateAirbnbListingRoomJSONBodyRoomType.
 const (
-	UpdateAirbnbListingRoomJSONBodyRoomTypeBathroom       UpdateAirbnbListingRoomJSONBodyRoomType = "bathroom"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeBedroom        UpdateAirbnbListingRoomJSONBodyRoomType = "bedroom"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeDiningRoom     UpdateAirbnbListingRoomJSONBodyRoomType = "dining_room"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeEntranceToHome UpdateAirbnbListingRoomJSONBodyRoomType = "entrance_to_home"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeFamilyRoom     UpdateAirbnbListingRoomJSONBodyRoomType = "family_room"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeGarage         UpdateAirbnbListingRoomJSONBodyRoomType = "garage"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeKitchen        UpdateAirbnbListingRoomJSONBodyRoomType = "kitchen"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeLaundryRoom    UpdateAirbnbListingRoomJSONBodyRoomType = "laundry_room"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeLivingRoom     UpdateAirbnbListingRoomJSONBodyRoomType = "living_room"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeOffice         UpdateAirbnbListingRoomJSONBodyRoomType = "office"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeOutdoorSpace   UpdateAirbnbListingRoomJSONBodyRoomType = "outdoor_space"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeRecreationArea UpdateAirbnbListingRoomJSONBodyRoomType = "recreation_area"
-	UpdateAirbnbListingRoomJSONBodyRoomTypeStudio         UpdateAirbnbListingRoomJSONBodyRoomType = "studio"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeBackyard          UpdateAirbnbListingRoomJSONBodyRoomType = "backyard"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeBalcony           UpdateAirbnbListingRoomJSONBodyRoomType = "balcony"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeBathroom          UpdateAirbnbListingRoomJSONBodyRoomType = "bathroom"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeBedroom           UpdateAirbnbListingRoomJSONBodyRoomType = "bedroom"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeBowlingAlley      UpdateAirbnbListingRoomJSONBodyRoomType = "bowling_alley"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeChildrensPlayroom UpdateAirbnbListingRoomJSONBodyRoomType = "childrens_playroom"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeCommonSpaces      UpdateAirbnbListingRoomJSONBodyRoomType = "common_spaces"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeCourtyard         UpdateAirbnbListingRoomJSONBodyRoomType = "courtyard"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeDeck              UpdateAirbnbListingRoomJSONBodyRoomType = "deck"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeDiningRoom        UpdateAirbnbListingRoomJSONBodyRoomType = "dining_room"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeEntranceToHome    UpdateAirbnbListingRoomJSONBodyRoomType = "entrance_to_home"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeEventRoom         UpdateAirbnbListingRoomJSONBodyRoomType = "event_room"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeExterior          UpdateAirbnbListingRoomJSONBodyRoomType = "exterior"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeFamilyRoom        UpdateAirbnbListingRoomJSONBodyRoomType = "family_room"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeFrontYard         UpdateAirbnbListingRoomJSONBodyRoomType = "front_yard"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeFullBathroom      UpdateAirbnbListingRoomJSONBodyRoomType = "full_bathroom"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeGameRoom          UpdateAirbnbListingRoomJSONBodyRoomType = "game_room"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeGarage            UpdateAirbnbListingRoomJSONBodyRoomType = "garage"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeGarden            UpdateAirbnbListingRoomJSONBodyRoomType = "garden"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeGym               UpdateAirbnbListingRoomJSONBodyRoomType = "gym"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeHalfBathroom      UpdateAirbnbListingRoomJSONBodyRoomType = "half_bathroom"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeHotTub            UpdateAirbnbListingRoomJSONBodyRoomType = "hot_tub"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeKitchen           UpdateAirbnbListingRoomJSONBodyRoomType = "kitchen"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeKitchenette       UpdateAirbnbListingRoomJSONBodyRoomType = "kitchenette"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeLaundryRoom       UpdateAirbnbListingRoomJSONBodyRoomType = "laundry_room"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeLibrary           UpdateAirbnbListingRoomJSONBodyRoomType = "library"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeLivingRoom        UpdateAirbnbListingRoomJSONBodyRoomType = "living_room"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeMovieTheater      UpdateAirbnbListingRoomJSONBodyRoomType = "movie_theater"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeMusicStudio       UpdateAirbnbListingRoomJSONBodyRoomType = "music_studio"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeOffice            UpdateAirbnbListingRoomJSONBodyRoomType = "office"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeOutdoorSpace      UpdateAirbnbListingRoomJSONBodyRoomType = "outdoor_space"
+	UpdateAirbnbListingRoomJSONBodyRoomTypePatio             UpdateAirbnbListingRoomJSONBodyRoomType = "patio"
+	UpdateAirbnbListingRoomJSONBodyRoomTypePhotographyStudio UpdateAirbnbListingRoomJSONBodyRoomType = "photography_studio"
+	UpdateAirbnbListingRoomJSONBodyRoomTypePool              UpdateAirbnbListingRoomJSONBodyRoomType = "pool"
+	UpdateAirbnbListingRoomJSONBodyRoomTypePorch             UpdateAirbnbListingRoomJSONBodyRoomType = "porch"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeRecreationArea    UpdateAirbnbListingRoomJSONBodyRoomType = "recreation_area"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeRooftop           UpdateAirbnbListingRoomJSONBodyRoomType = "rooftop"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeStudio            UpdateAirbnbListingRoomJSONBodyRoomType = "studio"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeSunroom           UpdateAirbnbListingRoomJSONBodyRoomType = "sunroom"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeTerrace           UpdateAirbnbListingRoomJSONBodyRoomType = "terrace"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeThemeRoom         UpdateAirbnbListingRoomJSONBodyRoomType = "theme_room"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeWineCellar        UpdateAirbnbListingRoomJSONBodyRoomType = "wine_cellar"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeWorkshop          UpdateAirbnbListingRoomJSONBodyRoomType = "workshop"
+	UpdateAirbnbListingRoomJSONBodyRoomTypeWorkspace         UpdateAirbnbListingRoomJSONBodyRoomType = "workspace"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbListingRoomJSONBodyRoomType enum.
 func (e UpdateAirbnbListingRoomJSONBodyRoomType) Valid() bool {
 	switch e {
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeBackyard:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeBalcony:
+		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeBathroom:
 		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeBedroom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeBowlingAlley:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeChildrensPlayroom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeCommonSpaces:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeCourtyard:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeDeck:
 		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeDiningRoom:
 		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeEntranceToHome:
 		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeEventRoom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeExterior:
+		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeFamilyRoom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeFrontYard:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeFullBathroom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeGameRoom:
 		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeGarage:
 		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeGarden:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeGym:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeHalfBathroom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeHotTub:
+		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeKitchen:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeKitchenette:
 		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeLaundryRoom:
 		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeLibrary:
+		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeLivingRoom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeMovieTheater:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeMusicStudio:
 		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeOffice:
 		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeOutdoorSpace:
 		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypePatio:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypePhotographyStudio:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypePool:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypePorch:
+		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeRecreationArea:
 		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeRooftop:
+		return true
 	case UpdateAirbnbListingRoomJSONBodyRoomTypeStudio:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeSunroom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeTerrace:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeThemeRoom:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeWineCellar:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeWorkshop:
+		return true
+	case UpdateAirbnbListingRoomJSONBodyRoomTypeWorkspace:
 		return true
 	default:
 		return false
@@ -10104,16 +10947,16 @@ func (e GetAirbnbListingSettingsParamsType) Valid() bool {
 
 // Defines values for GetAirbnbListingTaxes200JSONResponseBodyDataSource.
 const (
-	AirbnbCollected GetAirbnbListingTaxes200JSONResponseBodyDataSource = "airbnb_collected"
-	PassThrough     GetAirbnbListingTaxes200JSONResponseBodyDataSource = "pass_through"
+	GetAirbnbListingTaxes200JSONResponseBodyDataSourceAirbnbCollected GetAirbnbListingTaxes200JSONResponseBodyDataSource = "airbnb_collected"
+	GetAirbnbListingTaxes200JSONResponseBodyDataSourcePassThrough     GetAirbnbListingTaxes200JSONResponseBodyDataSource = "pass_through"
 )
 
 // Valid indicates whether the value is a known member of the GetAirbnbListingTaxes200JSONResponseBodyDataSource enum.
 func (e GetAirbnbListingTaxes200JSONResponseBodyDataSource) Valid() bool {
 	switch e {
-	case AirbnbCollected:
+	case GetAirbnbListingTaxes200JSONResponseBodyDataSourceAirbnbCollected:
 		return true
-	case PassThrough:
+	case GetAirbnbListingTaxes200JSONResponseBodyDataSourcePassThrough:
 		return true
 	default:
 		return false
@@ -10335,6 +11178,7 @@ const (
 	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyFirm        GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "firm"
 	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyFlexible    GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "flexible"
 	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyLessThannil GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "<nil>"
+	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyLimited     GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "limited"
 	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyModerate    GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "moderate"
 	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyStrict      GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "strict"
 	GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicySuperStrict GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy = "super_strict"
@@ -10348,6 +11192,8 @@ func (e GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolic
 	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyFlexible:
 		return true
 	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyLessThannil:
+		return true
+	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyLimited:
 		return true
 	case GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicyModerate:
 		return true
@@ -10461,19 +11307,43 @@ func (e GetAirbnbProperty200JSONResponseBodyStatus) Valid() bool {
 
 // Defines values for UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy.
 const (
-	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFirm        UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "firm"
-	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFlexible    UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "flexible"
-	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyModerate    UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "moderate"
-	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyStrict      UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "strict"
-	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicySuperStrict UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "super_strict"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELBETTERSTRICTWITHGRACEPERIOD UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELFIRM14                      UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "CANCEL_FIRM_14"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELFLEXIBLE                    UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "CANCEL_FLEXIBLE"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELMODERATE                    UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "CANCEL_MODERATE"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELSTRICT14WITHGRACEPERIOD     UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "CANCEL_STRICT_14_WITH_GRACE_PERIOD"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELSUPERSTRICT30               UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "CANCEL_SUPER_STRICT_30"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELSUPERSTRICT60               UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "CANCEL_SUPER_STRICT_60"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFirm                              UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "firm"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFlexible                          UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "flexible"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyLimited                           UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "limited"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyModerate                          UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "moderate"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyStrict                            UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "strict"
+	UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicySuperStrict                       UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy = "super_strict"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy enum.
 func (e UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy) Valid() bool {
 	switch e {
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELBETTERSTRICTWITHGRACEPERIOD:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELFIRM14:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELFLEXIBLE:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELMODERATE:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELSTRICT14WITHGRACEPERIOD:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELSUPERSTRICT30:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyCANCELSUPERSTRICT60:
+		return true
 	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFirm:
 		return true
 	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyFlexible:
+		return true
+	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyLimited:
 		return true
 	case UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicyModerate:
 		return true
@@ -10545,6 +11415,7 @@ const (
 	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyFirm        UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "firm"
 	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyFlexible    UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "flexible"
 	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyLessThannil UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "<nil>"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyLimited     UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "limited"
 	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyModerate    UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "moderate"
 	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyStrict      UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "strict"
 	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicySuperStrict UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy = "super_strict"
@@ -10558,6 +11429,8 @@ func (e UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationSho
 	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyFlexible:
 		return true
 	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyLessThannil:
+		return true
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyLimited:
 		return true
 	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicyModerate:
 		return true
@@ -10839,15 +11712,17 @@ func (e AirbnbReservationActionJSONBodyAction) Valid() bool {
 
 // Defines values for AirbnbReservationActionJSONBodyReason.
 const (
-	AirbnbReservationActionJSONBodyReasonCalendarConflict     AirbnbReservationActionJSONBodyReason = "calendar_conflict"
-	AirbnbReservationActionJSONBodyReasonDatesNotAvailable    AirbnbReservationActionJSONBodyReason = "dates_not_available"
-	AirbnbReservationActionJSONBodyReasonDifferentDatesNeeded AirbnbReservationActionJSONBodyReason = "different_dates_needed"
-	AirbnbReservationActionJSONBodyReasonListingNotReady      AirbnbReservationActionJSONBodyReason = "listing_not_ready"
-	AirbnbReservationActionJSONBodyReasonMaintenanceIssue     AirbnbReservationActionJSONBodyReason = "maintenance_issue"
-	AirbnbReservationActionJSONBodyReasonNotComfortable       AirbnbReservationActionJSONBodyReason = "not_comfortable"
-	AirbnbReservationActionJSONBodyReasonOther                AirbnbReservationActionJSONBodyReason = "other"
-	AirbnbReservationActionJSONBodyReasonSpam                 AirbnbReservationActionJSONBodyReason = "spam"
-	AirbnbReservationActionJSONBodyReasonUnableToHost         AirbnbReservationActionJSONBodyReason = "unable_to_host"
+	AirbnbReservationActionJSONBodyReasonCalendarConflict            AirbnbReservationActionJSONBodyReason = "calendar_conflict"
+	AirbnbReservationActionJSONBodyReasonDatesNotAvailable           AirbnbReservationActionJSONBodyReason = "dates_not_available"
+	AirbnbReservationActionJSONBodyReasonDifferentDatesNeeded        AirbnbReservationActionJSONBodyReason = "different_dates_needed"
+	AirbnbReservationActionJSONBodyReasonListingNotReady             AirbnbReservationActionJSONBodyReason = "listing_not_ready"
+	AirbnbReservationActionJSONBodyReasonMaintenanceIssue            AirbnbReservationActionJSONBodyReason = "maintenance_issue"
+	AirbnbReservationActionJSONBodyReasonNotAGoodFit                 AirbnbReservationActionJSONBodyReason = "not_a_good_fit"
+	AirbnbReservationActionJSONBodyReasonNotComfortable              AirbnbReservationActionJSONBodyReason = "not_comfortable"
+	AirbnbReservationActionJSONBodyReasonOther                       AirbnbReservationActionJSONBodyReason = "other"
+	AirbnbReservationActionJSONBodyReasonSpam                        AirbnbReservationActionJSONBodyReason = "spam"
+	AirbnbReservationActionJSONBodyReasonUnableToHost                AirbnbReservationActionJSONBodyReason = "unable_to_host"
+	AirbnbReservationActionJSONBodyReasonWaitingForBetterReservation AirbnbReservationActionJSONBodyReason = "waiting_for_better_reservation"
 )
 
 // Valid indicates whether the value is a known member of the AirbnbReservationActionJSONBodyReason enum.
@@ -10863,6 +11738,8 @@ func (e AirbnbReservationActionJSONBodyReason) Valid() bool {
 		return true
 	case AirbnbReservationActionJSONBodyReasonMaintenanceIssue:
 		return true
+	case AirbnbReservationActionJSONBodyReasonNotAGoodFit:
+		return true
 	case AirbnbReservationActionJSONBodyReasonNotComfortable:
 		return true
 	case AirbnbReservationActionJSONBodyReasonOther:
@@ -10870,6 +11747,8 @@ func (e AirbnbReservationActionJSONBodyReason) Valid() bool {
 	case AirbnbReservationActionJSONBodyReasonSpam:
 		return true
 	case AirbnbReservationActionJSONBodyReasonUnableToHost:
+		return true
+	case AirbnbReservationActionJSONBodyReasonWaitingForBetterReservation:
 		return true
 	default:
 		return false
@@ -17728,6 +18607,105 @@ func (e SetListingMarkupJSONBodyChannel) Valid() bool {
 	}
 }
 
+// Defines values for GetListingPricingParamsType.
+const (
+	GetListingPricingParamsTypeRecommendations GetListingPricingParamsType = "recommendations"
+	GetListingPricingParamsTypeSeasonalRules   GetListingPricingParamsType = "seasonal_rules"
+)
+
+// Valid indicates whether the value is a known member of the GetListingPricingParamsType enum.
+func (e GetListingPricingParamsType) Valid() bool {
+	switch e {
+	case GetListingPricingParamsTypeRecommendations:
+		return true
+	case GetListingPricingParamsTypeSeasonalRules:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingPricing200JSONResponseBody1PricingModel.
+const (
+	GetListingPricing200JSONResponseBody1PricingModelLos      GetListingPricing200JSONResponseBody1PricingModel = "los"
+	GetListingPricing200JSONResponseBody1PricingModelStandard GetListingPricing200JSONResponseBody1PricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the GetListingPricing200JSONResponseBody1PricingModel enum.
+func (e GetListingPricing200JSONResponseBody1PricingModel) Valid() bool {
+	switch e {
+	case GetListingPricing200JSONResponseBody1PricingModelLos:
+		return true
+	case GetListingPricing200JSONResponseBody1PricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingPricing200JSONResponseBody1Type.
+const (
+	GetListingPricing200JSONResponseBody1TypeSeasonalRules GetListingPricing200JSONResponseBody1Type = "seasonal_rules"
+)
+
+// Valid indicates whether the value is a known member of the GetListingPricing200JSONResponseBody1Type enum.
+func (e GetListingPricing200JSONResponseBody1Type) Valid() bool {
+	switch e {
+	case GetListingPricing200JSONResponseBody1TypeSeasonalRules:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingPricingJSONBodyType.
+const (
+	UpdateListingPricingJSONBodyTypeSeasonalRules UpdateListingPricingJSONBodyType = "seasonal_rules"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingPricingJSONBodyType enum.
+func (e UpdateListingPricingJSONBodyType) Valid() bool {
+	switch e {
+	case UpdateListingPricingJSONBodyTypeSeasonalRules:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingPricing200JSONResponseBodyPricingModel.
+const (
+	UpdateListingPricing200JSONResponseBodyPricingModelLos      UpdateListingPricing200JSONResponseBodyPricingModel = "los"
+	UpdateListingPricing200JSONResponseBodyPricingModelStandard UpdateListingPricing200JSONResponseBodyPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingPricing200JSONResponseBodyPricingModel enum.
+func (e UpdateListingPricing200JSONResponseBodyPricingModel) Valid() bool {
+	switch e {
+	case UpdateListingPricing200JSONResponseBodyPricingModelLos:
+		return true
+	case UpdateListingPricing200JSONResponseBodyPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingPricing200JSONResponseBodyType.
+const (
+	UpdateListingPricing200JSONResponseBodyTypeSeasonalRules UpdateListingPricing200JSONResponseBodyType = "seasonal_rules"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingPricing200JSONResponseBodyType enum.
+func (e UpdateListingPricing200JSONResponseBodyType) Valid() bool {
+	switch e {
+	case UpdateListingPricing200JSONResponseBodyTypeSeasonalRules:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel.
 const (
 	GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannelAirbnb  GetLengthOfStayDiscounts200JSONResponseBodyDataChannelsChannel = "airbnb"
@@ -20548,6 +21526,234 @@ func (e RunMigrationImportJSONBodyEntities) Valid() bool {
 	}
 }
 
+// Defines values for ListSeasonalRuleGroupsParamsPricingModel.
+const (
+	ListSeasonalRuleGroupsParamsPricingModelLos      ListSeasonalRuleGroupsParamsPricingModel = "los"
+	ListSeasonalRuleGroupsParamsPricingModelStandard ListSeasonalRuleGroupsParamsPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the ListSeasonalRuleGroupsParamsPricingModel enum.
+func (e ListSeasonalRuleGroupsParamsPricingModel) Valid() bool {
+	switch e {
+	case ListSeasonalRuleGroupsParamsPricingModelLos:
+		return true
+	case ListSeasonalRuleGroupsParamsPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListSeasonalRuleGroups200JSONResponseBodyPricingModel.
+const (
+	ListSeasonalRuleGroups200JSONResponseBodyPricingModelLos      ListSeasonalRuleGroups200JSONResponseBodyPricingModel = "los"
+	ListSeasonalRuleGroups200JSONResponseBodyPricingModelStandard ListSeasonalRuleGroups200JSONResponseBodyPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the ListSeasonalRuleGroups200JSONResponseBodyPricingModel enum.
+func (e ListSeasonalRuleGroups200JSONResponseBodyPricingModel) Valid() bool {
+	switch e {
+	case ListSeasonalRuleGroups200JSONResponseBodyPricingModelLos:
+		return true
+	case ListSeasonalRuleGroups200JSONResponseBodyPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateSeasonalRuleGroupParamsPricingModel.
+const (
+	CreateSeasonalRuleGroupParamsPricingModelLos      CreateSeasonalRuleGroupParamsPricingModel = "los"
+	CreateSeasonalRuleGroupParamsPricingModelStandard CreateSeasonalRuleGroupParamsPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the CreateSeasonalRuleGroupParamsPricingModel enum.
+func (e CreateSeasonalRuleGroupParamsPricingModel) Valid() bool {
+	switch e {
+	case CreateSeasonalRuleGroupParamsPricingModelLos:
+		return true
+	case CreateSeasonalRuleGroupParamsPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType.
+const (
+	CreateSeasonalRuleGroupJSONBodyPricingRulesRuleTypeBOOKEDBEYONDATLEASTXDAYS CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType = "BOOKED_BEYOND_AT_LEAST_X_DAYS"
+	CreateSeasonalRuleGroupJSONBodyPricingRulesRuleTypeBOOKEDWITHINATMOSTXDAYS  CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType = "BOOKED_WITHIN_AT_MOST_X_DAYS"
+	CreateSeasonalRuleGroupJSONBodyPricingRulesRuleTypeSEASONALADJUSTMENT       CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType = "SEASONAL_ADJUSTMENT"
+	CreateSeasonalRuleGroupJSONBodyPricingRulesRuleTypeSTAYEDATLEASTXDAYS       CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType = "STAYED_AT_LEAST_X_DAYS"
+)
+
+// Valid indicates whether the value is a known member of the CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType enum.
+func (e CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType) Valid() bool {
+	switch e {
+	case CreateSeasonalRuleGroupJSONBodyPricingRulesRuleTypeBOOKEDBEYONDATLEASTXDAYS:
+		return true
+	case CreateSeasonalRuleGroupJSONBodyPricingRulesRuleTypeBOOKEDWITHINATMOSTXDAYS:
+		return true
+	case CreateSeasonalRuleGroupJSONBodyPricingRulesRuleTypeSEASONALADJUSTMENT:
+		return true
+	case CreateSeasonalRuleGroupJSONBodyPricingRulesRuleTypeSTAYEDATLEASTXDAYS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateSeasonalRuleGroup201JSONResponseBodyPricingModel.
+const (
+	CreateSeasonalRuleGroup201JSONResponseBodyPricingModelLos      CreateSeasonalRuleGroup201JSONResponseBodyPricingModel = "los"
+	CreateSeasonalRuleGroup201JSONResponseBodyPricingModelStandard CreateSeasonalRuleGroup201JSONResponseBodyPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the CreateSeasonalRuleGroup201JSONResponseBodyPricingModel enum.
+func (e CreateSeasonalRuleGroup201JSONResponseBodyPricingModel) Valid() bool {
+	switch e {
+	case CreateSeasonalRuleGroup201JSONResponseBodyPricingModelLos:
+		return true
+	case CreateSeasonalRuleGroup201JSONResponseBodyPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteSeasonalRuleGroupParamsPricingModel.
+const (
+	DeleteSeasonalRuleGroupParamsPricingModelLos      DeleteSeasonalRuleGroupParamsPricingModel = "los"
+	DeleteSeasonalRuleGroupParamsPricingModelStandard DeleteSeasonalRuleGroupParamsPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the DeleteSeasonalRuleGroupParamsPricingModel enum.
+func (e DeleteSeasonalRuleGroupParamsPricingModel) Valid() bool {
+	switch e {
+	case DeleteSeasonalRuleGroupParamsPricingModelLos:
+		return true
+	case DeleteSeasonalRuleGroupParamsPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel.
+const (
+	DeleteSeasonalRuleGroup200JSONResponseBodyPricingModelLos      DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel = "los"
+	DeleteSeasonalRuleGroup200JSONResponseBodyPricingModelStandard DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel enum.
+func (e DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel) Valid() bool {
+	switch e {
+	case DeleteSeasonalRuleGroup200JSONResponseBodyPricingModelLos:
+		return true
+	case DeleteSeasonalRuleGroup200JSONResponseBodyPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSeasonalRuleGroupParamsPricingModel.
+const (
+	GetSeasonalRuleGroupParamsPricingModelLos      GetSeasonalRuleGroupParamsPricingModel = "los"
+	GetSeasonalRuleGroupParamsPricingModelStandard GetSeasonalRuleGroupParamsPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the GetSeasonalRuleGroupParamsPricingModel enum.
+func (e GetSeasonalRuleGroupParamsPricingModel) Valid() bool {
+	switch e {
+	case GetSeasonalRuleGroupParamsPricingModelLos:
+		return true
+	case GetSeasonalRuleGroupParamsPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSeasonalRuleGroup200JSONResponseBodyPricingModel.
+const (
+	GetSeasonalRuleGroup200JSONResponseBodyPricingModelLos      GetSeasonalRuleGroup200JSONResponseBodyPricingModel = "los"
+	GetSeasonalRuleGroup200JSONResponseBodyPricingModelStandard GetSeasonalRuleGroup200JSONResponseBodyPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the GetSeasonalRuleGroup200JSONResponseBodyPricingModel enum.
+func (e GetSeasonalRuleGroup200JSONResponseBodyPricingModel) Valid() bool {
+	switch e {
+	case GetSeasonalRuleGroup200JSONResponseBodyPricingModelLos:
+		return true
+	case GetSeasonalRuleGroup200JSONResponseBodyPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReplaceSeasonalRuleGroupParamsPricingModel.
+const (
+	ReplaceSeasonalRuleGroupParamsPricingModelLos      ReplaceSeasonalRuleGroupParamsPricingModel = "los"
+	ReplaceSeasonalRuleGroupParamsPricingModelStandard ReplaceSeasonalRuleGroupParamsPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the ReplaceSeasonalRuleGroupParamsPricingModel enum.
+func (e ReplaceSeasonalRuleGroupParamsPricingModel) Valid() bool {
+	switch e {
+	case ReplaceSeasonalRuleGroupParamsPricingModelLos:
+		return true
+	case ReplaceSeasonalRuleGroupParamsPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType.
+const (
+	ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleTypeBOOKEDBEYONDATLEASTXDAYS ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType = "BOOKED_BEYOND_AT_LEAST_X_DAYS"
+	ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleTypeBOOKEDWITHINATMOSTXDAYS  ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType = "BOOKED_WITHIN_AT_MOST_X_DAYS"
+	ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleTypeSEASONALADJUSTMENT       ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType = "SEASONAL_ADJUSTMENT"
+	ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleTypeSTAYEDATLEASTXDAYS       ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType = "STAYED_AT_LEAST_X_DAYS"
+)
+
+// Valid indicates whether the value is a known member of the ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType enum.
+func (e ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType) Valid() bool {
+	switch e {
+	case ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleTypeBOOKEDBEYONDATLEASTXDAYS:
+		return true
+	case ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleTypeBOOKEDWITHINATMOSTXDAYS:
+		return true
+	case ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleTypeSEASONALADJUSTMENT:
+		return true
+	case ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleTypeSTAYEDATLEASTXDAYS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel.
+const (
+	ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModelLos      ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel = "los"
+	ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModelStandard ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel = "standard"
+)
+
+// Valid indicates whether the value is a known member of the ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel enum.
+func (e ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel) Valid() bool {
+	switch e {
+	case ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModelLos:
+		return true
+	case ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModelStandard:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListPropertiesParamsStatus.
 const (
 	ListPropertiesParamsStatusActive   ListPropertiesParamsStatus = "active"
@@ -21010,6 +22216,30 @@ func (e AcceptReservationRequest200JSONResponseBodyStatus) Valid() bool {
 	}
 }
 
+// Defines values for CancelReservationJSONBodyReasonCode.
+const (
+	CancelReservationJSONBodyReasonCodeCalendarConflict CancelReservationJSONBodyReasonCode = "calendar_conflict"
+	CancelReservationJSONBodyReasonCodeMaintenanceIssue CancelReservationJSONBodyReasonCode = "maintenance_issue"
+	CancelReservationJSONBodyReasonCodeOther            CancelReservationJSONBodyReasonCode = "other"
+	CancelReservationJSONBodyReasonCodeUnableToHost     CancelReservationJSONBodyReasonCode = "unable_to_host"
+)
+
+// Valid indicates whether the value is a known member of the CancelReservationJSONBodyReasonCode enum.
+func (e CancelReservationJSONBodyReasonCode) Valid() bool {
+	switch e {
+	case CancelReservationJSONBodyReasonCodeCalendarConflict:
+		return true
+	case CancelReservationJSONBodyReasonCodeMaintenanceIssue:
+		return true
+	case CancelReservationJSONBodyReasonCodeOther:
+		return true
+	case CancelReservationJSONBodyReasonCodeUnableToHost:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CancelReservationJSONBodyScope.
 const (
 	CancelReservationJSONBodyScopeRepull CancelReservationJSONBodyScope = "repull"
@@ -21027,12 +22257,15 @@ func (e CancelReservationJSONBodyScope) Valid() bool {
 
 // Defines values for CancelReservation200JSONResponseBodyCancelledIn.
 const (
+	CancelReservation200JSONResponseBodyCancelledInAirbnb CancelReservation200JSONResponseBodyCancelledIn = "airbnb"
 	CancelReservation200JSONResponseBodyCancelledInRepull CancelReservation200JSONResponseBodyCancelledIn = "repull"
 )
 
 // Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyCancelledIn enum.
 func (e CancelReservation200JSONResponseBodyCancelledIn) Valid() bool {
 	switch e {
+	case CancelReservation200JSONResponseBodyCancelledInAirbnb:
+		return true
 	case CancelReservation200JSONResponseBodyCancelledInRepull:
 		return true
 	default:
@@ -21055,15 +22288,117 @@ func (e CancelReservation200JSONResponseBodyChannelBookingStillOnChannel) Valid(
 	}
 }
 
+// Defines values for CancelReservation200JSONResponseBodyChannelCancelled.
+const (
+	CancelReservation200JSONResponseBodyChannelCancelledTrue CancelReservation200JSONResponseBodyChannelCancelled = true
+)
+
+// Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyChannelCancelled enum.
+func (e CancelReservation200JSONResponseBodyChannelCancelled) Valid() bool {
+	switch e {
+	case CancelReservation200JSONResponseBodyChannelCancelledTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelReservation200JSONResponseBodyDryRun.
+const (
+	CancelReservation200JSONResponseBodyDryRunTrue CancelReservation200JSONResponseBodyDryRun = true
+)
+
+// Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyDryRun enum.
+func (e CancelReservation200JSONResponseBodyDryRun) Valid() bool {
+	switch e {
+	case CancelReservation200JSONResponseBodyDryRunTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelReservation200JSONResponseBodyPayoutAtStakeSource.
+const (
+	CancelReservation200JSONResponseBodyPayoutAtStakeSourceAirbnbPricingSnapshot CancelReservation200JSONResponseBodyPayoutAtStakeSource = "airbnb_pricing_snapshot"
+	CancelReservation200JSONResponseBodyPayoutAtStakeSourceLessThannil           CancelReservation200JSONResponseBodyPayoutAtStakeSource = "<nil>"
+	CancelReservation200JSONResponseBodyPayoutAtStakeSourceReservation           CancelReservation200JSONResponseBodyPayoutAtStakeSource = "reservation"
+)
+
+// Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyPayoutAtStakeSource enum.
+func (e CancelReservation200JSONResponseBodyPayoutAtStakeSource) Valid() bool {
+	switch e {
+	case CancelReservation200JSONResponseBodyPayoutAtStakeSourceAirbnbPricingSnapshot:
+		return true
+	case CancelReservation200JSONResponseBodyPayoutAtStakeSourceLessThannil:
+		return true
+	case CancelReservation200JSONResponseBodyPayoutAtStakeSourceReservation:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelReservation200JSONResponseBodyReasonCode.
+const (
+	CancelReservation200JSONResponseBodyReasonCodeCalendarConflict CancelReservation200JSONResponseBodyReasonCode = "calendar_conflict"
+	CancelReservation200JSONResponseBodyReasonCodeMaintenanceIssue CancelReservation200JSONResponseBodyReasonCode = "maintenance_issue"
+	CancelReservation200JSONResponseBodyReasonCodeOther            CancelReservation200JSONResponseBodyReasonCode = "other"
+	CancelReservation200JSONResponseBodyReasonCodeUnableToHost     CancelReservation200JSONResponseBodyReasonCode = "unable_to_host"
+)
+
+// Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyReasonCode enum.
+func (e CancelReservation200JSONResponseBodyReasonCode) Valid() bool {
+	switch e {
+	case CancelReservation200JSONResponseBodyReasonCodeCalendarConflict:
+		return true
+	case CancelReservation200JSONResponseBodyReasonCodeMaintenanceIssue:
+		return true
+	case CancelReservation200JSONResponseBodyReasonCodeOther:
+		return true
+	case CancelReservation200JSONResponseBodyReasonCodeUnableToHost:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CancelReservation200JSONResponseBodyStatus.
 const (
-	CancelReservation200JSONResponseBodyStatusCancelled CancelReservation200JSONResponseBodyStatus = "cancelled"
+	CancelReservation200JSONResponseBodyStatusCancellationRequested CancelReservation200JSONResponseBodyStatus = "cancellation_requested"
+	CancelReservation200JSONResponseBodyStatusCancelled             CancelReservation200JSONResponseBodyStatus = "cancelled"
 )
 
 // Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyStatus enum.
 func (e CancelReservation200JSONResponseBodyStatus) Valid() bool {
 	switch e {
+	case CancelReservation200JSONResponseBodyStatusCancellationRequested:
+		return true
 	case CancelReservation200JSONResponseBodyStatusCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CancelReservation200JSONResponseBodyWouldCancelIn.
+const (
+	CancelReservation200JSONResponseBodyWouldCancelInAirbnb      CancelReservation200JSONResponseBodyWouldCancelIn = "airbnb"
+	CancelReservation200JSONResponseBodyWouldCancelInLessThannil CancelReservation200JSONResponseBodyWouldCancelIn = "<nil>"
+	CancelReservation200JSONResponseBodyWouldCancelInPms         CancelReservation200JSONResponseBodyWouldCancelIn = "pms"
+	CancelReservation200JSONResponseBodyWouldCancelInRepull      CancelReservation200JSONResponseBodyWouldCancelIn = "repull"
+)
+
+// Valid indicates whether the value is a known member of the CancelReservation200JSONResponseBodyWouldCancelIn enum.
+func (e CancelReservation200JSONResponseBodyWouldCancelIn) Valid() bool {
+	switch e {
+	case CancelReservation200JSONResponseBodyWouldCancelInAirbnb:
+		return true
+	case CancelReservation200JSONResponseBodyWouldCancelInLessThannil:
+		return true
+	case CancelReservation200JSONResponseBodyWouldCancelInPms:
+		return true
+	case CancelReservation200JSONResponseBodyWouldCancelInRepull:
 		return true
 	default:
 		return false
@@ -21087,12 +22422,14 @@ func (e ConfirmReservation200JSONResponseBodyConfirmedIn) Valid() bool {
 
 // Defines values for DeclineReservationRequestJSONBodyReason.
 const (
-	DeclineReservationRequestJSONBodyReasonDatesNotAvailable    DeclineReservationRequestJSONBodyReason = "dates_not_available"
-	DeclineReservationRequestJSONBodyReasonDifferentDatesNeeded DeclineReservationRequestJSONBodyReason = "different_dates_needed"
-	DeclineReservationRequestJSONBodyReasonListingNotReady      DeclineReservationRequestJSONBodyReason = "listing_not_ready"
-	DeclineReservationRequestJSONBodyReasonNotComfortable       DeclineReservationRequestJSONBodyReason = "not_comfortable"
-	DeclineReservationRequestJSONBodyReasonOther                DeclineReservationRequestJSONBodyReason = "other"
-	DeclineReservationRequestJSONBodyReasonSpam                 DeclineReservationRequestJSONBodyReason = "spam"
+	DeclineReservationRequestJSONBodyReasonDatesNotAvailable           DeclineReservationRequestJSONBodyReason = "dates_not_available"
+	DeclineReservationRequestJSONBodyReasonDifferentDatesNeeded        DeclineReservationRequestJSONBodyReason = "different_dates_needed"
+	DeclineReservationRequestJSONBodyReasonListingNotReady             DeclineReservationRequestJSONBodyReason = "listing_not_ready"
+	DeclineReservationRequestJSONBodyReasonNotAGoodFit                 DeclineReservationRequestJSONBodyReason = "not_a_good_fit"
+	DeclineReservationRequestJSONBodyReasonNotComfortable              DeclineReservationRequestJSONBodyReason = "not_comfortable"
+	DeclineReservationRequestJSONBodyReasonOther                       DeclineReservationRequestJSONBodyReason = "other"
+	DeclineReservationRequestJSONBodyReasonSpam                        DeclineReservationRequestJSONBodyReason = "spam"
+	DeclineReservationRequestJSONBodyReasonWaitingForBetterReservation DeclineReservationRequestJSONBodyReason = "waiting_for_better_reservation"
 )
 
 // Valid indicates whether the value is a known member of the DeclineReservationRequestJSONBodyReason enum.
@@ -21104,11 +22441,15 @@ func (e DeclineReservationRequestJSONBodyReason) Valid() bool {
 		return true
 	case DeclineReservationRequestJSONBodyReasonListingNotReady:
 		return true
+	case DeclineReservationRequestJSONBodyReasonNotAGoodFit:
+		return true
 	case DeclineReservationRequestJSONBodyReasonNotComfortable:
 		return true
 	case DeclineReservationRequestJSONBodyReasonOther:
 		return true
 	case DeclineReservationRequestJSONBodyReasonSpam:
+		return true
+	case DeclineReservationRequestJSONBodyReasonWaitingForBetterReservation:
 		return true
 	default:
 		return false
@@ -22753,6 +24094,11 @@ type AirbnbAccess struct {
 		Account        string     `json:"account"`
 		DisconnectedAt *time.Time `json:"disconnectedAt"`
 
+		// IsSuperhost Whether Airbnb lists this host as a Superhost on the listing. `null` when Airbnb did not say. Kept current on import, refresh and the listing webhook.
+		//
+		// Example: false
+		IsSuperhost *bool `json:"isSuperhost,omitempty"`
+
 		// Name Example: Team Co-Host
 		Name *string                  `json:"name"`
 		Role AirbnbAccessAccountsRole `json:"role"`
@@ -22836,6 +24182,11 @@ type AirbnbAlteration struct {
 	// NewGuestCount Proposed new guest count.
 	NewGuestCount *int `json:"newGuestCount,omitempty"`
 
+	// NewHostPayout Your payout if you accept, in the listing's currency — from Airbnb's pricing snapshot of this alteration (an ALTERATION snapshot without a version: not applied yet). Set while the alteration is pending; `null` once Airbnb has settled it, or when Airbnb states none. Compare it with `originalHostPayout` before accepting.
+	//
+	// Example: 1712.85
+	NewHostPayout *float32 `json:"newHostPayout,omitempty"`
+
 	// NewListingId Repull listing id the alteration moves the reservation to — a **listing transfer**. `null` when the alteration does not change the listing, which is the usual case. Compare it with the reservation's current `listingId` to render the move. Like every id on this API it is a string.
 	//
 	// Example: 4118
@@ -22855,6 +24206,11 @@ type AirbnbAlteration struct {
 
 	// OriginalGuestCount Guest count BEFORE the proposed change.
 	OriginalGuestCount *int `json:"originalGuestCount,omitempty"`
+
+	// OriginalHostPayout Your payout on the reservation as it stands, in the listing's currency — from Airbnb's pricing snapshot of the booking (the highest version). Set on a pending alteration; `null` when Airbnb's snapshots do not state it.
+	//
+	// Example: 1520.4
+	OriginalHostPayout *float32 `json:"originalHostPayout,omitempty"`
 
 	// OriginalTotalPrice Total price (decimal string) BEFORE the proposed change.
 	OriginalTotalPrice *string `json:"originalTotalPrice,omitempty"`
@@ -23052,6 +24408,9 @@ type AirbnbConnection struct {
 	//
 	// Example: 900001
 	AirbnbPropertyId *string `json:"airbnbPropertyId,omitempty"`
+
+	// AirbnbStanding This Airbnb listing's Guest Favorite badge, quality score and Superhost flag. `null` when the listing has not synced yet.
+	AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
 
 	// Amenities Present only when `?include=amenities` is passed. Sourced from the local `listings_airbnb_amenities` cache (populated by the Airbnb sync worker). Returns `null` when the cache is empty for this connection — see the top-level `dataFreshness` envelope to disambiguate "never synced" vs "host disconnected" vs "fresh and genuinely empty".
 	Amenities *[]struct {
@@ -23304,10 +24663,10 @@ type AirbnbListing struct {
 
 // AirbnbListingActionRequest Body for `POST /v1/channels/airbnb/listings/{id}`.
 type AirbnbListingActionRequest struct {
-	// Action `delete` deactivates the REPULL RECORD — billing and API visibility — and never calls Airbnb. `push`/`publish` push content to Airbnb. `unlist` takes the LIVE AIRBNB LISTING down so it stops taking bookings; `relist` puts it back up. Deactivating and unlisting are different operations with different blast radii and are deliberately different action names.
+	// Action `delete` deactivates the REPULL RECORD — billing and API visibility — and never calls Airbnb. `push`/`publish` push content to Airbnb. `unlist` takes the LIVE AIRBNB LISTING down so it stops taking bookings; `relist` puts it back up. Deactivating and unlisting are different operations with different blast radii and are deliberately different action names. `set_sync_category` switches what Airbnb lets Repull manage on the listing (`syncCategory`).
 	Action AirbnbListingActionRequestAction `json:"action"`
 
-	// AirbnbConnectionId For `push`/`publish`: the Airbnb connection to update (from `GET /v1/channels/airbnb/listings/{id}`). Pass this OR `hostId`. REQUIRED for `unlist`/`relist`: a listing can be connected to more than one Airbnb listing and the wrong one cannot be un-taken-down through this API.
+	// AirbnbConnectionId For `push`/`publish`: the Airbnb connection to update (from `GET /v1/channels/airbnb/listings/{id}`). Pass this OR `hostId`. REQUIRED for `unlist`/`relist`: a listing can be connected to more than one Airbnb listing and the wrong one cannot be un-taken-down through this API. Optional for `set_sync_category`: defaults to the listing's primary connection.
 	AirbnbConnectionId *string `json:"airbnbConnectionId,omitempty"`
 
 	// Force For `push`/`publish`: re-push every field, ignoring dirty-field tracking.
@@ -23315,10 +24674,16 @@ type AirbnbListingActionRequest struct {
 
 	// HostId For `push`/`publish`: create + publish a new Airbnb listing under this host. Pass this OR `airbnbConnectionId`.
 	HostId *string `json:"hostId,omitempty"`
+
+	// SyncCategory REQUIRED for `set_sync_category`. `sync_all`: Repull manages content, rates and availability. `sync_rates_and_availability`: Repull would manage rates and availability only, with the host editing content on Airbnb. **Airbnb may refuse it**: on a tested listing Airbnb answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category. `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing (Airbnb then refuses every API write).
+	SyncCategory *AirbnbListingActionRequestSyncCategory `json:"syncCategory,omitempty"`
 }
 
-// AirbnbListingActionRequestAction `delete` deactivates the REPULL RECORD — billing and API visibility — and never calls Airbnb. `push`/`publish` push content to Airbnb. `unlist` takes the LIVE AIRBNB LISTING down so it stops taking bookings; `relist` puts it back up. Deactivating and unlisting are different operations with different blast radii and are deliberately different action names.
+// AirbnbListingActionRequestAction `delete` deactivates the REPULL RECORD — billing and API visibility — and never calls Airbnb. `push`/`publish` push content to Airbnb. `unlist` takes the LIVE AIRBNB LISTING down so it stops taking bookings; `relist` puts it back up. Deactivating and unlisting are different operations with different blast radii and are deliberately different action names. `set_sync_category` switches what Airbnb lets Repull manage on the listing (`syncCategory`).
 type AirbnbListingActionRequestAction string
+
+// AirbnbListingActionRequestSyncCategory REQUIRED for `set_sync_category`. `sync_all`: Repull manages content, rates and availability. `sync_rates_and_availability`: Repull would manage rates and availability only, with the host editing content on Airbnb. **Airbnb may refuse it**: on a tested listing Airbnb answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category. `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing (Airbnb then refuses every API write).
+type AirbnbListingActionRequestSyncCategory string
 
 // AirbnbListingDetailsResponse The Airbnb-side detail row(s) for the listing, from the local mirror. One entry per Airbnb connection.
 type AirbnbListingDetailsResponse struct {
@@ -23330,7 +24695,10 @@ type AirbnbListingDetailsResponse struct {
 	CheckInOption *map[string]interface{} `json:"checkInOption,omitempty"`
 
 	// HasAvailability Whether the Airbnb listing is live. `false` means unlisted on Airbnb — unrelated to the Repull record being active.
-	HasAvailability *bool   `json:"hasAvailability,omitempty"`
+	HasAvailability *bool `json:"hasAvailability,omitempty"`
+
+	// HouseManual The house manual guests get after booking. Set it with `PUT …/details` and `house_manual`.
+	HouseManual     *string `json:"houseManual,omitempty"`
 	ListingAirbnbId *string `json:"listingAirbnbId,omitempty"`
 
 	// ListingNickname The listing's internal name in Airbnb — host-only, never shown to guests. Set it with `PUT …/details` and `listing_nickname`.
@@ -23344,10 +24712,33 @@ type AirbnbListingDetailsResponse struct {
 	PropertyTypeGroup    *string    `json:"propertyTypeGroup,omitempty"`
 	RoomTypeCategory     *string    `json:"roomTypeCategory,omitempty"`
 	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
+
+	// WifiNetwork The Wi-Fi network name guests see. Set it with `PUT …/details` and `wifi_network`.
+	//
+	// Example: Seaside-Guest
+	WifiNetwork *string `json:"wifiNetwork,omitempty"`
+
+	// WifiPassword The Wi-Fi password guests see. Set it with `PUT …/details` and `wifi_password`.
+	WifiPassword *string `json:"wifiPassword,omitempty"`
 }
 
-// AirbnbListingDetailsWriteRequest Update what kind of property this is, when the quiet hours are, how the guest gets in, the house manual, directions, Wi-Fi details or the host-only listing nickname. At least one field required. These are among the attributes Airbnb locks on established listings — see `blockedFields` on the response.
+// AirbnbListingDetailsWriteRequest Update what kind of property this is, how many guests it sleeps and its bedrooms, beds and bathrooms, when the quiet hours are, how the guest gets in, the house manual, directions, Wi-Fi details or the host-only listing nickname. At least one field required. These are among the attributes Airbnb locks on established listings — see `blockedFields` on the response.
 type AirbnbListingDetailsWriteRequest struct {
+	// Bathrooms Number of bathrooms, in halves (1.5 = one full and one half bathroom). Read back as `bathrooms` (a string, e.g. `"2.5"`).
+	//
+	// Example: 2.5
+	Bathrooms *float32 `json:"bathrooms,omitempty"`
+
+	// Bedrooms Number of bedrooms (0 for a studio). Read back as `bedrooms`.
+	//
+	// Example: 4
+	Bedrooms *int `json:"bedrooms,omitempty"`
+
+	// Beds Number of beds. Read back as `beds`.
+	//
+	// Example: 4
+	Beds *int `json:"beds,omitempty"`
+
 	// CheckInOption How the guest lets themselves in — Airbnb's `check_in_option`. `instruction` is the arrival instructions the guest sees.
 	CheckInOption *struct {
 		Category    AirbnbListingDetailsWriteRequestCheckInOptionCategory `json:"category"`
@@ -23364,6 +24755,11 @@ type AirbnbListingDetailsWriteRequest struct {
 	//
 	// Example: Storgatan 12
 	ListingNickname *string `json:"listing_nickname,omitempty"`
+
+	// PersonCapacity The most guests the place sleeps. Read back as `personCapacity`.
+	//
+	// Example: 8
+	PersonCapacity *int `json:"person_capacity,omitempty"`
 
 	// PropertyTypeCategory The specific type inside the group, e.g. `apartment`, `condominium`, `townhouse`, `guesthouse`. Airbnb validates it against the group, so send both when you are changing the kind of property.
 	PropertyTypeCategory *string `json:"property_type_category,omitempty"`
@@ -23435,6 +24831,29 @@ type AirbnbListingListResponse struct {
 
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination Pagination `json:"pagination"`
+}
+
+// AirbnbListingStanding The listing's standing on Airbnb: Guest Favorite, its quality score, and whether its primary host is a Superhost — as Airbnb last reported them, kept current on import, refresh (`POST /v1/listings/{id}/pull/airbnb`) and Airbnb's listing webhook. A value Airbnb has not given is `null` (unknown), never `false`. Filter on it with `?guest_favorite=true|false` on `GET /v1/listings` and `GET /v1/properties`.
+type AirbnbListingStanding struct {
+	// IsGuestFavorite Airbnb's Guest Favorite badge.
+	//
+	// Example: false
+	IsGuestFavorite *bool `json:"isGuestFavorite"`
+
+	// IsSuperhost Whether the listing's primary host (else its owner) is a Superhost. Each host's own flag is `airbnbAccess.accounts[].isSuperhost`.
+	//
+	// Example: false
+	IsSuperhost *bool `json:"isSuperhost"`
+
+	// QualityPercentage Airbnb's listing quality score, 0–100.
+	//
+	// Example: 33
+	QualityPercentage *float32 `json:"qualityPercentage"`
+
+	// QualityState Airbnb's quality-standards state, e.g. `GOOD`, `EDUCATE`, `AT_RISK`.
+	//
+	// Example: EDUCATE
+	QualityState *string `json:"qualityState"`
 }
 
 // AirbnbOptimizeBulkRequest defines model for AirbnbOptimizeBulkRequest.
@@ -24517,6 +25936,44 @@ type AirbnbSeamlessEntryUpdateRequest struct {
 	// Enabled `true`: send the lock setup to Airbnb (and read it back). `false`: remove it on Airbnb.
 	Enabled *bool `json:"enabled,omitempty"`
 }
+
+// AirbnbSyncCategorySwitchResponse Result of `set_sync_category`. `syncCategory` is the value Airbnb reports after the switch, read back from Airbnb; it is also what `GET /v1/channels/airbnb/listings/{id}` returns from now on.
+//
+// Example: {"action":"set_sync_category","airbnbConnectionId":"900","airbnbListingId":"1234567890123456789","channel":"airbnb","id":"98765","previousSyncCategory":"none","syncCategory":"sync_all","verified":true,"writable":true}
+type AirbnbSyncCategorySwitchResponse struct {
+	Action AirbnbSyncCategorySwitchResponseAction `json:"action"`
+
+	// AirbnbConnectionId The connection switched (`GET /v1/channels/airbnb/listings/{id}` row `id`).
+	AirbnbConnectionId string `json:"airbnbConnectionId"`
+
+	// AirbnbListingId Airbnb's listing id.
+	AirbnbListingId string                                  `json:"airbnbListingId"`
+	Channel         AirbnbSyncCategorySwitchResponseChannel `json:"channel"`
+
+	// Id Repull listing id.
+	Id string `json:"id"`
+
+	// PreviousSyncCategory The category Repull held for the listing before the call: `sync_all`, `sync_rates_and_availability`, `none`, or null when never recorded.
+	PreviousSyncCategory *string `json:"previousSyncCategory"`
+
+	// SyncCategory The category after the switch.
+	SyncCategory AirbnbSyncCategorySwitchResponseSyncCategory `json:"syncCategory"`
+
+	// Verified True when `syncCategory` was read back from Airbnb after the write. `false` means the read-back could not run — Airbnb accepted the write, but it is unconfirmed. A read-back showing a different category is returned as `422 airbnb_rejected`, not as `verified: false`.
+	Verified bool `json:"verified"`
+
+	// Writable Whether Repull sends writes for the listing in this category (always `true` for the two categories this action sets).
+	Writable bool `json:"writable"`
+}
+
+// AirbnbSyncCategorySwitchResponseAction defines model for AirbnbSyncCategorySwitchResponse.Action.
+type AirbnbSyncCategorySwitchResponseAction string
+
+// AirbnbSyncCategorySwitchResponseChannel defines model for AirbnbSyncCategorySwitchResponse.Channel.
+type AirbnbSyncCategorySwitchResponseChannel string
+
+// AirbnbSyncCategorySwitchResponseSyncCategory The category after the switch.
+type AirbnbSyncCategorySwitchResponseSyncCategory string
 
 // AirbnbThread An Airbnb message thread.
 type AirbnbThread struct {
@@ -28466,6 +29923,47 @@ type ExpediaPropertyDetail struct {
 	} `json:"roomTypes,omitempty"`
 }
 
+// ExpediaPropertyListItem defines model for ExpediaPropertyListItem.
+type ExpediaPropertyListItem struct {
+	// BusinessModel Partner Central's payment model, e.g. `ExpediaCollect` or `HotelCollect`.
+	BusinessModel *string `json:"businessModel,omitempty"`
+
+	// Calendar Whether another channel manager holds one Expedia property's Availability and Rates. Expedia reports it per property, so one property can sync with Repull while the account's other properties stay on another channel manager. Repull asks when the account connects and once a day. While `managedBy` is set, calendar sync is off for that property's units and turning it on returns `409 calendar_managed_elsewhere`; bookings and messages keep working. A property Expedia has not answered for yet (`checkedAt: null`) shows its account's state.
+	Calendar *ExpediaPropertyCalendarAccess `json:"calendar,omitempty"`
+	City     *string                        `json:"city,omitempty"`
+
+	// ConnectionId Example: expedia:12
+	ConnectionId *string    `json:"connectionId,omitempty"`
+	Country      *string    `json:"country,omitempty"`
+	Currency     *string    `json:"currency,omitempty"`
+	LastSyncedAt *time.Time `json:"lastSyncedAt,omitempty"`
+	Name         *string    `json:"name,omitempty"`
+
+	// PropertyId Example: 139346196
+	PropertyId *string `json:"propertyId,omitempty"`
+
+	// RoomTypes The property's room types and the units of each, as `GET /v1/channels/expedia/properties/{propertyId}` counts them. Empty until the property has been read from Partner Central.
+	RoomTypes []struct {
+		// Name Example: Studio
+		Name *string `json:"name"`
+
+		// RoomTypeId Example: 800000001
+		RoomTypeId string `json:"roomTypeId"`
+
+		// Units Example: 1
+		Units *int `json:"units"`
+	} `json:"roomTypes"`
+
+	// Status `in_review` until Expedia approves a new property, then `active`.
+	Status      *string `json:"status,omitempty"`
+	SyncEnabled *bool   `json:"syncEnabled,omitempty"`
+
+	// Units Units Expedia sells of the property: the sum of its room types' units. `null` while any room type's count has not been read from Partner Central yet.
+	//
+	// Example: 3
+	Units *int `json:"units"`
+}
+
 // ExpediaPropertySummary defines model for ExpediaPropertySummary.
 type ExpediaPropertySummary struct {
 	// BusinessModel Partner Central's payment model, e.g. `ExpediaCollect` or `HotelCollect`.
@@ -28485,7 +29983,7 @@ type ExpediaPropertySummary struct {
 	// PropertyId Example: 139346196
 	PropertyId *string `json:"propertyId,omitempty"`
 
-	// Status `in_review` until Expedia approves a new property, then `live`.
+	// Status `in_review` until Expedia approves a new property, then `active`.
 	Status      *string `json:"status,omitempty"`
 	SyncEnabled *bool   `json:"syncEnabled,omitempty"`
 }
@@ -28874,6 +30372,49 @@ type GuestProfile struct {
 	VerificationLevel *string `json:"verificationLevel,omitempty"`
 }
 
+// GuestReputation A guest's Airbnb reputation, from Airbnb's reservation data (`guest_reputation`, `guest_joined_at`, `is_guest_verified`).
+type GuestReputation struct {
+	CategoryRatings *[]struct {
+		// Category e.g. `cleanliness`, `communication`, `respect_house_rules`.
+		//
+		// Example: cleanliness
+		Category *string `json:"category,omitempty"`
+
+		// Count How many ratings the category has.
+		//
+		// Example: 7
+		Count *int `json:"count,omitempty"`
+
+		// Rating Example: 5
+		Rating *float32 `json:"rating,omitempty"`
+	} `json:"categoryRatings,omitempty"`
+	Channel *GuestReputationChannel `json:"channel,omitempty"`
+
+	// JoinedAt Year and month the guest joined Airbnb.
+	//
+	// Example: 2021-04
+	JoinedAt *string `json:"joinedAt,omitempty"`
+
+	// ObservedAt When Repull read it from Airbnb.
+	ObservedAt *time.Time `json:"observedAt,omitempty"`
+
+	// ReviewCount Reviews the guest received as the primary booker. `0` when Airbnb reports none.
+	//
+	// Example: 7
+	ReviewCount *int `json:"reviewCount,omitempty"`
+
+	// ReviewScore Average of the category ratings (1–5). `null` when the guest has no ratings.
+	//
+	// Example: 4.9
+	ReviewScore *float32 `json:"reviewScore,omitempty"`
+
+	// Verified Airbnb's `is_guest_verified`; `null` when Airbnb did not say.
+	Verified *bool `json:"verified,omitempty"`
+}
+
+// GuestReputationChannel defines model for GuestReputation.Channel.
+type GuestReputationChannel string
+
 // GuestReservationsSummary Aggregate counts of reservations attached to the guest. `future` is derived from `total - past - cancelled`.
 type GuestReservationsSummary struct {
 	Cancelled *int `json:"cancelled,omitempty"`
@@ -29122,6 +30663,9 @@ type InquiryWebhookObject struct {
 	Guest *struct {
 		FirstName *string `json:"firstName,omitempty"`
 		Id        *string `json:"id,omitempty"`
+
+		// Reputation Airbnb inquiries only: the guest's Airbnb reputation. Airbnb gives it on a guest's reservations, not on inquiries, so it is known only for a guest who has booked (or requested to book) one of your listings before; otherwise `null`. Absent on other channels.
+		Reputation *GuestReputation `json:"reputation,omitempty"`
 	} `json:"guest,omitempty"`
 	Guests *struct {
 		Adults   *int `json:"adults,omitempty"`
@@ -29339,6 +30883,9 @@ type Listing struct {
 
 	// AirbnbAccess Airbnb listings: every account on the listing (owner and co-hosts), whether each is connected, and which one acts by default. `defaultAccount: null` means no connected account can reach the listing — connect one of `accounts`.
 	AirbnbAccess *AirbnbAccess `json:"airbnbAccess,omitempty"`
+
+	// AirbnbStanding Airbnb listings: Guest Favorite, quality score and Superhost. Absent on a listing with no Airbnb connection.
+	AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
 
 	// Amenities Amenity rows for the listing. **Only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the listing has no amenity rows.
 	Amenities *[]ListingAmenity `json:"amenities,omitempty"`
@@ -31131,9 +32678,6 @@ type ListingPricingResponse struct {
 		End   *openapi_types.Date `json:"end,omitempty"`
 		Start *openapi_types.Date `json:"start,omitempty"`
 	} `json:"dateRange,omitempty"`
-
-	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
-	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
 	// Listing AI-derived base-price context for the listing.
 	Listing *struct {
@@ -33299,6 +34843,9 @@ type Property struct {
 
 	// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
 	AddressDetails *PostalAddress `json:"addressDetails,omitempty"`
+
+	// AirbnbStanding Active Airbnb properties: Guest Favorite, quality score and Superhost. Absent when the property has no Airbnb connection.
+	AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
 
 	// Amenities Amenity rows for the property. Detail endpoint only, and **only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the property has no amenity rows.
 	Amenities *[]ListingAmenity `json:"amenities,omitempty"`
@@ -35706,6 +37253,12 @@ type ReservationPrimaryGuest struct {
 
 	// PhoneType Present whenever `phone` is. `airbnb_relay` when `phone` is a temporary Airbnb relay number (SMS only, expires 48h after checkout, shared across hosts, never a guest identifier); `guest` otherwise.
 	PhoneType *GuestPhoneType `json:"phoneType,omitempty"`
+
+	// Reputation Airbnb reservations only: the guest's Airbnb reputation as Airbnb last reported it — reviews from hosts, verified, joined. `null` when Airbnb has not given it (Airbnb shares guest details only for reservations that end after the host connected). Absent on other channels.
+	Reputation *GuestReputation `json:"reputation,omitempty"`
+
+	// ReputationAtBooking Airbnb reservations only: the same, as it was when this reservation first came in with it (kept, not refreshed). `null` when unknown. Absent on other channels.
+	ReputationAtBooking *GuestReputation `json:"reputationAtBooking,omitempty"`
 }
 
 // ReservationPromotion A promotion the channel applied to the booking.
@@ -38651,11 +40204,77 @@ type ListAirbnbAlterationsParamsType string
 // AcceptAirbnbAlterationJSONBody defines parameters for AcceptAirbnbAlteration.
 type AcceptAirbnbAlterationJSONBody = map[string]interface{}
 
+// AcceptAirbnbAlteration200JSONResponseBodyStatus defines parameters for AcceptAirbnbAlteration.
+type AcceptAirbnbAlteration200JSONResponseBodyStatus string
+
+// AcceptAirbnbAlteration200JSONResponseBody defines parameters for AcceptAirbnbAlteration.
+type AcceptAirbnbAlteration200JSONResponseBody struct {
+	// AlterationId Airbnb alteration id (the `{id}` you sent).
+	//
+	// Example: 1298311
+	AlterationId string `json:"alterationId"`
+
+	// ReservationId Repull reservation id the alteration belongs to.
+	//
+	// Example: 500123
+	ReservationId *string `json:"reservationId"`
+
+	// Status The alteration's status after the answer.
+	//
+	// Example: accepted
+	Status               AcceptAirbnbAlteration200JSONResponseBodyStatus `json:"status"`
+	AdditionalProperties map[string]interface{}                          `json:"-"`
+}
+
 // CancelAirbnbAlterationJSONBody defines parameters for CancelAirbnbAlteration.
 type CancelAirbnbAlterationJSONBody = map[string]interface{}
 
+// CancelAirbnbAlteration200JSONResponseBodyStatus defines parameters for CancelAirbnbAlteration.
+type CancelAirbnbAlteration200JSONResponseBodyStatus string
+
+// CancelAirbnbAlteration200JSONResponseBody defines parameters for CancelAirbnbAlteration.
+type CancelAirbnbAlteration200JSONResponseBody struct {
+	// AlterationId Airbnb alteration id (the `{id}` you sent).
+	//
+	// Example: 1298311
+	AlterationId string `json:"alterationId"`
+
+	// ReservationId Repull reservation id the alteration belongs to.
+	//
+	// Example: 500123
+	ReservationId *string `json:"reservationId"`
+
+	// Status The alteration's status after the answer.
+	//
+	// Example: canceled
+	Status               CancelAirbnbAlteration200JSONResponseBodyStatus `json:"status"`
+	AdditionalProperties map[string]interface{}                          `json:"-"`
+}
+
 // DeclineAirbnbAlterationJSONBody defines parameters for DeclineAirbnbAlteration.
 type DeclineAirbnbAlterationJSONBody = map[string]interface{}
+
+// DeclineAirbnbAlteration200JSONResponseBodyStatus defines parameters for DeclineAirbnbAlteration.
+type DeclineAirbnbAlteration200JSONResponseBodyStatus string
+
+// DeclineAirbnbAlteration200JSONResponseBody defines parameters for DeclineAirbnbAlteration.
+type DeclineAirbnbAlteration200JSONResponseBody struct {
+	// AlterationId Airbnb alteration id (the `{id}` you sent).
+	//
+	// Example: 1298311
+	AlterationId string `json:"alterationId"`
+
+	// ReservationId Repull reservation id the alteration belongs to.
+	//
+	// Example: 500123
+	ReservationId *string `json:"reservationId"`
+
+	// Status The alteration's status after the answer.
+	//
+	// Example: declined
+	Status               DeclineAirbnbAlteration200JSONResponseBodyStatus `json:"status"`
+	AdditionalProperties map[string]interface{}                           `json:"-"`
+}
 
 // ListAirbnbListingsParams defines parameters for ListAirbnbListings.
 type ListAirbnbListingsParams struct {
@@ -38742,6 +40361,12 @@ type UpdateAirbnbListingAmenitiesJSONBody struct {
 // GetAirbnbBookingSettings200JSONResponseBodyDataBookingMode defines parameters for GetAirbnbBookingSettings.
 type GetAirbnbBookingSettings200JSONResponseBodyDataBookingMode string
 
+// GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName defines parameters for GetAirbnbBookingSettings.
+type GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName string
+
+// GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay defines parameters for GetAirbnbBookingSettings.
+type GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay string
+
 // GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy defines parameters for GetAirbnbBookingSettings.
 type GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy string
 
@@ -38791,6 +40416,9 @@ type UpdateAirbnbBookingSettingsJSONBody struct {
 		Unlimited *bool `json:"unlimited,omitempty"`
 	} `json:"bookingWindow,omitempty"`
 	Cancellation *struct {
+		// LongStayPolicy Airbnb's long-stay (28+ nights) policy id: CANCEL_LONG_TERM_FAIR or CANCEL_LONG_TERM_WITH_GRACE_PERIOD.
+		//
+		// Example: CANCEL_LONG_TERM_FAIR
 		LongStayPolicy *string `json:"longStayPolicy,omitempty"`
 
 		// NonRefundable `enabled: true` requires `discountPercent`; `enabled: false` sets the price factor to 1.0 (no discount). Repull converts the percentage to the factor Airbnb stores — 10% becomes 0.9 — and refuses anything over 30%, which is Airbnb's 0.7 floor.
@@ -38798,6 +40426,10 @@ type UpdateAirbnbBookingSettingsJSONBody struct {
 			DiscountPercent *int  `json:"discountPercent,omitempty"`
 			Enabled         *bool `json:"enabled,omitempty"`
 		} `json:"nonRefundable,omitempty"`
+
+		// ShortStayPolicy A short name or Airbnb's id: `limited` = CANCEL_FIRM_14, `firm` = CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD. Only a policy in the listing's `cancellation.eligiblePolicies` is accepted; any other is `422 invalid_params` with `valid_values` and nothing is written. Ids are accepted in any case.
+		//
+		// Example: limited
 		ShortStayPolicy *UpdateAirbnbBookingSettingsJSONBodyCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
 	} `json:"cancellation,omitempty"`
 
@@ -38809,6 +40441,22 @@ type UpdateAirbnbBookingSettingsJSONBody struct {
 	CheckOut *struct {
 		Time int `json:"time"`
 	} `json:"checkOut,omitempty"`
+
+	// GuestControls Airbnb's guest controls: whether the place suits children and infants, and allows pets, smoking and events. Send any of them; the ones you leave out keep their value (Airbnb needs all five on a write, so Repull reads the rest first). A no to children or infants needs `childrenNotAllowedDetails`, or Airbnb refuses it. For a listing grouped into an Airbnb property, pets and events belong to the property: set them with `PUT /v1/channels/airbnb/properties/{id}` (`houseRules`); sending them here is a `422`.
+	GuestControls *struct {
+		AllowsChildren *bool `json:"allowsChildren,omitempty"`
+		AllowsEvents   *bool `json:"allowsEvents,omitempty"`
+		AllowsInfants  *bool `json:"allowsInfants,omitempty"`
+
+		// AllowsPets Example: true
+		AllowsPets    *bool `json:"allowsPets,omitempty"`
+		AllowsSmoking *bool `json:"allowsSmoking,omitempty"`
+
+		// ChildrenNotAllowedDetails Why the place is not suitable for children. Sent to Airbnb only with a no to children or infants.
+		//
+		// Example: Pool without a fence
+		ChildrenNotAllowedDetails *string `json:"childrenNotAllowedDetails,omitempty"`
+	} `json:"guestControls,omitempty"`
 
 	// InstantBook Send `enabled`, `guestCategory`, or `enabled` + `requiresGoodTrackRecord`. `requiresGoodTrackRecord` alone is refused — it selects WHICH guests may Instant Book, so it needs `enabled: true` (or an explicit category) with it. Contradictory combinations are refused.
 	InstantBook *struct {
@@ -38858,6 +40506,12 @@ type UpdateAirbnbBookingSettings200JSONResponseBodyDataApplied string
 // UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsBookingMode defines parameters for UpdateAirbnbBookingSettings.
 type UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsBookingMode string
 
+// UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName defines parameters for UpdateAirbnbBookingSettings.
+type UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName string
+
+// UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay defines parameters for UpdateAirbnbBookingSettings.
+type UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay string
+
 // UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy defines parameters for UpdateAirbnbBookingSettings.
 type UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy string
 
@@ -38886,21 +40540,40 @@ type UpdateAirbnbBookingSettings200JSONResponseBody_Data_Settings_CheckIn_Start 
 // UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory defines parameters for UpdateAirbnbBookingSettings.
 type UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory string
 
+// GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName defines parameters for GetAirbnbListingCancellation.
+type GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName string
+
+// GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay defines parameters for GetAirbnbListingCancellation.
+type GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay string
+
 // GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy defines parameters for GetAirbnbListingCancellation.
 type GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy string
 
 // UpdateAirbnbListingCancellationJSONBody defines parameters for UpdateAirbnbListingCancellation.
 type UpdateAirbnbListingCancellationJSONBody struct {
+	// LongStayPolicy Airbnb's long-stay (28+ nights) policy id: CANCEL_LONG_TERM_FAIR or CANCEL_LONG_TERM_WITH_GRACE_PERIOD.
+	//
+	// Example: CANCEL_LONG_TERM_FAIR
 	LongStayPolicy *string `json:"longStayPolicy,omitempty"`
 	NonRefundable  *struct {
 		DiscountPercent *int  `json:"discountPercent,omitempty"`
 		Enabled         *bool `json:"enabled,omitempty"`
 	} `json:"nonRefundable,omitempty"`
+
+	// ShortStayPolicy A short name or Airbnb's id: `limited` = CANCEL_FIRM_14, `firm` = CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD. Only a policy in the listing's `cancellation.eligiblePolicies` is accepted; any other is `422 invalid_params` with `valid_values` and nothing is written. Ids are accepted in any case.
+	//
+	// Example: limited
 	ShortStayPolicy *UpdateAirbnbListingCancellationJSONBodyShortStayPolicy `json:"shortStayPolicy,omitempty"`
 }
 
 // UpdateAirbnbListingCancellationJSONBodyShortStayPolicy defines parameters for UpdateAirbnbListingCancellation.
 type UpdateAirbnbListingCancellationJSONBodyShortStayPolicy string
+
+// UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName defines parameters for UpdateAirbnbListingCancellation.
+type UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName string
+
+// UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay defines parameters for UpdateAirbnbListingCancellation.
+type UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay string
 
 // UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy defines parameters for UpdateAirbnbListingCancellation.
 type UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy string
@@ -38920,16 +40593,45 @@ type UpdateAirbnbListingCancellation200JSONResponseBody struct {
 			Property []string `json:"property"`
 		} `json:"appliedTo,omitempty"`
 		Cancellation *struct {
-			// LongStayPolicy Airbnb's long-term-stay policy id (28+ nights).
-			LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-			NonRefundable  *struct {
-				DiscountPercent *int     `json:"discountPercent,omitempty"`
-				Enabled         *bool    `json:"enabled,omitempty"`
-				PriceFactor     *float32 `json:"priceFactor,omitempty"`
-			} `json:"nonRefundable,omitempty"`
+			// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+			EligiblePolicies *[]struct {
+				// Deprecated Airbnb keeps it only on listings that already use it.
+				Deprecated bool `json:"deprecated"`
 
-			// ShortStayPolicy Policy for stays under 28 nights.
-			ShortStayPolicy *UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+				// Id Airbnb's policy id.
+				//
+				// Example: CANCEL_FIRM_14
+				Id string `json:"id"`
+
+				// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+				//
+				// Example: limited
+				Name *UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesName `json:"name"`
+
+				// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+				Stay *UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationEligiblePoliciesStay `json:"stay"`
+			} `json:"eligiblePolicies"`
+
+			// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+			//
+			// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+			LongStayPolicy *string `json:"longStayPolicy"`
+			NonRefundable  struct {
+				// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
+				DiscountPercent *int  `json:"discountPercent,omitempty"`
+				Enabled         *bool `json:"enabled,omitempty"`
+
+				// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
+				PriceFactor *float32 `json:"priceFactor,omitempty"`
+			} `json:"nonRefundable"`
+
+			// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+			ShortStayPolicy *UpdateAirbnbListingCancellation200JSONResponseBodyDataCancellationShortStayPolicy `json:"shortStayPolicy"`
+
+			// ShortStayPolicyId Airbnb's id for the short-stay policy.
+			//
+			// Example: CANCEL_MODERATE
+			ShortStayPolicyId *string `json:"shortStayPolicyId"`
 		} `json:"cancellation,omitempty"`
 	} `json:"data,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -39201,22 +40903,23 @@ type GetAirbnbListingFees200JSONResponseBodyDataChargePeriod string
 // GetAirbnbListingFees200JSONResponseBodyDataChargeType defines parameters for GetAirbnbListingFees.
 type GetAirbnbListingFees200JSONResponseBodyDataChargeType string
 
-// GetAirbnbListingFees200JSONResponseBody_Data_Item defines parameters for GetAirbnbListingFees.
-type GetAirbnbListingFees200JSONResponseBody_Data_Item struct {
-	Amount       *float32                                                 `json:"amount,omitempty"`
-	AmountType   *GetAirbnbListingFees200JSONResponseBodyDataAmountType   `json:"amount_type,omitempty"`
-	ChargePeriod *GetAirbnbListingFees200JSONResponseBodyDataChargePeriod `json:"charge_period,omitempty"`
-	ChargeType   *GetAirbnbListingFees200JSONResponseBodyDataChargeType   `json:"charge_type,omitempty"`
-
-	// FeeType Example: PASS_THROUGH_CLEANING_FEE
-	FeeType              *string                `json:"fee_type,omitempty"`
-	Offline              *bool                  `json:"offline,omitempty"`
-	AdditionalProperties map[string]interface{} `json:"-"`
-}
-
 // UpdateAirbnbListingFeesJSONBody defines parameters for UpdateAirbnbListingFees.
 type UpdateAirbnbListingFeesJSONBody struct {
-	Fees []UpdateAirbnbListingFeesJSONBody_Fees_Item `json:"fees"`
+	Fees []struct {
+		// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). `null` removes the fee.
+		//
+		// Example: 90000000
+		Amount *float32 `json:"amount"`
+
+		// AmountType Kept from the stored fee when left out; `flat` for a new one.
+		AmountType   *UpdateAirbnbListingFeesJSONBodyFeesAmountType   `json:"amount_type,omitempty"`
+		ChargePeriod *UpdateAirbnbListingFeesJSONBodyFeesChargePeriod `json:"charge_period,omitempty"`
+		ChargeType   *UpdateAirbnbListingFeesJSONBodyFeesChargeType   `json:"charge_type,omitempty"`
+
+		// FeeType Example: PASS_THROUGH_CLEANING_FEE
+		FeeType string `json:"fee_type"`
+		Offline *bool  `json:"offline,omitempty"`
+	} `json:"fees"`
 }
 
 // UpdateAirbnbListingFeesJSONBodyFeesAmountType defines parameters for UpdateAirbnbListingFees.
@@ -39228,25 +40931,14 @@ type UpdateAirbnbListingFeesJSONBodyFeesChargePeriod string
 // UpdateAirbnbListingFeesJSONBodyFeesChargeType defines parameters for UpdateAirbnbListingFees.
 type UpdateAirbnbListingFeesJSONBodyFeesChargeType string
 
-// UpdateAirbnbListingFeesJSONBody_Fees_Item defines parameters for UpdateAirbnbListingFees.
-type UpdateAirbnbListingFeesJSONBody_Fees_Item struct {
-	Amount       *float32                                         `json:"amount,omitempty"`
-	AmountType   *UpdateAirbnbListingFeesJSONBodyFeesAmountType   `json:"amount_type,omitempty"`
-	ChargePeriod *UpdateAirbnbListingFeesJSONBodyFeesChargePeriod `json:"charge_period,omitempty"`
-	ChargeType   *UpdateAirbnbListingFeesJSONBodyFeesChargeType   `json:"charge_type,omitempty"`
+// UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType defines parameters for UpdateAirbnbListingFees.
+type UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType string
 
-	// FeeType Example: PASS_THROUGH_CLEANING_FEE
-	FeeType              *string                `json:"fee_type,omitempty"`
-	Offline              *bool                  `json:"offline,omitempty"`
-	AdditionalProperties map[string]interface{} `json:"-"`
-}
+// UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod defines parameters for UpdateAirbnbListingFees.
+type UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod string
 
-// UpdateAirbnbListingFees200JSONResponseBody defines parameters for UpdateAirbnbListingFees.
-type UpdateAirbnbListingFees200JSONResponseBody struct {
-	// Data Airbnb's pricing settings after the write.
-	Data                 *map[string]interface{} `json:"data,omitempty"`
-	AdditionalProperties map[string]interface{}  `json:"-"`
-}
+// UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType defines parameters for UpdateAirbnbListingFees.
+type UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType string
 
 // GetAirbnbHouseRulesParams defines parameters for GetAirbnbHouseRules.
 type GetAirbnbHouseRulesParams struct {
@@ -39566,6 +41258,76 @@ type ReorderAirbnbListingPhotosJSONBody struct {
 	PhotoIds []string `json:"photo_ids"`
 }
 
+// GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType string
+
+// GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod string
+
+// GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType string
+
+// GetAirbnbListingPricing200JSONResponseBodyDataModelModelType defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBodyDataModelModelType string
+
+// GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item struct {
+	// PriceChange Negative = discount.
+	//
+	// Example: -15
+	PriceChange *float32 `json:"priceChange,omitempty"`
+
+	// PriceChangeType Example: PERCENT
+	PriceChangeType *string `json:"priceChangeType,omitempty"`
+
+	// RuleType `STAYED_AT_LEAST_X_DAYS` (length of stay), `BOOKED_WITHIN_AT_MOST_X_DAYS` (last minute), `BOOKED_BEYOND_AT_LEAST_X_DAYS` (early bird).
+	//
+	// Example: STAYED_AT_LEAST_X_DAYS
+	RuleType *string `json:"ruleType,omitempty"`
+
+	// ThresholdOne Nights (length of stay) or days before check-in.
+	//
+	// Example: 7
+	ThresholdOne         *int                   `json:"thresholdOne,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType string
+
+// GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod string
+
+// GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType string
+
+// GetAirbnbListingPricing200JSONResponseBodyDataTaxesSource defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBodyDataTaxesSource string
+
+// GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item defines parameters for GetAirbnbListingPricing.
+type GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item struct {
+	// Amount A percent (`amountType` `percent_*`) or a flat amount in plain currency units (`flat_*`) — unlike fees, not micro-units.
+	//
+	// Example: 13
+	Amount float32 `json:"amount"`
+
+	// AmountType Airbnb's tax amount type, e.g. `percent_per_reservation`, `flat_per_night`, `flat_per_guest_per_night`.
+	//
+	// Example: percent_per_reservation
+	AmountType *string `json:"amountType,omitempty"`
+
+	// Name Example: City lodging tax
+	Name   *string                                                   `json:"name,omitempty"`
+	Source GetAirbnbListingPricing200JSONResponseBodyDataTaxesSource `json:"source"`
+
+	// TaxType Example: airbnb_collected_tax
+	TaxType *string `json:"taxType,omitempty"`
+
+	// TaxableBase Present on pass-through taxes Airbnb returns it for.
+	TaxableBase          *[]string              `json:"taxableBase,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
 // GetAirbnbListingQualityParams defines parameters for GetAirbnbListingQuality.
 type GetAirbnbListingQualityParams struct {
 	// Type Which quality slice to return. `all` returns `{ standards, issues }` plus `host`; `stats` returns the listing's monthly stats plus `host`.
@@ -39600,7 +41362,7 @@ type CreateAirbnbListingRoomJSONBody struct {
 	ListingId *CreateAirbnbListingRoomJSONBody_ListingId `json:"listing_id,omitempty"`
 	Metadata  *map[string]interface{}                    `json:"metadata,omitempty"`
 
-	// RoomAmenities Amenities attached to this room, not to the listing.
+	// RoomAmenities Amenities attached to this room, not to the listing. Once Airbnb accepts them they are kept in Repull's copy and returned as `roomAmenities` on `GET …/rooms`.
 	RoomAmenities *[]struct {
 		Id    string                                               `json:"id"`
 		Name  *string                                              `json:"name,omitempty"`
@@ -39608,8 +41370,10 @@ type CreateAirbnbListingRoomJSONBody struct {
 	} `json:"room_amenities,omitempty"`
 
 	// RoomNumber The room's position among the listing's rooms. Airbnb keys rooms of the same type by this number, so two bedrooms are 1 and 2.
-	RoomNumber int                                     `json:"room_number"`
-	RoomType   CreateAirbnbListingRoomJSONBodyRoomType `json:"room_type"`
+	RoomNumber int `json:"room_number"`
+
+	// RoomType Airbnb room type. Every type Airbnb returns on synced listings is accepted, e.g. `full_bathroom`, `half_bathroom`, `exterior`, `kitchenette`, `pool`.
+	RoomType CreateAirbnbListingRoomJSONBodyRoomType `json:"room_type"`
 }
 
 // CreateAirbnbListingRoomJSONBodyListingId0 defines parameters for CreateAirbnbListingRoom.
@@ -39652,7 +41416,7 @@ type UpdateAirbnbListingRoomJSONBody struct {
 	IsPrivate *bool                   `json:"is_private,omitempty"`
 	Metadata  *map[string]interface{} `json:"metadata,omitempty"`
 
-	// RoomAmenities Amenities attached to this room, not to the listing.
+	// RoomAmenities Amenities attached to this room, not to the listing. Once Airbnb accepts them they are kept in Repull's copy and returned as `roomAmenities` on `GET …/rooms`.
 	RoomAmenities *[]struct {
 		Id    string                                               `json:"id"`
 		Name  *string                                              `json:"name,omitempty"`
@@ -39660,8 +41424,10 @@ type UpdateAirbnbListingRoomJSONBody struct {
 	} `json:"room_amenities,omitempty"`
 
 	// RoomNumber The room's position among the listing's rooms. Airbnb keys rooms of the same type by this number, so two bedrooms are 1 and 2.
-	RoomNumber *int                                     `json:"room_number,omitempty"`
-	RoomType   *UpdateAirbnbListingRoomJSONBodyRoomType `json:"room_type,omitempty"`
+	RoomNumber *int `json:"room_number,omitempty"`
+
+	// RoomType Airbnb room type. Every type Airbnb returns on synced listings is accepted, e.g. `full_bathroom`, `half_bathroom`, `exterior`, `kitchenette`, `pool`.
+	RoomType *UpdateAirbnbListingRoomJSONBodyRoomType `json:"room_type,omitempty"`
 }
 
 // UpdateAirbnbListingRoomParams defines parameters for UpdateAirbnbListingRoom.
@@ -39711,8 +41477,26 @@ type GetAirbnbListingTaxes200JSONResponseBodyDataSource string
 
 // GetAirbnbListingTaxes200JSONResponseBody_Data_Item defines parameters for GetAirbnbListingTaxes.
 type GetAirbnbListingTaxes200JSONResponseBody_Data_Item struct {
-	Source               *GetAirbnbListingTaxes200JSONResponseBodyDataSource `json:"source,omitempty"`
-	AdditionalProperties map[string]interface{}                              `json:"-"`
+	// Amount A percent (`amountType` `percent_*`) or a flat amount in plain currency units (`flat_*`) — unlike fees, not micro-units.
+	//
+	// Example: 13
+	Amount float32 `json:"amount"`
+
+	// AmountType Airbnb's tax amount type, e.g. `percent_per_reservation`, `flat_per_night`, `flat_per_guest_per_night`.
+	//
+	// Example: percent_per_reservation
+	AmountType *string `json:"amountType,omitempty"`
+
+	// Name Example: City lodging tax
+	Name   *string                                            `json:"name,omitempty"`
+	Source GetAirbnbListingTaxes200JSONResponseBodyDataSource `json:"source"`
+
+	// TaxType Example: airbnb_collected_tax
+	TaxType *string `json:"taxType,omitempty"`
+
+	// TaxableBase Present on pass-through taxes Airbnb returns it for.
+	TaxableBase          *[]string              `json:"taxableBase,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // ListAirbnbThreadsParams defines parameters for ListAirbnbThreads.
@@ -39935,11 +41719,18 @@ type GetAirbnbProperty200JSONResponseBodyStatus string
 // UpdateAirbnbPropertyJSONBody defines parameters for UpdateAirbnbProperty.
 type UpdateAirbnbPropertyJSONBody struct {
 	Cancellation *struct {
+		// LongStayPolicy Airbnb's long-stay (28+ nights) policy id: CANCEL_LONG_TERM_FAIR or CANCEL_LONG_TERM_WITH_GRACE_PERIOD.
+		//
+		// Example: CANCEL_LONG_TERM_FAIR
 		LongStayPolicy *string `json:"longStayPolicy,omitempty"`
 		NonRefundable  *struct {
 			DiscountPercent *int  `json:"discountPercent,omitempty"`
 			Enabled         *bool `json:"enabled,omitempty"`
 		} `json:"nonRefundable,omitempty"`
+
+		// ShortStayPolicy A short name or Airbnb's id: `limited` = CANCEL_FIRM_14, `firm` = CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD. Only a policy in the property's `attributes.cancellation.eligibleShortStayPolicies` is accepted; any other is `422 invalid_params` with `valid_values`, and nothing is written.
+		//
+		// Example: limited
 		ShortStayPolicy *UpdateAirbnbPropertyJSONBodyCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
 	} `json:"cancellation,omitempty"`
 	CheckIn *struct {
@@ -40163,7 +41954,7 @@ type AirbnbReservationActionJSONBody struct {
 	// Message Required for `decline` only: sent to the guest by Airbnb.
 	Message *string `json:"message,omitempty"`
 
-	// Reason Required for `decline` and `cancel`; not accepted for `accept`. `decline` takes `dates_not_available`, `not_comfortable`, `listing_not_ready`, `different_dates_needed`, `spam` or `other`. `cancel` takes `calendar_conflict`, `maintenance_issue`, `unable_to_host` or `other`.
+	// Reason Required for `decline` and `cancel`; not accepted for `accept`. `decline` takes Airbnb's `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation` or `not_comfortable`, or the older `listing_not_ready`, `different_dates_needed`, `spam` or `other` (sent as the nearest of Airbnb's). `cancel` takes `calendar_conflict`, `maintenance_issue`, `unable_to_host` or `other`.
 	Reason *AirbnbReservationActionJSONBodyReason `json:"reason,omitempty"`
 }
 
@@ -45756,6 +47547,9 @@ type ListListingsParams struct {
 	// Channel Restrict to listings published on the given channel (`airbnb`, `booking`, `vrbo`, etc.). Joins through `listing_platform_links` and matches active links only.
 	Channel *string `form:"channel,omitempty" json:"channel,omitempty"`
 
+	// GuestFavorite Airbnb Guest Favorite: `true` returns only listings Airbnb marks as a Guest Favorite (`airbnbStanding.isGuestFavorite: true`), `false` only those Airbnb says are not. Listings Airbnb has not rated (`null`) and listings without Airbnb match neither. Pagination and `total` count the filtered set.
+	GuestFavorite *bool `form:"guest_favorite,omitempty" json:"guest_favorite,omitempty"`
+
 	// Include Comma-separated optional expansions. Currently supported: `content`, `details`, `thumbnail`, `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes`, `photos` (the last seven are described on `GET /v1/listings/{id}`; read for the whole page at once). `thumbnail` guarantees `thumbnailUrl` on every row and is the only expansion that applies to inactive listings. Unknown values return 422 with a `valid_values` envelope. (Note: `amenities` is not yet supported on the list endpoint — use the detail endpoint to fetch amenity rows for a single listing.)
 	Include *string `form:"include,omitempty" json:"include,omitempty"`
 
@@ -45999,7 +47793,69 @@ type GetListingPricingParams struct {
 
 	// EndDate Inclusive end of the calendar window. Defaults to today + 90 days.
 	EndDate *openapi_types.Date `form:"endDate,omitempty" json:"endDate,omitempty"`
+
+	// Type `recommendations` (default): the pricing recommendations below. `seasonal_rules`: the Airbnb seasonal rule groups applied to the listing, read from Airbnb — `{ listingId, type, pricingModel, account, data }` with Airbnb's timeline in `data`. Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	Type *GetListingPricingParamsType `form:"type,omitempty" json:"type,omitempty"`
 }
+
+// GetListingPricingParamsType defines parameters for GetListingPricing.
+type GetListingPricingParamsType string
+
+// GetListingPricing200JSONResponseBody1 defines parameters for GetListingPricing.
+type GetListingPricing200JSONResponseBody1 struct {
+	// Account Example: airbnb:11122233
+	Account string `json:"account"`
+
+	// Applied PUT only: how many timeline entries were sent to Airbnb.
+	Applied *int `json:"applied,omitempty"`
+
+	// Data Airbnb's timeline of the listing, as Airbnb returns it (keys camelCased). `null` on a PUT whose read-back failed.
+	Data *map[string]interface{} `json:"data"`
+
+	// ListingId Example: 98765
+	ListingId string `json:"listingId"`
+
+	// PricingModel From the listing's Airbnb pricing model: `STANDARD` → standard, `LOS_RECORD` → los.
+	PricingModel GetListingPricing200JSONResponseBody1PricingModel `json:"pricingModel"`
+	Type         GetListingPricing200JSONResponseBody1Type         `json:"type"`
+
+	// Verified PUT only: whether the timeline in `data` was read back from Airbnb after the write.
+	Verified *bool `json:"verified,omitempty"`
+}
+
+// GetListingPricing200JSONResponseBody1PricingModel defines parameters for GetListingPricing.
+type GetListingPricing200JSONResponseBody1PricingModel string
+
+// GetListingPricing200JSONResponseBody1Type defines parameters for GetListingPricing.
+type GetListingPricing200JSONResponseBody1Type string
+
+// GetListingPricing200JSONResponseBody defines parameters for GetListingPricing.
+type GetListingPricing200JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// UpdateListingPricingJSONBody defines parameters for UpdateListingPricing.
+type UpdateListingPricingJSONBody struct {
+	Assignments *[]struct {
+		EndDate     openapi_types.Date `json:"endDate"`
+		RuleGroupId string             `json:"ruleGroupId"`
+		StartDate   openapi_types.Date `json:"startDate"`
+	} `json:"assignments,omitempty"`
+	Removals *[]struct {
+		EndDate   openapi_types.Date `json:"endDate"`
+		StartDate openapi_types.Date `json:"startDate"`
+	} `json:"removals,omitempty"`
+	Type UpdateListingPricingJSONBodyType `json:"type"`
+}
+
+// UpdateListingPricingJSONBodyType defines parameters for UpdateListingPricing.
+type UpdateListingPricingJSONBodyType string
+
+// UpdateListingPricing200JSONResponseBodyPricingModel defines parameters for UpdateListingPricing.
+type UpdateListingPricing200JSONResponseBodyPricingModel string
+
+// UpdateListingPricing200JSONResponseBodyType defines parameters for UpdateListingPricing.
+type UpdateListingPricing200JSONResponseBodyType string
 
 // GetListingPricingHistoryParams defines parameters for GetListingPricingHistory.
 type GetListingPricingHistoryParams struct {
@@ -46592,13 +48448,13 @@ type UpdateListingSettingsJSONBody struct {
 				Unlimited *bool `json:"unlimited,omitempty"`
 			} `json:"bookingWindow,omitempty"`
 
-			// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+			// CheckIn Airbnb and Expedia: the check-in window, hours of the day (0-23), or `FLEXIBLE` (Airbnb only). `start` must be earlier than `end`. On Expedia it is the property's check-in time, shared by every unit.
 			CheckIn *struct {
 				End   *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_End   `json:"end,omitempty"`
 				Start *UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start `json:"start,omitempty"`
 			} `json:"checkIn,omitempty"`
 
-			// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+			// CheckOut Airbnb and Expedia: the check-out time, an hour of the day (0-23). On Expedia it is the property's check-out time, shared by every unit.
 			CheckOut *struct {
 				Time int `json:"time"`
 			} `json:"checkOut,omitempty"`
@@ -46629,13 +48485,13 @@ type UpdateListingSettingsJSONBody struct {
 				Unlimited *bool `json:"unlimited,omitempty"`
 			} `json:"bookingWindow,omitempty"`
 
-			// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+			// CheckIn Airbnb and Expedia: the check-in window, hours of the day (0-23), or `FLEXIBLE` (Airbnb only). `start` must be earlier than `end`. On Expedia it is the property's check-in time, shared by every unit.
 			CheckIn *struct {
 				End   *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_End   `json:"end,omitempty"`
 				Start *UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start `json:"start,omitempty"`
 			} `json:"checkIn,omitempty"`
 
-			// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+			// CheckOut Airbnb and Expedia: the check-out time, an hour of the day (0-23). On Expedia it is the property's check-out time, shared by every unit.
 			CheckOut *struct {
 				Time int `json:"time"`
 			} `json:"checkOut,omitempty"`
@@ -46666,13 +48522,13 @@ type UpdateListingSettingsJSONBody struct {
 				Unlimited *bool `json:"unlimited,omitempty"`
 			} `json:"bookingWindow,omitempty"`
 
-			// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+			// CheckIn Airbnb and Expedia: the check-in window, hours of the day (0-23), or `FLEXIBLE` (Airbnb only). `start` must be earlier than `end`. On Expedia it is the property's check-in time, shared by every unit.
 			CheckIn *struct {
 				End   *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_End   `json:"end,omitempty"`
 				Start *UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start `json:"start,omitempty"`
 			} `json:"checkIn,omitempty"`
 
-			// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+			// CheckOut Airbnb and Expedia: the check-out time, an hour of the day (0-23). On Expedia it is the property's check-out time, shared by every unit.
 			CheckOut *struct {
 				Time int `json:"time"`
 			} `json:"checkOut,omitempty"`
@@ -46703,13 +48559,13 @@ type UpdateListingSettingsJSONBody struct {
 				Unlimited *bool `json:"unlimited,omitempty"`
 			} `json:"bookingWindow,omitempty"`
 
-			// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+			// CheckIn Airbnb and Expedia: the check-in window, hours of the day (0-23), or `FLEXIBLE` (Airbnb only). `start` must be earlier than `end`. On Expedia it is the property's check-in time, shared by every unit.
 			CheckIn *struct {
 				End   *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_End   `json:"end,omitempty"`
 				Start *UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start `json:"start,omitempty"`
 			} `json:"checkIn,omitempty"`
 
-			// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+			// CheckOut Airbnb and Expedia: the check-out time, an hour of the day (0-23). On Expedia it is the property's check-out time, shared by every unit.
 			CheckOut *struct {
 				Time int `json:"time"`
 			} `json:"checkOut,omitempty"`
@@ -46726,13 +48582,13 @@ type UpdateListingSettingsJSONBody struct {
 		} `json:"vrbo,omitempty"`
 	} `json:"channels,omitempty"`
 
-	// CheckIn Airbnb only: the check-in window, hours of the day (0-23) or `FLEXIBLE`. `start` must be earlier than `end`.
+	// CheckIn Airbnb and Expedia: the check-in window, hours of the day (0-23), or `FLEXIBLE` (Airbnb only). `start` must be earlier than `end`. On Expedia it is the property's check-in time, shared by every unit.
 	CheckIn *struct {
 		End   *UpdateListingSettingsJSONBody_CheckIn_End   `json:"end,omitempty"`
 		Start *UpdateListingSettingsJSONBody_CheckIn_Start `json:"start,omitempty"`
 	} `json:"checkIn,omitempty"`
 
-	// CheckOut Airbnb only: the check-out time, an hour of the day (0-23).
+	// CheckOut Airbnb and Expedia: the check-out time, an hour of the day (0-23). On Expedia it is the property's check-out time, shared by every unit.
 	CheckOut *struct {
 		Time int `json:"time"`
 	} `json:"checkOut,omitempty"`
@@ -47142,6 +48998,155 @@ type RunMigrationImportJSONBody struct {
 // RunMigrationImportJSONBodyEntities defines parameters for RunMigrationImport.
 type RunMigrationImportJSONBodyEntities string
 
+// ListSeasonalRuleGroupsParams defines parameters for ListSeasonalRuleGroups.
+type ListSeasonalRuleGroupsParams struct {
+	// Account The Airbnb account (`airbnb:<host id>`, the `externalAccountId` of `GET /v1/connect/airbnb`). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+	Account *string `form:"account,omitempty" json:"account,omitempty"`
+
+	// PricingModel Airbnb keeps separate groups for listings on Standard pricing (`standard`) and on LOS records (`los`).
+	PricingModel *ListSeasonalRuleGroupsParamsPricingModel `form:"pricingModel,omitempty" json:"pricingModel,omitempty"`
+}
+
+// ListSeasonalRuleGroupsParamsPricingModel defines parameters for ListSeasonalRuleGroups.
+type ListSeasonalRuleGroupsParamsPricingModel string
+
+// ListSeasonalRuleGroups200JSONResponseBodyPricingModel defines parameters for ListSeasonalRuleGroups.
+type ListSeasonalRuleGroups200JSONResponseBodyPricingModel string
+
+// CreateSeasonalRuleGroupJSONBody defines parameters for CreateSeasonalRuleGroup.
+type CreateSeasonalRuleGroupJSONBody struct {
+	// Color 0 Red, 1 Brown, 2 Orange, 3 Yellow, 4 Green, 5 Blue, 6 Purple, 7 Pink.
+	//
+	// Example: 0
+	Color *int `json:"color,omitempty"`
+
+	// PricingRules The group's pricing rules. Of several rules of the same `ruleType`, Airbnb applies only the last one. On `pricingModel=los` only `BOOKED_WITHIN_AT_MOST_X_DAYS` and `BOOKED_BEYOND_AT_LEAST_X_DAYS` are accepted. Last-minute rules do not stack with length-of-stay rules.
+	PricingRules *[]struct {
+		// PriceChange Negative lowers the price, positive raises it.
+		//
+		// Example: -15
+		PriceChange float32 `json:"priceChange"`
+
+		// PriceChangeType As in Airbnb's examples, `PERCENT`. Not a closed list: Repull passes the value to Airbnb, which refuses one it does not take (`422 airbnb_rejected`).
+		//
+		// Example: PERCENT
+		PriceChangeType string `json:"priceChangeType"`
+
+		// RuleType `SEASONAL_ADJUSTMENT` raises or lowers the nightly price on the dates; `STAYED_AT_LEAST_X_DAYS` long-stay discount (supersedes weekly/monthly); `BOOKED_WITHIN_AT_MOST_X_DAYS` last minute; `BOOKED_BEYOND_AT_LEAST_X_DAYS` early bird.
+		RuleType CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType `json:"ruleType"`
+
+		// ThresholdOne Nights (length of stay) or days before check-in, per `ruleType`.
+		//
+		// Example: 60
+		ThresholdOne *int `json:"thresholdOne,omitempty"`
+	} `json:"pricingRules,omitempty"`
+
+	// Title Shown on the host's Airbnb multi-calendar together with `color`. If either is `null` the group is not shown there, but it still applies.
+	//
+	// Example: Christmas week
+	Title *string `json:"title,omitempty"`
+}
+
+// CreateSeasonalRuleGroupParams defines parameters for CreateSeasonalRuleGroup.
+type CreateSeasonalRuleGroupParams struct {
+	// Account The Airbnb account (`airbnb:<host id>`, the `externalAccountId` of `GET /v1/connect/airbnb`). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+	Account *string `form:"account,omitempty" json:"account,omitempty"`
+
+	// PricingModel Airbnb keeps separate groups for listings on Standard pricing (`standard`) and on LOS records (`los`).
+	PricingModel *CreateSeasonalRuleGroupParamsPricingModel `form:"pricingModel,omitempty" json:"pricingModel,omitempty"`
+}
+
+// CreateSeasonalRuleGroupParamsPricingModel defines parameters for CreateSeasonalRuleGroup.
+type CreateSeasonalRuleGroupParamsPricingModel string
+
+// CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType defines parameters for CreateSeasonalRuleGroup.
+type CreateSeasonalRuleGroupJSONBodyPricingRulesRuleType string
+
+// CreateSeasonalRuleGroup201JSONResponseBodyPricingModel defines parameters for CreateSeasonalRuleGroup.
+type CreateSeasonalRuleGroup201JSONResponseBodyPricingModel string
+
+// DeleteSeasonalRuleGroupParams defines parameters for DeleteSeasonalRuleGroup.
+type DeleteSeasonalRuleGroupParams struct {
+	// Account The Airbnb account (`airbnb:<host id>`, the `externalAccountId` of `GET /v1/connect/airbnb`). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+	Account *string `form:"account,omitempty" json:"account,omitempty"`
+
+	// PricingModel Airbnb keeps separate groups for listings on Standard pricing (`standard`) and on LOS records (`los`).
+	PricingModel *DeleteSeasonalRuleGroupParamsPricingModel `form:"pricingModel,omitempty" json:"pricingModel,omitempty"`
+}
+
+// DeleteSeasonalRuleGroupParamsPricingModel defines parameters for DeleteSeasonalRuleGroup.
+type DeleteSeasonalRuleGroupParamsPricingModel string
+
+// DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel defines parameters for DeleteSeasonalRuleGroup.
+type DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel string
+
+// GetSeasonalRuleGroupParams defines parameters for GetSeasonalRuleGroup.
+type GetSeasonalRuleGroupParams struct {
+	// Account The Airbnb account (`airbnb:<host id>`, the `externalAccountId` of `GET /v1/connect/airbnb`). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+	Account *string `form:"account,omitempty" json:"account,omitempty"`
+
+	// PricingModel Airbnb keeps separate groups for listings on Standard pricing (`standard`) and on LOS records (`los`).
+	PricingModel *GetSeasonalRuleGroupParamsPricingModel `form:"pricingModel,omitempty" json:"pricingModel,omitempty"`
+}
+
+// GetSeasonalRuleGroupParamsPricingModel defines parameters for GetSeasonalRuleGroup.
+type GetSeasonalRuleGroupParamsPricingModel string
+
+// GetSeasonalRuleGroup200JSONResponseBodyPricingModel defines parameters for GetSeasonalRuleGroup.
+type GetSeasonalRuleGroup200JSONResponseBodyPricingModel string
+
+// ReplaceSeasonalRuleGroupJSONBody defines parameters for ReplaceSeasonalRuleGroup.
+type ReplaceSeasonalRuleGroupJSONBody struct {
+	// Color 0 Red, 1 Brown, 2 Orange, 3 Yellow, 4 Green, 5 Blue, 6 Purple, 7 Pink.
+	//
+	// Example: 0
+	Color *int `json:"color,omitempty"`
+
+	// PricingRules The group's pricing rules. Of several rules of the same `ruleType`, Airbnb applies only the last one. On `pricingModel=los` only `BOOKED_WITHIN_AT_MOST_X_DAYS` and `BOOKED_BEYOND_AT_LEAST_X_DAYS` are accepted. Last-minute rules do not stack with length-of-stay rules.
+	PricingRules *[]struct {
+		// PriceChange Negative lowers the price, positive raises it.
+		//
+		// Example: -15
+		PriceChange float32 `json:"priceChange"`
+
+		// PriceChangeType As in Airbnb's examples, `PERCENT`. Not a closed list: Repull passes the value to Airbnb, which refuses one it does not take (`422 airbnb_rejected`).
+		//
+		// Example: PERCENT
+		PriceChangeType string `json:"priceChangeType"`
+
+		// RuleType `SEASONAL_ADJUSTMENT` raises or lowers the nightly price on the dates; `STAYED_AT_LEAST_X_DAYS` long-stay discount (supersedes weekly/monthly); `BOOKED_WITHIN_AT_MOST_X_DAYS` last minute; `BOOKED_BEYOND_AT_LEAST_X_DAYS` early bird.
+		RuleType ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType `json:"ruleType"`
+
+		// ThresholdOne Nights (length of stay) or days before check-in, per `ruleType`.
+		//
+		// Example: 60
+		ThresholdOne *int `json:"thresholdOne,omitempty"`
+	} `json:"pricingRules,omitempty"`
+
+	// Title Shown on the host's Airbnb multi-calendar together with `color`. If either is `null` the group is not shown there, but it still applies.
+	//
+	// Example: Christmas week
+	Title *string `json:"title,omitempty"`
+}
+
+// ReplaceSeasonalRuleGroupParams defines parameters for ReplaceSeasonalRuleGroup.
+type ReplaceSeasonalRuleGroupParams struct {
+	// Account The Airbnb account (`airbnb:<host id>`, the `externalAccountId` of `GET /v1/connect/airbnb`). Rule groups belong to an Airbnb account, not a listing. Optional when the workspace has one connected Airbnb account.
+	Account *string `form:"account,omitempty" json:"account,omitempty"`
+
+	// PricingModel Airbnb keeps separate groups for listings on Standard pricing (`standard`) and on LOS records (`los`).
+	PricingModel *ReplaceSeasonalRuleGroupParamsPricingModel `form:"pricingModel,omitempty" json:"pricingModel,omitempty"`
+}
+
+// ReplaceSeasonalRuleGroupParamsPricingModel defines parameters for ReplaceSeasonalRuleGroup.
+type ReplaceSeasonalRuleGroupParamsPricingModel string
+
+// ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType defines parameters for ReplaceSeasonalRuleGroup.
+type ReplaceSeasonalRuleGroupJSONBodyPricingRulesRuleType string
+
+// ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel defines parameters for ReplaceSeasonalRuleGroup.
+type ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel string
+
 // ListPropertiesParams defines parameters for ListProperties.
 type ListPropertiesParams struct {
 	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:79730216`, `booking:17627428`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
@@ -47167,6 +49172,9 @@ type ListPropertiesParams struct {
 
 	// Channel Filter to properties with an active link on the given OTA/channel (airbnb, booking, vrbo, tiket). Omit to include every channel. Each property also returns a `channels` array listing the OTAs it is published on.
 	Channel *ListPropertiesParamsChannel `form:"channel,omitempty" json:"channel,omitempty"`
+
+	// GuestFavorite Airbnb Guest Favorite: `true` returns only properties Airbnb marks as a Guest Favorite (`airbnbStanding.isGuestFavorite: true`), `false` only those Airbnb says are not. Properties Airbnb has not rated and properties without Airbnb match neither. `total` counts the filtered set.
+	GuestFavorite *bool `form:"guest_favorite,omitempty" json:"guest_favorite,omitempty"`
 
 	// UpdatedSince Incremental sync: return only records whose `updatedAt` is at or after this instant. This is the only filter on record **mutation** time — every `check_*` filter targets guest **stay** dates.
 	//
@@ -47463,10 +49471,16 @@ type AcceptReservationRequest200JSONResponseBodyStatus string
 
 // CancelReservationJSONBody defines parameters for CancelReservation.
 type CancelReservationJSONBody struct {
+	// DryRun `true`: change nothing anywhere and answer what would happen — where it would be cancelled (or the refusal it would get), the policy and the payout at stake. `hostPenalty` is always `null` (Airbnb does not preview the host penalty).
+	DryRun *bool `json:"dryRun,omitempty"`
+
 	// Reason Why it was cancelled; recorded on the reservation (and in the PMS's notes).
 	Reason *string `json:"reason,omitempty"`
 
-	// Scope `repull`: cancel a channel booking (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`).
+	// ReasonCode Airbnb only: cancel this confirmed Airbnb booking **on Airbnb, as the host**, with Airbnb’s own reason. Airbnb’s host cancellation penalties apply — preview with `dryRun` first. Without it an Airbnb booking is refused with `409 reservation_owned_by_channel`, as before. Other channels: `422 channel_not_supported`. On a PMS or direct booking it is recorded as the reason.
+	ReasonCode *CancelReservationJSONBodyReasonCode `json:"reasonCode,omitempty"`
+
+	// Scope `repull`: cancel a channel booking (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel) in Repull only, while the channel processes the guest's cancellation. Its nights reopen on your other channels; the booking stays on its channel until the channel cancels it. Leave it out to cancel where the booking lives (a channel booking is then refused with `409 reservation_owned_by_channel`). Not with `reasonCode`.
 	Scope *CancelReservationJSONBodyScope `json:"scope,omitempty"`
 }
 
@@ -47483,6 +49497,9 @@ type CancelReservationParams struct {
 	XAccountId *string `json:"X-Account-Id,omitempty"`
 }
 
+// CancelReservationJSONBodyReasonCode defines parameters for CancelReservation.
+type CancelReservationJSONBodyReasonCode string
+
 // CancelReservationJSONBodyScope defines parameters for CancelReservation.
 type CancelReservationJSONBodyScope string
 
@@ -47492,8 +49509,23 @@ type CancelReservation200JSONResponseBodyCancelledIn string
 // CancelReservation200JSONResponseBodyChannelBookingStillOnChannel defines parameters for CancelReservation.
 type CancelReservation200JSONResponseBodyChannelBookingStillOnChannel bool
 
+// CancelReservation200JSONResponseBodyChannelCancelled defines parameters for CancelReservation.
+type CancelReservation200JSONResponseBodyChannelCancelled bool
+
+// CancelReservation200JSONResponseBodyDryRun defines parameters for CancelReservation.
+type CancelReservation200JSONResponseBodyDryRun bool
+
+// CancelReservation200JSONResponseBodyPayoutAtStakeSource defines parameters for CancelReservation.
+type CancelReservation200JSONResponseBodyPayoutAtStakeSource string
+
+// CancelReservation200JSONResponseBodyReasonCode defines parameters for CancelReservation.
+type CancelReservation200JSONResponseBodyReasonCode string
+
 // CancelReservation200JSONResponseBodyStatus defines parameters for CancelReservation.
 type CancelReservation200JSONResponseBodyStatus string
+
+// CancelReservation200JSONResponseBodyWouldCancelIn defines parameters for CancelReservation.
+type CancelReservation200JSONResponseBodyWouldCancelIn string
 
 // ConfirmReservationJSONBody defines parameters for ConfirmReservation.
 type ConfirmReservationJSONBody struct {
@@ -47524,9 +49556,18 @@ type DeclineReservationRequestJSONBody struct {
 	// Example: Sorry, those dates are no longer available.
 	Message string `json:"message"`
 
-	// Reason Airbnb’s decline reason, verbatim. `dates_not_available` — the dates are taken; `not_comfortable` — you are not comfortable with the booking; `listing_not_ready` — the listing cannot be booked right now; `different_dates_needed` — you want different dates; `spam` — the request is spam; `other` — anything else (explain in `message`).
+	// MessageToAirbnb Airbnb only, optional: a private note to Airbnb with the decline (Airbnb’s `decline_message_to_airbnb`). The guest never sees it. Refused with `422 invalid_params` on other channels.
 	//
-	// On Booking.com each is sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`.
+	// Example: The guest asked to bring 12 people for a party.
+	MessageToAirbnb *string `json:"messageToAirbnb,omitempty"`
+
+	// Reason Why you decline. Airbnb’s own reasons: `dates_not_available` — the dates are taken; `not_a_good_fit` — the booking is not a good fit; `waiting_for_better_reservation` — you are holding the dates for a better booking; `not_comfortable` — you are not comfortable with the booking.
+	//
+	// Older values, still accepted: on Airbnb each is sent as the nearest of Airbnb’s reasons — `listing_not_ready` and `different_dates_needed` → `dates_not_available`; `spam` → `not_comfortable`; `other` → `not_a_good_fit`.
+	//
+	// On Booking.com each is sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`.
+	//
+	// On Vrbo only `dates_not_available` has a counterpart (Vrbo’s “dates unavailable”).
 	Reason DeclineReservationRequestJSONBodyReason `json:"reason"`
 }
 
@@ -48726,6 +50767,9 @@ type CreateListingPhotoUploadUrlJSONRequestBody = ListingPhotoUploadUrlRequest
 // ApplyListingPricingJSONRequestBody defines body for ApplyListingPricing for application/json ContentType.
 type ApplyListingPricingJSONRequestBody = ListingPricingApplyRequest
 
+// UpdateListingPricingJSONRequestBody defines body for UpdateListingPricing for application/json ContentType.
+type UpdateListingPricingJSONRequestBody UpdateListingPricingJSONBody
+
 // SetLengthOfStayDiscountsJSONRequestBody defines body for SetLengthOfStayDiscounts for application/json ContentType.
 type SetLengthOfStayDiscountsJSONRequestBody SetLengthOfStayDiscountsJSONBody
 
@@ -48776,6 +50820,12 @@ type CheckMigrationCutoverJSONRequestBody CheckMigrationCutoverJSONBody
 
 // RunMigrationImportJSONRequestBody defines body for RunMigrationImport for application/json ContentType.
 type RunMigrationImportJSONRequestBody RunMigrationImportJSONBody
+
+// CreateSeasonalRuleGroupJSONRequestBody defines body for CreateSeasonalRuleGroup for application/json ContentType.
+type CreateSeasonalRuleGroupJSONRequestBody CreateSeasonalRuleGroupJSONBody
+
+// ReplaceSeasonalRuleGroupJSONRequestBody defines body for ReplaceSeasonalRuleGroup for application/json ContentType.
+type ReplaceSeasonalRuleGroupJSONRequestBody ReplaceSeasonalRuleGroupJSONBody
 
 // CreateReservationJSONRequestBody defines body for CreateReservation for application/json ContentType.
 type CreateReservationJSONRequestBody = ReservationCreateRequest
@@ -48942,6 +50992,14 @@ func (a *AirbnbAlteration) UnmarshalJSON(b []byte) error {
 		delete(object, "newGuestCount")
 	}
 
+	if raw, found := object["newHostPayout"]; found {
+		err = json.Unmarshal(raw, &a.NewHostPayout)
+		if err != nil {
+			return fmt.Errorf("error reading 'newHostPayout': %w", err)
+		}
+		delete(object, "newHostPayout")
+	}
+
 	if raw, found := object["newListingId"]; found {
 		err = json.Unmarshal(raw, &a.NewListingId)
 		if err != nil {
@@ -48988,6 +51046,14 @@ func (a *AirbnbAlteration) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'originalGuestCount': %w", err)
 		}
 		delete(object, "originalGuestCount")
+	}
+
+	if raw, found := object["originalHostPayout"]; found {
+		err = json.Unmarshal(raw, &a.OriginalHostPayout)
+		if err != nil {
+			return fmt.Errorf("error reading 'originalHostPayout': %w", err)
+		}
+		delete(object, "originalHostPayout")
 	}
 
 	if raw, found := object["originalTotalPrice"]; found {
@@ -49127,6 +51193,13 @@ func (a AirbnbAlteration) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.NewHostPayout != nil {
+		object["newHostPayout"], err = json.Marshal(a.NewHostPayout)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'newHostPayout': %w", err)
+		}
+	}
+
 	if a.NewListingId != nil {
 		object["newListingId"], err = json.Marshal(a.NewListingId)
 		if err != nil {
@@ -49166,6 +51239,13 @@ func (a AirbnbAlteration) MarshalJSON() ([]byte, error) {
 		object["originalGuestCount"], err = json.Marshal(a.OriginalGuestCount)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'originalGuestCount': %w", err)
+		}
+	}
+
+	if a.OriginalHostPayout != nil {
+		object["originalHostPayout"], err = json.Marshal(a.OriginalHostPayout)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'originalHostPayout': %w", err)
 		}
 	}
 
@@ -50893,6 +52973,282 @@ func (a TiketMapListingsResponse_Results_Item) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for AcceptAirbnbAlteration200JSONResponseBody. Returns the specified
+// element and whether it was found
+func (a AcceptAirbnbAlteration200JSONResponseBody) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AcceptAirbnbAlteration200JSONResponseBody
+func (a *AcceptAirbnbAlteration200JSONResponseBody) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AcceptAirbnbAlteration200JSONResponseBody to handle AdditionalProperties
+func (a *AcceptAirbnbAlteration200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["alterationId"]; found {
+		err = json.Unmarshal(raw, &a.AlterationId)
+		if err != nil {
+			return fmt.Errorf("error reading 'alterationId': %w", err)
+		}
+		delete(object, "alterationId")
+	}
+
+	if raw, found := object["reservationId"]; found {
+		err = json.Unmarshal(raw, &a.ReservationId)
+		if err != nil {
+			return fmt.Errorf("error reading 'reservationId': %w", err)
+		}
+		delete(object, "reservationId")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AcceptAirbnbAlteration200JSONResponseBody to handle AdditionalProperties
+func (a AcceptAirbnbAlteration200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["alterationId"], err = json.Marshal(a.AlterationId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'alterationId': %w", err)
+	}
+
+	object["reservationId"], err = json.Marshal(a.ReservationId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'reservationId': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CancelAirbnbAlteration200JSONResponseBody. Returns the specified
+// element and whether it was found
+func (a CancelAirbnbAlteration200JSONResponseBody) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CancelAirbnbAlteration200JSONResponseBody
+func (a *CancelAirbnbAlteration200JSONResponseBody) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CancelAirbnbAlteration200JSONResponseBody to handle AdditionalProperties
+func (a *CancelAirbnbAlteration200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["alterationId"]; found {
+		err = json.Unmarshal(raw, &a.AlterationId)
+		if err != nil {
+			return fmt.Errorf("error reading 'alterationId': %w", err)
+		}
+		delete(object, "alterationId")
+	}
+
+	if raw, found := object["reservationId"]; found {
+		err = json.Unmarshal(raw, &a.ReservationId)
+		if err != nil {
+			return fmt.Errorf("error reading 'reservationId': %w", err)
+		}
+		delete(object, "reservationId")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CancelAirbnbAlteration200JSONResponseBody to handle AdditionalProperties
+func (a CancelAirbnbAlteration200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["alterationId"], err = json.Marshal(a.AlterationId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'alterationId': %w", err)
+	}
+
+	object["reservationId"], err = json.Marshal(a.ReservationId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'reservationId': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for DeclineAirbnbAlteration200JSONResponseBody. Returns the specified
+// element and whether it was found
+func (a DeclineAirbnbAlteration200JSONResponseBody) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for DeclineAirbnbAlteration200JSONResponseBody
+func (a *DeclineAirbnbAlteration200JSONResponseBody) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for DeclineAirbnbAlteration200JSONResponseBody to handle AdditionalProperties
+func (a *DeclineAirbnbAlteration200JSONResponseBody) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["alterationId"]; found {
+		err = json.Unmarshal(raw, &a.AlterationId)
+		if err != nil {
+			return fmt.Errorf("error reading 'alterationId': %w", err)
+		}
+		delete(object, "alterationId")
+	}
+
+	if raw, found := object["reservationId"]; found {
+		err = json.Unmarshal(raw, &a.ReservationId)
+		if err != nil {
+			return fmt.Errorf("error reading 'reservationId': %w", err)
+		}
+		delete(object, "reservationId")
+	}
+
+	if raw, found := object["status"]; found {
+		err = json.Unmarshal(raw, &a.Status)
+		if err != nil {
+			return fmt.Errorf("error reading 'status': %w", err)
+		}
+		delete(object, "status")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for DeclineAirbnbAlteration200JSONResponseBody to handle AdditionalProperties
+func (a DeclineAirbnbAlteration200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["alterationId"], err = json.Marshal(a.AlterationId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'alterationId': %w", err)
+	}
+
+	object["reservationId"], err = json.Marshal(a.ReservationId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'reservationId': %w", err)
+	}
+
+	object["status"], err = json.Marshal(a.Status)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'status': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for UpdateAirbnbListingCancellation200JSONResponseBody. Returns the specified
 // element and whether it was found
 func (a UpdateAirbnbListingCancellation200JSONResponseBody) Get(fieldName string) (value interface{}, found bool) {
@@ -51208,360 +53564,6 @@ func (a UpdateAirbnbCheckoutGuide200JSONResponseBody) MarshalJSON() ([]byte, err
 		object["written"], err = json.Marshal(a.Written)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'written': %w", err)
-		}
-	}
-
-	for fieldName, field := range a.AdditionalProperties {
-		object[fieldName], err = json.Marshal(field)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
-		}
-	}
-	return json.Marshal(object)
-}
-
-// Getter for additional properties for GetAirbnbListingFees200JSONResponseBody_Data_Item. Returns the specified
-// element and whether it was found
-func (a GetAirbnbListingFees200JSONResponseBody_Data_Item) Get(fieldName string) (value interface{}, found bool) {
-	if a.AdditionalProperties != nil {
-		value, found = a.AdditionalProperties[fieldName]
-	}
-	return
-}
-
-// Setter for additional properties for GetAirbnbListingFees200JSONResponseBody_Data_Item
-func (a *GetAirbnbListingFees200JSONResponseBody_Data_Item) Set(fieldName string, value interface{}) {
-	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
-	}
-	a.AdditionalProperties[fieldName] = value
-}
-
-// Override default JSON handling for GetAirbnbListingFees200JSONResponseBody_Data_Item to handle AdditionalProperties
-func (a *GetAirbnbListingFees200JSONResponseBody_Data_Item) UnmarshalJSON(b []byte) error {
-	object := make(map[string]json.RawMessage)
-	err := json.Unmarshal(b, &object)
-	if err != nil {
-		return err
-	}
-
-	if raw, found := object["amount"]; found {
-		err = json.Unmarshal(raw, &a.Amount)
-		if err != nil {
-			return fmt.Errorf("error reading 'amount': %w", err)
-		}
-		delete(object, "amount")
-	}
-
-	if raw, found := object["amount_type"]; found {
-		err = json.Unmarshal(raw, &a.AmountType)
-		if err != nil {
-			return fmt.Errorf("error reading 'amount_type': %w", err)
-		}
-		delete(object, "amount_type")
-	}
-
-	if raw, found := object["charge_period"]; found {
-		err = json.Unmarshal(raw, &a.ChargePeriod)
-		if err != nil {
-			return fmt.Errorf("error reading 'charge_period': %w", err)
-		}
-		delete(object, "charge_period")
-	}
-
-	if raw, found := object["charge_type"]; found {
-		err = json.Unmarshal(raw, &a.ChargeType)
-		if err != nil {
-			return fmt.Errorf("error reading 'charge_type': %w", err)
-		}
-		delete(object, "charge_type")
-	}
-
-	if raw, found := object["fee_type"]; found {
-		err = json.Unmarshal(raw, &a.FeeType)
-		if err != nil {
-			return fmt.Errorf("error reading 'fee_type': %w", err)
-		}
-		delete(object, "fee_type")
-	}
-
-	if raw, found := object["offline"]; found {
-		err = json.Unmarshal(raw, &a.Offline)
-		if err != nil {
-			return fmt.Errorf("error reading 'offline': %w", err)
-		}
-		delete(object, "offline")
-	}
-
-	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
-		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
-			err := json.Unmarshal(fieldBuf, &fieldVal)
-			if err != nil {
-				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
-			}
-			a.AdditionalProperties[fieldName] = fieldVal
-		}
-	}
-	return nil
-}
-
-// Override default JSON handling for GetAirbnbListingFees200JSONResponseBody_Data_Item to handle AdditionalProperties
-func (a GetAirbnbListingFees200JSONResponseBody_Data_Item) MarshalJSON() ([]byte, error) {
-	var err error
-	object := make(map[string]json.RawMessage)
-
-	if a.Amount != nil {
-		object["amount"], err = json.Marshal(a.Amount)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'amount': %w", err)
-		}
-	}
-
-	if a.AmountType != nil {
-		object["amount_type"], err = json.Marshal(a.AmountType)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'amount_type': %w", err)
-		}
-	}
-
-	if a.ChargePeriod != nil {
-		object["charge_period"], err = json.Marshal(a.ChargePeriod)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'charge_period': %w", err)
-		}
-	}
-
-	if a.ChargeType != nil {
-		object["charge_type"], err = json.Marshal(a.ChargeType)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'charge_type': %w", err)
-		}
-	}
-
-	if a.FeeType != nil {
-		object["fee_type"], err = json.Marshal(a.FeeType)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'fee_type': %w", err)
-		}
-	}
-
-	if a.Offline != nil {
-		object["offline"], err = json.Marshal(a.Offline)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'offline': %w", err)
-		}
-	}
-
-	for fieldName, field := range a.AdditionalProperties {
-		object[fieldName], err = json.Marshal(field)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
-		}
-	}
-	return json.Marshal(object)
-}
-
-// Getter for additional properties for UpdateAirbnbListingFeesJSONBody_Fees_Item. Returns the specified
-// element and whether it was found
-func (a UpdateAirbnbListingFeesJSONBody_Fees_Item) Get(fieldName string) (value interface{}, found bool) {
-	if a.AdditionalProperties != nil {
-		value, found = a.AdditionalProperties[fieldName]
-	}
-	return
-}
-
-// Setter for additional properties for UpdateAirbnbListingFeesJSONBody_Fees_Item
-func (a *UpdateAirbnbListingFeesJSONBody_Fees_Item) Set(fieldName string, value interface{}) {
-	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
-	}
-	a.AdditionalProperties[fieldName] = value
-}
-
-// Override default JSON handling for UpdateAirbnbListingFeesJSONBody_Fees_Item to handle AdditionalProperties
-func (a *UpdateAirbnbListingFeesJSONBody_Fees_Item) UnmarshalJSON(b []byte) error {
-	object := make(map[string]json.RawMessage)
-	err := json.Unmarshal(b, &object)
-	if err != nil {
-		return err
-	}
-
-	if raw, found := object["amount"]; found {
-		err = json.Unmarshal(raw, &a.Amount)
-		if err != nil {
-			return fmt.Errorf("error reading 'amount': %w", err)
-		}
-		delete(object, "amount")
-	}
-
-	if raw, found := object["amount_type"]; found {
-		err = json.Unmarshal(raw, &a.AmountType)
-		if err != nil {
-			return fmt.Errorf("error reading 'amount_type': %w", err)
-		}
-		delete(object, "amount_type")
-	}
-
-	if raw, found := object["charge_period"]; found {
-		err = json.Unmarshal(raw, &a.ChargePeriod)
-		if err != nil {
-			return fmt.Errorf("error reading 'charge_period': %w", err)
-		}
-		delete(object, "charge_period")
-	}
-
-	if raw, found := object["charge_type"]; found {
-		err = json.Unmarshal(raw, &a.ChargeType)
-		if err != nil {
-			return fmt.Errorf("error reading 'charge_type': %w", err)
-		}
-		delete(object, "charge_type")
-	}
-
-	if raw, found := object["fee_type"]; found {
-		err = json.Unmarshal(raw, &a.FeeType)
-		if err != nil {
-			return fmt.Errorf("error reading 'fee_type': %w", err)
-		}
-		delete(object, "fee_type")
-	}
-
-	if raw, found := object["offline"]; found {
-		err = json.Unmarshal(raw, &a.Offline)
-		if err != nil {
-			return fmt.Errorf("error reading 'offline': %w", err)
-		}
-		delete(object, "offline")
-	}
-
-	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
-		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
-			err := json.Unmarshal(fieldBuf, &fieldVal)
-			if err != nil {
-				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
-			}
-			a.AdditionalProperties[fieldName] = fieldVal
-		}
-	}
-	return nil
-}
-
-// Override default JSON handling for UpdateAirbnbListingFeesJSONBody_Fees_Item to handle AdditionalProperties
-func (a UpdateAirbnbListingFeesJSONBody_Fees_Item) MarshalJSON() ([]byte, error) {
-	var err error
-	object := make(map[string]json.RawMessage)
-
-	if a.Amount != nil {
-		object["amount"], err = json.Marshal(a.Amount)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'amount': %w", err)
-		}
-	}
-
-	if a.AmountType != nil {
-		object["amount_type"], err = json.Marshal(a.AmountType)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'amount_type': %w", err)
-		}
-	}
-
-	if a.ChargePeriod != nil {
-		object["charge_period"], err = json.Marshal(a.ChargePeriod)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'charge_period': %w", err)
-		}
-	}
-
-	if a.ChargeType != nil {
-		object["charge_type"], err = json.Marshal(a.ChargeType)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'charge_type': %w", err)
-		}
-	}
-
-	if a.FeeType != nil {
-		object["fee_type"], err = json.Marshal(a.FeeType)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'fee_type': %w", err)
-		}
-	}
-
-	if a.Offline != nil {
-		object["offline"], err = json.Marshal(a.Offline)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'offline': %w", err)
-		}
-	}
-
-	for fieldName, field := range a.AdditionalProperties {
-		object[fieldName], err = json.Marshal(field)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
-		}
-	}
-	return json.Marshal(object)
-}
-
-// Getter for additional properties for UpdateAirbnbListingFees200JSONResponseBody. Returns the specified
-// element and whether it was found
-func (a UpdateAirbnbListingFees200JSONResponseBody) Get(fieldName string) (value interface{}, found bool) {
-	if a.AdditionalProperties != nil {
-		value, found = a.AdditionalProperties[fieldName]
-	}
-	return
-}
-
-// Setter for additional properties for UpdateAirbnbListingFees200JSONResponseBody
-func (a *UpdateAirbnbListingFees200JSONResponseBody) Set(fieldName string, value interface{}) {
-	if a.AdditionalProperties == nil {
-		a.AdditionalProperties = make(map[string]interface{})
-	}
-	a.AdditionalProperties[fieldName] = value
-}
-
-// Override default JSON handling for UpdateAirbnbListingFees200JSONResponseBody to handle AdditionalProperties
-func (a *UpdateAirbnbListingFees200JSONResponseBody) UnmarshalJSON(b []byte) error {
-	object := make(map[string]json.RawMessage)
-	err := json.Unmarshal(b, &object)
-	if err != nil {
-		return err
-	}
-
-	if raw, found := object["data"]; found {
-		err = json.Unmarshal(raw, &a.Data)
-		if err != nil {
-			return fmt.Errorf("error reading 'data': %w", err)
-		}
-		delete(object, "data")
-	}
-
-	if len(object) != 0 {
-		a.AdditionalProperties = make(map[string]interface{})
-		for fieldName, fieldBuf := range object {
-			var fieldVal interface{}
-			err := json.Unmarshal(fieldBuf, &fieldVal)
-			if err != nil {
-				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
-			}
-			a.AdditionalProperties[fieldName] = fieldVal
-		}
-	}
-	return nil
-}
-
-// Override default JSON handling for UpdateAirbnbListingFees200JSONResponseBody to handle AdditionalProperties
-func (a UpdateAirbnbListingFees200JSONResponseBody) MarshalJSON() ([]byte, error) {
-	var err error
-	object := make(map[string]json.RawMessage)
-
-	if a.Data != nil {
-		object["data"], err = json.Marshal(a.Data)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'data': %w", err)
 		}
 	}
 
@@ -52130,6 +54132,258 @@ func (a UploadAirbnbListingPhotos201JSONResponseBody_Item) MarshalJSON() ([]byte
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item. Returns the specified
+// element and whether it was found
+func (a GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item
+func (a *GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item to handle AdditionalProperties
+func (a *GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["priceChange"]; found {
+		err = json.Unmarshal(raw, &a.PriceChange)
+		if err != nil {
+			return fmt.Errorf("error reading 'priceChange': %w", err)
+		}
+		delete(object, "priceChange")
+	}
+
+	if raw, found := object["priceChangeType"]; found {
+		err = json.Unmarshal(raw, &a.PriceChangeType)
+		if err != nil {
+			return fmt.Errorf("error reading 'priceChangeType': %w", err)
+		}
+		delete(object, "priceChangeType")
+	}
+
+	if raw, found := object["ruleType"]; found {
+		err = json.Unmarshal(raw, &a.RuleType)
+		if err != nil {
+			return fmt.Errorf("error reading 'ruleType': %w", err)
+		}
+		delete(object, "ruleType")
+	}
+
+	if raw, found := object["thresholdOne"]; found {
+		err = json.Unmarshal(raw, &a.ThresholdOne)
+		if err != nil {
+			return fmt.Errorf("error reading 'thresholdOne': %w", err)
+		}
+		delete(object, "thresholdOne")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item to handle AdditionalProperties
+func (a GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	if a.PriceChange != nil {
+		object["priceChange"], err = json.Marshal(a.PriceChange)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'priceChange': %w", err)
+		}
+	}
+
+	if a.PriceChangeType != nil {
+		object["priceChangeType"], err = json.Marshal(a.PriceChangeType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'priceChangeType': %w", err)
+		}
+	}
+
+	if a.RuleType != nil {
+		object["ruleType"], err = json.Marshal(a.RuleType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'ruleType': %w", err)
+		}
+	}
+
+	if a.ThresholdOne != nil {
+		object["thresholdOne"], err = json.Marshal(a.ThresholdOne)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'thresholdOne': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item. Returns the specified
+// element and whether it was found
+func (a GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item
+func (a *GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item to handle AdditionalProperties
+func (a *GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["amount"]; found {
+		err = json.Unmarshal(raw, &a.Amount)
+		if err != nil {
+			return fmt.Errorf("error reading 'amount': %w", err)
+		}
+		delete(object, "amount")
+	}
+
+	if raw, found := object["amountType"]; found {
+		err = json.Unmarshal(raw, &a.AmountType)
+		if err != nil {
+			return fmt.Errorf("error reading 'amountType': %w", err)
+		}
+		delete(object, "amountType")
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["source"]; found {
+		err = json.Unmarshal(raw, &a.Source)
+		if err != nil {
+			return fmt.Errorf("error reading 'source': %w", err)
+		}
+		delete(object, "source")
+	}
+
+	if raw, found := object["taxType"]; found {
+		err = json.Unmarshal(raw, &a.TaxType)
+		if err != nil {
+			return fmt.Errorf("error reading 'taxType': %w", err)
+		}
+		delete(object, "taxType")
+	}
+
+	if raw, found := object["taxableBase"]; found {
+		err = json.Unmarshal(raw, &a.TaxableBase)
+		if err != nil {
+			return fmt.Errorf("error reading 'taxableBase': %w", err)
+		}
+		delete(object, "taxableBase")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item to handle AdditionalProperties
+func (a GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["amount"], err = json.Marshal(a.Amount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'amount': %w", err)
+	}
+
+	if a.AmountType != nil {
+		object["amountType"], err = json.Marshal(a.AmountType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'amountType': %w", err)
+		}
+	}
+
+	if a.Name != nil {
+		object["name"], err = json.Marshal(a.Name)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'name': %w", err)
+		}
+	}
+
+	object["source"], err = json.Marshal(a.Source)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'source': %w", err)
+	}
+
+	if a.TaxType != nil {
+		object["taxType"], err = json.Marshal(a.TaxType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'taxType': %w", err)
+		}
+	}
+
+	if a.TaxableBase != nil {
+		object["taxableBase"], err = json.Marshal(a.TaxableBase)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'taxableBase': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for GetAirbnbListingTaxes200JSONResponseBody_Data_Item. Returns the specified
 // element and whether it was found
 func (a GetAirbnbListingTaxes200JSONResponseBody_Data_Item) Get(fieldName string) (value interface{}, found bool) {
@@ -52155,12 +54409,52 @@ func (a *GetAirbnbListingTaxes200JSONResponseBody_Data_Item) UnmarshalJSON(b []b
 		return err
 	}
 
+	if raw, found := object["amount"]; found {
+		err = json.Unmarshal(raw, &a.Amount)
+		if err != nil {
+			return fmt.Errorf("error reading 'amount': %w", err)
+		}
+		delete(object, "amount")
+	}
+
+	if raw, found := object["amountType"]; found {
+		err = json.Unmarshal(raw, &a.AmountType)
+		if err != nil {
+			return fmt.Errorf("error reading 'amountType': %w", err)
+		}
+		delete(object, "amountType")
+	}
+
+	if raw, found := object["name"]; found {
+		err = json.Unmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
 	if raw, found := object["source"]; found {
 		err = json.Unmarshal(raw, &a.Source)
 		if err != nil {
 			return fmt.Errorf("error reading 'source': %w", err)
 		}
 		delete(object, "source")
+	}
+
+	if raw, found := object["taxType"]; found {
+		err = json.Unmarshal(raw, &a.TaxType)
+		if err != nil {
+			return fmt.Errorf("error reading 'taxType': %w", err)
+		}
+		delete(object, "taxType")
+	}
+
+	if raw, found := object["taxableBase"]; found {
+		err = json.Unmarshal(raw, &a.TaxableBase)
+		if err != nil {
+			return fmt.Errorf("error reading 'taxableBase': %w", err)
+		}
+		delete(object, "taxableBase")
 	}
 
 	if len(object) != 0 {
@@ -52182,10 +54476,41 @@ func (a GetAirbnbListingTaxes200JSONResponseBody_Data_Item) MarshalJSON() ([]byt
 	var err error
 	object := make(map[string]json.RawMessage)
 
-	if a.Source != nil {
-		object["source"], err = json.Marshal(a.Source)
+	object["amount"], err = json.Marshal(a.Amount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'amount': %w", err)
+	}
+
+	if a.AmountType != nil {
+		object["amountType"], err = json.Marshal(a.AmountType)
 		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'source': %w", err)
+			return nil, fmt.Errorf("error marshaling 'amountType': %w", err)
+		}
+	}
+
+	if a.Name != nil {
+		object["name"], err = json.Marshal(a.Name)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'name': %w", err)
+		}
+	}
+
+	object["source"], err = json.Marshal(a.Source)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'source': %w", err)
+	}
+
+	if a.TaxType != nil {
+		object["taxType"], err = json.Marshal(a.TaxType)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'taxType': %w", err)
+		}
+	}
+
+	if a.TaxableBase != nil {
+		object["taxableBase"], err = json.Marshal(a.TaxableBase)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'taxableBase': %w", err)
 		}
 	}
 
@@ -58215,6 +60540,32 @@ func (t *AirbnbListingAction200JSONResponseBody) MergeAirbnbListingLifecycleResp
 	return err
 }
 
+// AsAirbnbSyncCategorySwitchResponse returns the union data inside the AirbnbListingAction200JSONResponseBody as a AirbnbSyncCategorySwitchResponse
+func (t AirbnbListingAction200JSONResponseBody) AsAirbnbSyncCategorySwitchResponse() (AirbnbSyncCategorySwitchResponse, error) {
+	var body AirbnbSyncCategorySwitchResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAirbnbSyncCategorySwitchResponse overwrites any union data inside the AirbnbListingAction200JSONResponseBody as the provided AirbnbSyncCategorySwitchResponse
+func (t *AirbnbListingAction200JSONResponseBody) FromAirbnbSyncCategorySwitchResponse(v AirbnbSyncCategorySwitchResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAirbnbSyncCategorySwitchResponse performs a merge with any union data inside the AirbnbListingAction200JSONResponseBody, using the provided AirbnbSyncCategorySwitchResponse
+func (t *AirbnbListingAction200JSONResponseBody) MergeAirbnbSyncCategorySwitchResponse(v AirbnbSyncCategorySwitchResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t AirbnbListingAction200JSONResponseBody) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -63347,6 +65698,68 @@ func (t CreateVrboOffer201JSONResponseBody) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CreateVrboOffer201JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsListingPricingResponse returns the union data inside the GetListingPricing200JSONResponseBody as a ListingPricingResponse
+func (t GetListingPricing200JSONResponseBody) AsListingPricingResponse() (ListingPricingResponse, error) {
+	var body ListingPricingResponse
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromListingPricingResponse overwrites any union data inside the GetListingPricing200JSONResponseBody as the provided ListingPricingResponse
+func (t *GetListingPricing200JSONResponseBody) FromListingPricingResponse(v ListingPricingResponse) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeListingPricingResponse performs a merge with any union data inside the GetListingPricing200JSONResponseBody, using the provided ListingPricingResponse
+func (t *GetListingPricing200JSONResponseBody) MergeListingPricingResponse(v ListingPricingResponse) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetListingPricing200JSONResponseBody1 returns the union data inside the GetListingPricing200JSONResponseBody as a GetListingPricing200JSONResponseBody1
+func (t GetListingPricing200JSONResponseBody) AsGetListingPricing200JSONResponseBody1() (GetListingPricing200JSONResponseBody1, error) {
+	var body GetListingPricing200JSONResponseBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetListingPricing200JSONResponseBody1 overwrites any union data inside the GetListingPricing200JSONResponseBody as the provided GetListingPricing200JSONResponseBody1
+func (t *GetListingPricing200JSONResponseBody) FromGetListingPricing200JSONResponseBody1(v GetListingPricing200JSONResponseBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetListingPricing200JSONResponseBody1 performs a merge with any union data inside the GetListingPricing200JSONResponseBody, using the provided GetListingPricing200JSONResponseBody1
+func (t *GetListingPricing200JSONResponseBody) MergeGetListingPricing200JSONResponseBody1(v GetListingPricing200JSONResponseBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetListingPricing200JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetListingPricing200JSONResponseBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

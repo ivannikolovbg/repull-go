@@ -292,7 +292,7 @@ type ClientInterface interface {
 
 	// AcceptAirbnbAlterationWithBody Accept Airbnb alteration
 	//
-	// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -303,7 +303,7 @@ type ClientInterface interface {
 
 	// AcceptAirbnbAlteration Accept Airbnb alteration
 	//
-	// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -316,9 +316,9 @@ type ClientInterface interface {
 	//
 	// Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.
 	//
-	// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
-	// Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.
+	// Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -331,9 +331,9 @@ type ClientInterface interface {
 	//
 	// Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.
 	//
-	// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
-	// Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.
+	// Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -344,7 +344,7 @@ type ClientInterface interface {
 
 	// DeclineAirbnbAlterationWithBody Decline Airbnb alteration
 	//
-	// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -355,7 +355,7 @@ type ClientInterface interface {
 
 	// DeclineAirbnbAlteration Decline Airbnb alteration
 	//
-	// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -435,7 +435,7 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/channels/airbnb/listings/{id} (the `GetAirbnbListing` operationId).
 	GetAirbnbListing(ctx context.Context, id string, params *GetAirbnbListingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// AirbnbListingActionWithBody Listing action (delete/push/publish/unlist/relist)
+	// AirbnbListingActionWithBody Listing action (delete/push/publish/unlist/relist/set_sync_category)
 	//
 	// Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.
 	//
@@ -461,16 +461,18 @@ type ClientInterface interface {
 	//
 	// `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.
 	//
+	// `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ "action": "set_sync_category", "syncCategory": "sync_all" }` (content, rates and availability) or `"sync_rates_and_availability"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.
+	//
 	// Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.
 	//
-	// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+	// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/channels/airbnb/listings/{id} (the `AirbnbListingAction` operationId).
 	AirbnbListingActionWithBody(ctx context.Context, id string, params *AirbnbListingActionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// AirbnbListingAction Listing action (delete/push/publish/unlist/relist)
+	// AirbnbListingAction Listing action (delete/push/publish/unlist/relist/set_sync_category)
 	//
 	// Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.
 	//
@@ -496,9 +498,11 @@ type ClientInterface interface {
 	//
 	// `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.
 	//
+	// `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ "action": "set_sync_category", "syncCategory": "sync_all" }` (content, rates and availability) or `"sync_rates_and_availability"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.
+	//
 	// Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.
 	//
-	// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+	// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -615,7 +619,9 @@ type ClientInterface interface {
 
 	// GetAirbnbBookingSettings Get Airbnb booking settings
 	//
-	// Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies, and the non-refundable option.
+	// Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies with the policies Airbnb lets the listing use (`cancellation.eligiblePolicies`), the non-refundable option, and the guest controls (children, infants, pets, smoking, events).
+	//
+	// **Cancellation policies by Airbnb id.** `cancellation.shortStayPolicyId` is Airbnb's id (`CANCEL_FIRM_14`) and `shortStayPolicy` Repull's short name for it. Airbnb's Limited is `limited` (CANCEL_FIRM_14) and its Firm is `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD).
 	//
 	// **This is Repull's stored copy, not a live call to Airbnb.** Values come from the local Airbnb mirror that the sync workers fill, so the response always carries `dataFreshness` — check `dataFreshness.stale` (and `dataFreshness.accounts[]` when the workspace has several Airbnb accounts) before treating a value as current.
 	//
@@ -640,6 +646,10 @@ type ClientInterface interface {
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
+	// **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.
+	//
+	// **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{"guestControls": {"allowsPets": true}}`. The ones you leave out keep their value.
+	//
 	// **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 	//
 	// **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.
@@ -663,6 +673,10 @@ type ClientInterface interface {
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
+	// **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.
+	//
+	// **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{"guestControls": {"allowsPets": true}}`. The ones you leave out keep their value.
+	//
 	// **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 	//
 	// **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.
@@ -676,7 +690,7 @@ type ClientInterface interface {
 
 	// GetAirbnbListingCancellation Get the Airbnb cancellation policy
 	//
-	// The short-stay and long-stay cancellation policies and the non-refundable option — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+	// The short-stay and long-stay cancellation policies, the non-refundable option, and the policies Airbnb lets this listing use (`eligiblePolicies`) — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -686,6 +700,8 @@ type ClientInterface interface {
 	// UpdateAirbnbListingCancellationWithBody Update the Airbnb cancellation policy
 	//
 	// Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+	//
+	// `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.
 	//
 	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
@@ -699,6 +715,8 @@ type ClientInterface interface {
 	// UpdateAirbnbListingCancellation Update the Airbnb cancellation policy
 	//
 	// Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+	//
+	// `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.
 	//
 	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
@@ -947,7 +965,7 @@ type ClientInterface interface {
 
 	// GetAirbnbListingDetails Get Airbnb listing details
 	//
-	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
+	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity, bedrooms, beds, bathrooms — plus the check-in method (`checkInOption`), the Wi-Fi network and password guests see (`wifiNetwork`, `wifiPassword`), the house manual (`houseManual`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 	//
 	// **Pure DB read** from the local mirror, one entry per Airbnb connection.
 	//
@@ -958,9 +976,9 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/details (the `GetAirbnbListingDetails` operationId).
 	GetAirbnbListingDetails(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateAirbnbListingDetailsWithBody Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+	// UpdateAirbnbListingDetailsWithBody Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 	//
-	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+	// Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 	//
 	// This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 	//
@@ -970,7 +988,7 @@ type ClientInterface interface {
 	//
 	// Send `Idempotency-Key` to make a retry safe.
 	//
-	// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
+	// Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
@@ -979,9 +997,9 @@ type ClientInterface interface {
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/details (the `UpdateAirbnbListingDetails` operationId).
 	UpdateAirbnbListingDetailsWithBody(ctx context.Context, id string, params *UpdateAirbnbListingDetailsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateAirbnbListingDetails Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+	// UpdateAirbnbListingDetails Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 	//
-	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+	// Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 	//
 	// This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 	//
@@ -991,7 +1009,7 @@ type ClientInterface interface {
 	//
 	// Send `Idempotency-Key` to make a retry safe.
 	//
-	// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
+	// Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
@@ -1013,6 +1031,8 @@ type ClientInterface interface {
 	//
 	// Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ "type": "fees", "fees": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).
 	//
+	// The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ "fee_type": "PASS_THROUGH_CLEANING_FEE", "amount": 90000000, "amount_type": "flat" }`.
+	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
 	// Takes any type of body and a specified content type.
@@ -1023,6 +1043,8 @@ type ClientInterface interface {
 	// UpdateAirbnbListingFees Update Airbnb fees
 	//
 	// Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ "type": "fees", "fees": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).
+	//
+	// The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ "fee_type": "PASS_THROUGH_CLEANING_FEE", "amount": 90000000, "amount_type": "flat" }`.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -1054,7 +1076,7 @@ type ClientInterface interface {
 	//
 	// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
 	//
-	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{"guestControls": {"allowsPets": true}}`); sending `pets` & co. here is a `422` that says so.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -1075,7 +1097,7 @@ type ClientInterface interface {
 	//
 	// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
 	//
-	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{"guestControls": {"allowsPets": true}}`); sending `pets` & co. here is a `422` that says so.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -1363,7 +1385,9 @@ type ClientInterface interface {
 
 	// GetAirbnbListingPricing Get Airbnb pricing
 	//
-	// Read the current pricing config (base price, weekend uplift, length-of-stay discounts, smart-pricing bounds) for an Airbnb listing.
+	// Repull's stored copy of the listing's Airbnb pricing: `model`, `pricing` (base and weekend price, guests included, extra-person price, service-fee split, `standardFees`, taxes and the default pricing rules: length of stay, last minute, early bird), and the same `fees` and `taxes` as `GET …/fees` and `GET …/taxes`. Every key is camelCase, like every Repull response. Check `dataFreshness`; `POST /v1/listings/{id}/pull/airbnb` refreshes the copy.
+	//
+	// **Units:** prices (`defaultDailyPrice`, `weekendPrice`, `pricePerExtraPerson`) are decimal strings in plain units of `listingCurrency`. Fees: Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). Writes (`PUT …/pricing` `type: "fees"`, `PUT …/fees`) take the same units.
 	//
 	// `model` is the listing's Airbnb pricing-and-availability model: `{ modelType, inModelTransition, updatedAt }`, where `modelType` is `STANDARD`, `LOS_RECORD` or `RATE_PLAN` (null when Airbnb has none set) and `inModelTransition` is true while Airbnb moves the listing between models. It is kept current by `PUT .../pricing` `type: "model"`, by `POST /v1/listings/{id}/pull/airbnb` and by the Airbnb import. When Repull has not stored it yet, a Full access connection reads it from Airbnb once; `model` is `null` when the model is not known.
 	//
@@ -1440,7 +1464,7 @@ type ClientInterface interface {
 
 	// ListAirbnbListingRooms List Airbnb rooms
 	//
-	// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`. **Pure DB read** from `listings_airbnb_rooms` + `listings_airbnb_beds`. Returns `404` when the listing has no Airbnb connection in this workspace.
+	// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds` and its fixtures in `roomAmenities`. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -1993,7 +2017,7 @@ type ClientInterface interface {
 	//
 	// - `accept` — accept a pending booking request.
 	// - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters).
-	// - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
+	// - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
 	//
 	// The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.
 	//
@@ -2014,7 +2038,7 @@ type ClientInterface interface {
 	//
 	// - `accept` — accept a pending booking request.
 	// - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters).
-	// - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
+	// - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
 	//
 	// The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.
 	//
@@ -3934,7 +3958,7 @@ type ClientInterface interface {
 
 	// AddExpediaListingPhotosWithBody Add photos
 	//
-	// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+	// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3943,7 +3967,7 @@ type ClientInterface interface {
 
 	// AddExpediaListingPhotos Add photos
 	//
-	// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+	// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -4279,7 +4303,7 @@ type ClientInterface interface {
 
 	// ListExpediaProperties List Expedia properties
 	//
-	// The workspace's Expedia properties, across every connected Partner Central login.
+	// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). Read from what Repull holds, with no Partner Central call.
 	//
 	// Corresponds with GET /v1/channels/expedia/properties (the `ListExpediaProperties` operationId).
 	ListExpediaProperties(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7850,7 +7874,7 @@ type ClientInterface interface {
 	//
 	// Cursor-paginated list of listings owned by the authenticated workspace. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request to walk the full set. `?offset=` is also accepted as a first-class alias for shallow paging (0..10000) — see the `offset` parameter below. Mutually exclusive with `cursor`. Filters: `q` (substring on name/street/city), `status`, `channel`.
 	//
-	// **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). Both default to `null` per row when the underlying `listings_descriptions` / `listings_details` row is missing — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.
+	// **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). For an Airbnb listing that has no content of its own yet (imported, never pulled), these and `rooms`, `policies`, `rules`, `pricing`, `photos` are filled from its Airbnb copy, in the same shape. Both default to `null` per row when neither copy has them — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.
 	//
 	// **Inactive listings:** by default only active listings are returned. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated (activating it imports anything it is missing, including its calendar), so when `status` asks for inactive ones they carry only `id`, `name`, `status` and `channels` — enough to choose what to activate with `PATCH /v1/listings/{id}`. The `content` and `details` expansions are not applied to them. `?include=thumbnail` is the one exception: it adds `thumbnailUrl` to an inactive row so a single request can render an active/inactive selection screen with pictures, instead of one follow-up call per listing (which an inactive listing would answer with `403 listing_inactive` anyway).
 	//
@@ -7991,6 +8015,10 @@ type ClientInterface interface {
 	// Fetch a single listing by id. Returns the same shape as one element of the `GET /v1/listings` response, so you can bind the result to the same model. Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403, never reveals the listing's existence.
 	//
 	// **Optional expansions:** Pass `?include=amenities` to enrich the response with the listing's amenity rows (`[]` when the listing has none). Pass `?include=content` for the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale; `null` when no row is stored). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.; `null` when no row is stored). Pass `?include=rooms` for rooms and beds, `policies` for cancellation, house rules, check-in/out and guest rules, `rules` for stay rules (min/max nights, booking window, notice, preparation time), `pricing` for standing prices and discounts, `fees` and `taxes` for every fee and tax in one shape whatever channel or PMS the listing comes from, and `photos`. Combine comma-separated, e.g. `?include=content,details,rooms,policies,pricing,fees,taxes`. The default response stays lean; consumers must opt in.
+	//
+	// **Airbnb listings:** a section the listing has no copy of its own for (an imported listing that was never pulled) is filled from its Airbnb copy — the same values `GET /v1/channels/airbnb/listings/{id}/details`, `/descriptions`, `/rooms`, `/photos`, `/booking-settings` and `/pricing` return — in the same shape as any other listing. `POST /v1/listings/{id}/pull/airbnb` makes it the listing's own copy. Airbnb listings also carry `airbnbStanding` (Guest Favorite, quality score, Superhost) and `airbnbAccess.accounts[].isSuperhost`.
+	//
+	// **Channel listing ids:** `{id}` is the Repull listing id. A channel's own listing id (e.g. an Airbnb listing number) returns `422 invalid_params`; when it is one of this workspace's listings, `message` names its Repull id and `did_you_mean` is the same path with that id.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -8464,6 +8492,42 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/listings/{id}/pricing (the `ApplyListingPricing` operationId).
 	ApplyListingPricing(ctx context.Context, id int, body ApplyListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingPricingWithBody Apply or remove seasonal rule groups on a listing
+	//
+	// Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.
+	//
+	// - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive).
+	// - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.
+	//
+	// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
+	//
+	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing (the `UpdateListingPricing` operationId).
+	UpdateListingPricingWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateListingPricing Apply or remove seasonal rule groups on a listing
+	//
+	// Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.
+	//
+	// - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive).
+	// - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.
+	//
+	// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
+	//
+	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing (the `UpdateListingPricing` operationId).
+	UpdateListingPricing(ctx context.Context, id int, body UpdateListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetListingPricingHistory Pricing recommendation audit trail
 	//
@@ -9143,7 +9207,7 @@ type ClientInterface interface {
 	//
 	// `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
 	//
-	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 	//
@@ -9159,7 +9223,8 @@ type ClientInterface interface {
 	// **Each channel gets only what you sent, right away, through its own narrow call:**
 	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
-	// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+	// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+	// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 	//
 	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
 	//
@@ -9181,7 +9246,8 @@ type ClientInterface interface {
 	// **Each channel gets only what you sent, right away, through its own narrow call:**
 	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
-	// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+	// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+	// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 	//
 	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
 	//
@@ -9315,6 +9381,77 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/migrations/{workspaceId}/report (the `GetMigrationReport` operationId).
 	GetMigrationReport(ctx context.Context, workspaceId int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSeasonalRuleGroups List seasonal rule groups
+	//
+	// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Corresponds with GET /v1/pricing/seasonal-rule-groups (the `ListSeasonalRuleGroups` operationId).
+	ListSeasonalRuleGroups(ctx context.Context, params *ListSeasonalRuleGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSeasonalRuleGroupWithBody Create a seasonal rule group
+	//
+	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/pricing/seasonal-rule-groups (the `CreateSeasonalRuleGroup` operationId).
+	CreateSeasonalRuleGroupWithBody(ctx context.Context, params *CreateSeasonalRuleGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSeasonalRuleGroup Create a seasonal rule group
+	//
+	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/pricing/seasonal-rule-groups (the `CreateSeasonalRuleGroup` operationId).
+	CreateSeasonalRuleGroup(ctx context.Context, params *CreateSeasonalRuleGroupParams, body CreateSeasonalRuleGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteSeasonalRuleGroup Delete a seasonal rule group
+	//
+	// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Corresponds with DELETE /v1/pricing/seasonal-rule-groups/{id} (the `DeleteSeasonalRuleGroup` operationId).
+	DeleteSeasonalRuleGroup(ctx context.Context, id string, params *DeleteSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSeasonalRuleGroup Get a seasonal rule group
+	//
+	// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Corresponds with GET /v1/pricing/seasonal-rule-groups/{id} (the `GetSeasonalRuleGroup` operationId).
+	GetSeasonalRuleGroup(ctx context.Context, id string, params *GetSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceSeasonalRuleGroupWithBody Replace a seasonal rule group
+	//
+	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v1/pricing/seasonal-rule-groups/{id} (the `ReplaceSeasonalRuleGroup` operationId).
+	ReplaceSeasonalRuleGroupWithBody(ctx context.Context, id string, params *ReplaceSeasonalRuleGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceSeasonalRuleGroup Replace a seasonal rule group
+	//
+	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v1/pricing/seasonal-rule-groups/{id} (the `ReplaceSeasonalRuleGroup` operationId).
+	ReplaceSeasonalRuleGroup(ctx context.Context, id string, params *ReplaceSeasonalRuleGroupParams, body ReplaceSeasonalRuleGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListProperties List properties (older name for /v1/listings)
 	//
@@ -9713,6 +9850,8 @@ type ClientInterface interface {
 	// - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 	// - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
 	// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+	// - **An Airbnb booking with `reasonCode`** (Airbnb connected directly, full access): cancelled **on Airbnb, as the host**, with that reason (`calendar_conflict`, `maintenance_issue`, `unable_to_host`, `other`). **Airbnb’s host cancellation penalties apply.** Only a confirmed booking can be cancelled this way (a pending request is declined: `POST /v1/reservations/{id}/decline`). Airbnb confirms by notification: the reservation reads `cancelled` and `reservation.cancelled` fires when it lands. The response says `cancelledIn: "airbnb"`, `status: "cancellation_requested"` and `channelCancelled: true` (a read right after still shows the booking until Airbnb's notification lands). Other channels with `reasonCode`: `422 channel_not_supported`. Without `reasonCode` nothing changes from the rules above.
+	// - **`"dryRun": true`** changes nothing anywhere. It answers where the reservation would be cancelled (`wouldCancelIn`: `airbnb`, `pms` or `repull`) or the refusal the real call would get (`refusal`), the cancellation policy, and `payoutAtStake` — what the booking pays you now (Airbnb: from Airbnb’s current pricing snapshot). `hostPenalty` is always `null`: Airbnb does not preview the host cancellation penalty.
 	// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 	//
 	// Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
@@ -9733,6 +9872,8 @@ type ClientInterface interface {
 	// - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 	// - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
 	// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+	// - **An Airbnb booking with `reasonCode`** (Airbnb connected directly, full access): cancelled **on Airbnb, as the host**, with that reason (`calendar_conflict`, `maintenance_issue`, `unable_to_host`, `other`). **Airbnb’s host cancellation penalties apply.** Only a confirmed booking can be cancelled this way (a pending request is declined: `POST /v1/reservations/{id}/decline`). Airbnb confirms by notification: the reservation reads `cancelled` and `reservation.cancelled` fires when it lands. The response says `cancelledIn: "airbnb"`, `status: "cancellation_requested"` and `channelCancelled: true` (a read right after still shows the booking until Airbnb's notification lands). Other channels with `reasonCode`: `422 channel_not_supported`. Without `reasonCode` nothing changes from the rules above.
+	// - **`"dryRun": true`** changes nothing anywhere. It answers where the reservation would be cancelled (`wouldCancelIn`: `airbnb`, `pms` or `repull`) or the refusal the real call would get (`refusal`), the cancellation policy, and `payoutAtStake` — what the booking pays you now (Airbnb: from Airbnb’s current pricing snapshot). `hostPenalty` is always `null`: Airbnb does not preview the host cancellation penalty.
 	// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 	//
 	// Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
@@ -9794,9 +9935,11 @@ type ClientInterface interface {
 	//
 	// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 	//
-	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+	// `reason` is one of Airbnb’s own decline reasons — `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation`, `not_comfortable` — or one of the older values (`listing_not_ready`, `different_dates_needed`, `spam`, `other`), which are still accepted and sent to Airbnb as the nearest of Airbnb’s (see `reason`). `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
 	//
-	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
+	// **Airbnb** also takes an optional private note, `messageToAirbnb` (at most 500 characters). Airbnb sees it; the guest never does. It is refused on other channels rather than dropped.
+	//
+	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 	//
 	// **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 	//
@@ -9813,9 +9956,11 @@ type ClientInterface interface {
 	//
 	// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 	//
-	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+	// `reason` is one of Airbnb’s own decline reasons — `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation`, `not_comfortable` — or one of the older values (`listing_not_ready`, `different_dates_needed`, `spam`, `other`), which are still accepted and sent to Airbnb as the nearest of Airbnb’s (see `reason`). `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
 	//
-	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
+	// **Airbnb** also takes an optional private note, `messageToAirbnb` (at most 500 characters). Airbnb sees it; the guest never does. It is refused on other channels rather than dropped.
+	//
+	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 	//
 	// **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 	//
@@ -10827,7 +10972,7 @@ func (c *Client) GetAirbnbAlteration(ctx context.Context, id string, reqEditors 
 
 // AcceptAirbnbAlterationWithBody Accept Airbnb alteration
 //
-// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -10848,7 +10993,7 @@ func (c *Client) AcceptAirbnbAlterationWithBody(ctx context.Context, id string, 
 
 // AcceptAirbnbAlteration Accept Airbnb alteration
 //
-// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -10871,9 +11016,9 @@ func (c *Client) AcceptAirbnbAlteration(ctx context.Context, id string, body Acc
 //
 // Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.
 //
-// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
-// Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.
+// Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -10896,9 +11041,9 @@ func (c *Client) CancelAirbnbAlterationWithBody(ctx context.Context, id string, 
 //
 // Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.
 //
-// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
-// Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.
+// Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -10919,7 +11064,7 @@ func (c *Client) CancelAirbnbAlteration(ctx context.Context, id string, body Can
 
 // DeclineAirbnbAlterationWithBody Decline Airbnb alteration
 //
-// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -10940,7 +11085,7 @@ func (c *Client) DeclineAirbnbAlterationWithBody(ctx context.Context, id string,
 
 // DeclineAirbnbAlteration Decline Airbnb alteration
 //
-// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -11080,7 +11225,7 @@ func (c *Client) GetAirbnbListing(ctx context.Context, id string, params *GetAir
 	return c.Client.Do(req)
 }
 
-// AirbnbListingActionWithBody Listing action (delete/push/publish/unlist/relist)
+// AirbnbListingActionWithBody Listing action (delete/push/publish/unlist/relist/set_sync_category)
 //
 // Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.
 //
@@ -11106,9 +11251,11 @@ func (c *Client) GetAirbnbListing(ctx context.Context, id string, params *GetAir
 //
 // `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.
 //
+// `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ "action": "set_sync_category", "syncCategory": "sync_all" }` (content, rates and availability) or `"sync_rates_and_availability"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.
+//
 // Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.
 //
-// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 //
 // Takes any type of body and a specified content type.
 //
@@ -11125,7 +11272,7 @@ func (c *Client) AirbnbListingActionWithBody(ctx context.Context, id string, par
 	return c.Client.Do(req)
 }
 
-// AirbnbListingAction Listing action (delete/push/publish/unlist/relist)
+// AirbnbListingAction Listing action (delete/push/publish/unlist/relist/set_sync_category)
 //
 // Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.
 //
@@ -11151,9 +11298,11 @@ func (c *Client) AirbnbListingActionWithBody(ctx context.Context, id string, par
 //
 // `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.
 //
+// `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ "action": "set_sync_category", "syncCategory": "sync_all" }` (content, rates and availability) or `"sync_rates_and_availability"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.
+//
 // Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.
 //
-// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -11337,7 +11486,9 @@ func (c *Client) UpdateAirbnbListingAvailability(ctx context.Context, id string,
 
 // GetAirbnbBookingSettings Get Airbnb booking settings
 //
-// Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies, and the non-refundable option.
+// Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies with the policies Airbnb lets the listing use (`cancellation.eligiblePolicies`), the non-refundable option, and the guest controls (children, infants, pets, smoking, events).
+//
+// **Cancellation policies by Airbnb id.** `cancellation.shortStayPolicyId` is Airbnb's id (`CANCEL_FIRM_14`) and `shortStayPolicy` Repull's short name for it. Airbnb's Limited is `limited` (CANCEL_FIRM_14) and its Firm is `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD).
 //
 // **This is Repull's stored copy, not a live call to Airbnb.** Values come from the local Airbnb mirror that the sync workers fill, so the response always carries `dataFreshness` — check `dataFreshness.stale` (and `dataFreshness.accounts[]` when the workspace has several Airbnb accounts) before treating a value as current.
 //
@@ -11372,6 +11523,10 @@ func (c *Client) GetAirbnbBookingSettings(ctx context.Context, id string, reqEdi
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
+// **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.
+//
+// **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{"guestControls": {"allowsPets": true}}`. The ones you leave out keep their value.
+//
 // **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 //
 // **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.
@@ -11405,6 +11560,10 @@ func (c *Client) UpdateAirbnbBookingSettingsWithBody(ctx context.Context, id str
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
+// **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.
+//
+// **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{"guestControls": {"allowsPets": true}}`. The ones you leave out keep their value.
+//
 // **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 //
 // **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.
@@ -11428,7 +11587,7 @@ func (c *Client) UpdateAirbnbBookingSettings(ctx context.Context, id string, bod
 
 // GetAirbnbListingCancellation Get the Airbnb cancellation policy
 //
-// The short-stay and long-stay cancellation policies and the non-refundable option — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+// The short-stay and long-stay cancellation policies, the non-refundable option, and the policies Airbnb lets this listing use (`eligiblePolicies`) — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -11448,6 +11607,8 @@ func (c *Client) GetAirbnbListingCancellation(ctx context.Context, id string, re
 // UpdateAirbnbListingCancellationWithBody Update the Airbnb cancellation policy
 //
 // Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+//
+// `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.
 //
 // On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
@@ -11471,6 +11632,8 @@ func (c *Client) UpdateAirbnbListingCancellationWithBody(ctx context.Context, id
 // UpdateAirbnbListingCancellation Update the Airbnb cancellation policy
 //
 // Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+//
+// `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.
 //
 // On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
@@ -11889,7 +12052,7 @@ func (c *Client) UpdateAirbnbListingDescription(ctx context.Context, id string, 
 
 // GetAirbnbListingDetails Get Airbnb listing details
 //
-// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
+// What kind of property Airbnb thinks this is — property type group and category, room type, capacity, bedrooms, beds, bathrooms — plus the check-in method (`checkInOption`), the Wi-Fi network and password guests see (`wifiNetwork`, `wifiPassword`), the house manual (`houseManual`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 //
 // **Pure DB read** from the local mirror, one entry per Airbnb connection.
 //
@@ -11910,9 +12073,9 @@ func (c *Client) GetAirbnbListingDetails(ctx context.Context, id string, reqEdit
 	return c.Client.Do(req)
 }
 
-// UpdateAirbnbListingDetailsWithBody Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+// UpdateAirbnbListingDetailsWithBody Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 //
-// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+// Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 //
 // This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 //
@@ -11922,7 +12085,7 @@ func (c *Client) GetAirbnbListingDetails(ctx context.Context, id string, reqEdit
 //
 // Send `Idempotency-Key` to make a retry safe.
 //
-// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
+// Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
@@ -11941,9 +12104,9 @@ func (c *Client) UpdateAirbnbListingDetailsWithBody(ctx context.Context, id stri
 	return c.Client.Do(req)
 }
 
-// UpdateAirbnbListingDetails Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+// UpdateAirbnbListingDetails Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 //
-// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+// Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 //
 // This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 //
@@ -11953,7 +12116,7 @@ func (c *Client) UpdateAirbnbListingDetailsWithBody(ctx context.Context, id stri
 //
 // Send `Idempotency-Key` to make a retry safe.
 //
-// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
+// Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
@@ -11995,6 +12158,8 @@ func (c *Client) GetAirbnbListingFees(ctx context.Context, id string, reqEditors
 //
 // Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ "type": "fees", "fees": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).
 //
+// The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ "fee_type": "PASS_THROUGH_CLEANING_FEE", "amount": 90000000, "amount_type": "flat" }`.
+//
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
 // Takes any type of body and a specified content type.
@@ -12015,6 +12180,8 @@ func (c *Client) UpdateAirbnbListingFeesWithBody(ctx context.Context, id string,
 // UpdateAirbnbListingFees Update Airbnb fees
 //
 // Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ "type": "fees", "fees": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).
+//
+// The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ "fee_type": "PASS_THROUGH_CLEANING_FEE", "amount": 90000000, "amount_type": "flat" }`.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -12066,7 +12233,7 @@ func (c *Client) GetAirbnbHouseRules(ctx context.Context, id string, params *Get
 //
 // **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
 //
-// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{"guestControls": {"allowsPets": true}}`); sending `pets` & co. here is a `422` that says so.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -12097,7 +12264,7 @@ func (c *Client) UpdateAirbnbHouseRulesWithBody(ctx context.Context, id string, 
 //
 // **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
 //
-// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{"guestControls": {"allowsPets": true}}`); sending `pets` & co. here is a `422` that says so.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -12565,7 +12732,9 @@ func (c *Client) ReorderAirbnbListingPhotos(ctx context.Context, id string, body
 
 // GetAirbnbListingPricing Get Airbnb pricing
 //
-// Read the current pricing config (base price, weekend uplift, length-of-stay discounts, smart-pricing bounds) for an Airbnb listing.
+// Repull's stored copy of the listing's Airbnb pricing: `model`, `pricing` (base and weekend price, guests included, extra-person price, service-fee split, `standardFees`, taxes and the default pricing rules: length of stay, last minute, early bird), and the same `fees` and `taxes` as `GET …/fees` and `GET …/taxes`. Every key is camelCase, like every Repull response. Check `dataFreshness`; `POST /v1/listings/{id}/pull/airbnb` refreshes the copy.
+//
+// **Units:** prices (`defaultDailyPrice`, `weekendPrice`, `pricePerExtraPerson`) are decimal strings in plain units of `listingCurrency`. Fees: Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). Writes (`PUT …/pricing` `type: "fees"`, `PUT …/fees`) take the same units.
 //
 // `model` is the listing's Airbnb pricing-and-availability model: `{ modelType, inModelTransition, updatedAt }`, where `modelType` is `STANDARD`, `LOS_RECORD` or `RATE_PLAN` (null when Airbnb has none set) and `inModelTransition` is true while Airbnb moves the listing between models. It is kept current by `PUT .../pricing` `type: "model"`, by `POST /v1/listings/{id}/pull/airbnb` and by the Airbnb import. When Repull has not stored it yet, a Full access connection reads it from Airbnb once; `model` is `null` when the model is not known.
 //
@@ -12692,7 +12861,7 @@ func (c *Client) DeleteAirbnbListingRoom(ctx context.Context, id string, params 
 
 // ListAirbnbListingRooms List Airbnb rooms
 //
-// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`. **Pure DB read** from `listings_airbnb_rooms` + `listings_airbnb_beds`. Returns `404` when the listing has no Airbnb connection in this workspace.
+// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds` and its fixtures in `roomAmenities`. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -13633,7 +13802,7 @@ func (c *Client) GetAirbnbReservation(ctx context.Context, code string, reqEdito
 //
 // - `accept` — accept a pending booking request.
 // - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters).
-// - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
+// - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
 //
 // The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.
 //
@@ -13664,7 +13833,7 @@ func (c *Client) AirbnbReservationActionWithBody(ctx context.Context, code strin
 //
 // - `accept` — accept a pending booking request.
 // - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters).
-// - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
+// - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
 //
 // The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.
 //
@@ -16963,7 +17132,7 @@ func (c *Client) UpdateExpediaListingPhoto(ctx context.Context, id int, params *
 
 // AddExpediaListingPhotosWithBody Add photos
 //
-// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -16982,7 +17151,7 @@ func (c *Client) AddExpediaListingPhotosWithBody(ctx context.Context, id int, pa
 
 // AddExpediaListingPhotos Add photos
 //
-// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -17646,7 +17815,7 @@ func (c *Client) AddExpediaListingVideo(ctx context.Context, id int, params *Add
 
 // ListExpediaProperties List Expedia properties
 //
-// The workspace's Expedia properties, across every connected Partner Central login.
+// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). Read from what Repull holds, with no Partner Central call.
 //
 // Corresponds with GET /v1/channels/expedia/properties (the `ListExpediaProperties` operationId).
 func (c *Client) ListExpediaProperties(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -24006,7 +24175,7 @@ func (c *Client) SetKv(ctx context.Context, key string, params *SetKvParams, bod
 //
 // Cursor-paginated list of listings owned by the authenticated workspace. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request to walk the full set. `?offset=` is also accepted as a first-class alias for shallow paging (0..10000) — see the `offset` parameter below. Mutually exclusive with `cursor`. Filters: `q` (substring on name/street/city), `status`, `channel`.
 //
-// **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). Both default to `null` per row when the underlying `listings_descriptions` / `listings_details` row is missing — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.
+// **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). For an Airbnb listing that has no content of its own yet (imported, never pulled), these and `rooms`, `policies`, `rules`, `pricing`, `photos` are filled from its Airbnb copy, in the same shape. Both default to `null` per row when neither copy has them — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.
 //
 // **Inactive listings:** by default only active listings are returned. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated (activating it imports anything it is missing, including its calendar), so when `status` asks for inactive ones they carry only `id`, `name`, `status` and `channels` — enough to choose what to activate with `PATCH /v1/listings/{id}`. The `content` and `details` expansions are not applied to them. `?include=thumbnail` is the one exception: it adds `thumbnailUrl` to an inactive row so a single request can render an active/inactive selection screen with pictures, instead of one follow-up call per listing (which an inactive listing would answer with `403 listing_inactive` anyway).
 //
@@ -24247,6 +24416,10 @@ func (c *Client) DeactivateListing(ctx context.Context, id int, reqEditors ...Re
 // Fetch a single listing by id. Returns the same shape as one element of the `GET /v1/listings` response, so you can bind the result to the same model. Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403, never reveals the listing's existence.
 //
 // **Optional expansions:** Pass `?include=amenities` to enrich the response with the listing's amenity rows (`[]` when the listing has none). Pass `?include=content` for the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale; `null` when no row is stored). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.; `null` when no row is stored). Pass `?include=rooms` for rooms and beds, `policies` for cancellation, house rules, check-in/out and guest rules, `rules` for stay rules (min/max nights, booking window, notice, preparation time), `pricing` for standing prices and discounts, `fees` and `taxes` for every fee and tax in one shape whatever channel or PMS the listing comes from, and `photos`. Combine comma-separated, e.g. `?include=content,details,rooms,policies,pricing,fees,taxes`. The default response stays lean; consumers must opt in.
+//
+// **Airbnb listings:** a section the listing has no copy of its own for (an imported listing that was never pulled) is filled from its Airbnb copy — the same values `GET /v1/channels/airbnb/listings/{id}/details`, `/descriptions`, `/rooms`, `/photos`, `/booking-settings` and `/pricing` return — in the same shape as any other listing. `POST /v1/listings/{id}/pull/airbnb` makes it the listing's own copy. Airbnb listings also carry `airbnbStanding` (Guest Favorite, quality score, Superhost) and `airbnbAccess.accounts[].isSuperhost`.
+//
+// **Channel listing ids:** `{id}` is the Repull listing id. A channel's own listing id (e.g. an Airbnb listing number) returns `422 invalid_params`; when it is one of this workspace's listings, `message` names its Repull id and `did_you_mean` is the same path with that id.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -25021,6 +25194,62 @@ func (c *Client) ApplyListingPricingWithBody(ctx context.Context, id int, conten
 // Corresponds with POST /v1/listings/{id}/pricing (the `ApplyListingPricing` operationId).
 func (c *Client) ApplyListingPricing(ctx context.Context, id int, body ApplyListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewApplyListingPricingRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingPricingWithBody Apply or remove seasonal rule groups on a listing
+//
+// Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.
+//
+// - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive).
+// - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.
+//
+// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
+//
+// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/listings/{id}/pricing (the `UpdateListingPricing` operationId).
+func (c *Client) UpdateListingPricingWithBody(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingPricingRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateListingPricing Apply or remove seasonal rule groups on a listing
+//
+// Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.
+//
+// - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive).
+// - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.
+//
+// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
+//
+// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/listings/{id}/pricing (the `UpdateListingPricing` operationId).
+func (c *Client) UpdateListingPricing(ctx context.Context, id int, body UpdateListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateListingPricingRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -26159,7 +26388,7 @@ func (c *Client) GetListingSegments(ctx context.Context, id int, params *GetList
 //
 // `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
 //
-// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
 //
 // Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 //
@@ -26185,7 +26414,8 @@ func (c *Client) GetListingSettings(ctx context.Context, id string, reqEditors .
 // **Each channel gets only what you sent, right away, through its own narrow call:**
 // - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 // - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
-// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 //
 // **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
 //
@@ -26217,7 +26447,8 @@ func (c *Client) UpdateListingSettingsWithBody(ctx context.Context, id string, c
 // **Each channel gets only what you sent, right away, through its own narrow call:**
 // - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 // - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
-// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 //
 // **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
 //
@@ -26502,6 +26733,147 @@ func (c *Client) RunMigrationImport(ctx context.Context, workspaceId int, body R
 // Corresponds with GET /v1/migrations/{workspaceId}/report (the `GetMigrationReport` operationId).
 func (c *Client) GetMigrationReport(ctx context.Context, workspaceId int, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMigrationReportRequest(c.Server, workspaceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListSeasonalRuleGroups List seasonal rule groups
+//
+// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Corresponds with GET /v1/pricing/seasonal-rule-groups (the `ListSeasonalRuleGroups` operationId).
+func (c *Client) ListSeasonalRuleGroups(ctx context.Context, params *ListSeasonalRuleGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSeasonalRuleGroupsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSeasonalRuleGroupWithBody Create a seasonal rule group
+//
+// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/pricing/seasonal-rule-groups (the `CreateSeasonalRuleGroup` operationId).
+func (c *Client) CreateSeasonalRuleGroupWithBody(ctx context.Context, params *CreateSeasonalRuleGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSeasonalRuleGroupRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSeasonalRuleGroup Create a seasonal rule group
+//
+// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/pricing/seasonal-rule-groups (the `CreateSeasonalRuleGroup` operationId).
+func (c *Client) CreateSeasonalRuleGroup(ctx context.Context, params *CreateSeasonalRuleGroupParams, body CreateSeasonalRuleGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSeasonalRuleGroupRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteSeasonalRuleGroup Delete a seasonal rule group
+//
+// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Corresponds with DELETE /v1/pricing/seasonal-rule-groups/{id} (the `DeleteSeasonalRuleGroup` operationId).
+func (c *Client) DeleteSeasonalRuleGroup(ctx context.Context, id string, params *DeleteSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteSeasonalRuleGroupRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSeasonalRuleGroup Get a seasonal rule group
+//
+// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Corresponds with GET /v1/pricing/seasonal-rule-groups/{id} (the `GetSeasonalRuleGroup` operationId).
+func (c *Client) GetSeasonalRuleGroup(ctx context.Context, id string, params *GetSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSeasonalRuleGroupRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReplaceSeasonalRuleGroupWithBody Replace a seasonal rule group
+//
+// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v1/pricing/seasonal-rule-groups/{id} (the `ReplaceSeasonalRuleGroup` operationId).
+func (c *Client) ReplaceSeasonalRuleGroupWithBody(ctx context.Context, id string, params *ReplaceSeasonalRuleGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReplaceSeasonalRuleGroupRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ReplaceSeasonalRuleGroup Replace a seasonal rule group
+//
+// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v1/pricing/seasonal-rule-groups/{id} (the `ReplaceSeasonalRuleGroup` operationId).
+func (c *Client) ReplaceSeasonalRuleGroup(ctx context.Context, id string, params *ReplaceSeasonalRuleGroupParams, body ReplaceSeasonalRuleGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReplaceSeasonalRuleGroupRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -27049,6 +27421,8 @@ func (c *Client) AcceptReservationRequest(ctx context.Context, id int, params *A
 // - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 // - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
 // - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+// - **An Airbnb booking with `reasonCode`** (Airbnb connected directly, full access): cancelled **on Airbnb, as the host**, with that reason (`calendar_conflict`, `maintenance_issue`, `unable_to_host`, `other`). **Airbnb’s host cancellation penalties apply.** Only a confirmed booking can be cancelled this way (a pending request is declined: `POST /v1/reservations/{id}/decline`). Airbnb confirms by notification: the reservation reads `cancelled` and `reservation.cancelled` fires when it lands. The response says `cancelledIn: "airbnb"`, `status: "cancellation_requested"` and `channelCancelled: true` (a read right after still shows the booking until Airbnb's notification lands). Other channels with `reasonCode`: `422 channel_not_supported`. Without `reasonCode` nothing changes from the rules above.
+// - **`"dryRun": true`** changes nothing anywhere. It answers where the reservation would be cancelled (`wouldCancelIn`: `airbnb`, `pms` or `repull`) or the refusal the real call would get (`refusal`), the cancellation policy, and `payoutAtStake` — what the booking pays you now (Airbnb: from Airbnb’s current pricing snapshot). `hostPenalty` is always `null`: Airbnb does not preview the host cancellation penalty.
 // - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 //
 // Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
@@ -27079,6 +27453,8 @@ func (c *Client) CancelReservationWithBody(ctx context.Context, id int, params *
 // - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 // - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
 // - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+// - **An Airbnb booking with `reasonCode`** (Airbnb connected directly, full access): cancelled **on Airbnb, as the host**, with that reason (`calendar_conflict`, `maintenance_issue`, `unable_to_host`, `other`). **Airbnb’s host cancellation penalties apply.** Only a confirmed booking can be cancelled this way (a pending request is declined: `POST /v1/reservations/{id}/decline`). Airbnb confirms by notification: the reservation reads `cancelled` and `reservation.cancelled` fires when it lands. The response says `cancelledIn: "airbnb"`, `status: "cancellation_requested"` and `channelCancelled: true` (a read right after still shows the booking until Airbnb's notification lands). Other channels with `reasonCode`: `422 channel_not_supported`. Without `reasonCode` nothing changes from the rules above.
+// - **`"dryRun": true`** changes nothing anywhere. It answers where the reservation would be cancelled (`wouldCancelIn`: `airbnb`, `pms` or `repull`) or the refusal the real call would get (`refusal`), the cancellation policy, and `payoutAtStake` — what the booking pays you now (Airbnb: from Airbnb’s current pricing snapshot). `hostPenalty` is always `null`: Airbnb does not preview the host cancellation penalty.
 // - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 //
 // Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
@@ -27170,9 +27546,11 @@ func (c *Client) ConfirmReservation(ctx context.Context, id int, params *Confirm
 //
 // Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 //
-// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+// `reason` is one of Airbnb’s own decline reasons — `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation`, `not_comfortable` — or one of the older values (`listing_not_ready`, `different_dates_needed`, `spam`, `other`), which are still accepted and sent to Airbnb as the nearest of Airbnb’s (see `reason`). `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
 //
-// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
+// **Airbnb** also takes an optional private note, `messageToAirbnb` (at most 500 characters). Airbnb sees it; the guest never does. It is refused on other channels rather than dropped.
+//
+// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 //
 // **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 //
@@ -27199,9 +27577,11 @@ func (c *Client) DeclineReservationRequestWithBody(ctx context.Context, id int, 
 //
 // Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 //
-// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+// `reason` is one of Airbnb’s own decline reasons — `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation`, `not_comfortable` — or one of the older values (`listing_not_ready`, `different_dates_needed`, `spam`, `other`), which are still accepted and sent to Airbnb as the nearest of Airbnb’s (see `reason`). `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
 //
-// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
+// **Airbnb** also takes an optional private note, `messageToAirbnb` (at most 500 characters). Airbnb sees it; the guest never does. It is refused on other channels rather than dropped.
+//
+// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 //
 // **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 //
@@ -51916,6 +52296,18 @@ func NewListListingsRequest(server string, params *ListListingsParams) (*http.Re
 
 		}
 
+		if params.GuestFavorite != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "guest_favorite", *params.GuestFavorite, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Include != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include", *params.Include, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -53258,6 +53650,18 @@ func NewGetListingPricingRequest(server string, id int, params *GetListingPricin
 
 		}
 
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -53310,6 +53714,53 @@ func NewApplyListingPricingRequestWithBody(server string, id int, contentType st
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUpdateListingPricingRequest calls the generic UpdateListingPricing builder with application/json body
+func NewUpdateListingPricingRequest(server string, id int, body UpdateListingPricingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateListingPricingRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateListingPricingRequestWithBody constructs an http.Request for the UpdateListingPricing method, with any body, and a specified content type
+func NewUpdateListingPricingRequestWithBody(server string, id int, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/listings/%s/pricing", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -55901,6 +56352,383 @@ func NewGetMigrationReportRequest(server string, workspaceId int) (*http.Request
 	return req, nil
 }
 
+// NewListSeasonalRuleGroupsRequest constructs an http.Request for the ListSeasonalRuleGroups method
+func NewListSeasonalRuleGroupsRequest(server string, params *ListSeasonalRuleGroupsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/pricing/seasonal-rule-groups")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Account != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "account", *params.Account, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PricingModel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pricingModel", *params.PricingModel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateSeasonalRuleGroupRequest calls the generic CreateSeasonalRuleGroup builder with application/json body
+func NewCreateSeasonalRuleGroupRequest(server string, params *CreateSeasonalRuleGroupParams, body CreateSeasonalRuleGroupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateSeasonalRuleGroupRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateSeasonalRuleGroupRequestWithBody constructs an http.Request for the CreateSeasonalRuleGroup method, with any body, and a specified content type
+func NewCreateSeasonalRuleGroupRequestWithBody(server string, params *CreateSeasonalRuleGroupParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/pricing/seasonal-rule-groups")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Account != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "account", *params.Account, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PricingModel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pricingModel", *params.PricingModel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteSeasonalRuleGroupRequest constructs an http.Request for the DeleteSeasonalRuleGroup method
+func NewDeleteSeasonalRuleGroupRequest(server string, id string, params *DeleteSeasonalRuleGroupParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/pricing/seasonal-rule-groups/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Account != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "account", *params.Account, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PricingModel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pricingModel", *params.PricingModel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetSeasonalRuleGroupRequest constructs an http.Request for the GetSeasonalRuleGroup method
+func NewGetSeasonalRuleGroupRequest(server string, id string, params *GetSeasonalRuleGroupParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/pricing/seasonal-rule-groups/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Account != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "account", *params.Account, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PricingModel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pricingModel", *params.PricingModel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewReplaceSeasonalRuleGroupRequest calls the generic ReplaceSeasonalRuleGroup builder with application/json body
+func NewReplaceSeasonalRuleGroupRequest(server string, id string, params *ReplaceSeasonalRuleGroupParams, body ReplaceSeasonalRuleGroupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReplaceSeasonalRuleGroupRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewReplaceSeasonalRuleGroupRequestWithBody constructs an http.Request for the ReplaceSeasonalRuleGroup method, with any body, and a specified content type
+func NewReplaceSeasonalRuleGroupRequestWithBody(server string, id string, params *ReplaceSeasonalRuleGroupParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/pricing/seasonal-rule-groups/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Account != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "account", *params.Account, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PricingModel != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pricingModel", *params.PricingModel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListPropertiesRequest constructs an http.Request for the ListProperties method
 func NewListPropertiesRequest(server string, params *ListPropertiesParams) (*http.Request, error) {
 	var err error
@@ -56016,6 +56844,18 @@ func NewListPropertiesRequest(server string, params *ListPropertiesParams) (*htt
 		if params.Channel != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "channel", *params.Channel, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.GuestFavorite != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "guest_favorite", *params.GuestFavorite, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -59889,7 +60729,7 @@ type ClientWithResponsesInterface interface {
 
 	// AcceptAirbnbAlterationWithBodyWithResponse Accept Airbnb alteration
 	//
-	// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -59900,7 +60740,7 @@ type ClientWithResponsesInterface interface {
 
 	// AcceptAirbnbAlterationWithResponse Accept Airbnb alteration
 	//
-	// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -59913,9 +60753,9 @@ type ClientWithResponsesInterface interface {
 	//
 	// Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.
 	//
-	// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
-	// Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.
+	// Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -59928,9 +60768,9 @@ type ClientWithResponsesInterface interface {
 	//
 	// Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.
 	//
-	// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
-	// Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.
+	// Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -59941,7 +60781,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeclineAirbnbAlterationWithBodyWithResponse Decline Airbnb alteration
 	//
-	// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -59952,7 +60792,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeclineAirbnbAlterationWithResponse Decline Airbnb alteration
 	//
-	// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+	// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 	//
 	// Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -60038,7 +60878,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/channels/airbnb/listings/{id} (the `GetAirbnbListing` operationId).
 	GetAirbnbListingWithResponse(ctx context.Context, id string, params *GetAirbnbListingParams, reqEditors ...RequestEditorFn) (*GetAirbnbListingClientResponse, error)
 
-	// AirbnbListingActionWithBodyWithResponse Listing action (delete/push/publish/unlist/relist)
+	// AirbnbListingActionWithBodyWithResponse Listing action (delete/push/publish/unlist/relist/set_sync_category)
 	//
 	// Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.
 	//
@@ -60064,16 +60904,18 @@ type ClientWithResponsesInterface interface {
 	//
 	// `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.
 	//
+	// `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ "action": "set_sync_category", "syncCategory": "sync_all" }` (content, rates and availability) or `"sync_rates_and_availability"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.
+	//
 	// Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.
 	//
-	// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+	// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/channels/airbnb/listings/{id} (the `AirbnbListingAction` operationId).
 	AirbnbListingActionWithBodyWithResponse(ctx context.Context, id string, params *AirbnbListingActionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AirbnbListingActionClientResponse, error)
 
-	// AirbnbListingActionWithResponse Listing action (delete/push/publish/unlist/relist)
+	// AirbnbListingActionWithResponse Listing action (delete/push/publish/unlist/relist/set_sync_category)
 	//
 	// Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.
 	//
@@ -60099,9 +60941,11 @@ type ClientWithResponsesInterface interface {
 	//
 	// `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.
 	//
+	// `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ "action": "set_sync_category", "syncCategory": "sync_all" }` (content, rates and availability) or `"sync_rates_and_availability"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.
+	//
 	// Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.
 	//
-	// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+	// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -60222,7 +61066,9 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbBookingSettingsWithResponse Get Airbnb booking settings
 	//
-	// Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies, and the non-refundable option.
+	// Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies with the policies Airbnb lets the listing use (`cancellation.eligiblePolicies`), the non-refundable option, and the guest controls (children, infants, pets, smoking, events).
+	//
+	// **Cancellation policies by Airbnb id.** `cancellation.shortStayPolicyId` is Airbnb's id (`CANCEL_FIRM_14`) and `shortStayPolicy` Repull's short name for it. Airbnb's Limited is `limited` (CANCEL_FIRM_14) and its Firm is `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD).
 	//
 	// **This is Repull's stored copy, not a live call to Airbnb.** Values come from the local Airbnb mirror that the sync workers fill, so the response always carries `dataFreshness` — check `dataFreshness.stale` (and `dataFreshness.accounts[]` when the workspace has several Airbnb accounts) before treating a value as current.
 	//
@@ -60249,6 +61095,10 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
+	// **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.
+	//
+	// **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{"guestControls": {"allowsPets": true}}`. The ones you leave out keep their value.
+	//
 	// **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 	//
 	// **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.
@@ -60272,6 +61122,10 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
+	// **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.
+	//
+	// **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{"guestControls": {"allowsPets": true}}`. The ones you leave out keep their value.
+	//
 	// **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 	//
 	// **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.
@@ -60285,7 +61139,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbListingCancellationWithResponse Get the Airbnb cancellation policy
 	//
-	// The short-stay and long-stay cancellation policies and the non-refundable option — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+	// The short-stay and long-stay cancellation policies, the non-refundable option, and the policies Airbnb lets this listing use (`eligiblePolicies`) — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -60297,6 +61151,8 @@ type ClientWithResponsesInterface interface {
 	// UpdateAirbnbListingCancellationWithBodyWithResponse Update the Airbnb cancellation policy
 	//
 	// Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+	//
+	// `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.
 	//
 	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
@@ -60310,6 +61166,8 @@ type ClientWithResponsesInterface interface {
 	// UpdateAirbnbListingCancellationWithResponse Update the Airbnb cancellation policy
 	//
 	// Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+	//
+	// `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.
 	//
 	// On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 	//
@@ -60570,7 +61428,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbListingDetailsWithResponse Get Airbnb listing details
 	//
-	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
+	// What kind of property Airbnb thinks this is — property type group and category, room type, capacity, bedrooms, beds, bathrooms — plus the check-in method (`checkInOption`), the Wi-Fi network and password guests see (`wifiNetwork`, `wifiPassword`), the house manual (`houseManual`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 	//
 	// **Pure DB read** from the local mirror, one entry per Airbnb connection.
 	//
@@ -60583,9 +61441,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/channels/airbnb/listings/{id}/details (the `GetAirbnbListingDetails` operationId).
 	GetAirbnbListingDetailsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAirbnbListingDetailsClientResponse, error)
 
-	// UpdateAirbnbListingDetailsWithBodyWithResponse Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+	// UpdateAirbnbListingDetailsWithBodyWithResponse Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 	//
-	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+	// Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 	//
 	// This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 	//
@@ -60595,7 +61453,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Send `Idempotency-Key` to make a retry safe.
 	//
-	// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
+	// Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
@@ -60604,9 +61462,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /v1/channels/airbnb/listings/{id}/details (the `UpdateAirbnbListingDetails` operationId).
 	UpdateAirbnbListingDetailsWithBodyWithResponse(ctx context.Context, id string, params *UpdateAirbnbListingDetailsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAirbnbListingDetailsClientResponse, error)
 
-	// UpdateAirbnbListingDetailsWithResponse Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+	// UpdateAirbnbListingDetailsWithResponse Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 	//
-	// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+	// Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 	//
 	// This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 	//
@@ -60616,7 +61474,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Send `Idempotency-Key` to make a retry safe.
 	//
-	// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
+	// Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.
 	//
 	// **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 	//
@@ -60640,6 +61498,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ "type": "fees", "fees": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).
 	//
+	// The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ "fee_type": "PASS_THROUGH_CLEANING_FEE", "amount": 90000000, "amount_type": "flat" }`.
+	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -60650,6 +61510,8 @@ type ClientWithResponsesInterface interface {
 	// UpdateAirbnbListingFeesWithResponse Update Airbnb fees
 	//
 	// Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ "type": "fees", "fees": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).
+	//
+	// The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ "fee_type": "PASS_THROUGH_CLEANING_FEE", "amount": 90000000, "amount_type": "flat" }`.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -60683,7 +61545,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
 	//
-	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{"guestControls": {"allowsPets": true}}`); sending `pets` & co. here is a `422` that says so.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -60704,7 +61566,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
 	//
-	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+	// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{"guestControls": {"allowsPets": true}}`); sending `pets` & co. here is a `422` that says so.
 	//
 	// Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 	//
@@ -61002,7 +61864,9 @@ type ClientWithResponsesInterface interface {
 
 	// GetAirbnbListingPricingWithResponse Get Airbnb pricing
 	//
-	// Read the current pricing config (base price, weekend uplift, length-of-stay discounts, smart-pricing bounds) for an Airbnb listing.
+	// Repull's stored copy of the listing's Airbnb pricing: `model`, `pricing` (base and weekend price, guests included, extra-person price, service-fee split, `standardFees`, taxes and the default pricing rules: length of stay, last minute, early bird), and the same `fees` and `taxes` as `GET …/fees` and `GET …/taxes`. Every key is camelCase, like every Repull response. Check `dataFreshness`; `POST /v1/listings/{id}/pull/airbnb` refreshes the copy.
+	//
+	// **Units:** prices (`defaultDailyPrice`, `weekendPrice`, `pricePerExtraPerson`) are decimal strings in plain units of `listingCurrency`. Fees: Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). Writes (`PUT …/pricing` `type: "fees"`, `PUT …/fees`) take the same units.
 	//
 	// `model` is the listing's Airbnb pricing-and-availability model: `{ modelType, inModelTransition, updatedAt }`, where `modelType` is `STANDARD`, `LOS_RECORD` or `RATE_PLAN` (null when Airbnb has none set) and `inModelTransition` is true while Airbnb moves the listing between models. It is kept current by `PUT .../pricing` `type: "model"`, by `POST /v1/listings/{id}/pull/airbnb` and by the Airbnb import. When Repull has not stored it yet, a Full access connection reads it from Airbnb once; `model` is `null` when the model is not known.
 	//
@@ -61085,7 +61949,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListAirbnbListingRoomsWithResponse List Airbnb rooms
 	//
-	// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`. **Pure DB read** from `listings_airbnb_rooms` + `listings_airbnb_beds`. Returns `404` when the listing has no Airbnb connection in this workspace.
+	// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds` and its fixtures in `roomAmenities`. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -61672,7 +62536,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// - `accept` — accept a pending booking request.
 	// - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters).
-	// - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
+	// - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
 	//
 	// The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.
 	//
@@ -61693,7 +62557,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// - `accept` — accept a pending booking request.
 	// - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters).
-	// - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
+	// - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
 	//
 	// The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.
 	//
@@ -63709,7 +64573,7 @@ type ClientWithResponsesInterface interface {
 
 	// AddExpediaListingPhotosWithBodyWithResponse Add photos
 	//
-	// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+	// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -63718,7 +64582,7 @@ type ClientWithResponsesInterface interface {
 
 	// AddExpediaListingPhotosWithResponse Add photos
 	//
-	// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+	// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -64072,7 +64936,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListExpediaPropertiesWithResponse List Expedia properties
 	//
-	// The workspace's Expedia properties, across every connected Partner Central login.
+	// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). Read from what Repull holds, with no Partner Central call.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -67839,7 +68703,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// Cursor-paginated list of listings owned by the authenticated workspace. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request to walk the full set. `?offset=` is also accepted as a first-class alias for shallow paging (0..10000) — see the `offset` parameter below. Mutually exclusive with `cursor`. Filters: `q` (substring on name/street/city), `status`, `channel`.
 	//
-	// **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). Both default to `null` per row when the underlying `listings_descriptions` / `listings_details` row is missing — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.
+	// **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). For an Airbnb listing that has no content of its own yet (imported, never pulled), these and `rooms`, `policies`, `rules`, `pricing`, `photos` are filled from its Airbnb copy, in the same shape. Both default to `null` per row when neither copy has them — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.
 	//
 	// **Inactive listings:** by default only active listings are returned. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated (activating it imports anything it is missing, including its calendar), so when `status` asks for inactive ones they carry only `id`, `name`, `status` and `channels` — enough to choose what to activate with `PATCH /v1/listings/{id}`. The `content` and `details` expansions are not applied to them. `?include=thumbnail` is the one exception: it adds `thumbnailUrl` to an inactive row so a single request can render an active/inactive selection screen with pictures, instead of one follow-up call per listing (which an inactive listing would answer with `403 listing_inactive` anyway).
 	//
@@ -67984,6 +68848,10 @@ type ClientWithResponsesInterface interface {
 	// Fetch a single listing by id. Returns the same shape as one element of the `GET /v1/listings` response, so you can bind the result to the same model. Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403, never reveals the listing's existence.
 	//
 	// **Optional expansions:** Pass `?include=amenities` to enrich the response with the listing's amenity rows (`[]` when the listing has none). Pass `?include=content` for the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale; `null` when no row is stored). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.; `null` when no row is stored). Pass `?include=rooms` for rooms and beds, `policies` for cancellation, house rules, check-in/out and guest rules, `rules` for stay rules (min/max nights, booking window, notice, preparation time), `pricing` for standing prices and discounts, `fees` and `taxes` for every fee and tax in one shape whatever channel or PMS the listing comes from, and `photos`. Combine comma-separated, e.g. `?include=content,details,rooms,policies,pricing,fees,taxes`. The default response stays lean; consumers must opt in.
+	//
+	// **Airbnb listings:** a section the listing has no copy of its own for (an imported listing that was never pulled) is filled from its Airbnb copy — the same values `GET /v1/channels/airbnb/listings/{id}/details`, `/descriptions`, `/rooms`, `/photos`, `/booking-settings` and `/pricing` return — in the same shape as any other listing. `POST /v1/listings/{id}/pull/airbnb` makes it the listing's own copy. Airbnb listings also carry `airbnbStanding` (Guest Favorite, quality score, Superhost) and `airbnbAccess.accounts[].isSuperhost`.
+	//
+	// **Channel listing ids:** `{id}` is the Repull listing id. A channel's own listing id (e.g. an Airbnb listing number) returns `422 invalid_params`; when it is one of this workspace's listings, `message` names its Repull id and `did_you_mean` is the same path with that id.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 	//
@@ -68475,6 +69343,42 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/listings/{id}/pricing (the `ApplyListingPricing` operationId).
 	ApplyListingPricingWithResponse(ctx context.Context, id int, body ApplyListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*ApplyListingPricingClientResponse, error)
+
+	// UpdateListingPricingWithBodyWithResponse Apply or remove seasonal rule groups on a listing
+	//
+	// Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.
+	//
+	// - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive).
+	// - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.
+	//
+	// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
+	//
+	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing (the `UpdateListingPricing` operationId).
+	UpdateListingPricingWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingPricingClientResponse, error)
+
+	// UpdateListingPricingWithResponse Apply or remove seasonal rule groups on a listing
+	//
+	// Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.
+	//
+	// - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive).
+	// - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.
+	//
+	// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
+	//
+	// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/listings/{id}/pricing (the `UpdateListingPricing` operationId).
+	UpdateListingPricingWithResponse(ctx context.Context, id int, body UpdateListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingPricingClientResponse, error)
 
 	// GetListingPricingHistoryWithResponse Pricing recommendation audit trail
 	//
@@ -69188,7 +70092,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
 	//
-	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 	//
@@ -69206,7 +70110,8 @@ type ClientWithResponsesInterface interface {
 	// **Each channel gets only what you sent, right away, through its own narrow call:**
 	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
-	// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+	// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+	// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 	//
 	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
 	//
@@ -69228,7 +70133,8 @@ type ClientWithResponsesInterface interface {
 	// **Each channel gets only what you sent, right away, through its own narrow call:**
 	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
-	// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+	// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+	// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 	//
 	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
 	//
@@ -69384,6 +70290,83 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/migrations/{workspaceId}/report (the `GetMigrationReport` operationId).
 	GetMigrationReportWithResponse(ctx context.Context, workspaceId int, reqEditors ...RequestEditorFn) (*GetMigrationReportClientResponse, error)
+
+	// ListSeasonalRuleGroupsWithResponse List seasonal rule groups
+	//
+	// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/pricing/seasonal-rule-groups (the `ListSeasonalRuleGroups` operationId).
+	ListSeasonalRuleGroupsWithResponse(ctx context.Context, params *ListSeasonalRuleGroupsParams, reqEditors ...RequestEditorFn) (*ListSeasonalRuleGroupsClientResponse, error)
+
+	// CreateSeasonalRuleGroupWithBodyWithResponse Create a seasonal rule group
+	//
+	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/pricing/seasonal-rule-groups (the `CreateSeasonalRuleGroup` operationId).
+	CreateSeasonalRuleGroupWithBodyWithResponse(ctx context.Context, params *CreateSeasonalRuleGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSeasonalRuleGroupClientResponse, error)
+
+	// CreateSeasonalRuleGroupWithResponse Create a seasonal rule group
+	//
+	// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/pricing/seasonal-rule-groups (the `CreateSeasonalRuleGroup` operationId).
+	CreateSeasonalRuleGroupWithResponse(ctx context.Context, params *CreateSeasonalRuleGroupParams, body CreateSeasonalRuleGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSeasonalRuleGroupClientResponse, error)
+
+	// DeleteSeasonalRuleGroupWithResponse Delete a seasonal rule group
+	//
+	// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/pricing/seasonal-rule-groups/{id} (the `DeleteSeasonalRuleGroup` operationId).
+	DeleteSeasonalRuleGroupWithResponse(ctx context.Context, id string, params *DeleteSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*DeleteSeasonalRuleGroupClientResponse, error)
+
+	// GetSeasonalRuleGroupWithResponse Get a seasonal rule group
+	//
+	// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/pricing/seasonal-rule-groups/{id} (the `GetSeasonalRuleGroup` operationId).
+	GetSeasonalRuleGroupWithResponse(ctx context.Context, id string, params *GetSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*GetSeasonalRuleGroupClientResponse, error)
+
+	// ReplaceSeasonalRuleGroupWithBodyWithResponse Replace a seasonal rule group
+	//
+	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/pricing/seasonal-rule-groups/{id} (the `ReplaceSeasonalRuleGroup` operationId).
+	ReplaceSeasonalRuleGroupWithBodyWithResponse(ctx context.Context, id string, params *ReplaceSeasonalRuleGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReplaceSeasonalRuleGroupClientResponse, error)
+
+	// ReplaceSeasonalRuleGroupWithResponse Replace a seasonal rule group
+	//
+	// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+	//
+	// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/pricing/seasonal-rule-groups/{id} (the `ReplaceSeasonalRuleGroup` operationId).
+	ReplaceSeasonalRuleGroupWithResponse(ctx context.Context, id string, params *ReplaceSeasonalRuleGroupParams, body ReplaceSeasonalRuleGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplaceSeasonalRuleGroupClientResponse, error)
 
 	// ListPropertiesWithResponse List properties (older name for /v1/listings)
 	//
@@ -69798,6 +70781,8 @@ type ClientWithResponsesInterface interface {
 	// - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 	// - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
 	// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+	// - **An Airbnb booking with `reasonCode`** (Airbnb connected directly, full access): cancelled **on Airbnb, as the host**, with that reason (`calendar_conflict`, `maintenance_issue`, `unable_to_host`, `other`). **Airbnb’s host cancellation penalties apply.** Only a confirmed booking can be cancelled this way (a pending request is declined: `POST /v1/reservations/{id}/decline`). Airbnb confirms by notification: the reservation reads `cancelled` and `reservation.cancelled` fires when it lands. The response says `cancelledIn: "airbnb"`, `status: "cancellation_requested"` and `channelCancelled: true` (a read right after still shows the booking until Airbnb's notification lands). Other channels with `reasonCode`: `422 channel_not_supported`. Without `reasonCode` nothing changes from the rules above.
+	// - **`"dryRun": true`** changes nothing anywhere. It answers where the reservation would be cancelled (`wouldCancelIn`: `airbnb`, `pms` or `repull`) or the refusal the real call would get (`refusal`), the cancellation policy, and `payoutAtStake` — what the booking pays you now (Airbnb: from Airbnb’s current pricing snapshot). `hostPenalty` is always `null`: Airbnb does not preview the host cancellation penalty.
 	// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 	//
 	// Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
@@ -69818,6 +70803,8 @@ type ClientWithResponsesInterface interface {
 	// - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 	// - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
 	// - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+	// - **An Airbnb booking with `reasonCode`** (Airbnb connected directly, full access): cancelled **on Airbnb, as the host**, with that reason (`calendar_conflict`, `maintenance_issue`, `unable_to_host`, `other`). **Airbnb’s host cancellation penalties apply.** Only a confirmed booking can be cancelled this way (a pending request is declined: `POST /v1/reservations/{id}/decline`). Airbnb confirms by notification: the reservation reads `cancelled` and `reservation.cancelled` fires when it lands. The response says `cancelledIn: "airbnb"`, `status: "cancellation_requested"` and `channelCancelled: true` (a read right after still shows the booking until Airbnb's notification lands). Other channels with `reasonCode`: `422 channel_not_supported`. Without `reasonCode` nothing changes from the rules above.
+	// - **`"dryRun": true`** changes nothing anywhere. It answers where the reservation would be cancelled (`wouldCancelIn`: `airbnb`, `pms` or `repull`) or the refusal the real call would get (`refusal`), the cancellation policy, and `payoutAtStake` — what the booking pays you now (Airbnb: from Airbnb’s current pricing snapshot). `hostPenalty` is always `null`: Airbnb does not preview the host cancellation penalty.
 	// - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 	//
 	// Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
@@ -69879,9 +70866,11 @@ type ClientWithResponsesInterface interface {
 	//
 	// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 	//
-	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+	// `reason` is one of Airbnb’s own decline reasons — `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation`, `not_comfortable` — or one of the older values (`listing_not_ready`, `different_dates_needed`, `spam`, `other`), which are still accepted and sent to Airbnb as the nearest of Airbnb’s (see `reason`). `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
 	//
-	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
+	// **Airbnb** also takes an optional private note, `messageToAirbnb` (at most 500 characters). Airbnb sees it; the guest never does. It is refused on other channels rather than dropped.
+	//
+	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 	//
 	// **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 	//
@@ -69898,9 +70887,11 @@ type ClientWithResponsesInterface interface {
 	//
 	// Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 	//
-	// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+	// `reason` is one of Airbnb’s own decline reasons — `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation`, `not_comfortable` — or one of the older values (`listing_not_ready`, `different_dates_needed`, `spam`, `other`), which are still accepted and sent to Airbnb as the nearest of Airbnb’s (see `reason`). `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
 	//
-	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
+	// **Airbnb** also takes an optional private note, `messageToAirbnb` (at most 500 characters). Airbnb sees it; the guest never does. It is refused on other channels rather than dropped.
+	//
+	// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 	//
 	// **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 	//
@@ -71577,20 +72568,25 @@ func (r GetAirbnbAlterationClientResponse) ContentType() string {
 type AcceptAirbnbAlterationClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AcceptAirbnbAlteration200JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
-	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AirbnbWriteRejected
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *AirbnbRateLimited
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AcceptAirbnbAlterationClientResponse) GetJSON200() *AcceptAirbnbAlteration200JSONResponseBody {
+	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -71606,11 +72602,6 @@ func (r AcceptAirbnbAlterationClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r AcceptAirbnbAlterationClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
-}
-
-// GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r AcceptAirbnbAlterationClientResponse) GetJSON422() *AirbnbWriteRejected {
-	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -71660,20 +72651,25 @@ func (r AcceptAirbnbAlterationClientResponse) ContentType() string {
 type CancelAirbnbAlterationClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CancelAirbnbAlteration200JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
-	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AirbnbWriteRejected
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *AirbnbRateLimited
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CancelAirbnbAlterationClientResponse) GetJSON200() *CancelAirbnbAlteration200JSONResponseBody {
+	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -71689,11 +72685,6 @@ func (r CancelAirbnbAlterationClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r CancelAirbnbAlterationClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
-}
-
-// GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r CancelAirbnbAlterationClientResponse) GetJSON422() *AirbnbWriteRejected {
-	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -71743,20 +72734,25 @@ func (r CancelAirbnbAlterationClientResponse) ContentType() string {
 type DeclineAirbnbAlterationClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DeclineAirbnbAlteration200JSONResponseBody
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ListingInactive
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFound
-	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *AirbnbWriteRejected
 	// JSON429 the response for an HTTP 429 `application/json` response
 	JSON429 *AirbnbRateLimited
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 	// JSON502 the response for an HTTP 502 `application/json` response
 	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeclineAirbnbAlterationClientResponse) GetJSON200() *DeclineAirbnbAlteration200JSONResponseBody {
+	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -71772,11 +72768,6 @@ func (r DeclineAirbnbAlterationClientResponse) GetJSON403() *ListingInactive {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r DeclineAirbnbAlterationClientResponse) GetJSON404() *NotFound {
 	return r.JSON404
-}
-
-// GetJSON422 returns the response for an HTTP 422 `application/json` response
-func (r DeclineAirbnbAlterationClientResponse) GetJSON422() *AirbnbWriteRejected {
-	return r.JSON422
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
@@ -72545,19 +73536,45 @@ type GetAirbnbBookingSettingsClientResponse struct {
 				Unlimited *bool `json:"unlimited,omitempty"`
 			} `json:"bookingWindow,omitempty"`
 			Cancellation *struct {
-				// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights. Opaque.
-				LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-				NonRefundable  *struct {
+				// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+				EligiblePolicies *[]struct {
+					// Deprecated Airbnb keeps it only on listings that already use it.
+					Deprecated bool `json:"deprecated"`
+
+					// Id Airbnb's policy id.
+					//
+					// Example: CANCEL_FIRM_14
+					Id string `json:"id"`
+
+					// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+					//
+					// Example: limited
+					Name *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName `json:"name"`
+
+					// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+					Stay *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay `json:"stay"`
+				} `json:"eligiblePolicies"`
+
+				// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+				//
+				// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+				LongStayPolicy *string `json:"longStayPolicy"`
+				NonRefundable  struct {
 					// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
 					DiscountPercent *int  `json:"discountPercent,omitempty"`
 					Enabled         *bool `json:"enabled,omitempty"`
 
 					// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
 					PriceFactor *float32 `json:"priceFactor,omitempty"`
-				} `json:"nonRefundable,omitempty"`
+				} `json:"nonRefundable"`
 
-				// ShortStayPolicy Policy for stays under 28 nights.
-				ShortStayPolicy *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+				// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+				ShortStayPolicy *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy `json:"shortStayPolicy"`
+
+				// ShortStayPolicyId Airbnb's id for the short-stay policy.
+				//
+				// Example: CANCEL_MODERATE
+				ShortStayPolicyId *string `json:"shortStayPolicyId"`
 			} `json:"cancellation,omitempty"`
 
 			// CheckIn Check-in window as hours of the day, or `FLEXIBLE`.
@@ -72568,6 +73585,15 @@ type GetAirbnbBookingSettingsClientResponse struct {
 			CheckOut *struct {
 				Time *int `json:"time,omitempty"`
 			} `json:"checkOut,omitempty"`
+
+			// GuestControls Airbnb's guest controls. Write them with `guestControls` on `PUT …/booking-settings`. `null` for a switch Airbnb has not reported.
+			GuestControls *struct {
+				AllowsChildren *bool `json:"allowsChildren,omitempty"`
+				AllowsEvents   *bool `json:"allowsEvents,omitempty"`
+				AllowsInfants  *bool `json:"allowsInfants,omitempty"`
+				AllowsPets     *bool `json:"allowsPets,omitempty"`
+				AllowsSmoking  *bool `json:"allowsSmoking,omitempty"`
+			} `json:"guestControls,omitempty"`
 
 			// InstantBook Instant Book state. All three fields describe ONE Airbnb value, `instant_booking_allowed_category`.
 			InstantBook *struct {
@@ -72645,19 +73671,45 @@ func (r GetAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 			Unlimited *bool `json:"unlimited,omitempty"`
 		} `json:"bookingWindow,omitempty"`
 		Cancellation *struct {
-			// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights. Opaque.
-			LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-			NonRefundable  *struct {
+			// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+			EligiblePolicies *[]struct {
+				// Deprecated Airbnb keeps it only on listings that already use it.
+				Deprecated bool `json:"deprecated"`
+
+				// Id Airbnb's policy id.
+				//
+				// Example: CANCEL_FIRM_14
+				Id string `json:"id"`
+
+				// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+				//
+				// Example: limited
+				Name *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName `json:"name"`
+
+				// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+				Stay *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay `json:"stay"`
+			} `json:"eligiblePolicies"`
+
+			// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+			//
+			// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+			LongStayPolicy *string `json:"longStayPolicy"`
+			NonRefundable  struct {
 				// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
 				DiscountPercent *int  `json:"discountPercent,omitempty"`
 				Enabled         *bool `json:"enabled,omitempty"`
 
 				// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
 				PriceFactor *float32 `json:"priceFactor,omitempty"`
-			} `json:"nonRefundable,omitempty"`
+			} `json:"nonRefundable"`
 
-			// ShortStayPolicy Policy for stays under 28 nights.
-			ShortStayPolicy *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+			// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+			ShortStayPolicy *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy `json:"shortStayPolicy"`
+
+			// ShortStayPolicyId Airbnb's id for the short-stay policy.
+			//
+			// Example: CANCEL_MODERATE
+			ShortStayPolicyId *string `json:"shortStayPolicyId"`
 		} `json:"cancellation,omitempty"`
 
 		// CheckIn Check-in window as hours of the day, or `FLEXIBLE`.
@@ -72668,6 +73720,15 @@ func (r GetAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 		CheckOut *struct {
 			Time *int `json:"time,omitempty"`
 		} `json:"checkOut,omitempty"`
+
+		// GuestControls Airbnb's guest controls. Write them with `guestControls` on `PUT …/booking-settings`. `null` for a switch Airbnb has not reported.
+		GuestControls *struct {
+			AllowsChildren *bool `json:"allowsChildren,omitempty"`
+			AllowsEvents   *bool `json:"allowsEvents,omitempty"`
+			AllowsInfants  *bool `json:"allowsInfants,omitempty"`
+			AllowsPets     *bool `json:"allowsPets,omitempty"`
+			AllowsSmoking  *bool `json:"allowsSmoking,omitempty"`
+		} `json:"guestControls,omitempty"`
 
 		// InstantBook Instant Book state. All three fields describe ONE Airbnb value, `instant_booking_allowed_category`.
 		InstantBook *struct {
@@ -72805,19 +73866,45 @@ type UpdateAirbnbBookingSettingsClientResponse struct {
 					Unlimited *bool `json:"unlimited,omitempty"`
 				} `json:"bookingWindow,omitempty"`
 				Cancellation *struct {
-					// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights. Opaque.
-					LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-					NonRefundable  *struct {
+					// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+					EligiblePolicies *[]struct {
+						// Deprecated Airbnb keeps it only on listings that already use it.
+						Deprecated bool `json:"deprecated"`
+
+						// Id Airbnb's policy id.
+						//
+						// Example: CANCEL_FIRM_14
+						Id string `json:"id"`
+
+						// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+						//
+						// Example: limited
+						Name *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName `json:"name"`
+
+						// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+						Stay *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay `json:"stay"`
+					} `json:"eligiblePolicies"`
+
+					// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+					//
+					// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+					LongStayPolicy *string `json:"longStayPolicy"`
+					NonRefundable  struct {
 						// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
 						DiscountPercent *int  `json:"discountPercent,omitempty"`
 						Enabled         *bool `json:"enabled,omitempty"`
 
 						// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
 						PriceFactor *float32 `json:"priceFactor,omitempty"`
-					} `json:"nonRefundable,omitempty"`
+					} `json:"nonRefundable"`
 
-					// ShortStayPolicy Policy for stays under 28 nights.
-					ShortStayPolicy *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+					// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+					ShortStayPolicy *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy `json:"shortStayPolicy"`
+
+					// ShortStayPolicyId Airbnb's id for the short-stay policy.
+					//
+					// Example: CANCEL_MODERATE
+					ShortStayPolicyId *string `json:"shortStayPolicyId"`
 				} `json:"cancellation,omitempty"`
 
 				// CheckIn Check-in window as hours of the day, or `FLEXIBLE`.
@@ -72828,6 +73915,15 @@ type UpdateAirbnbBookingSettingsClientResponse struct {
 				CheckOut *struct {
 					Time *int `json:"time,omitempty"`
 				} `json:"checkOut,omitempty"`
+
+				// GuestControls Airbnb's guest controls. Write them with `guestControls` on `PUT …/booking-settings`. `null` for a switch Airbnb has not reported.
+				GuestControls *struct {
+					AllowsChildren *bool `json:"allowsChildren,omitempty"`
+					AllowsEvents   *bool `json:"allowsEvents,omitempty"`
+					AllowsInfants  *bool `json:"allowsInfants,omitempty"`
+					AllowsPets     *bool `json:"allowsPets,omitempty"`
+					AllowsSmoking  *bool `json:"allowsSmoking,omitempty"`
+				} `json:"guestControls,omitempty"`
 
 				// InstantBook Instant Book state. All three fields describe ONE Airbnb value, `instant_booking_allowed_category`.
 				InstantBook *struct {
@@ -72909,19 +74005,45 @@ func (r UpdateAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 				Unlimited *bool `json:"unlimited,omitempty"`
 			} `json:"bookingWindow,omitempty"`
 			Cancellation *struct {
-				// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights. Opaque.
-				LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-				NonRefundable  *struct {
+				// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+				EligiblePolicies *[]struct {
+					// Deprecated Airbnb keeps it only on listings that already use it.
+					Deprecated bool `json:"deprecated"`
+
+					// Id Airbnb's policy id.
+					//
+					// Example: CANCEL_FIRM_14
+					Id string `json:"id"`
+
+					// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+					//
+					// Example: limited
+					Name *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName `json:"name"`
+
+					// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+					Stay *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay `json:"stay"`
+				} `json:"eligiblePolicies"`
+
+				// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+				//
+				// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+				LongStayPolicy *string `json:"longStayPolicy"`
+				NonRefundable  struct {
 					// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
 					DiscountPercent *int  `json:"discountPercent,omitempty"`
 					Enabled         *bool `json:"enabled,omitempty"`
 
 					// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
 					PriceFactor *float32 `json:"priceFactor,omitempty"`
-				} `json:"nonRefundable,omitempty"`
+				} `json:"nonRefundable"`
 
-				// ShortStayPolicy Policy for stays under 28 nights.
-				ShortStayPolicy *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+				// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+				ShortStayPolicy *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy `json:"shortStayPolicy"`
+
+				// ShortStayPolicyId Airbnb's id for the short-stay policy.
+				//
+				// Example: CANCEL_MODERATE
+				ShortStayPolicyId *string `json:"shortStayPolicyId"`
 			} `json:"cancellation,omitempty"`
 
 			// CheckIn Check-in window as hours of the day, or `FLEXIBLE`.
@@ -72932,6 +74054,15 @@ func (r UpdateAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 			CheckOut *struct {
 				Time *int `json:"time,omitempty"`
 			} `json:"checkOut,omitempty"`
+
+			// GuestControls Airbnb's guest controls. Write them with `guestControls` on `PUT …/booking-settings`. `null` for a switch Airbnb has not reported.
+			GuestControls *struct {
+				AllowsChildren *bool `json:"allowsChildren,omitempty"`
+				AllowsEvents   *bool `json:"allowsEvents,omitempty"`
+				AllowsInfants  *bool `json:"allowsInfants,omitempty"`
+				AllowsPets     *bool `json:"allowsPets,omitempty"`
+				AllowsSmoking  *bool `json:"allowsSmoking,omitempty"`
+			} `json:"guestControls,omitempty"`
 
 			// InstantBook Instant Book state. All three fields describe ONE Airbnb value, `instant_booking_allowed_category`.
 			InstantBook *struct {
@@ -73020,16 +74151,45 @@ type GetAirbnbListingCancellationClientResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
 		Data struct {
-			// LongStayPolicy Airbnb's long-term-stay policy id (28+ nights).
-			LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-			NonRefundable  *struct {
-				DiscountPercent *int     `json:"discountPercent,omitempty"`
-				Enabled         *bool    `json:"enabled,omitempty"`
-				PriceFactor     *float32 `json:"priceFactor,omitempty"`
-			} `json:"nonRefundable,omitempty"`
+			// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+			EligiblePolicies *[]struct {
+				// Deprecated Airbnb keeps it only on listings that already use it.
+				Deprecated bool `json:"deprecated"`
 
-			// ShortStayPolicy Policy for stays under 28 nights.
-			ShortStayPolicy *GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy `json:"shortStayPolicy,omitempty"`
+				// Id Airbnb's policy id.
+				//
+				// Example: CANCEL_FIRM_14
+				Id string `json:"id"`
+
+				// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+				//
+				// Example: limited
+				Name *GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName `json:"name"`
+
+				// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+				Stay *GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay `json:"stay"`
+			} `json:"eligiblePolicies"`
+
+			// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+			//
+			// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+			LongStayPolicy *string `json:"longStayPolicy"`
+			NonRefundable  struct {
+				// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
+				DiscountPercent *int  `json:"discountPercent,omitempty"`
+				Enabled         *bool `json:"enabled,omitempty"`
+
+				// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
+				PriceFactor *float32 `json:"priceFactor,omitempty"`
+			} `json:"nonRefundable"`
+
+			// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+			ShortStayPolicy *GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy `json:"shortStayPolicy"`
+
+			// ShortStayPolicyId Airbnb's id for the short-stay policy.
+			//
+			// Example: CANCEL_MODERATE
+			ShortStayPolicyId *string `json:"shortStayPolicyId"`
 		} `json:"data"`
 
 		// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -73053,16 +74213,45 @@ type GetAirbnbListingCancellationClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAirbnbListingCancellationClientResponse) GetJSON200() *struct {
 	Data struct {
-		// LongStayPolicy Airbnb's long-term-stay policy id (28+ nights).
-		LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-		NonRefundable  *struct {
-			DiscountPercent *int     `json:"discountPercent,omitempty"`
-			Enabled         *bool    `json:"enabled,omitempty"`
-			PriceFactor     *float32 `json:"priceFactor,omitempty"`
-		} `json:"nonRefundable,omitempty"`
+		// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+		EligiblePolicies *[]struct {
+			// Deprecated Airbnb keeps it only on listings that already use it.
+			Deprecated bool `json:"deprecated"`
 
-		// ShortStayPolicy Policy for stays under 28 nights.
-		ShortStayPolicy *GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy `json:"shortStayPolicy,omitempty"`
+			// Id Airbnb's policy id.
+			//
+			// Example: CANCEL_FIRM_14
+			Id string `json:"id"`
+
+			// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+			//
+			// Example: limited
+			Name *GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName `json:"name"`
+
+			// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+			Stay *GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay `json:"stay"`
+		} `json:"eligiblePolicies"`
+
+		// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+		//
+		// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+		LongStayPolicy *string `json:"longStayPolicy"`
+		NonRefundable  struct {
+			// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
+			DiscountPercent *int  `json:"discountPercent,omitempty"`
+			Enabled         *bool `json:"enabled,omitempty"`
+
+			// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
+			PriceFactor *float32 `json:"priceFactor,omitempty"`
+		} `json:"nonRefundable"`
+
+		// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+		ShortStayPolicy *GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy `json:"shortStayPolicy"`
+
+		// ShortStayPolicyId Airbnb's id for the short-stay policy.
+		//
+		// Example: CANCEL_MODERATE
+		ShortStayPolicyId *string `json:"shortStayPolicyId"`
 	} `json:"data"`
 
 	// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -75039,7 +76228,27 @@ type GetAirbnbListingFeesClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		Data []GetAirbnbListingFees200JSONResponseBody_Data_Item `json:"data"`
+		Data []struct {
+			// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+			//
+			// Example: 180000000
+			Amount     float32                                               `json:"amount"`
+			AmountType GetAirbnbListingFees200JSONResponseBodyDataAmountType `json:"amountType"`
+
+			// ChargePeriod Once per booking, or per night.
+			ChargePeriod GetAirbnbListingFees200JSONResponseBodyDataChargePeriod `json:"chargePeriod"`
+
+			// ChargeType Per stay group, per guest, or per pet.
+			ChargeType GetAirbnbListingFees200JSONResponseBodyDataChargeType `json:"chargeType"`
+
+			// FeeType Airbnb's fee type.
+			//
+			// Example: PASS_THROUGH_CLEANING_FEE
+			FeeType string `json:"feeType"`
+
+			// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+			Offline bool `json:"offline"`
+		} `json:"data"`
 
 		// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 		//
@@ -75061,7 +76270,27 @@ type GetAirbnbListingFeesClientResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAirbnbListingFeesClientResponse) GetJSON200() *struct {
-	Data []GetAirbnbListingFees200JSONResponseBody_Data_Item `json:"data"`
+	Data []struct {
+		// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+		//
+		// Example: 180000000
+		Amount     float32                                               `json:"amount"`
+		AmountType GetAirbnbListingFees200JSONResponseBodyDataAmountType `json:"amountType"`
+
+		// ChargePeriod Once per booking, or per night.
+		ChargePeriod GetAirbnbListingFees200JSONResponseBodyDataChargePeriod `json:"chargePeriod"`
+
+		// ChargeType Per stay group, per guest, or per pet.
+		ChargeType GetAirbnbListingFees200JSONResponseBodyDataChargeType `json:"chargeType"`
+
+		// FeeType Airbnb's fee type.
+		//
+		// Example: PASS_THROUGH_CLEANING_FEE
+		FeeType string `json:"feeType"`
+
+		// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+		Offline bool `json:"offline"`
+	} `json:"data"`
 
 	// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 	//
@@ -75127,7 +76356,33 @@ type UpdateAirbnbListingFeesClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *UpdateAirbnbListingFees200JSONResponseBody
+	JSON200 *struct {
+		// Fees The listing's fees as Airbnb holds them after the write (read back from Airbnb).
+		Fees []struct {
+			// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+			//
+			// Example: 180000000
+			Amount     float32                                                  `json:"amount"`
+			AmountType UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType `json:"amountType"`
+
+			// ChargePeriod Once per booking, or per night.
+			ChargePeriod UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod `json:"chargePeriod"`
+
+			// ChargeType Per stay group, per guest, or per pet.
+			ChargeType UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType `json:"chargeType"`
+
+			// FeeType Airbnb's fee type.
+			//
+			// Example: PASS_THROUGH_CLEANING_FEE
+			FeeType string `json:"feeType"`
+
+			// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+			Offline bool `json:"offline"`
+		} `json:"fees"`
+
+		// ListingId Example: 98765
+		ListingId string `json:"listingId"`
+	}
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
@@ -75143,7 +76398,33 @@ type UpdateAirbnbListingFeesClientResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r UpdateAirbnbListingFeesClientResponse) GetJSON200() *UpdateAirbnbListingFees200JSONResponseBody {
+func (r UpdateAirbnbListingFeesClientResponse) GetJSON200() *struct {
+	// Fees The listing's fees as Airbnb holds them after the write (read back from Airbnb).
+	Fees []struct {
+		// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+		//
+		// Example: 180000000
+		Amount     float32                                                  `json:"amount"`
+		AmountType UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType `json:"amountType"`
+
+		// ChargePeriod Once per booking, or per night.
+		ChargePeriod UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod `json:"chargePeriod"`
+
+		// ChargeType Per stay group, per guest, or per pet.
+		ChargeType UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType `json:"chargeType"`
+
+		// FeeType Airbnb's fee type.
+		//
+		// Example: PASS_THROUGH_CLEANING_FEE
+		FeeType string `json:"feeType"`
+
+		// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+		Offline bool `json:"offline"`
+	} `json:"fees"`
+
+	// ListingId Example: 98765
+	ListingId string `json:"listingId"`
+} {
 	return r.JSON200
 }
 
@@ -76647,13 +77928,253 @@ func (r ReorderAirbnbListingPhotosClientResponse) ContentType() string {
 type GetAirbnbListingPricingClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data struct {
+			Fees []struct {
+				// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+				//
+				// Example: 180000000
+				Amount     float32                                                      `json:"amount"`
+				AmountType GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType `json:"amountType"`
+
+				// ChargePeriod Once per booking, or per night.
+				ChargePeriod GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod `json:"chargePeriod"`
+
+				// ChargeType Per stay group, per guest, or per pet.
+				ChargeType GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType `json:"chargeType"`
+
+				// FeeType Airbnb's fee type.
+				//
+				// Example: PASS_THROUGH_CLEANING_FEE
+				FeeType string `json:"feeType"`
+
+				// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+				Offline bool `json:"offline"`
+			} `json:"fees"`
+
+			// Model The listing's Airbnb pricing-and-availability model; `null` when not known.
+			Model *struct {
+				InModelTransition *bool                                                         `json:"inModelTransition,omitempty"`
+				ModelType         *GetAirbnbListingPricing200JSONResponseBodyDataModelModelType `json:"modelType,omitempty"`
+				UpdatedAt         *time.Time                                                    `json:"updatedAt,omitempty"`
+			} `json:"model"`
+
+			// Pricing Repull's copy of the listing's Airbnb pricing settings; `null` when none is stored yet.
+			Pricing *struct {
+				AirbnbCollectedTaxes                   *[]map[string]interface{} `json:"airbnbCollectedTaxes,omitempty"`
+				AllowedPassThroughTaxesCollectionTypes *[]string                 `json:"allowedPassThroughTaxesCollectionTypes,omitempty"`
+				CreatedAt                              *time.Time                `json:"createdAt,omitempty"`
+
+				// DefaultDailyPrice Decimal string, plain currency units.
+				//
+				// Example: 548.00
+				DefaultDailyPrice                     *string                                                                             `json:"defaultDailyPrice,omitempty"`
+				DefaultPassThroughTaxesCollectionType *string                                                                             `json:"defaultPassThroughTaxesCollectionType,omitempty"`
+				DefaultPricingRules                   *[]GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item `json:"defaultPricingRules,omitempty"`
+				GuestFeePercent                       *string                                                                             `json:"guestFeePercent,omitempty"`
+
+				// GuestsIncluded Example: 1
+				GuestsIncluded *int `json:"guestsIncluded,omitempty"`
+
+				// HostFeePercent Airbnb host service fee as a fraction (0.16 = 16%).
+				//
+				// Example: 0.16
+				HostFeePercent *string `json:"hostFeePercent,omitempty"`
+
+				// Id Example: 4321
+				Id *string `json:"id,omitempty"`
+
+				// ListingAirbnbId The Airbnb listing id.
+				//
+				// Example: 1234567890123456789
+				ListingAirbnbId *string `json:"listingAirbnbId,omitempty"`
+
+				// ListingCurrency Example: USD
+				ListingCurrency                *string                   `json:"listingCurrency,omitempty"`
+				PassThroughTaxes               *[]map[string]interface{} `json:"passThroughTaxes,omitempty"`
+				PassThroughTaxesCollectionType *string                   `json:"passThroughTaxesCollectionType,omitempty"`
+
+				// PricePerExtraPerson Decimal string, plain currency units.
+				PricePerExtraPerson *string `json:"pricePerExtraPerson,omitempty"`
+
+				// StandardFees Same list as `fees`.
+				StandardFees *[]struct {
+					// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+					//
+					// Example: 180000000
+					Amount     float32                                                                     `json:"amount"`
+					AmountType GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType `json:"amountType"`
+
+					// ChargePeriod Once per booking, or per night.
+					ChargePeriod GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod `json:"chargePeriod"`
+
+					// ChargeType Per stay group, per guest, or per pet.
+					ChargeType GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType `json:"chargeType"`
+
+					// FeeType Airbnb's fee type.
+					//
+					// Example: PASS_THROUGH_CLEANING_FEE
+					FeeType string `json:"feeType"`
+
+					// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+					Offline bool `json:"offline"`
+				} `json:"standardFees,omitempty"`
+				UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+
+				// WeekendPrice Decimal string, plain currency units.
+				WeekendPrice *string `json:"weekendPrice,omitempty"`
+			} `json:"pricing"`
+			Taxes []GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item `json:"taxes"`
+		} `json:"data"`
+
+		// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
+		//
+		// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
+		DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
+
+		// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+		ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *ListingInactive
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAirbnbListingPricingClientResponse) GetJSON200() *struct {
+	Data struct {
+		Fees []struct {
+			// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+			//
+			// Example: 180000000
+			Amount     float32                                                      `json:"amount"`
+			AmountType GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType `json:"amountType"`
+
+			// ChargePeriod Once per booking, or per night.
+			ChargePeriod GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod `json:"chargePeriod"`
+
+			// ChargeType Per stay group, per guest, or per pet.
+			ChargeType GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType `json:"chargeType"`
+
+			// FeeType Airbnb's fee type.
+			//
+			// Example: PASS_THROUGH_CLEANING_FEE
+			FeeType string `json:"feeType"`
+
+			// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+			Offline bool `json:"offline"`
+		} `json:"fees"`
+
+		// Model The listing's Airbnb pricing-and-availability model; `null` when not known.
+		Model *struct {
+			InModelTransition *bool                                                         `json:"inModelTransition,omitempty"`
+			ModelType         *GetAirbnbListingPricing200JSONResponseBodyDataModelModelType `json:"modelType,omitempty"`
+			UpdatedAt         *time.Time                                                    `json:"updatedAt,omitempty"`
+		} `json:"model"`
+
+		// Pricing Repull's copy of the listing's Airbnb pricing settings; `null` when none is stored yet.
+		Pricing *struct {
+			AirbnbCollectedTaxes                   *[]map[string]interface{} `json:"airbnbCollectedTaxes,omitempty"`
+			AllowedPassThroughTaxesCollectionTypes *[]string                 `json:"allowedPassThroughTaxesCollectionTypes,omitempty"`
+			CreatedAt                              *time.Time                `json:"createdAt,omitempty"`
+
+			// DefaultDailyPrice Decimal string, plain currency units.
+			//
+			// Example: 548.00
+			DefaultDailyPrice                     *string                                                                             `json:"defaultDailyPrice,omitempty"`
+			DefaultPassThroughTaxesCollectionType *string                                                                             `json:"defaultPassThroughTaxesCollectionType,omitempty"`
+			DefaultPricingRules                   *[]GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item `json:"defaultPricingRules,omitempty"`
+			GuestFeePercent                       *string                                                                             `json:"guestFeePercent,omitempty"`
+
+			// GuestsIncluded Example: 1
+			GuestsIncluded *int `json:"guestsIncluded,omitempty"`
+
+			// HostFeePercent Airbnb host service fee as a fraction (0.16 = 16%).
+			//
+			// Example: 0.16
+			HostFeePercent *string `json:"hostFeePercent,omitempty"`
+
+			// Id Example: 4321
+			Id *string `json:"id,omitempty"`
+
+			// ListingAirbnbId The Airbnb listing id.
+			//
+			// Example: 1234567890123456789
+			ListingAirbnbId *string `json:"listingAirbnbId,omitempty"`
+
+			// ListingCurrency Example: USD
+			ListingCurrency                *string                   `json:"listingCurrency,omitempty"`
+			PassThroughTaxes               *[]map[string]interface{} `json:"passThroughTaxes,omitempty"`
+			PassThroughTaxesCollectionType *string                   `json:"passThroughTaxesCollectionType,omitempty"`
+
+			// PricePerExtraPerson Decimal string, plain currency units.
+			PricePerExtraPerson *string `json:"pricePerExtraPerson,omitempty"`
+
+			// StandardFees Same list as `fees`.
+			StandardFees *[]struct {
+				// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+				//
+				// Example: 180000000
+				Amount     float32                                                                     `json:"amount"`
+				AmountType GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType `json:"amountType"`
+
+				// ChargePeriod Once per booking, or per night.
+				ChargePeriod GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod `json:"chargePeriod"`
+
+				// ChargeType Per stay group, per guest, or per pet.
+				ChargeType GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType `json:"chargeType"`
+
+				// FeeType Airbnb's fee type.
+				//
+				// Example: PASS_THROUGH_CLEANING_FEE
+				FeeType string `json:"feeType"`
+
+				// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+				Offline bool `json:"offline"`
+			} `json:"standardFees,omitempty"`
+			UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+
+			// WeekendPrice Decimal string, plain currency units.
+			WeekendPrice *string `json:"weekendPrice,omitempty"`
+		} `json:"pricing"`
+		Taxes []GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item `json:"taxes"`
+	} `json:"data"`
+
+	// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
+	//
+	// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
+	DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
+
+	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetAirbnbListingPricingClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
 func (r GetAirbnbListingPricingClientResponse) GetJSON403() *ListingInactive {
 	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAirbnbListingPricingClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetAirbnbListingPricingClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
@@ -77038,7 +78559,38 @@ type ListAirbnbListingRoomsClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		Data []map[string]interface{} `json:"data"`
+		Data []struct {
+			Beds []struct {
+				// Quantity Example: 1
+				Quantity *int `json:"quantity,omitempty"`
+
+				// Type Example: queen_bed
+				Type *string `json:"type,omitempty"`
+			} `json:"beds"`
+			CreatedAt time.Time `json:"createdAt"`
+
+			// Id Repull's id for the stored room.
+			Id        string `json:"id"`
+			IsPrivate *bool  `json:"isPrivate"`
+
+			// ListingAirbnbId Repull's id for the Airbnb connection of the listing.
+			ListingAirbnbId string `json:"listingAirbnbId"`
+
+			// RoomAmenities The room's fixtures, exactly as Airbnb returns them. `null` until the listing is next synced after this field shipped (Dec 2026); `[]` when the room has none.
+			RoomAmenities *[]map[string]interface{} `json:"roomAmenities"`
+
+			// RoomId Airbnb's room id — the `?roomId=` of PUT and DELETE.
+			//
+			// Example: 500123456
+			RoomId     string `json:"roomId"`
+			RoomNumber *int   `json:"roomNumber"`
+
+			// RoomType Airbnb's room type, e.g. `bedroom`, `full_bathroom`, `half_bathroom`, `exterior`.
+			//
+			// Example: full_bathroom
+			RoomType  string    `json:"roomType"`
+			UpdatedAt time.Time `json:"updatedAt"`
+		} `json:"data"`
 
 		// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 		//
@@ -77062,7 +78614,38 @@ type ListAirbnbListingRoomsClientResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ListAirbnbListingRoomsClientResponse) GetJSON200() *struct {
-	Data []map[string]interface{} `json:"data"`
+	Data []struct {
+		Beds []struct {
+			// Quantity Example: 1
+			Quantity *int `json:"quantity,omitempty"`
+
+			// Type Example: queen_bed
+			Type *string `json:"type,omitempty"`
+		} `json:"beds"`
+		CreatedAt time.Time `json:"createdAt"`
+
+		// Id Repull's id for the stored room.
+		Id        string `json:"id"`
+		IsPrivate *bool  `json:"isPrivate"`
+
+		// ListingAirbnbId Repull's id for the Airbnb connection of the listing.
+		ListingAirbnbId string `json:"listingAirbnbId"`
+
+		// RoomAmenities The room's fixtures, exactly as Airbnb returns them. `null` until the listing is next synced after this field shipped (Dec 2026); `[]` when the room has none.
+		RoomAmenities *[]map[string]interface{} `json:"roomAmenities"`
+
+		// RoomId Airbnb's room id — the `?roomId=` of PUT and DELETE.
+		//
+		// Example: 500123456
+		RoomId     string `json:"roomId"`
+		RoomNumber *int   `json:"roomNumber"`
+
+		// RoomType Airbnb's room type, e.g. `bedroom`, `full_bathroom`, `half_bathroom`, `exterior`.
+		//
+		// Example: full_bathroom
+		RoomType  string    `json:"roomType"`
+		UpdatedAt time.Time `json:"updatedAt"`
+	} `json:"data"`
 
 	// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 	//
@@ -78888,9 +80471,11 @@ type GetAirbnbPropertyClientResponse struct {
 					DiscountPercent *int  `json:"discountPercent,omitempty"`
 					Enabled         *bool `json:"enabled,omitempty"`
 				} `json:"nonRefundable,omitempty"`
+
+				// ShortStayPolicy `limited` is CANCEL_FIRM_14 (Airbnb's Limited), `firm` CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD (Airbnb's Firm).
 				ShortStayPolicy *GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
 
-				// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+				// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14` (Limited).
 				ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
 			} `json:"cancellation,omitempty"`
 			CheckIn *struct {
@@ -79019,9 +80604,11 @@ func (r GetAirbnbPropertyClientResponse) GetJSON200() *struct {
 				DiscountPercent *int  `json:"discountPercent,omitempty"`
 				Enabled         *bool `json:"enabled,omitempty"`
 			} `json:"nonRefundable,omitempty"`
+
+			// ShortStayPolicy `limited` is CANCEL_FIRM_14 (Airbnb's Limited), `firm` CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD (Airbnb's Firm).
 			ShortStayPolicy *GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
 
-			// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+			// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14` (Limited).
 			ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
 		} `json:"cancellation,omitempty"`
 		CheckIn *struct {
@@ -79203,9 +80790,11 @@ type UpdateAirbnbPropertyClientResponse struct {
 						DiscountPercent *int  `json:"discountPercent,omitempty"`
 						Enabled         *bool `json:"enabled,omitempty"`
 					} `json:"nonRefundable,omitempty"`
+
+					// ShortStayPolicy `limited` is CANCEL_FIRM_14 (Airbnb's Limited), `firm` CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD (Airbnb's Firm).
 					ShortStayPolicy *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
 
-					// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+					// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14` (Limited).
 					ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
 				} `json:"cancellation,omitempty"`
 				CheckIn *struct {
@@ -79346,9 +80935,11 @@ func (r UpdateAirbnbPropertyClientResponse) GetJSON200() *struct {
 					DiscountPercent *int  `json:"discountPercent,omitempty"`
 					Enabled         *bool `json:"enabled,omitempty"`
 				} `json:"nonRefundable,omitempty"`
+
+				// ShortStayPolicy `limited` is CANCEL_FIRM_14 (Airbnb's Limited), `firm` CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD (Airbnb's Firm).
 				ShortStayPolicy *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
 
-				// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+				// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14` (Limited).
 				ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
 			} `json:"cancellation,omitempty"`
 			CheckIn *struct {
@@ -91548,7 +93139,37 @@ type AddExpediaListingPhotosClientResponse struct {
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *struct {
-		Data *map[string]interface{} `json:"data,omitempty"`
+		Data *struct {
+			Added []struct {
+				// Id The new photo's id (the `id` of GET …/photos).
+				//
+				// Example: 11111111-1111-4111-8111-111111111111
+				Id string `json:"id"`
+
+				// Status Partner Central's processing state of the photo, when it gives one.
+				Status *string `json:"status"`
+			} `json:"added"`
+			Failed []map[string]interface{} `json:"failed"`
+
+			// ReplaceErrors Present when reported: a swap that did not complete; the old copies were kept.
+			ReplaceErrors *[]struct {
+				Error  string   `json:"error"`
+				NewId  string   `json:"newId"`
+				OldIds []string `json:"oldIds"`
+			} `json:"replaceErrors,omitempty"`
+
+			// Replaced Present when reported: an older copy of the same photo swapped for the new one (rooms, label and cover carried over, the old copy deleted).
+			Replaced *[]struct {
+				NewId string `json:"newId"`
+				OldId string `json:"oldId"`
+			} `json:"replaced,omitempty"`
+
+			// Skipped Present when reported: photos Expedia already held at the same URL, not added twice.
+			Skipped *[]struct {
+				Id  string  `json:"id"`
+				Url *string `json:"url,omitempty"`
+			} `json:"skipped,omitempty"`
+		} `json:"data,omitempty"`
 
 		// Expedia The Expedia property and room type the listing is a unit of.
 		Expedia *struct {
@@ -91589,7 +93210,37 @@ type AddExpediaListingPhotosClientResponse struct {
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
 func (r AddExpediaListingPhotosClientResponse) GetJSON201() *struct {
-	Data *map[string]interface{} `json:"data,omitempty"`
+	Data *struct {
+		Added []struct {
+			// Id The new photo's id (the `id` of GET …/photos).
+			//
+			// Example: 11111111-1111-4111-8111-111111111111
+			Id string `json:"id"`
+
+			// Status Partner Central's processing state of the photo, when it gives one.
+			Status *string `json:"status"`
+		} `json:"added"`
+		Failed []map[string]interface{} `json:"failed"`
+
+		// ReplaceErrors Present when reported: a swap that did not complete; the old copies were kept.
+		ReplaceErrors *[]struct {
+			Error  string   `json:"error"`
+			NewId  string   `json:"newId"`
+			OldIds []string `json:"oldIds"`
+		} `json:"replaceErrors,omitempty"`
+
+		// Replaced Present when reported: an older copy of the same photo swapped for the new one (rooms, label and cover carried over, the old copy deleted).
+		Replaced *[]struct {
+			NewId string `json:"newId"`
+			OldId string `json:"oldId"`
+		} `json:"replaced,omitempty"`
+
+		// Skipped Present when reported: photos Expedia already held at the same URL, not added twice.
+		Skipped *[]struct {
+			Id  string  `json:"id"`
+			Url *string `json:"url,omitempty"`
+		} `json:"skipped,omitempty"`
+	} `json:"data,omitempty"`
 
 	// Expedia The Expedia property and room type the listing is a unit of.
 	Expedia *struct {
@@ -94721,11 +96372,11 @@ type ListExpediaPropertiesClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]ExpediaPropertySummary
+	JSON200 *[]ExpediaPropertyListItem
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListExpediaPropertiesClientResponse) GetJSON200() *[]ExpediaPropertySummary {
+func (r ListExpediaPropertiesClientResponse) GetJSON200() *[]ExpediaPropertyListItem {
 	return r.JSON200
 }
 
@@ -117798,6 +119449,9 @@ type ListInquiriesClientResponse struct {
 				//
 				// Example: 365763
 				Id *string `json:"id,omitempty"`
+
+				// Reputation Airbnb inquiries only: the guest's Airbnb reputation (reviews from hosts, verified, joined). Airbnb gives it on a guest's reservations, not on inquiries, so it is known only for a guest who has booked or requested one of your listings before; otherwise `null`. Absent on other channels.
+				Reputation *GuestReputation `json:"reputation,omitempty"`
 			} `json:"guest"`
 			Guests struct {
 				// Adults Example: 2
@@ -117889,6 +119543,9 @@ func (r ListInquiriesClientResponse) GetJSON200() *struct {
 			//
 			// Example: 365763
 			Id *string `json:"id,omitempty"`
+
+			// Reputation Airbnb inquiries only: the guest's Airbnb reputation (reviews from hosts, verified, joined). Airbnb gives it on a guest's reservations, not on inquiries, so it is known only for a guest who has booked or requested one of your listings before; otherwise `null`. Absent on other channels.
+			Reputation *GuestReputation `json:"reputation,omitempty"`
 		} `json:"guest"`
 		Guests struct {
 			// Adults Example: 2
@@ -118738,6 +120395,9 @@ type GetListingClientResponse struct {
 		// AirbnbAccess Airbnb listings: every account on the listing (owner and co-hosts), whether each is connected, and which one acts by default. `defaultAccount: null` means no connected account can reach the listing — connect one of `accounts`.
 		AirbnbAccess *AirbnbAccess `json:"airbnbAccess,omitempty"`
 
+		// AirbnbStanding Airbnb listings: Guest Favorite, quality score and Superhost. Absent on a listing with no Airbnb connection.
+		AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
+
 		// Amenities Amenity rows for the listing. **Only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the listing has no amenity rows.
 		Amenities *[]ListingAmenity `json:"amenities,omitempty"`
 
@@ -118923,6 +120583,9 @@ func (r GetListingClientResponse) GetJSON200() *struct {
 
 	// AirbnbAccess Airbnb listings: every account on the listing (owner and co-hosts), whether each is connected, and which one acts by default. `defaultAccount: null` means no connected account can reach the listing — connect one of `accounts`.
 	AirbnbAccess *AirbnbAccess `json:"airbnbAccess,omitempty"`
+
+	// AirbnbStanding Airbnb listings: Guest Favorite, quality score and Superhost. Absent on a listing with no Airbnb connection.
+	AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
 
 	// Amenities Amenity rows for the listing. **Only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the listing has no amenity rows.
 	Amenities *[]ListingAmenity `json:"amenities,omitempty"`
@@ -121246,7 +122909,7 @@ type GetListingPricingClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListingPricingResponse
+	JSON200 *GetListingPricing200JSONResponseBody
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *BadRequest
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -121256,7 +122919,7 @@ type GetListingPricingClientResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetListingPricingClientResponse) GetJSON200() *ListingPricingResponse {
+func (r GetListingPricingClientResponse) GetJSON200() *GetListingPricing200JSONResponseBody {
 	return r.JSON200
 }
 
@@ -121353,6 +123016,127 @@ func (r ApplyListingPricingClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ApplyListingPricingClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateListingPricingClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Account Example: airbnb:11122233
+		Account string `json:"account"`
+
+		// Applied PUT only: how many timeline entries were sent to Airbnb.
+		Applied *int `json:"applied,omitempty"`
+
+		// Data Airbnb's timeline of the listing, as Airbnb returns it (keys camelCased). `null` on a PUT whose read-back failed.
+		Data *map[string]interface{} `json:"data"`
+
+		// ListingId Example: 98765
+		ListingId string `json:"listingId"`
+
+		// PricingModel From the listing's Airbnb pricing model: `STANDARD` → standard, `LOS_RECORD` → los.
+		PricingModel UpdateListingPricing200JSONResponseBodyPricingModel `json:"pricingModel"`
+		Type         UpdateListingPricing200JSONResponseBodyType         `json:"type"`
+
+		// Verified PUT only: whether the timeline in `data` was read back from Airbnb after the write.
+		Verified *bool `json:"verified,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *AirbnbWriteForbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *AirbnbWriteRejected
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateListingPricingClientResponse) GetJSON200() *struct {
+	// Account Example: airbnb:11122233
+	Account string `json:"account"`
+
+	// Applied PUT only: how many timeline entries were sent to Airbnb.
+	Applied *int `json:"applied,omitempty"`
+
+	// Data Airbnb's timeline of the listing, as Airbnb returns it (keys camelCased). `null` on a PUT whose read-back failed.
+	Data *map[string]interface{} `json:"data"`
+
+	// ListingId Example: 98765
+	ListingId string `json:"listingId"`
+
+	// PricingModel From the listing's Airbnb pricing model: `STANDARD` → standard, `LOS_RECORD` → los.
+	PricingModel UpdateListingPricing200JSONResponseBodyPricingModel `json:"pricingModel"`
+	Type         UpdateListingPricing200JSONResponseBodyType         `json:"type"`
+
+	// Verified PUT only: whether the timeline in `data` was read back from Airbnb after the write.
+	Verified *bool `json:"verified,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateListingPricingClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateListingPricingClientResponse) GetJSON403() *AirbnbWriteForbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r UpdateListingPricingClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateListingPricingClientResponse) GetJSON422() *AirbnbWriteRejected {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r UpdateListingPricingClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r UpdateListingPricingClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateListingPricingClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateListingPricingClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateListingPricingClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateListingPricingClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -125907,12 +127691,12 @@ type UpdateListingSettingsClientResponse struct {
 				// Applied Settings the channel now holds.
 				Applied []UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied `json:"applied"`
 
-				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 				Detail *map[string]interface{} `json:"detail,omitempty"`
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                              `json:"code"`
@@ -125929,12 +127713,12 @@ type UpdateListingSettingsClientResponse struct {
 				// Applied Settings the channel now holds.
 				Applied []UpdateListingSettings200JSONResponseBodyChannelsBookingApplied `json:"applied"`
 
-				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 				Detail *map[string]interface{} `json:"detail,omitempty"`
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                               `json:"code"`
@@ -125951,12 +127735,12 @@ type UpdateListingSettingsClientResponse struct {
 				// Applied Settings the channel now holds.
 				Applied []UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied `json:"applied"`
 
-				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 				Detail *map[string]interface{} `json:"detail,omitempty"`
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                               `json:"code"`
@@ -125973,12 +127757,12 @@ type UpdateListingSettingsClientResponse struct {
 				// Applied Settings the channel now holds.
 				Applied []UpdateListingSettings200JSONResponseBodyChannelsVrboApplied `json:"applied"`
 
-				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 				Detail *map[string]interface{} `json:"detail,omitempty"`
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                            `json:"code"`
@@ -126465,12 +128249,12 @@ type UpdateListingSettingsClientResponse struct {
 				// Applied Settings the channel now holds.
 				Applied []UpdateListingSettings422JSONResponseBodyErrorChannelsApplied `json:"applied"`
 
-				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+				// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 				Detail *map[string]interface{} `json:"detail,omitempty"`
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                             `json:"code"`
@@ -126503,12 +128287,12 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 			// Applied Settings the channel now holds.
 			Applied []UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied `json:"applied"`
 
-			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 			Detail *map[string]interface{} `json:"detail,omitempty"`
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                              `json:"code"`
@@ -126525,12 +128309,12 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 			// Applied Settings the channel now holds.
 			Applied []UpdateListingSettings200JSONResponseBodyChannelsBookingApplied `json:"applied"`
 
-			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 			Detail *map[string]interface{} `json:"detail,omitempty"`
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                               `json:"code"`
@@ -126547,12 +128331,12 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 			// Applied Settings the channel now holds.
 			Applied []UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied `json:"applied"`
 
-			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 			Detail *map[string]interface{} `json:"detail,omitempty"`
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                               `json:"code"`
@@ -126569,12 +128353,12 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 			// Applied Settings the channel now holds.
 			Applied []UpdateListingSettings200JSONResponseBodyChannelsVrboApplied `json:"applied"`
 
-			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 			Detail *map[string]interface{} `json:"detail,omitempty"`
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                            `json:"code"`
@@ -127073,12 +128857,12 @@ func (r UpdateListingSettingsClientResponse) GetJSON422() *struct {
 			// Applied Settings the channel now holds.
 			Applied []UpdateListingSettings422JSONResponseBodyErrorChannelsApplied `json:"applied"`
 
-			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+			// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 			Detail *map[string]interface{} `json:"detail,omitempty"`
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                             `json:"code"`
@@ -128045,6 +129829,509 @@ func (r GetMigrationReportClientResponse) ContentType() string {
 	return ""
 }
 
+type ListSeasonalRuleGroupsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Account The Airbnb account the groups belong to.
+		//
+		// Example: airbnb:11122233
+		Account string `json:"account"`
+
+		// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+		Data         map[string]interface{}                                `json:"data"`
+		PricingModel ListSeasonalRuleGroups200JSONResponseBodyPricingModel `json:"pricingModel"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *AirbnbWriteForbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *AirbnbWriteRejected
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListSeasonalRuleGroupsClientResponse) GetJSON200() *struct {
+	// Account The Airbnb account the groups belong to.
+	//
+	// Example: airbnb:11122233
+	Account string `json:"account"`
+
+	// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+	Data         map[string]interface{}                                `json:"data"`
+	PricingModel ListSeasonalRuleGroups200JSONResponseBodyPricingModel `json:"pricingModel"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListSeasonalRuleGroupsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListSeasonalRuleGroupsClientResponse) GetJSON403() *AirbnbWriteForbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListSeasonalRuleGroupsClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListSeasonalRuleGroupsClientResponse) GetJSON422() *AirbnbWriteRejected {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ListSeasonalRuleGroupsClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r ListSeasonalRuleGroupsClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r ListSeasonalRuleGroupsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListSeasonalRuleGroupsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListSeasonalRuleGroupsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListSeasonalRuleGroupsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateSeasonalRuleGroupClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *struct {
+		// Account The Airbnb account the groups belong to.
+		//
+		// Example: airbnb:11122233
+		Account string `json:"account"`
+
+		// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+		Data         map[string]interface{}                                 `json:"data"`
+		PricingModel CreateSeasonalRuleGroup201JSONResponseBodyPricingModel `json:"pricingModel"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *AirbnbWriteForbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *AirbnbWriteRejected
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateSeasonalRuleGroupClientResponse) GetJSON201() *struct {
+	// Account The Airbnb account the groups belong to.
+	//
+	// Example: airbnb:11122233
+	Account string `json:"account"`
+
+	// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+	Data         map[string]interface{}                                 `json:"data"`
+	PricingModel CreateSeasonalRuleGroup201JSONResponseBodyPricingModel `json:"pricingModel"`
+} {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r CreateSeasonalRuleGroupClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r CreateSeasonalRuleGroupClientResponse) GetJSON403() *AirbnbWriteForbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateSeasonalRuleGroupClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r CreateSeasonalRuleGroupClientResponse) GetJSON422() *AirbnbWriteRejected {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateSeasonalRuleGroupClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r CreateSeasonalRuleGroupClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateSeasonalRuleGroupClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateSeasonalRuleGroupClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateSeasonalRuleGroupClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateSeasonalRuleGroupClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteSeasonalRuleGroupClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Account Example: airbnb:11122233
+		Account string `json:"account"`
+
+		// Deleted Example: true
+		Deleted      bool                                                   `json:"deleted"`
+		Id           string                                                 `json:"id"`
+		PricingModel DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *AirbnbWriteForbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *AirbnbWriteRejected
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteSeasonalRuleGroupClientResponse) GetJSON200() *struct {
+	// Account Example: airbnb:11122233
+	Account string `json:"account"`
+
+	// Deleted Example: true
+	Deleted      bool                                                   `json:"deleted"`
+	Id           string                                                 `json:"id"`
+	PricingModel DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteSeasonalRuleGroupClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteSeasonalRuleGroupClientResponse) GetJSON403() *AirbnbWriteForbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteSeasonalRuleGroupClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteSeasonalRuleGroupClientResponse) GetJSON422() *AirbnbWriteRejected {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r DeleteSeasonalRuleGroupClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r DeleteSeasonalRuleGroupClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteSeasonalRuleGroupClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteSeasonalRuleGroupClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteSeasonalRuleGroupClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteSeasonalRuleGroupClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetSeasonalRuleGroupClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Account The Airbnb account the groups belong to.
+		//
+		// Example: airbnb:11122233
+		Account string `json:"account"`
+
+		// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+		Data         map[string]interface{}                              `json:"data"`
+		PricingModel GetSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *AirbnbWriteForbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *AirbnbWriteRejected
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSeasonalRuleGroupClientResponse) GetJSON200() *struct {
+	// Account The Airbnb account the groups belong to.
+	//
+	// Example: airbnb:11122233
+	Account string `json:"account"`
+
+	// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+	Data         map[string]interface{}                              `json:"data"`
+	PricingModel GetSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetSeasonalRuleGroupClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetSeasonalRuleGroupClientResponse) GetJSON403() *AirbnbWriteForbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetSeasonalRuleGroupClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetSeasonalRuleGroupClientResponse) GetJSON422() *AirbnbWriteRejected {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetSeasonalRuleGroupClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r GetSeasonalRuleGroupClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSeasonalRuleGroupClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSeasonalRuleGroupClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSeasonalRuleGroupClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSeasonalRuleGroupClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ReplaceSeasonalRuleGroupClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Account The Airbnb account the groups belong to.
+		//
+		// Example: airbnb:11122233
+		Account string `json:"account"`
+
+		// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+		Data         map[string]interface{}                                  `json:"data"`
+		PricingModel ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *AirbnbWriteForbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *AirbnbWriteRejected
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *AirbnbRateLimited
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *AirbnbUpstreamError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ReplaceSeasonalRuleGroupClientResponse) GetJSON200() *struct {
+	// Account The Airbnb account the groups belong to.
+	//
+	// Example: airbnb:11122233
+	Account string `json:"account"`
+
+	// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+	Data         map[string]interface{}                                  `json:"data"`
+	PricingModel ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ReplaceSeasonalRuleGroupClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ReplaceSeasonalRuleGroupClientResponse) GetJSON403() *AirbnbWriteForbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ReplaceSeasonalRuleGroupClientResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ReplaceSeasonalRuleGroupClientResponse) GetJSON422() *AirbnbWriteRejected {
+	return r.JSON422
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r ReplaceSeasonalRuleGroupClientResponse) GetJSON429() *AirbnbRateLimited {
+	return r.JSON429
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r ReplaceSeasonalRuleGroupClientResponse) GetJSON502() *AirbnbUpstreamError {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r ReplaceSeasonalRuleGroupClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ReplaceSeasonalRuleGroupClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReplaceSeasonalRuleGroupClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ReplaceSeasonalRuleGroupClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListPropertiesClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -128115,6 +130402,9 @@ type GetPropertyClientResponse struct {
 
 		// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
 		AddressDetails *PostalAddress `json:"addressDetails,omitempty"`
+
+		// AirbnbStanding Active Airbnb properties: Guest Favorite, quality score and Superhost. Absent when the property has no Airbnb connection.
+		AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
 
 		// Amenities Amenity rows for the property. Detail endpoint only, and **only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the property has no amenity rows.
 		Amenities *[]ListingAmenity `json:"amenities,omitempty"`
@@ -128192,6 +130482,9 @@ func (r GetPropertyClientResponse) GetJSON200() *struct {
 
 	// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
 	AddressDetails *PostalAddress `json:"addressDetails,omitempty"`
+
+	// AirbnbStanding Active Airbnb properties: Guest Favorite, quality score and Superhost. Absent when the property has no Airbnb connection.
+	AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
 
 	// Amenities Amenity rows for the property. Detail endpoint only, and **only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the property has no amenity rows.
 	Amenities *[]ListingAmenity `json:"amenities,omitempty"`
@@ -129921,8 +132214,18 @@ type CancelReservationClientResponse struct {
 		// AlreadyCancelled Present and true when the reservation was already cancelled.
 		AlreadyCancelled *bool `json:"alreadyCancelled,omitempty"`
 
-		// CancelledIn Present when the booking was cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: "repull"`). Absent when it was cancelled in a PMS (`pms`).
+		// CancellationPolicy Dry run: the booking's cancellation policy as the channel stated it.
+		//
+		// Example: firm
+		CancellationPolicy *string `json:"cancellationPolicy,omitempty"`
+
+		// CancelledIn `repull`: cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: "repull"`). `airbnb`: cancelled on Airbnb as the host (`reasonCode`); the reservation reads `cancelled` once Airbnb's notification lands. Absent when it was cancelled in a PMS (`pms`).
 		CancelledIn *CancelReservation200JSONResponseBodyCancelledIn `json:"cancelledIn,omitempty"`
+
+		// Channel Dry run: the reservation's channel (`airbnb`, `booking`, `vrbo`, `direct`, …).
+		//
+		// Example: airbnb
+		Channel *string `json:"channel,omitempty"`
 
 		// ChannelBooking Only with `scope: "repull"` on a channel booking: what happened on the channels.
 		ChannelBooking *struct {
@@ -129948,16 +132251,61 @@ type CancelReservationClientResponse struct {
 			// StillOnChannel The booking is NOT cancelled on its channel. The channel keeps those nights closed until it processes the cancellation; then `reservation.cancelled` fires again with `cancelledIn: "channel"`.
 			StillOnChannel *CancelReservation200JSONResponseBodyChannelBookingStillOnChannel `json:"stillOnChannel,omitempty"`
 		} `json:"channelBooking,omitempty"`
+
+		// ChannelCancelled With `cancelledIn: "airbnb"`: the channel accepted the cancellation.
+		ChannelCancelled *CancelReservation200JSONResponseBodyChannelCancelled `json:"channelCancelled,omitempty"`
+
+		// ChannelStatus With `cancelledIn: "airbnb"`: the status Airbnb gave in its answer (e.g. `cancelled_by_host`), or null when it gave none.
+		//
+		// Example: cancelled_by_host
+		ChannelStatus    *string             `json:"channelStatus,omitempty"`
 		CheckIn          *openapi_types.Date `json:"checkIn,omitempty"`
 		CheckOut         *openapi_types.Date `json:"checkOut,omitempty"`
 		ConfirmationCode *string             `json:"confirmationCode,omitempty"`
-		Id               *string             `json:"id,omitempty"`
-		ListingId        *string             `json:"listingId,omitempty"`
+
+		// DryRun Present (true) on a dry run: nothing was changed. The fields below then describe what would happen; `status`, `listingId`, `checkIn`, `checkOut` and `updatedAt` are absent.
+		DryRun *CancelReservation200JSONResponseBodyDryRun `json:"dryRun,omitempty"`
+
+		// HostPenalty Dry run: always null. Airbnb does not preview the host cancellation penalty.
+		HostPenalty *map[string]interface{} `json:"hostPenalty,omitempty"`
+		Id          *string                 `json:"id,omitempty"`
+		ListingId   *string                 `json:"listingId,omitempty"`
+
+		// Note Dry run: what the preview means, in words.
+		Note *string `json:"note,omitempty"`
+
+		// PayoutAtStake Dry run: what this booking pays you now. Airbnb: from Airbnb's current pricing snapshot (the highest version — never a pending alteration's).
+		PayoutAtStake *struct {
+			// Amount Example: 1834.5
+			Amount *float32 `json:"amount,omitempty"`
+
+			// Currency Example: USD
+			Currency *string                                                  `json:"currency,omitempty"`
+			Source   *CancelReservation200JSONResponseBodyPayoutAtStakeSource `json:"source,omitempty"`
+		} `json:"payoutAtStake,omitempty"`
 
 		// Pms Present when the write was made in a PMS: what the PMS applied. `partial: true` means the booking exists in the PMS but the steps in `failedSections` (e.g. notes, a tentative state) did not apply — do not create it again.
-		Pms       *ReservationPmsOutcome                      `json:"pms,omitempty"`
+		Pms *ReservationPmsOutcome `json:"pms,omitempty"`
+
+		// ReasonCode With `cancelledIn: "airbnb"`, and on a dry run that sent one: the reason sent to Airbnb.
+		ReasonCode *CancelReservation200JSONResponseBodyReasonCode `json:"reasonCode,omitempty"`
+
+		// Refusal Dry run: the error the real call would answer, or null.
+		Refusal *struct {
+			// Code Example: reservation_owned_by_channel
+			Code    *string `json:"code,omitempty"`
+			Message *string `json:"message,omitempty"`
+
+			// Status Example: 409
+			Status *int `json:"status,omitempty"`
+		} `json:"refusal,omitempty"`
+
+		// Status `cancelled`, or — on a host cancellation on Airbnb (`cancelledIn: "airbnb"`) — `cancellation_requested`: Airbnb took it and the reservation reads `cancelled` once Airbnb's notification lands.
 		Status    *CancelReservation200JSONResponseBodyStatus `json:"status,omitempty"`
 		UpdatedAt *string                                     `json:"updatedAt,omitempty"`
+
+		// WouldCancelIn Dry run: where it would be cancelled; null when it would be refused (`refusal`) or is already cancelled.
+		WouldCancelIn *CancelReservation200JSONResponseBodyWouldCancelIn `json:"wouldCancelIn,omitempty"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *Error
@@ -129980,8 +132328,18 @@ func (r CancelReservationClientResponse) GetJSON200() *struct {
 	// AlreadyCancelled Present and true when the reservation was already cancelled.
 	AlreadyCancelled *bool `json:"alreadyCancelled,omitempty"`
 
-	// CancelledIn Present when the booking was cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: "repull"`). Absent when it was cancelled in a PMS (`pms`).
+	// CancellationPolicy Dry run: the booking's cancellation policy as the channel stated it.
+	//
+	// Example: firm
+	CancellationPolicy *string `json:"cancellationPolicy,omitempty"`
+
+	// CancelledIn `repull`: cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: "repull"`). `airbnb`: cancelled on Airbnb as the host (`reasonCode`); the reservation reads `cancelled` once Airbnb's notification lands. Absent when it was cancelled in a PMS (`pms`).
 	CancelledIn *CancelReservation200JSONResponseBodyCancelledIn `json:"cancelledIn,omitempty"`
+
+	// Channel Dry run: the reservation's channel (`airbnb`, `booking`, `vrbo`, `direct`, …).
+	//
+	// Example: airbnb
+	Channel *string `json:"channel,omitempty"`
 
 	// ChannelBooking Only with `scope: "repull"` on a channel booking: what happened on the channels.
 	ChannelBooking *struct {
@@ -130007,16 +132365,61 @@ func (r CancelReservationClientResponse) GetJSON200() *struct {
 		// StillOnChannel The booking is NOT cancelled on its channel. The channel keeps those nights closed until it processes the cancellation; then `reservation.cancelled` fires again with `cancelledIn: "channel"`.
 		StillOnChannel *CancelReservation200JSONResponseBodyChannelBookingStillOnChannel `json:"stillOnChannel,omitempty"`
 	} `json:"channelBooking,omitempty"`
+
+	// ChannelCancelled With `cancelledIn: "airbnb"`: the channel accepted the cancellation.
+	ChannelCancelled *CancelReservation200JSONResponseBodyChannelCancelled `json:"channelCancelled,omitempty"`
+
+	// ChannelStatus With `cancelledIn: "airbnb"`: the status Airbnb gave in its answer (e.g. `cancelled_by_host`), or null when it gave none.
+	//
+	// Example: cancelled_by_host
+	ChannelStatus    *string             `json:"channelStatus,omitempty"`
 	CheckIn          *openapi_types.Date `json:"checkIn,omitempty"`
 	CheckOut         *openapi_types.Date `json:"checkOut,omitempty"`
 	ConfirmationCode *string             `json:"confirmationCode,omitempty"`
-	Id               *string             `json:"id,omitempty"`
-	ListingId        *string             `json:"listingId,omitempty"`
+
+	// DryRun Present (true) on a dry run: nothing was changed. The fields below then describe what would happen; `status`, `listingId`, `checkIn`, `checkOut` and `updatedAt` are absent.
+	DryRun *CancelReservation200JSONResponseBodyDryRun `json:"dryRun,omitempty"`
+
+	// HostPenalty Dry run: always null. Airbnb does not preview the host cancellation penalty.
+	HostPenalty *map[string]interface{} `json:"hostPenalty,omitempty"`
+	Id          *string                 `json:"id,omitempty"`
+	ListingId   *string                 `json:"listingId,omitempty"`
+
+	// Note Dry run: what the preview means, in words.
+	Note *string `json:"note,omitempty"`
+
+	// PayoutAtStake Dry run: what this booking pays you now. Airbnb: from Airbnb's current pricing snapshot (the highest version — never a pending alteration's).
+	PayoutAtStake *struct {
+		// Amount Example: 1834.5
+		Amount *float32 `json:"amount,omitempty"`
+
+		// Currency Example: USD
+		Currency *string                                                  `json:"currency,omitempty"`
+		Source   *CancelReservation200JSONResponseBodyPayoutAtStakeSource `json:"source,omitempty"`
+	} `json:"payoutAtStake,omitempty"`
 
 	// Pms Present when the write was made in a PMS: what the PMS applied. `partial: true` means the booking exists in the PMS but the steps in `failedSections` (e.g. notes, a tentative state) did not apply — do not create it again.
-	Pms       *ReservationPmsOutcome                      `json:"pms,omitempty"`
+	Pms *ReservationPmsOutcome `json:"pms,omitempty"`
+
+	// ReasonCode With `cancelledIn: "airbnb"`, and on a dry run that sent one: the reason sent to Airbnb.
+	ReasonCode *CancelReservation200JSONResponseBodyReasonCode `json:"reasonCode,omitempty"`
+
+	// Refusal Dry run: the error the real call would answer, or null.
+	Refusal *struct {
+		// Code Example: reservation_owned_by_channel
+		Code    *string `json:"code,omitempty"`
+		Message *string `json:"message,omitempty"`
+
+		// Status Example: 409
+		Status *int `json:"status,omitempty"`
+	} `json:"refusal,omitempty"`
+
+	// Status `cancelled`, or — on a host cancellation on Airbnb (`cancelledIn: "airbnb"`) — `cancellation_requested`: Airbnb took it and the reservation reads `cancelled` once Airbnb's notification lands.
 	Status    *CancelReservation200JSONResponseBodyStatus `json:"status,omitempty"`
 	UpdatedAt *string                                     `json:"updatedAt,omitempty"`
+
+	// WouldCancelIn Dry run: where it would be cancelled; null when it would be refused (`refusal`) or is already cancelled.
+	WouldCancelIn *CancelReservation200JSONResponseBodyWouldCancelIn `json:"wouldCancelIn,omitempty"`
 } {
 	return r.JSON200
 }
@@ -134671,7 +137074,7 @@ func (c *ClientWithResponses) GetAirbnbAlterationWithResponse(ctx context.Contex
 
 // AcceptAirbnbAlterationWithBodyWithResponse Accept Airbnb alteration
 //
-// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -134688,7 +137091,7 @@ func (c *ClientWithResponses) AcceptAirbnbAlterationWithBodyWithResponse(ctx con
 
 // AcceptAirbnbAlterationWithResponse Accept Airbnb alteration
 //
-// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// Accept a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to approve the proposed date / guest-count / price change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -134707,9 +137110,9 @@ func (c *ClientWithResponses) AcceptAirbnbAlterationWithResponse(ctx context.Con
 //
 // Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.
 //
-// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
-// Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.
+// Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -134728,9 +137131,9 @@ func (c *ClientWithResponses) CancelAirbnbAlterationWithBodyWithResponse(ctx con
 //
 // Withdraw an alteration you proposed, before the other side has answered it. **Write-side** — calls Airbnb upstream (`respondToAlteration` with status `canceled`). Use this when you sent the wrong dates, guest count, price or listing: the alteration stops being pending instead of sitting there until the guest acts on it.
 //
-// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// This is the third of Airbnb's three answers to a pending alteration, alongside `accept` and `decline`, and behaves identically to them: requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
-// Airbnb decides whether an alteration can still be withdrawn — one that has already been accepted or declined is refused upstream, and Airbnb's own reason comes back in `message`.
+// Only an alteration you proposed can be withdrawn: one the guest proposed is refused before Airbnb (`422 airbnb_rejected`, `reason: not_host_proposal`) — decline it instead. One already answered is `422 airbnb_rejected` with `reason: alteration_not_pending`. Otherwise Airbnb decides, and its own reason comes back in `message`.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -134747,7 +137150,7 @@ func (c *ClientWithResponses) CancelAirbnbAlterationWithResponse(ctx context.Con
 
 // DeclineAirbnbAlterationWithBodyWithResponse Decline Airbnb alteration
 //
-// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -134764,7 +137167,7 @@ func (c *ClientWithResponses) DeclineAirbnbAlterationWithBodyWithResponse(ctx co
 
 // DeclineAirbnbAlterationWithResponse Decline Airbnb alteration
 //
-// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required.
+// Decline a pending Airbnb reservation alteration. **Write-side** — calls Airbnb upstream (`respondToAlteration`) to reject the proposed change. Requires a connected Airbnb host for the workspace (else `404 no_connection`) and that the alteration id belongs to a reservation in your workspace (else `404 not_found`). No request body is required. The reservation, its tasks and `reservation.*` webhooks move once, and the alteration reads back answered right away.
 //
 // Returns `403 listing_inactive` when the listing this resolves to is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -134886,7 +137289,7 @@ func (c *ClientWithResponses) GetAirbnbListingWithResponse(ctx context.Context, 
 	return ParseGetAirbnbListingClientResponse(rsp)
 }
 
-// AirbnbListingActionWithBodyWithResponse Listing action (delete/push/publish/unlist/relist)
+// AirbnbListingActionWithBodyWithResponse Listing action (delete/push/publish/unlist/relist/set_sync_category)
 //
 // Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.
 //
@@ -134912,9 +137315,11 @@ func (c *ClientWithResponses) GetAirbnbListingWithResponse(ctx context.Context, 
 //
 // `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.
 //
+// `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ "action": "set_sync_category", "syncCategory": "sync_all" }` (content, rates and availability) or `"sync_rates_and_availability"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.
+//
 // Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.
 //
-// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -134927,7 +137332,7 @@ func (c *ClientWithResponses) AirbnbListingActionWithBodyWithResponse(ctx contex
 	return ParseAirbnbListingActionClientResponse(rsp)
 }
 
-// AirbnbListingActionWithResponse Listing action (delete/push/publish/unlist/relist)
+// AirbnbListingActionWithResponse Listing action (delete/push/publish/unlist/relist/set_sync_category)
 //
 // Apply a state action to a listing by id. The path `id` is the canonical Repull listing id.
 //
@@ -134953,9 +137358,11 @@ func (c *ClientWithResponses) AirbnbListingActionWithBodyWithResponse(ctx contex
 //
 // `push` / `publish` push the listing's content to Airbnb via the same host-side sync orchestrator as `POST /v1/listings/{id}/publish/airbnb` — pass `airbnbConnectionId` to update an already-mapped Airbnb listing, or `hostId` to create + publish a new one under that host. `force` re-pushes every field, ignoring dirty-field tracking. The result is per-section: see `AirbnbPublishResult`.
 //
+// `set_sync_category` switches what Airbnb lets Repull manage on the listing: `{ "action": "set_sync_category", "syncCategory": "sync_all" }` (content, rates and availability) or `"sync_rates_and_availability"` (rates and availability only; the host edits content on Airbnb). Airbnb may refuse `sync_rates_and_availability`: on a tested listing it answered `synchronization_category must be one of [sync_all, none]`, returned as `422 airbnb_rejected`, and the listing kept its category; `sync_all` is the switch that works. `none` is not offered: it would stop API management of the listing. Repull sends the switch to Airbnb, reads the listing back, and returns and stores the category Airbnb reports, so `GET /v1/channels/airbnb/listings/{id}` shows it right away. If Airbnb accepts the call but the read-back still shows the old category, the answer is `422 airbnb_rejected`. `none` (disconnect) is not offered: a listing in `none` refuses every API write. `airbnbConnectionId` is optional (defaults to the primary connection). Needs a Full access Airbnb connection: Read only and Messaging & reviews connections get `403 insufficient_access` and nothing is sent. Some listings accept only `sync_all`; Airbnb refusing the value is `422 airbnb_rejected` with its reason, and the listing keeps its category.
+//
 // Any other action (e.g. `pull`) returns a structured 422 naming the supported actions.
 //
-// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist` when the listing is inactive. `delete` (deactivation) is always accepted.
+// Returns `403 listing_inactive` for `push`/`publish`/`unlist`/`relist`/`set_sync_category` when the listing is inactive. `delete` (deactivation) is always accepted.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -135117,7 +137524,9 @@ func (c *ClientWithResponses) UpdateAirbnbListingAvailabilityWithResponse(ctx co
 
 // GetAirbnbBookingSettingsWithResponse Get Airbnb booking settings
 //
-// Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies, and the non-refundable option.
+// Read how an Airbnb listing takes bookings and what happens when a guest cancels: booking mode, Instant Book state, the good-track-record requirement, check-in/check-out times, advance notice, preparation time, booking window, the short-stay and long-stay cancellation policies with the policies Airbnb lets the listing use (`cancellation.eligiblePolicies`), the non-refundable option, and the guest controls (children, infants, pets, smoking, events).
+//
+// **Cancellation policies by Airbnb id.** `cancellation.shortStayPolicyId` is Airbnb's id (`CANCEL_FIRM_14`) and `shortStayPolicy` Repull's short name for it. Airbnb's Limited is `limited` (CANCEL_FIRM_14) and its Firm is `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD).
 //
 // **This is Repull's stored copy, not a live call to Airbnb.** Values come from the local Airbnb mirror that the sync workers fill, so the response always carries `dataFreshness` — check `dataFreshness.stale` (and `dataFreshness.accounts[]` when the workspace has several Airbnb accounts) before treating a value as current.
 //
@@ -135150,6 +137559,10 @@ func (c *ClientWithResponses) GetAirbnbBookingSettingsWithResponse(ctx context.C
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
+// **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.
+//
+// **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{"guestControls": {"allowsPets": true}}`. The ones you leave out keep their value.
+//
 // **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 //
 // **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.
@@ -135179,6 +137592,10 @@ func (c *ClientWithResponses) UpdateAirbnbBookingSettingsWithBodyWithResponse(ct
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId` is set), Airbnb ignores a listing-level change of `instantBook`, `checkIn`, `checkOut` and `cancellation` (both policies and the non-refundable option), so Repull writes those to the property — **the change reaches every room of the property** — and the stay rules (`advanceNotice`, `preparationTime`, `bookingWindow`) to this listing. `appliedTo` says which went where. The property only accepts the cancellation policies it is eligible for: any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
+// **Cancellation policies.** `cancellation.shortStayPolicy` takes a short name (`flexible`, `moderate`, `limited`, `firm`, `strict`, `super_strict`) or Airbnb's id (`CANCEL_FIRM_14`). Before writing, Repull reads the policies Airbnb lets the listing use; any other policy is `422 invalid_params` with `field`, `valid_values` (the eligible ids) and a `fix` naming them, and nothing is written. `strict` and `super_strict` are deprecated by Airbnb and accepted only where the listing is still eligible for them. Before Dec 2026 Repull sent `firm` as CANCEL_FIRM_14, which is Airbnb's Limited; `firm` is now Airbnb's Firm, CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD.
+//
+// **Guest controls.** `guestControls` sets whether the place suits children and infants and allows pets, smoking and events: `{"guestControls": {"allowsPets": true}}`. The ones you leave out keep their value.
+//
 // **Non-refundable is a percentage here, a factor on Airbnb.** Airbnb stores `non_refundable_price_factor` between 0.7 and 1.0; send `cancellation.nonRefundable.discountPercent` (0-30) and Repull converts — 10% becomes 0.9. `enabled: false` sets the factor to 1.0.
 //
 // **Not exposed by Airbnb:** `preReservationMessage` and `automaticStayExtension`. Sending either returns a `422` explaining where to set it instead.
@@ -135198,7 +137615,7 @@ func (c *ClientWithResponses) UpdateAirbnbBookingSettingsWithResponse(ctx contex
 
 // GetAirbnbListingCancellationWithResponse Get the Airbnb cancellation policy
 //
-// The short-stay and long-stay cancellation policies and the non-refundable option — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
+// The short-stay and long-stay cancellation policies, the non-refundable option, and the policies Airbnb lets this listing use (`eligiblePolicies`) — the same section as `GET /v1/channels/vrbo/listings/{id}/cancellation`, and the `cancellation` of `GET …/booking-settings`. **Repull's stored copy**, like every Airbnb read: check `dataFreshness` before treating a value as current. `POST /v1/listings/{id}/pull/airbnb` refreshes it from Airbnb.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -135216,6 +137633,8 @@ func (c *ClientWithResponses) GetAirbnbListingCancellationWithResponse(ctx conte
 // UpdateAirbnbListingCancellationWithBodyWithResponse Update the Airbnb cancellation policy
 //
 // Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+//
+// `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.
 //
 // On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
@@ -135235,6 +137654,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingCancellationWithBodyWithRespons
 // UpdateAirbnbListingCancellationWithResponse Update the Airbnb cancellation policy
 //
 // Set any of `shortStayPolicy`, `longStayPolicy`, `nonRefundable` (`{ enabled, discountPercent }`, 0–30%). The same write as `PUT …/booking-settings` `{ "cancellation": … }`; the answer is the policy Airbnb holds after it.
+//
+// `shortStayPolicy` takes a short name or Airbnb's id: `flexible`, `moderate`, `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), and the deprecated `strict` / `super_strict`. Repull first reads the policies Airbnb lets the listing use: any other is `422 invalid_params` with `valid_values` (the eligible ids) and nothing is written. Non-refundable (CANCEL_TIERED_PRICING_NON_REFUNDABLE) is the `nonRefundable` option, not a `shortStayPolicy`.
 //
 // On a listing Airbnb has grouped into a property (`airbnbPropertyId`), the whole cancellation setting — both policies and the non-refundable option — is the property's: it is written there and applies to **every room** of it (`appliedTo.property`). Only policies the property is eligible for are accepted — any other is a `422 invalid_params` with `valid_values`, and nothing is written.
 //
@@ -135597,7 +138018,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingDescriptionWithResponse(ctx con
 
 // GetAirbnbListingDetailsWithResponse Get Airbnb listing details
 //
-// What kind of property Airbnb thinks this is — property type group and category, room type, capacity — plus the check-in method (`checkInOption`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
+// What kind of property Airbnb thinks this is — property type group and category, room type, capacity, bedrooms, beds, bathrooms — plus the check-in method (`checkInOption`), the Wi-Fi network and password guests see (`wifiNetwork`, `wifiPassword`), the house manual (`houseManual`), the host-only internal name (`listingNickname`), whether the listing is live (`hasAvailability`), and **`lockedFields`: the attributes Airbnb has locked from API updates on this listing**.
 //
 // **Pure DB read** from the local mirror, one entry per Airbnb connection.
 //
@@ -135616,9 +138037,9 @@ func (c *ClientWithResponses) GetAirbnbListingDetailsWithResponse(ctx context.Co
 	return ParseGetAirbnbListingDetailsClientResponse(rsp)
 }
 
-// UpdateAirbnbListingDetailsWithBodyWithResponse Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+// UpdateAirbnbListingDetailsWithBodyWithResponse Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 //
-// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+// Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 //
 // This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 //
@@ -135628,7 +138049,7 @@ func (c *ClientWithResponses) GetAirbnbListingDetailsWithResponse(ctx context.Co
 //
 // Send `Idempotency-Key` to make a retry safe.
 //
-// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
+// Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
@@ -135643,9 +138064,9 @@ func (c *ClientWithResponses) UpdateAirbnbListingDetailsWithBodyWithResponse(ctx
 	return ParseUpdateAirbnbListingDetailsClientResponse(rsp)
 }
 
-// UpdateAirbnbListingDetailsWithResponse Update property type, quiet hours, check-in method, house manual, directions, Wi-Fi or nickname
+// UpdateAirbnbListingDetailsWithResponse Update property type, quiet hours, check-in method, capacity, bedrooms, beds, bathrooms, house manual, directions, Wi-Fi or nickname
 //
-// Change what kind of property the Airbnb listing is, when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
+// Change what kind of property the Airbnb listing is, how many guests it sleeps (`person_capacity`) and its `bedrooms`, `beds` and `bathrooms` (in halves: 1.5), when its quiet hours are, how the guest gets in (`check_in_option.instruction` is the arrival instructions), the house manual, directions to the property, the Wi-Fi network and password, or the listing nickname (`listing_nickname`: the internal name only the host sees in Airbnb, never shown to guests; 1-40 characters). Partial: only the fields you send are written. At least one required; an unknown field is refused by name rather than dropped.
 //
 // This is the UPDATE path for fields that previously had none. `POST /v1/listings` accepts a `propertyType` when a listing is CREATED and nothing could change it afterwards, so a listing mis-typed at import stayed mis-typed; the check-in method was mirrored and never exposed at all.
 //
@@ -135655,7 +138076,7 @@ func (c *ClientWithResponses) UpdateAirbnbListingDetailsWithBodyWithResponse(ctx
 //
 // Send `Idempotency-Key` to make a retry safe.
 //
-// A nickname Airbnb accepted is also saved to Repull’s copy, so `GET …/details` returns it as `listingNickname` straight away.
+// Every field Airbnb accepted is also saved to Repull’s copy, as Airbnb reads it back, so `GET …/details` returns it straight away: `listingNickname`, `personCapacity`, `bedrooms`, `beds`, `bathrooms`, `wifiNetwork`, `wifiPassword`, `houseManual` and the property and room type.
 //
 // **Grouped listings (Airbnb properties).** When Airbnb has grouped the listing into a property (`airbnbPropertyId`), `house_manual` and `directions` belong to the property: Repull writes them there, so they apply to **every room** of it, and the other fields to this listing. `appliedTo` says which went where.
 //
@@ -135691,6 +138112,8 @@ func (c *ClientWithResponses) GetAirbnbListingFeesWithResponse(ctx context.Conte
 //
 // Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ "type": "fees", "fees": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).
 //
+// The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ "fee_type": "PASS_THROUGH_CLEANING_FEE", "amount": 90000000, "amount_type": "flat" }`.
+//
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
@@ -135707,6 +138130,8 @@ func (c *ClientWithResponses) UpdateAirbnbListingFeesWithBodyWithResponse(ctx co
 // UpdateAirbnbListingFeesWithResponse Update Airbnb fees
 //
 // Set Airbnb fees by type: each fee you send replaces that type, the others are kept. The same write as `PUT …/pricing` `{ "type": "fees", "fees": […] }`; `amount: null` removes a fee. `fee_type` is Airbnb's (`PASS_THROUGH_CLEANING_FEE`, `PASS_THROUGH_PET_FEE`, `PASS_THROUGH_SHORT_TERM_CLEANING_FEE`, …).
+//
+// The body uses Airbnb's snake_case names (`fee_type`, `amount_type`, `charge_type`, `charge_period`); the read returns the same fields camelCased. **Units:** Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). A 90.00 cleaning fee is `{ "fee_type": "PASS_THROUGH_CLEANING_FEE", "amount": 90000000, "amount_type": "flat" }`.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -135752,7 +138177,7 @@ func (c *ClientWithResponses) GetAirbnbHouseRulesWithResponse(ctx context.Contex
 //
 // **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
 //
-// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{"guestControls": {"allowsPets": true}}`); sending `pets` & co. here is a `422` that says so.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -135779,7 +138204,7 @@ func (c *ClientWithResponses) UpdateAirbnbHouseRulesWithBodyWithResponse(ctx con
 //
 // **Written rules for one language** — `{ locale, houseRules }`, the same write as `PUT …/descriptions` `{ locale, description: { house_rules } }`, with the same answer (`written`, `blockedFields`).
 //
-// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether pets, smoking, events or children are allowed is set in the Airbnb app.
+// On Airbnb the check-in and check-out times are booking settings: set them with `PUT …/booking-settings`. Whether children, infants, pets, smoking and events are allowed is set with `PUT …/booking-settings` and `guestControls` (e.g. `{"guestControls": {"allowsPets": true}}`); sending `pets` & co. here is a `422` that says so.
 //
 // Returns `404` when the listing has no Airbnb connection in this workspace, and `403 listing_inactive` when the listing is inactive.
 //
@@ -136185,7 +138610,9 @@ func (c *ClientWithResponses) ReorderAirbnbListingPhotosWithResponse(ctx context
 
 // GetAirbnbListingPricingWithResponse Get Airbnb pricing
 //
-// Read the current pricing config (base price, weekend uplift, length-of-stay discounts, smart-pricing bounds) for an Airbnb listing.
+// Repull's stored copy of the listing's Airbnb pricing: `model`, `pricing` (base and weekend price, guests included, extra-person price, service-fee split, `standardFees`, taxes and the default pricing rules: length of stay, last minute, early bird), and the same `fees` and `taxes` as `GET …/fees` and `GET …/taxes`. Every key is camelCase, like every Repull response. Check `dataFreshness`; `POST /v1/listings/{id}/pull/airbnb` refreshes the copy.
+//
+// **Units:** prices (`defaultDailyPrice`, `weekendPrice`, `pricePerExtraPerson`) are decimal strings in plain units of `listingCurrency`. Fees: Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%). Writes (`PUT …/pricing` `type: "fees"`, `PUT …/fees`) take the same units.
 //
 // `model` is the listing's Airbnb pricing-and-availability model: `{ modelType, inModelTransition, updatedAt }`, where `modelType` is `STANDARD`, `LOS_RECORD` or `RATE_PLAN` (null when Airbnb has none set) and `inModelTransition` is true while Airbnb moves the listing between models. It is kept current by `PUT .../pricing` `type: "model"`, by `POST /v1/listings/{id}/pull/airbnb` and by the Airbnb import. When Repull has not stored it yet, a Full access connection reads it from Airbnb once; `model` is `null` when the model is not known.
 //
@@ -136298,7 +138725,7 @@ func (c *ClientWithResponses) DeleteAirbnbListingRoomWithResponse(ctx context.Co
 
 // ListAirbnbListingRoomsWithResponse List Airbnb rooms
 //
-// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds`. **Pure DB read** from `listings_airbnb_rooms` + `listings_airbnb_beds`. Returns `404` when the listing has no Airbnb connection in this workspace.
+// List the rooms configured on an Airbnb listing, ordered by room number, each with its sleeping arrangement in `beds` and its fixtures in `roomAmenities`. Bathrooms come as `full_bathroom` or `half_bathroom`, the outside of the home as `exterior`. **Pure DB read** of Repull's copy. Returns `404` when the listing has no Airbnb connection in this workspace.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -137119,7 +139546,7 @@ func (c *ClientWithResponses) GetAirbnbReservationWithResponse(ctx context.Conte
 //
 // - `accept` — accept a pending booking request.
 // - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters).
-// - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
+// - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
 //
 // The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.
 //
@@ -137146,7 +139573,7 @@ func (c *ClientWithResponses) AirbnbReservationActionWithBodyWithResponse(ctx co
 //
 // - `accept` — accept a pending booking request.
 // - `decline` — decline a pending booking request. Requires `reason` (one of Airbnb's decline reasons) and `message` (sent to the guest, at most 500 characters).
-// - `cancel` — cancel a confirmed booking as the host. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
+// - `cancel` — **deprecated: use `POST /v1/reservations/{id}/cancel` with `reasonCode`** (and `dryRun` to preview). This action now runs that same path and answers in its shape. Requires `reason` (one of Airbnb's host-cancellation reasons). **Host cancellations carry Airbnb penalties.**
 //
 // The body is validated before anything reaches Airbnb; unknown fields are refused. There is no `pre-approve` action: a pre-approval answers an inquiry, which has no confirmation code — use `POST /v1/conversations/{id}/pre-approval`. For accept/decline, `POST /v1/reservations/{id}/accept` and `/decline` do the same by Repull id and keep the reservation in Repull in sync.
 //
@@ -139997,7 +142424,7 @@ func (c *ClientWithResponses) UpdateExpediaListingPhotoWithResponse(ctx context.
 
 // AddExpediaListingPhotosWithBodyWithResponse Add photos
 //
-// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -140012,7 +142439,7 @@ func (c *ClientWithResponses) AddExpediaListingPhotosWithBodyWithResponse(ctx co
 
 // AddExpediaListingPhotosWithResponse Add photos
 //
-// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH.
+// Uploads photos from https URLs. By default they are put on this listing's room type; `room_type: false` adds them to the property only. Expedia writes captions itself on processing — set one afterwards with PATCH. The answer lists each photo Partner Central created under `added` with its `id` — the `photo_id` PATCH, DELETE, `…/photos/order` and `…/photos/cover` take — and the photos it did not take under `failed`. A `202` (Partner Central still working) carries the job: its result at `GET /v1/channels/expedia/jobs/{jobId}` has the same `added` and `failed`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -140565,7 +142992,7 @@ func (c *ClientWithResponses) AddExpediaListingVideoWithResponse(ctx context.Con
 
 // ListExpediaPropertiesWithResponse List Expedia properties
 //
-// The workspace's Expedia properties, across every connected Partner Central login.
+// The workspace's Expedia properties, across every connected Partner Central login, each with its units: `units` (the total) and `roomTypes` (each room type with its units, the same counts `GET /v1/channels/expedia/properties/{propertyId}` gives). Read from what Repull holds, with no Partner Central call.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -146009,7 +148436,7 @@ func (c *ClientWithResponses) SetKvWithResponse(ctx context.Context, key string,
 //
 // Cursor-paginated list of listings owned by the authenticated workspace. Use `pagination.nextCursor` from one response as the `cursor` query param of the next request to walk the full set. `?offset=` is also accepted as a first-class alias for shallow paging (0..10000) — see the `offset` parameter below. Mutually exclusive with `cursor`. Filters: `q` (substring on name/street/city), `status`, `channel`.
 //
-// **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). Both default to `null` per row when the underlying `listings_descriptions` / `listings_details` row is missing — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.
+// **Optional expansions:** Pass `?include=content` to enrich each row with the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.). For an Airbnb listing that has no content of its own yet (imported, never pulled), these and `rooms`, `policies`, `rules`, `pricing`, `photos` are filled from its Airbnb copy, in the same shape. Both default to `null` per row when neither copy has them — distinct from the field being absent (which signals the expansion was not requested). Pass `?include=thumbnail` to guarantee `thumbnailUrl` on every returned row — including the reduced inactive ones. Pass `rooms`, `policies`, `rules`, `pricing`, `fees`, `taxes` or `photos` for the same sections as `GET /v1/listings/{id}`, loaded for the whole page in one go. Combine comma-separated, e.g. `?include=content,thumbnail`. The default response stays lean; consumers must opt in.
 //
 // **Inactive listings:** by default only active listings are returned. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated (activating it imports anything it is missing, including its calendar), so when `status` asks for inactive ones they carry only `id`, `name`, `status` and `channels` — enough to choose what to activate with `PATCH /v1/listings/{id}`. The `content` and `details` expansions are not applied to them. `?include=thumbnail` is the one exception: it adds `thumbnailUrl` to an inactive row so a single request can render an active/inactive selection screen with pictures, instead of one follow-up call per listing (which an inactive listing would answer with `403 listing_inactive` anyway).
 //
@@ -146214,6 +148641,10 @@ func (c *ClientWithResponses) DeactivateListingWithResponse(ctx context.Context,
 // Fetch a single listing by id. Returns the same shape as one element of the `GET /v1/listings` response, so you can bind the result to the same model. Cross-tenant access (a listing that belongs to a different workspace) returns 404 — never 403, never reveals the listing's existence.
 //
 // **Optional expansions:** Pass `?include=amenities` to enrich the response with the listing's amenity rows (`[]` when the listing has none). Pass `?include=content` for the rich content slab (summary, description, space, house rules, etc. — sourced from `listings_descriptions` for the `en` locale; `null` when no row is stored). Pass `?include=details` for the structural slab (bedrooms, bathrooms, person capacity, check-in window, wifi, house manual, etc.; `null` when no row is stored). Pass `?include=rooms` for rooms and beds, `policies` for cancellation, house rules, check-in/out and guest rules, `rules` for stay rules (min/max nights, booking window, notice, preparation time), `pricing` for standing prices and discounts, `fees` and `taxes` for every fee and tax in one shape whatever channel or PMS the listing comes from, and `photos`. Combine comma-separated, e.g. `?include=content,details,rooms,policies,pricing,fees,taxes`. The default response stays lean; consumers must opt in.
+//
+// **Airbnb listings:** a section the listing has no copy of its own for (an imported listing that was never pulled) is filled from its Airbnb copy — the same values `GET /v1/channels/airbnb/listings/{id}/details`, `/descriptions`, `/rooms`, `/photos`, `/booking-settings` and `/pricing` return — in the same shape as any other listing. `POST /v1/listings/{id}/pull/airbnb` makes it the listing's own copy. Airbnb listings also carry `airbnbStanding` (Guest Favorite, quality score, Superhost) and `airbnbAccess.accounts[].isSuperhost`.
+//
+// **Channel listing ids:** `{id}` is the Repull listing id. A channel's own listing id (e.g. an Airbnb listing number) returns `422 invalid_params`; when it is one of this workspace's listings, `message` names its Repull id and `did_you_mean` is the same path with that id.
 //
 // Returns `403 listing_inactive` when the listing is inactive. An inactive listing's data is kept, but it cannot be read or changed through the API until it is activated. Activating it imports anything it is missing, including its calendar.
 //
@@ -146890,6 +149321,54 @@ func (c *ClientWithResponses) ApplyListingPricingWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseApplyListingPricingClientResponse(rsp)
+}
+
+// UpdateListingPricingWithBodyWithResponse Apply or remove seasonal rule groups on a listing
+//
+// Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.
+//
+// - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive).
+// - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.
+//
+// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
+//
+// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/listings/{id}/pricing (the `UpdateListingPricing` operationId).
+func (c *ClientWithResponses) UpdateListingPricingWithBodyWithResponse(ctx context.Context, id int, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateListingPricingClientResponse, error) {
+	rsp, err := c.UpdateListingPricingWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingPricingClientResponse(rsp)
+}
+
+// UpdateListingPricingWithResponse Apply or remove seasonal rule groups on a listing
+//
+// Apply Airbnb seasonal rule groups to the listing over date ranges, or remove them. `type` is `seasonal_rules`, the only type this method writes.
+//
+// - `assignments`: `[{ ruleGroupId, startDate, endDate }]` — the group applies on those dates (inclusive).
+// - `removals`: `[{ startDate, endDate }]` — no group on those dates. This is also how an assignment is shortened.
+//
+// Airbnb keeps one group per listing per date: a group applied over dates that already have one replaces it. Assignments are sent first, then removals, in the order given. Standard or LOS groups are picked from the listing's Airbnb pricing model; a listing on rate plans is `422`. The answer is the timeline read back from Airbnb. If Airbnb refuses an entry, the entries before it stay applied and the error says how many (`applied` and `total` on the error).
+//
+// Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/listings/{id}/pricing (the `UpdateListingPricing` operationId).
+func (c *ClientWithResponses) UpdateListingPricingWithResponse(ctx context.Context, id int, body UpdateListingPricingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateListingPricingClientResponse, error) {
+	rsp, err := c.UpdateListingPricing(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateListingPricingClientResponse(rsp)
 }
 
 // GetListingPricingHistoryWithResponse Pricing recommendation audit trail
@@ -147874,7 +150353,7 @@ func (c *ClientWithResponses) GetListingSegmentsWithResponse(ctx context.Context
 //
 // `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
 //
-// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast and never waits on a channel. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
 //
 // Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 //
@@ -147898,7 +150377,8 @@ func (c *ClientWithResponses) GetListingSettingsWithResponse(ctx context.Context
 // **Each channel gets only what you sent, right away, through its own narrow call:**
 // - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 // - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
-// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 //
 // **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
 //
@@ -147926,7 +150406,8 @@ func (c *ClientWithResponses) UpdateListingSettingsWithBodyWithResponse(ctx cont
 // **Each channel gets only what you sent, right away, through its own narrow call:**
 // - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 // - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
-// - **Vrbo and Expedia** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`, `/v1/channels/expedia/listings/{id}/booking-settings`).
+// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 //
 // **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
 //
@@ -148177,6 +150658,125 @@ func (c *ClientWithResponses) GetMigrationReportWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseGetMigrationReportClientResponse(rsp)
+}
+
+// ListSeasonalRuleGroupsWithResponse List seasonal rule groups
+//
+// Every Airbnb seasonal rule group of one Airbnb account. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/pricing/seasonal-rule-groups (the `ListSeasonalRuleGroups` operationId).
+func (c *ClientWithResponses) ListSeasonalRuleGroupsWithResponse(ctx context.Context, params *ListSeasonalRuleGroupsParams, reqEditors ...RequestEditorFn) (*ListSeasonalRuleGroupsClientResponse, error) {
+	rsp, err := c.ListSeasonalRuleGroups(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListSeasonalRuleGroupsClientResponse(rsp)
+}
+
+// CreateSeasonalRuleGroupWithBodyWithResponse Create a seasonal rule group
+//
+// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/pricing/seasonal-rule-groups (the `CreateSeasonalRuleGroup` operationId).
+func (c *ClientWithResponses) CreateSeasonalRuleGroupWithBodyWithResponse(ctx context.Context, params *CreateSeasonalRuleGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSeasonalRuleGroupClientResponse, error) {
+	rsp, err := c.CreateSeasonalRuleGroupWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSeasonalRuleGroupClientResponse(rsp)
+}
+
+// CreateSeasonalRuleGroupWithResponse Create a seasonal rule group
+//
+// Create a rule group of pricing rules on the account. Apply it to a listing's dates with `PUT /v1/listings/{id}/pricing` `{ "type": "seasonal_rules" }`. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/pricing/seasonal-rule-groups (the `CreateSeasonalRuleGroup` operationId).
+func (c *ClientWithResponses) CreateSeasonalRuleGroupWithResponse(ctx context.Context, params *CreateSeasonalRuleGroupParams, body CreateSeasonalRuleGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSeasonalRuleGroupClientResponse, error) {
+	rsp, err := c.CreateSeasonalRuleGroup(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSeasonalRuleGroupClientResponse(rsp)
+}
+
+// DeleteSeasonalRuleGroupWithResponse Delete a seasonal rule group
+//
+// Delete the rule group on Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/pricing/seasonal-rule-groups/{id} (the `DeleteSeasonalRuleGroup` operationId).
+func (c *ClientWithResponses) DeleteSeasonalRuleGroupWithResponse(ctx context.Context, id string, params *DeleteSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*DeleteSeasonalRuleGroupClientResponse, error) {
+	rsp, err := c.DeleteSeasonalRuleGroup(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteSeasonalRuleGroupClientResponse(rsp)
+}
+
+// GetSeasonalRuleGroupWithResponse Get a seasonal rule group
+//
+// One rule group, read from Airbnb. Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/pricing/seasonal-rule-groups/{id} (the `GetSeasonalRuleGroup` operationId).
+func (c *ClientWithResponses) GetSeasonalRuleGroupWithResponse(ctx context.Context, id string, params *GetSeasonalRuleGroupParams, reqEditors ...RequestEditorFn) (*GetSeasonalRuleGroupClientResponse, error) {
+	rsp, err := c.GetSeasonalRuleGroup(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSeasonalRuleGroupClientResponse(rsp)
+}
+
+// ReplaceSeasonalRuleGroupWithBodyWithResponse Replace a seasonal rule group
+//
+// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/pricing/seasonal-rule-groups/{id} (the `ReplaceSeasonalRuleGroup` operationId).
+func (c *ClientWithResponses) ReplaceSeasonalRuleGroupWithBodyWithResponse(ctx context.Context, id string, params *ReplaceSeasonalRuleGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReplaceSeasonalRuleGroupClientResponse, error) {
+	rsp, err := c.ReplaceSeasonalRuleGroupWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReplaceSeasonalRuleGroupClientResponse(rsp)
+}
+
+// ReplaceSeasonalRuleGroupWithResponse Replace a seasonal rule group
+//
+// Change the rule group: only the fields you send (`title`, `color`, `pricingRules`) change. Airbnb replaces a group whole, so Repull reads the group from Airbnb first and sends everything else it holds unchanged — availability rules set on the group in Airbnb (minimum and maximum nights, closed for check-in or check-out) are kept. `pricingRules`, when sent, replaces the group's pricing rules as a list. The change applies on every listing and date the group is applied to. An empty body is `422`. If Airbnb's copy of the group cannot be read, nothing is changed (`502 airbnb_error`). Live: read from and written to Airbnb, nothing stored in Repull. Airbnb recommends at most 366 groups and 3,000 rules per host.
+//
+// **Errors:** `422 invalid_params` (a field failed validation, named in `field`; nothing sent to Airbnb). `422 airbnb_rejected` (Airbnb refused the call; `message` is Airbnb's). `403 insufficient_access` (the account is connected Read only or with Messaging & reviews; writes need Full access; nothing sent). `403 connection_reauth_required` (Airbnb no longer accepts the connection: reconnect the account; retrying will not help). `404 not_found` (`account` is not a connected Airbnb account of the workspace, or the listing has no Airbnb connection). `404 no_connection` (the account's Airbnb connection is gone: reconnect it). `429 airbnb_rate_limited`, `502 airbnb_error` (retry). Guide: https://repull.dev/docs/channels/airbnb/seasonal-rule-groups
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/pricing/seasonal-rule-groups/{id} (the `ReplaceSeasonalRuleGroup` operationId).
+func (c *ClientWithResponses) ReplaceSeasonalRuleGroupWithResponse(ctx context.Context, id string, params *ReplaceSeasonalRuleGroupParams, body ReplaceSeasonalRuleGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*ReplaceSeasonalRuleGroupClientResponse, error) {
+	rsp, err := c.ReplaceSeasonalRuleGroup(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReplaceSeasonalRuleGroupClientResponse(rsp)
 }
 
 // ListPropertiesWithResponse List properties (older name for /v1/listings)
@@ -148676,6 +151276,8 @@ func (c *ClientWithResponses) AcceptReservationRequestWithResponse(ctx context.C
 // - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 // - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
 // - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+// - **An Airbnb booking with `reasonCode`** (Airbnb connected directly, full access): cancelled **on Airbnb, as the host**, with that reason (`calendar_conflict`, `maintenance_issue`, `unable_to_host`, `other`). **Airbnb’s host cancellation penalties apply.** Only a confirmed booking can be cancelled this way (a pending request is declined: `POST /v1/reservations/{id}/decline`). Airbnb confirms by notification: the reservation reads `cancelled` and `reservation.cancelled` fires when it lands. The response says `cancelledIn: "airbnb"`, `status: "cancellation_requested"` and `channelCancelled: true` (a read right after still shows the booking until Airbnb's notification lands). Other channels with `reasonCode`: `422 channel_not_supported`. Without `reasonCode` nothing changes from the rules above.
+// - **`"dryRun": true`** changes nothing anywhere. It answers where the reservation would be cancelled (`wouldCancelIn`: `airbnb`, `pms` or `repull`) or the refusal the real call would get (`refusal`), the cancellation policy, and `payoutAtStake` — what the booking pays you now (Airbnb: from Airbnb’s current pricing snapshot). `hostPenalty` is always `null`: Airbnb does not preview the host cancellation penalty.
 // - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 //
 // Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
@@ -148702,6 +151304,8 @@ func (c *ClientWithResponses) CancelReservationWithBodyWithResponse(ctx context.
 // - **A booking managed in a connected PMS** (Mews, Cloudbeds, Hostaway, Guesty, Beds24, BookingSync, Lodgify, Smoobu, Hospitable, iGMS): cancelled in the PMS, then read back, so Repull and the PMS agree. No cancellation fee is charged. Lodgify *declines* the booking rather than deleting it. **OwnerRez's API cannot cancel** — `422 pms_write_unsupported`; cancel it in OwnerRez. `GET /v1/listings/{id}` → `capabilities.reservations.cancel` says which applies.
 // - **Direct, website or owner bookings**: cancelled in Repull — the nights are released and `reservation.cancelled` fires.
 // - **A channel booking** (Airbnb, Booking.com, Vrbo, tiket.com and every other channel), including one that came in through a PMS: `409 reservation_owned_by_channel`. Cancel it on the channel; the cancellation reaches Repull with the next sync.
+// - **An Airbnb booking with `reasonCode`** (Airbnb connected directly, full access): cancelled **on Airbnb, as the host**, with that reason (`calendar_conflict`, `maintenance_issue`, `unable_to_host`, `other`). **Airbnb’s host cancellation penalties apply.** Only a confirmed booking can be cancelled this way (a pending request is declined: `POST /v1/reservations/{id}/decline`). Airbnb confirms by notification: the reservation reads `cancelled` and `reservation.cancelled` fires when it lands. The response says `cancelledIn: "airbnb"`, `status: "cancellation_requested"` and `channelCancelled: true` (a read right after still shows the booking until Airbnb's notification lands). Other channels with `reasonCode`: `422 channel_not_supported`. Without `reasonCode` nothing changes from the rules above.
+// - **`"dryRun": true`** changes nothing anywhere. It answers where the reservation would be cancelled (`wouldCancelIn`: `airbnb`, `pms` or `repull`) or the refusal the real call would get (`refusal`), the cancellation policy, and `payoutAtStake` — what the booking pays you now (Airbnb: from Airbnb’s current pricing snapshot). `hostPenalty` is always `null`: Airbnb does not preview the host cancellation penalty.
 // - **A channel booking with `"scope": "repull"`** (any channel connected directly: Airbnb, Booking.com, Vrbo, tiket.com and every other channel): cancelled **in Repull only**. For a guest who asked to cancel when the channel has not processed it yet. The nights reopen on your **other** channels; the booking stays on its own channel (which keeps those nights closed) until the channel cancels it. Later syncs that still show the booking as confirmed do not bring it back. `reservation.cancelled` fires with `cancelledIn: "repull"`; when the channel cancels it too, one more `reservation.cancelled` fires with `cancelledIn: "channel"` and the nights open on that channel as well. `channelBooking` in the response says where the nights were released. Changed your mind, or the guest kept the stay? `POST /v1/reservations/{id}/confirm` reinstates it. Not available for a channel booking that came in through a PMS (the PMS runs those channels' availability), nor for a block imported from an iCal feed (Repull cannot tell which channel holds it).
 //
 // Cancelling an already-cancelled reservation is not an error: the response carries `alreadyCancelled: true`.
@@ -148781,9 +151385,11 @@ func (c *ClientWithResponses) ConfirmReservationWithResponse(ctx context.Context
 //
 // Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 //
-// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+// `reason` is one of Airbnb’s own decline reasons — `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation`, `not_comfortable` — or one of the older values (`listing_not_ready`, `different_dates_needed`, `spam`, `other`), which are still accepted and sent to Airbnb as the nearest of Airbnb’s (see `reason`). `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
 //
-// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
+// **Airbnb** also takes an optional private note, `messageToAirbnb` (at most 500 characters). Airbnb sees it; the guest never does. It is refused on other channels rather than dropped.
+//
+// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 //
 // **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 //
@@ -148806,9 +151412,11 @@ func (c *ClientWithResponses) DeclineReservationRequestWithBodyWithResponse(ctx 
 //
 // Decline a pending Airbnb, Vrbo or Booking.com booking request (a reservation with status `pending`; find them with `GET /v1/reservations?status=pending`).
 //
-// `reason` must be one of Airbnb’s own decline reasons. `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
+// `reason` is one of Airbnb’s own decline reasons — `dates_not_available`, `not_a_good_fit`, `waiting_for_better_reservation`, `not_comfortable` — or one of the older values (`listing_not_ready`, `different_dates_needed`, `spam`, `other`), which are still accepted and sent to Airbnb as the nearest of Airbnb’s (see `reason`). `message` is required: the channel sends it to the guest with the decline (Airbnb: at most 500 characters; Vrbo: 250; Booking.com: as a message in the request’s conversation). It is not defaulted — a canned message would put words in your mouth.
 //
-// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
+// **Airbnb** also takes an optional private note, `messageToAirbnb` (at most 500 characters). Airbnb sees it; the guest never does. It is refused on other channels rather than dropped.
+//
+// **Booking.com** takes the same reasons, each sent as Booking’s own rejection reason: `dates_not_available` and `different_dates_needed` → `DATES_NOT_AVAILABLE`; `not_a_good_fit`, `waiting_for_better_reservation` and `listing_not_ready` → `POLICY_DONT_FIT_NEEDS`; `not_comfortable` and `spam` → `NOT_COMFORTABLE`; `other` → `MISSING_INFORMATION`. Booking.com’s rejection carries no text to the guest, so `message` is posted to the guest in the request’s conversation. Official Booking.com connection only (an Extranet login cannot answer requests), and the host must see Booking.com’s non-discrimination notice when declining — see `POST /v1/reservations/{id}/accept`.
 //
 // **Vrbo** has its own decline reasons: `dates_not_available` is sent as Vrbo’s “dates unavailable” (and blocks the dates, as Vrbo does); any other reason is refused with `422 invalid_params` pointing at `POST /v1/channels/vrbo/reservations/{code}`, which takes Vrbo’s reasons directly.
 //
@@ -150552,8 +153160,12 @@ func ParseAcceptAirbnbAlterationClientResponse(rsp *http.Response) (*AcceptAirbn
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AcceptAirbnbAlteration200JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
@@ -150575,13 +153187,6 @@ func ParseAcceptAirbnbAlterationClientResponse(rsp *http.Response) (*AcceptAirbn
 			return nil, err
 		}
 		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AirbnbWriteRejected
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest AirbnbRateLimited
@@ -150623,8 +153228,12 @@ func ParseCancelAirbnbAlterationClientResponse(rsp *http.Response) (*CancelAirbn
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CancelAirbnbAlteration200JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
@@ -150646,13 +153255,6 @@ func ParseCancelAirbnbAlterationClientResponse(rsp *http.Response) (*CancelAirbn
 			return nil, err
 		}
 		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AirbnbWriteRejected
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest AirbnbRateLimited
@@ -150694,8 +153296,12 @@ func ParseDeclineAirbnbAlterationClientResponse(rsp *http.Response) (*DeclineAir
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeclineAirbnbAlteration200JSONResponseBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
@@ -150717,13 +153323,6 @@ func ParseDeclineAirbnbAlterationClientResponse(rsp *http.Response) (*DeclineAir
 			return nil, err
 		}
 		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest AirbnbWriteRejected
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest AirbnbRateLimited
@@ -151303,19 +153902,45 @@ func ParseGetAirbnbBookingSettingsClientResponse(rsp *http.Response) (*GetAirbnb
 					Unlimited *bool `json:"unlimited,omitempty"`
 				} `json:"bookingWindow,omitempty"`
 				Cancellation *struct {
-					// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights. Opaque.
-					LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-					NonRefundable  *struct {
+					// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+					EligiblePolicies *[]struct {
+						// Deprecated Airbnb keeps it only on listings that already use it.
+						Deprecated bool `json:"deprecated"`
+
+						// Id Airbnb's policy id.
+						//
+						// Example: CANCEL_FIRM_14
+						Id string `json:"id"`
+
+						// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+						//
+						// Example: limited
+						Name *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesName `json:"name"`
+
+						// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+						Stay *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationEligiblePoliciesStay `json:"stay"`
+					} `json:"eligiblePolicies"`
+
+					// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+					//
+					// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+					LongStayPolicy *string `json:"longStayPolicy"`
+					NonRefundable  struct {
 						// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
 						DiscountPercent *int  `json:"discountPercent,omitempty"`
 						Enabled         *bool `json:"enabled,omitempty"`
 
 						// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
 						PriceFactor *float32 `json:"priceFactor,omitempty"`
-					} `json:"nonRefundable,omitempty"`
+					} `json:"nonRefundable"`
 
-					// ShortStayPolicy Policy for stays under 28 nights.
-					ShortStayPolicy *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+					// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+					ShortStayPolicy *GetAirbnbBookingSettings200JSONResponseBodyDataCancellationShortStayPolicy `json:"shortStayPolicy"`
+
+					// ShortStayPolicyId Airbnb's id for the short-stay policy.
+					//
+					// Example: CANCEL_MODERATE
+					ShortStayPolicyId *string `json:"shortStayPolicyId"`
 				} `json:"cancellation,omitempty"`
 
 				// CheckIn Check-in window as hours of the day, or `FLEXIBLE`.
@@ -151326,6 +153951,15 @@ func ParseGetAirbnbBookingSettingsClientResponse(rsp *http.Response) (*GetAirbnb
 				CheckOut *struct {
 					Time *int `json:"time,omitempty"`
 				} `json:"checkOut,omitempty"`
+
+				// GuestControls Airbnb's guest controls. Write them with `guestControls` on `PUT …/booking-settings`. `null` for a switch Airbnb has not reported.
+				GuestControls *struct {
+					AllowsChildren *bool `json:"allowsChildren,omitempty"`
+					AllowsEvents   *bool `json:"allowsEvents,omitempty"`
+					AllowsInfants  *bool `json:"allowsInfants,omitempty"`
+					AllowsPets     *bool `json:"allowsPets,omitempty"`
+					AllowsSmoking  *bool `json:"allowsSmoking,omitempty"`
+				} `json:"guestControls,omitempty"`
 
 				// InstantBook Instant Book state. All three fields describe ONE Airbnb value, `instant_booking_allowed_category`.
 				InstantBook *struct {
@@ -151462,19 +154096,45 @@ func ParseUpdateAirbnbBookingSettingsClientResponse(rsp *http.Response) (*Update
 						Unlimited *bool `json:"unlimited,omitempty"`
 					} `json:"bookingWindow,omitempty"`
 					Cancellation *struct {
-						// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights. Opaque.
-						LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-						NonRefundable  *struct {
+						// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+						EligiblePolicies *[]struct {
+							// Deprecated Airbnb keeps it only on listings that already use it.
+							Deprecated bool `json:"deprecated"`
+
+							// Id Airbnb's policy id.
+							//
+							// Example: CANCEL_FIRM_14
+							Id string `json:"id"`
+
+							// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+							//
+							// Example: limited
+							Name *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesName `json:"name"`
+
+							// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+							Stay *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationEligiblePoliciesStay `json:"stay"`
+						} `json:"eligiblePolicies"`
+
+						// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+						//
+						// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+						LongStayPolicy *string `json:"longStayPolicy"`
+						NonRefundable  struct {
 							// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
 							DiscountPercent *int  `json:"discountPercent,omitempty"`
 							Enabled         *bool `json:"enabled,omitempty"`
 
 							// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
 							PriceFactor *float32 `json:"priceFactor,omitempty"`
-						} `json:"nonRefundable,omitempty"`
+						} `json:"nonRefundable"`
 
-						// ShortStayPolicy Policy for stays under 28 nights.
-						ShortStayPolicy *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
+						// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+						ShortStayPolicy *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCancellationShortStayPolicy `json:"shortStayPolicy"`
+
+						// ShortStayPolicyId Airbnb's id for the short-stay policy.
+						//
+						// Example: CANCEL_MODERATE
+						ShortStayPolicyId *string `json:"shortStayPolicyId"`
 					} `json:"cancellation,omitempty"`
 
 					// CheckIn Check-in window as hours of the day, or `FLEXIBLE`.
@@ -151485,6 +154145,15 @@ func ParseUpdateAirbnbBookingSettingsClientResponse(rsp *http.Response) (*Update
 					CheckOut *struct {
 						Time *int `json:"time,omitempty"`
 					} `json:"checkOut,omitempty"`
+
+					// GuestControls Airbnb's guest controls. Write them with `guestControls` on `PUT …/booking-settings`. `null` for a switch Airbnb has not reported.
+					GuestControls *struct {
+						AllowsChildren *bool `json:"allowsChildren,omitempty"`
+						AllowsEvents   *bool `json:"allowsEvents,omitempty"`
+						AllowsInfants  *bool `json:"allowsInfants,omitempty"`
+						AllowsPets     *bool `json:"allowsPets,omitempty"`
+						AllowsSmoking  *bool `json:"allowsSmoking,omitempty"`
+					} `json:"guestControls,omitempty"`
 
 					// InstantBook Instant Book state. All three fields describe ONE Airbnb value, `instant_booking_allowed_category`.
 					InstantBook *struct {
@@ -151574,16 +154243,45 @@ func ParseGetAirbnbListingCancellationClientResponse(rsp *http.Response) (*GetAi
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Data struct {
-				// LongStayPolicy Airbnb's long-term-stay policy id (28+ nights).
-				LongStayPolicy *string `json:"longStayPolicy,omitempty"`
-				NonRefundable  *struct {
-					DiscountPercent *int     `json:"discountPercent,omitempty"`
-					Enabled         *bool    `json:"enabled,omitempty"`
-					PriceFactor     *float32 `json:"priceFactor,omitempty"`
-				} `json:"nonRefundable,omitempty"`
+				// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+				EligiblePolicies *[]struct {
+					// Deprecated Airbnb keeps it only on listings that already use it.
+					Deprecated bool `json:"deprecated"`
 
-				// ShortStayPolicy Policy for stays under 28 nights.
-				ShortStayPolicy *GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy `json:"shortStayPolicy,omitempty"`
+					// Id Airbnb's policy id.
+					//
+					// Example: CANCEL_FIRM_14
+					Id string `json:"id"`
+
+					// Name Repull's short name, which `shortStayPolicy` also accepts. `null` for a long-stay or non-refundable id, or one Repull has no name for.
+					//
+					// Example: limited
+					Name *GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesName `json:"name"`
+
+					// Stay `short` = under 28 nights (`shortStayPolicy`), `long` = 28+ nights (`longStayPolicy`), `non_refundable` = the non-refundable option (`nonRefundable`). `null` for an id Repull does not know.
+					Stay *GetAirbnbListingCancellation200JSONResponseBodyDataEligiblePoliciesStay `json:"stay"`
+				} `json:"eligiblePolicies"`
+
+				// LongStayPolicy Airbnb's long-term-stay policy id, for stays of 28+ nights: `CANCEL_LONG_TERM_FAIR` or `CANCEL_LONG_TERM_WITH_GRACE_PERIOD`.
+				//
+				// Example: CANCEL_LONG_TERM_WITH_GRACE_PERIOD
+				LongStayPolicy *string `json:"longStayPolicy"`
+				NonRefundable  struct {
+					// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
+					DiscountPercent *int  `json:"discountPercent,omitempty"`
+					Enabled         *bool `json:"enabled,omitempty"`
+
+					// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
+					PriceFactor *float32 `json:"priceFactor,omitempty"`
+				} `json:"nonRefundable"`
+
+				// ShortStayPolicy Policy for stays under 28 nights, by Repull's short name: `flexible` (CANCEL_FLEXIBLE), `moderate` (CANCEL_MODERATE), `limited` (CANCEL_FIRM_14, Airbnb's Limited), `firm` (CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD, Airbnb's Firm), `strict` (CANCEL_STRICT_14_WITH_GRACE_PERIOD) and `super_strict` (CANCEL_SUPER_STRICT_30/60) — the last two only where already in use. `null` for an id Repull has no name for; `shortStayPolicyId` still carries it.
+				ShortStayPolicy *GetAirbnbListingCancellation200JSONResponseBodyDataShortStayPolicy `json:"shortStayPolicy"`
+
+				// ShortStayPolicyId Airbnb's id for the short-stay policy.
+				//
+				// Example: CANCEL_MODERATE
+				ShortStayPolicyId *string `json:"shortStayPolicyId"`
 			} `json:"data"`
 
 			// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
@@ -152991,7 +155689,27 @@ func ParseGetAirbnbListingFeesClientResponse(rsp *http.Response) (*GetAirbnbList
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			Data []GetAirbnbListingFees200JSONResponseBody_Data_Item `json:"data"`
+			Data []struct {
+				// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+				//
+				// Example: 180000000
+				Amount     float32                                               `json:"amount"`
+				AmountType GetAirbnbListingFees200JSONResponseBodyDataAmountType `json:"amountType"`
+
+				// ChargePeriod Once per booking, or per night.
+				ChargePeriod GetAirbnbListingFees200JSONResponseBodyDataChargePeriod `json:"chargePeriod"`
+
+				// ChargeType Per stay group, per guest, or per pet.
+				ChargeType GetAirbnbListingFees200JSONResponseBodyDataChargeType `json:"chargeType"`
+
+				// FeeType Airbnb's fee type.
+				//
+				// Example: PASS_THROUGH_CLEANING_FEE
+				FeeType string `json:"feeType"`
+
+				// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+				Offline bool `json:"offline"`
+			} `json:"data"`
 
 			// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 			//
@@ -153054,7 +155772,33 @@ func ParseUpdateAirbnbListingFeesClientResponse(rsp *http.Response) (*UpdateAirb
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest UpdateAirbnbListingFees200JSONResponseBody
+		var dest struct {
+			// Fees The listing's fees as Airbnb holds them after the write (read back from Airbnb).
+			Fees []struct {
+				// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+				//
+				// Example: 180000000
+				Amount     float32                                                  `json:"amount"`
+				AmountType UpdateAirbnbListingFees200JSONResponseBodyFeesAmountType `json:"amountType"`
+
+				// ChargePeriod Once per booking, or per night.
+				ChargePeriod UpdateAirbnbListingFees200JSONResponseBodyFeesChargePeriod `json:"chargePeriod"`
+
+				// ChargeType Per stay group, per guest, or per pet.
+				ChargeType UpdateAirbnbListingFees200JSONResponseBodyFeesChargeType `json:"chargeType"`
+
+				// FeeType Airbnb's fee type.
+				//
+				// Example: PASS_THROUGH_CLEANING_FEE
+				FeeType string `json:"feeType"`
+
+				// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+				Offline bool `json:"offline"`
+			} `json:"fees"`
+
+			// ListingId Example: 98765
+			ListingId string `json:"listingId"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -154155,8 +156899,125 @@ func ParseGetAirbnbListingPricingClientResponse(rsp *http.Response) (*GetAirbnbL
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data struct {
+				Fees []struct {
+					// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+					//
+					// Example: 180000000
+					Amount     float32                                                      `json:"amount"`
+					AmountType GetAirbnbListingPricing200JSONResponseBodyDataFeesAmountType `json:"amountType"`
+
+					// ChargePeriod Once per booking, or per night.
+					ChargePeriod GetAirbnbListingPricing200JSONResponseBodyDataFeesChargePeriod `json:"chargePeriod"`
+
+					// ChargeType Per stay group, per guest, or per pet.
+					ChargeType GetAirbnbListingPricing200JSONResponseBodyDataFeesChargeType `json:"chargeType"`
+
+					// FeeType Airbnb's fee type.
+					//
+					// Example: PASS_THROUGH_CLEANING_FEE
+					FeeType string `json:"feeType"`
+
+					// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+					Offline bool `json:"offline"`
+				} `json:"fees"`
+
+				// Model The listing's Airbnb pricing-and-availability model; `null` when not known.
+				Model *struct {
+					InModelTransition *bool                                                         `json:"inModelTransition,omitempty"`
+					ModelType         *GetAirbnbListingPricing200JSONResponseBodyDataModelModelType `json:"modelType,omitempty"`
+					UpdatedAt         *time.Time                                                    `json:"updatedAt,omitempty"`
+				} `json:"model"`
+
+				// Pricing Repull's copy of the listing's Airbnb pricing settings; `null` when none is stored yet.
+				Pricing *struct {
+					AirbnbCollectedTaxes                   *[]map[string]interface{} `json:"airbnbCollectedTaxes,omitempty"`
+					AllowedPassThroughTaxesCollectionTypes *[]string                 `json:"allowedPassThroughTaxesCollectionTypes,omitempty"`
+					CreatedAt                              *time.Time                `json:"createdAt,omitempty"`
+
+					// DefaultDailyPrice Decimal string, plain currency units.
+					//
+					// Example: 548.00
+					DefaultDailyPrice                     *string                                                                             `json:"defaultDailyPrice,omitempty"`
+					DefaultPassThroughTaxesCollectionType *string                                                                             `json:"defaultPassThroughTaxesCollectionType,omitempty"`
+					DefaultPricingRules                   *[]GetAirbnbListingPricing200JSONResponseBody_Data_Pricing_DefaultPricingRules_Item `json:"defaultPricingRules,omitempty"`
+					GuestFeePercent                       *string                                                                             `json:"guestFeePercent,omitempty"`
+
+					// GuestsIncluded Example: 1
+					GuestsIncluded *int `json:"guestsIncluded,omitempty"`
+
+					// HostFeePercent Airbnb host service fee as a fraction (0.16 = 16%).
+					//
+					// Example: 0.16
+					HostFeePercent *string `json:"hostFeePercent,omitempty"`
+
+					// Id Example: 4321
+					Id *string `json:"id,omitempty"`
+
+					// ListingAirbnbId The Airbnb listing id.
+					//
+					// Example: 1234567890123456789
+					ListingAirbnbId *string `json:"listingAirbnbId,omitempty"`
+
+					// ListingCurrency Example: USD
+					ListingCurrency                *string                   `json:"listingCurrency,omitempty"`
+					PassThroughTaxes               *[]map[string]interface{} `json:"passThroughTaxes,omitempty"`
+					PassThroughTaxesCollectionType *string                   `json:"passThroughTaxesCollectionType,omitempty"`
+
+					// PricePerExtraPerson Decimal string, plain currency units.
+					PricePerExtraPerson *string `json:"pricePerExtraPerson,omitempty"`
+
+					// StandardFees Same list as `fees`.
+					StandardFees *[]struct {
+						// Amount Airbnb's units, unchanged by Repull: with `amountType` / `amount_type` `flat` the amount is in **micro-units of the listing currency** (amount × 1,000,000, so `180000000` is 180.00 in `listingCurrency`); with `percent` it is a whole percent (`10` = 10%).
+						//
+						// Example: 180000000
+						Amount     float32                                                                     `json:"amount"`
+						AmountType GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesAmountType `json:"amountType"`
+
+						// ChargePeriod Once per booking, or per night.
+						ChargePeriod GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargePeriod `json:"chargePeriod"`
+
+						// ChargeType Per stay group, per guest, or per pet.
+						ChargeType GetAirbnbListingPricing200JSONResponseBodyDataPricingStandardFeesChargeType `json:"chargeType"`
+
+						// FeeType Airbnb's fee type.
+						//
+						// Example: PASS_THROUGH_CLEANING_FEE
+						FeeType string `json:"feeType"`
+
+						// Offline Collected by the host outside Airbnb (e.g. a security deposit).
+						Offline bool `json:"offline"`
+					} `json:"standardFees,omitempty"`
+					UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+
+					// WeekendPrice Decimal string, plain currency units.
+					WeekendPrice *string `json:"weekendPrice,omitempty"`
+				} `json:"pricing"`
+				Taxes []GetAirbnbListingPricing200JSONResponseBody_Data_Taxes_Item `json:"taxes"`
+			} `json:"data"`
+
+			// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
+			//
+			// A workspace can connect several Airbnb accounts, so the answer has two levels. `accounts[]` carries the verdict per account; the top-level fields aggregate it. Scope a request with `?account_id=` and `accounts[]` holds exactly that account, with the top-level fields mirroring it.
+			DataFreshness AirbnbDataFreshness `json:"dataFreshness"`
+
+			// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
+			ImportNotice *ImportNotice `json:"importNotice,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest ListingInactive
@@ -154164,6 +157025,20 @@ func ParseGetAirbnbListingPricingClientResponse(rsp *http.Response) (*GetAirbnbL
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 
@@ -154429,7 +157304,38 @@ func ParseListAirbnbListingRoomsClientResponse(rsp *http.Response) (*ListAirbnbL
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			Data []map[string]interface{} `json:"data"`
+			Data []struct {
+				Beds []struct {
+					// Quantity Example: 1
+					Quantity *int `json:"quantity,omitempty"`
+
+					// Type Example: queen_bed
+					Type *string `json:"type,omitempty"`
+				} `json:"beds"`
+				CreatedAt time.Time `json:"createdAt"`
+
+				// Id Repull's id for the stored room.
+				Id        string `json:"id"`
+				IsPrivate *bool  `json:"isPrivate"`
+
+				// ListingAirbnbId Repull's id for the Airbnb connection of the listing.
+				ListingAirbnbId string `json:"listingAirbnbId"`
+
+				// RoomAmenities The room's fixtures, exactly as Airbnb returns them. `null` until the listing is next synced after this field shipped (Dec 2026); `[]` when the room has none.
+				RoomAmenities *[]map[string]interface{} `json:"roomAmenities"`
+
+				// RoomId Airbnb's room id — the `?roomId=` of PUT and DELETE.
+				//
+				// Example: 500123456
+				RoomId     string `json:"roomId"`
+				RoomNumber *int   `json:"roomNumber"`
+
+				// RoomType Airbnb's room type, e.g. `bedroom`, `full_bathroom`, `half_bathroom`, `exterior`.
+				//
+				// Example: full_bathroom
+				RoomType  string    `json:"roomType"`
+				UpdatedAt time.Time `json:"updatedAt"`
+			} `json:"data"`
 
 			// DataFreshness Top-level freshness indicator for any DB-backed Airbnb read. Tells consumers WHY a column may be `null` or stale without sprinkling per-row error envelopes through the response. The endpoint always returns 200 + DB data; this field is the single signal for "should I prompt the user to reconnect / wait for sync?".
 			//
@@ -155835,9 +158741,11 @@ func ParseGetAirbnbPropertyClientResponse(rsp *http.Response) (*GetAirbnbPropert
 						DiscountPercent *int  `json:"discountPercent,omitempty"`
 						Enabled         *bool `json:"enabled,omitempty"`
 					} `json:"nonRefundable,omitempty"`
+
+					// ShortStayPolicy `limited` is CANCEL_FIRM_14 (Airbnb's Limited), `firm` CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD (Airbnb's Firm).
 					ShortStayPolicy *GetAirbnbProperty200JSONResponseBodyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
 
-					// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+					// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14` (Limited).
 					ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
 				} `json:"cancellation,omitempty"`
 				CheckIn *struct {
@@ -156018,9 +158926,11 @@ func ParseUpdateAirbnbPropertyClientResponse(rsp *http.Response) (*UpdateAirbnbP
 							DiscountPercent *int  `json:"discountPercent,omitempty"`
 							Enabled         *bool `json:"enabled,omitempty"`
 						} `json:"nonRefundable,omitempty"`
+
+						// ShortStayPolicy `limited` is CANCEL_FIRM_14 (Airbnb's Limited), `firm` CANCEL_BETTER_STRICT_WITH_GRACE_PERIOD (Airbnb's Firm).
 						ShortStayPolicy *UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCancellationShortStayPolicy `json:"shortStayPolicy,omitempty"`
 
-						// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14`.
+						// ShortStayPolicyId Airbnb's own id, e.g. `CANCEL_FIRM_14` (Limited).
 						ShortStayPolicyId *string `json:"shortStayPolicyId,omitempty"`
 					} `json:"cancellation,omitempty"`
 					CheckIn *struct {
@@ -164762,7 +167672,37 @@ func ParseAddExpediaListingPhotosClientResponse(rsp *http.Response) (*AddExpedia
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
 		var dest struct {
-			Data *map[string]interface{} `json:"data,omitempty"`
+			Data *struct {
+				Added []struct {
+					// Id The new photo's id (the `id` of GET …/photos).
+					//
+					// Example: 11111111-1111-4111-8111-111111111111
+					Id string `json:"id"`
+
+					// Status Partner Central's processing state of the photo, when it gives one.
+					Status *string `json:"status"`
+				} `json:"added"`
+				Failed []map[string]interface{} `json:"failed"`
+
+				// ReplaceErrors Present when reported: a swap that did not complete; the old copies were kept.
+				ReplaceErrors *[]struct {
+					Error  string   `json:"error"`
+					NewId  string   `json:"newId"`
+					OldIds []string `json:"oldIds"`
+				} `json:"replaceErrors,omitempty"`
+
+				// Replaced Present when reported: an older copy of the same photo swapped for the new one (rooms, label and cover carried over, the old copy deleted).
+				Replaced *[]struct {
+					NewId string `json:"newId"`
+					OldId string `json:"oldId"`
+				} `json:"replaced,omitempty"`
+
+				// Skipped Present when reported: photos Expedia already held at the same URL, not added twice.
+				Skipped *[]struct {
+					Id  string  `json:"id"`
+					Url *string `json:"url,omitempty"`
+				} `json:"skipped,omitempty"`
+			} `json:"data,omitempty"`
 
 			// Expedia The Expedia property and room type the listing is a unit of.
 			Expedia *struct {
@@ -166917,7 +169857,7 @@ func ParseListExpediaPropertiesClientResponse(rsp *http.Response) (*ListExpediaP
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []ExpediaPropertySummary
+		var dest []ExpediaPropertyListItem
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -182737,6 +185677,9 @@ func ParseListInquiriesClientResponse(rsp *http.Response) (*ListInquiriesClientR
 					//
 					// Example: 365763
 					Id *string `json:"id,omitempty"`
+
+					// Reputation Airbnb inquiries only: the guest's Airbnb reputation (reviews from hosts, verified, joined). Airbnb gives it on a guest's reservations, not on inquiries, so it is known only for a guest who has booked or requested one of your listings before; otherwise `null`. Absent on other channels.
+					Reputation *GuestReputation `json:"reputation,omitempty"`
 				} `json:"guest"`
 				Guests struct {
 					// Adults Example: 2
@@ -183390,6 +186333,9 @@ func ParseGetListingClientResponse(rsp *http.Response) (*GetListingClientRespons
 
 			// AirbnbAccess Airbnb listings: every account on the listing (owner and co-hosts), whether each is connected, and which one acts by default. `defaultAccount: null` means no connected account can reach the listing — connect one of `accounts`.
 			AirbnbAccess *AirbnbAccess `json:"airbnbAccess,omitempty"`
+
+			// AirbnbStanding Airbnb listings: Guest Favorite, quality score and Superhost. Absent on a listing with no Airbnb connection.
+			AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
 
 			// Amenities Amenity rows for the listing. **Only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the listing has no amenity rows.
 			Amenities *[]ListingAmenity `json:"amenities,omitempty"`
@@ -185081,7 +188027,7 @@ func ParseGetListingPricingClientResponse(rsp *http.Response) (*GetListingPricin
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListingPricingResponse
+		var dest GetListingPricing200JSONResponseBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -185150,6 +188096,93 @@ func ParseApplyListingPricingClientResponse(rsp *http.Response) (*ApplyListingPr
 			return nil, err
 		}
 		response.JSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateListingPricingClientResponse parses an HTTP response from a UpdateListingPricingWithResponse call
+func ParseUpdateListingPricingClientResponse(rsp *http.Response) (*UpdateListingPricingClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateListingPricingClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Account Example: airbnb:11122233
+			Account string `json:"account"`
+
+			// Applied PUT only: how many timeline entries were sent to Airbnb.
+			Applied *int `json:"applied,omitempty"`
+
+			// Data Airbnb's timeline of the listing, as Airbnb returns it (keys camelCased). `null` on a PUT whose read-back failed.
+			Data *map[string]interface{} `json:"data"`
+
+			// ListingId Example: 98765
+			ListingId string `json:"listingId"`
+
+			// PricingModel From the listing's Airbnb pricing model: `STANDARD` → standard, `LOS_RECORD` → los.
+			PricingModel UpdateListingPricing200JSONResponseBodyPricingModel `json:"pricingModel"`
+			Type         UpdateListingPricing200JSONResponseBodyType         `json:"type"`
+
+			// Verified PUT only: whether the timeline in `data` was read back from Airbnb after the write.
+			Verified *bool `json:"verified,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest AirbnbWriteForbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest AirbnbWriteRejected
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	}
 
@@ -188291,12 +191324,12 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 					// Applied Settings the channel now holds.
 					Applied []UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied `json:"applied"`
 
-					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 					Detail *map[string]interface{} `json:"detail,omitempty"`
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                              `json:"code"`
@@ -188313,12 +191346,12 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 					// Applied Settings the channel now holds.
 					Applied []UpdateListingSettings200JSONResponseBodyChannelsBookingApplied `json:"applied"`
 
-					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 					Detail *map[string]interface{} `json:"detail,omitempty"`
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                               `json:"code"`
@@ -188335,12 +191368,12 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 					// Applied Settings the channel now holds.
 					Applied []UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied `json:"applied"`
 
-					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 					Detail *map[string]interface{} `json:"detail,omitempty"`
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                               `json:"code"`
@@ -188357,12 +191390,12 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 					// Applied Settings the channel now holds.
 					Applied []UpdateListingSettings200JSONResponseBodyChannelsVrboApplied `json:"applied"`
 
-					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 					Detail *map[string]interface{} `json:"detail,omitempty"`
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                            `json:"code"`
@@ -188869,12 +191902,12 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 					// Applied Settings the channel now holds.
 					Applied []UpdateListingSettings422JSONResponseBodyErrorChannelsApplied `json:"applied"`
 
-					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`).
+					// Detail Booking.com: `targets` — each Booking.com property and room the window was written to, with `pushed` and Booking.com's `reason` when refused — and the values sent (`minAdvanceRes`, `maxAdvanceRes`, e.g. `24H`, `360D`). Airbnb: `groups` written (`bookingSettings`, `availabilityRules`, `propertyAttributes`). Expedia: `propertyId`, `roomTypeId`, `propertyWide: true` and `unitListingIds` (every listing that shares the times), and the Partner Central `jobId`.
 					Detail *map[string]interface{} `json:"detail,omitempty"`
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                             `json:"code"`
@@ -189566,6 +192599,390 @@ func ParseGetMigrationReportClientResponse(rsp *http.Response) (*GetMigrationRep
 	return response, nil
 }
 
+// ParseListSeasonalRuleGroupsClientResponse parses an HTTP response from a ListSeasonalRuleGroupsWithResponse call
+func ParseListSeasonalRuleGroupsClientResponse(rsp *http.Response) (*ListSeasonalRuleGroupsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListSeasonalRuleGroupsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Account The Airbnb account the groups belong to.
+			//
+			// Example: airbnb:11122233
+			Account string `json:"account"`
+
+			// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+			Data         map[string]interface{}                                `json:"data"`
+			PricingModel ListSeasonalRuleGroups200JSONResponseBodyPricingModel `json:"pricingModel"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest AirbnbWriteForbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest AirbnbWriteRejected
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateSeasonalRuleGroupClientResponse parses an HTTP response from a CreateSeasonalRuleGroupWithResponse call
+func ParseCreateSeasonalRuleGroupClientResponse(rsp *http.Response) (*CreateSeasonalRuleGroupClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateSeasonalRuleGroupClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest struct {
+			// Account The Airbnb account the groups belong to.
+			//
+			// Example: airbnb:11122233
+			Account string `json:"account"`
+
+			// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+			Data         map[string]interface{}                                 `json:"data"`
+			PricingModel CreateSeasonalRuleGroup201JSONResponseBodyPricingModel `json:"pricingModel"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest AirbnbWriteForbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest AirbnbWriteRejected
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteSeasonalRuleGroupClientResponse parses an HTTP response from a DeleteSeasonalRuleGroupWithResponse call
+func ParseDeleteSeasonalRuleGroupClientResponse(rsp *http.Response) (*DeleteSeasonalRuleGroupClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteSeasonalRuleGroupClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Account Example: airbnb:11122233
+			Account string `json:"account"`
+
+			// Deleted Example: true
+			Deleted      bool                                                   `json:"deleted"`
+			Id           string                                                 `json:"id"`
+			PricingModel DeleteSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest AirbnbWriteForbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest AirbnbWriteRejected
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSeasonalRuleGroupClientResponse parses an HTTP response from a GetSeasonalRuleGroupWithResponse call
+func ParseGetSeasonalRuleGroupClientResponse(rsp *http.Response) (*GetSeasonalRuleGroupClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSeasonalRuleGroupClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Account The Airbnb account the groups belong to.
+			//
+			// Example: airbnb:11122233
+			Account string `json:"account"`
+
+			// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+			Data         map[string]interface{}                              `json:"data"`
+			PricingModel GetSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest AirbnbWriteForbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest AirbnbWriteRejected
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReplaceSeasonalRuleGroupClientResponse parses an HTTP response from a ReplaceSeasonalRuleGroupWithResponse call
+func ParseReplaceSeasonalRuleGroupClientResponse(rsp *http.Response) (*ReplaceSeasonalRuleGroupClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReplaceSeasonalRuleGroupClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Account The Airbnb account the groups belong to.
+			//
+			// Example: airbnb:11122233
+			Account string `json:"account"`
+
+			// Data Airbnb's answer as Airbnb returns it, keys camelCased.
+			Data         map[string]interface{}                                  `json:"data"`
+			PricingModel ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel `json:"pricingModel"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest AirbnbWriteForbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest AirbnbWriteRejected
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest AirbnbRateLimited
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest AirbnbUpstreamError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListPropertiesClientResponse parses an HTTP response from a ListPropertiesWithResponse call
 func ParseListPropertiesClientResponse(rsp *http.Response) (*ListPropertiesClientResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -189632,6 +193049,9 @@ func ParseGetPropertyClientResponse(rsp *http.Response) (*GetPropertyClientRespo
 
 			// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
 			AddressDetails *PostalAddress `json:"addressDetails,omitempty"`
+
+			// AirbnbStanding Active Airbnb properties: Guest Favorite, quality score and Superhost. Absent when the property has no Airbnb connection.
+			AirbnbStanding *AirbnbListingStanding `json:"airbnbStanding,omitempty"`
 
 			// Amenities Amenity rows for the property. Detail endpoint only, and **only present when the caller passes `?include=amenities`.** Empty array (`[]`) when the property has no amenity rows.
 			Amenities *[]ListingAmenity `json:"amenities,omitempty"`
@@ -190765,8 +194185,18 @@ func ParseCancelReservationClientResponse(rsp *http.Response) (*CancelReservatio
 			// AlreadyCancelled Present and true when the reservation was already cancelled.
 			AlreadyCancelled *bool `json:"alreadyCancelled,omitempty"`
 
-			// CancelledIn Present when the booking was cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: "repull"`). Absent when it was cancelled in a PMS (`pms`).
+			// CancellationPolicy Dry run: the booking's cancellation policy as the channel stated it.
+			//
+			// Example: firm
+			CancellationPolicy *string `json:"cancellationPolicy,omitempty"`
+
+			// CancelledIn `repull`: cancelled in Repull (a direct, website or owner booking, or a channel booking with `scope: "repull"`). `airbnb`: cancelled on Airbnb as the host (`reasonCode`); the reservation reads `cancelled` once Airbnb's notification lands. Absent when it was cancelled in a PMS (`pms`).
 			CancelledIn *CancelReservation200JSONResponseBodyCancelledIn `json:"cancelledIn,omitempty"`
+
+			// Channel Dry run: the reservation's channel (`airbnb`, `booking`, `vrbo`, `direct`, …).
+			//
+			// Example: airbnb
+			Channel *string `json:"channel,omitempty"`
 
 			// ChannelBooking Only with `scope: "repull"` on a channel booking: what happened on the channels.
 			ChannelBooking *struct {
@@ -190792,16 +194222,61 @@ func ParseCancelReservationClientResponse(rsp *http.Response) (*CancelReservatio
 				// StillOnChannel The booking is NOT cancelled on its channel. The channel keeps those nights closed until it processes the cancellation; then `reservation.cancelled` fires again with `cancelledIn: "channel"`.
 				StillOnChannel *CancelReservation200JSONResponseBodyChannelBookingStillOnChannel `json:"stillOnChannel,omitempty"`
 			} `json:"channelBooking,omitempty"`
+
+			// ChannelCancelled With `cancelledIn: "airbnb"`: the channel accepted the cancellation.
+			ChannelCancelled *CancelReservation200JSONResponseBodyChannelCancelled `json:"channelCancelled,omitempty"`
+
+			// ChannelStatus With `cancelledIn: "airbnb"`: the status Airbnb gave in its answer (e.g. `cancelled_by_host`), or null when it gave none.
+			//
+			// Example: cancelled_by_host
+			ChannelStatus    *string             `json:"channelStatus,omitempty"`
 			CheckIn          *openapi_types.Date `json:"checkIn,omitempty"`
 			CheckOut         *openapi_types.Date `json:"checkOut,omitempty"`
 			ConfirmationCode *string             `json:"confirmationCode,omitempty"`
-			Id               *string             `json:"id,omitempty"`
-			ListingId        *string             `json:"listingId,omitempty"`
+
+			// DryRun Present (true) on a dry run: nothing was changed. The fields below then describe what would happen; `status`, `listingId`, `checkIn`, `checkOut` and `updatedAt` are absent.
+			DryRun *CancelReservation200JSONResponseBodyDryRun `json:"dryRun,omitempty"`
+
+			// HostPenalty Dry run: always null. Airbnb does not preview the host cancellation penalty.
+			HostPenalty *map[string]interface{} `json:"hostPenalty,omitempty"`
+			Id          *string                 `json:"id,omitempty"`
+			ListingId   *string                 `json:"listingId,omitempty"`
+
+			// Note Dry run: what the preview means, in words.
+			Note *string `json:"note,omitempty"`
+
+			// PayoutAtStake Dry run: what this booking pays you now. Airbnb: from Airbnb's current pricing snapshot (the highest version — never a pending alteration's).
+			PayoutAtStake *struct {
+				// Amount Example: 1834.5
+				Amount *float32 `json:"amount,omitempty"`
+
+				// Currency Example: USD
+				Currency *string                                                  `json:"currency,omitempty"`
+				Source   *CancelReservation200JSONResponseBodyPayoutAtStakeSource `json:"source,omitempty"`
+			} `json:"payoutAtStake,omitempty"`
 
 			// Pms Present when the write was made in a PMS: what the PMS applied. `partial: true` means the booking exists in the PMS but the steps in `failedSections` (e.g. notes, a tentative state) did not apply — do not create it again.
-			Pms       *ReservationPmsOutcome                      `json:"pms,omitempty"`
+			Pms *ReservationPmsOutcome `json:"pms,omitempty"`
+
+			// ReasonCode With `cancelledIn: "airbnb"`, and on a dry run that sent one: the reason sent to Airbnb.
+			ReasonCode *CancelReservation200JSONResponseBodyReasonCode `json:"reasonCode,omitempty"`
+
+			// Refusal Dry run: the error the real call would answer, or null.
+			Refusal *struct {
+				// Code Example: reservation_owned_by_channel
+				Code    *string `json:"code,omitempty"`
+				Message *string `json:"message,omitempty"`
+
+				// Status Example: 409
+				Status *int `json:"status,omitempty"`
+			} `json:"refusal,omitempty"`
+
+			// Status `cancelled`, or — on a host cancellation on Airbnb (`cancelledIn: "airbnb"`) — `cancellation_requested`: Airbnb took it and the reservation reads `cancelled` once Airbnb's notification lands.
 			Status    *CancelReservation200JSONResponseBodyStatus `json:"status,omitempty"`
 			UpdatedAt *string                                     `json:"updatedAt,omitempty"`
+
+			// WouldCancelIn Dry run: where it would be cancelled; null when it would be refused (`refusal`) or is already cancelled.
+			WouldCancelIn *CancelReservation200JSONResponseBodyWouldCancelIn `json:"wouldCancelIn,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
