@@ -236,6 +236,45 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/billing (the `CreateBillingCheckout` operationId).
 	CreateBillingCheckout(ctx context.Context, body CreateBillingCheckoutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListCards List vaulted cards
+	//
+	// The cards in this workspace's card vault, newest first, masked (never a number or security code). Filter by `reservationId` or `status`. Every reservation also carries its card as `card`. Needs the card vault on (`403 card_vault_disabled` otherwise).
+	//
+	// Corresponds with GET /v1/cards (the `ListCards` operationId).
+	ListCards(ctx context.Context, params *ListCardsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteCard Delete a vaulted card
+	//
+	// Wipes the card's number and security code from storage. The masked card stays (`status: "deleted"`), the reservation's `card.status` becomes `deleted`, and `reservation.card.deleted` fires. Reveal links already issued stop working. A second delete answers `410 card_deleted`. Free. Cards are also deleted automatically `deleteAfterDays` after check-out (`PATCH /v1/workspace/settings`).
+	//
+	// Corresponds with DELETE /v1/cards/{token} (the `DeleteCard` operationId).
+	DeleteCard(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetCard Get a vaulted card
+	//
+	// One card from the card vault, masked, with its reveal history (who asked for a reveal link, when, and when and from where it was opened). Never the number or security code.
+	//
+	// Corresponds with GET /v1/cards/{token} (the `GetCard` operationId).
+	GetCard(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RevealCardWithBody Create a one-time reveal link
+	//
+	// A single-use link, valid 10 minutes, to a page on `vault.repull.dev` that shows the card number, expiry, holder and — once per card — the security code. Open it in a browser (or an iframe) and press **Show card**; after that the link answers `410`. The API never returns the card number itself. Every reveal is logged (`GET /v1/cards/{token}` → `reveals`). Free. Optional body `{ "show": ["card"] }` to leave the security code out (default `["card", "cvc"]`).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/cards/{token}/reveal (the `RevealCard` operationId).
+	RevealCardWithBody(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RevealCard Create a one-time reveal link
+	//
+	// A single-use link, valid 10 minutes, to a page on `vault.repull.dev` that shows the card number, expiry, holder and — once per card — the security code. Open it in a browser (or an iframe) and press **Show card**; after that the link answers `410`. The API never returns the card number itself. Every reveal is logged (`GET /v1/cards/{token}` → `reveals`). Free. Optional body `{ "show": ["card"] }` to leave the security code out (default `["card", "cvc"]`).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/cards/{token}/reveal (the `RevealCard` operationId).
+	RevealCard(ctx context.Context, token string, body RevealCardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListAirbnbAlterations List Airbnb alterations
 	//
 	// List reservation alteration requests for Airbnb reservations in this workspace. **Pure DB read** from the local `reservation_alterations` mirror — never calls Airbnb upstream — scoped to your workspace via the reservations join.
@@ -10677,6 +10716,35 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/webhooks/{id}/test/{event_type} (the `TestFireWebhook` operationId).
 	TestFireWebhook(ctx context.Context, id openapi_types.UUID, eventType WebhookEventType, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetWorkspaceSettings Get workspace settings
+	//
+	// The workspace's settings. Today: the card vault (`cardVault`) — whether it is on, its status, the auto-delete window, its price and usage. A sub-workspace (`X-Workspace-Id`) reads its parent's setting.
+	//
+	// Corresponds with GET /v1/workspace/settings (the `GetWorkspaceSettings` operationId).
+	GetWorkspaceSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateWorkspaceSettingsWithBody Update workspace settings
+	//
+	// Turn the card vault on or off, or set how long cards are kept after check-out.
+	//
+	// `{ "cardVault": { "enabled": true } }` turns it on: every card that arrives on this workspace's (and its sub-workspaces') reservations from then on is tokenized, and the stored cards for current and future stays are tokenized at once (`tokenizedNow`; `GET` shows `cardsToTokenize` beforehand). **$0.03 per tokenized card**, once, on the monthly Repull invoice; reveals and deletes are free. It needs a paid Repull plan (`409 plan_required`) with a saved payment method (`409 payment_method_required`); nothing is created or billed when refused. `{ "cardVault": { "enabled": false } }` stops new tokens and charges; existing tokens stay and can still be deleted. `deleteAfterDays`: days after check-out before a card is deleted automatically (default 30, `null` = keep). Set on the parent workspace: a sub-workspace answers `403 forbidden`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/workspace/settings (the `UpdateWorkspaceSettings` operationId).
+	UpdateWorkspaceSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateWorkspaceSettings Update workspace settings
+	//
+	// Turn the card vault on or off, or set how long cards are kept after check-out.
+	//
+	// `{ "cardVault": { "enabled": true } }` turns it on: every card that arrives on this workspace's (and its sub-workspaces') reservations from then on is tokenized, and the stored cards for current and future stays are tokenized at once (`tokenizedNow`; `GET` shows `cardsToTokenize` beforehand). **$0.03 per tokenized card**, once, on the monthly Repull invoice; reveals and deletes are free. It needs a paid Repull plan (`409 plan_required`) with a saved payment method (`409 payment_method_required`); nothing is created or billed when refused. `{ "cardVault": { "enabled": false } }` stops new tokens and charges; existing tokens stay and can still be deleted. `deleteAfterDays`: days after check-out before a card is deleted automatically (default 30, `null` = keep). Set on the parent workspace: a sub-workspace answers `403 forbidden`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/workspace/settings (the `UpdateWorkspaceSettings` operationId).
+	UpdateWorkspaceSettings(ctx context.Context, body UpdateWorkspaceSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListWorkspaces List workspaces
 	//
 	// Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
@@ -10935,6 +11003,95 @@ func (c *Client) CreateBillingCheckoutWithBody(ctx context.Context, contentType 
 // Corresponds with POST /v1/billing (the `CreateBillingCheckout` operationId).
 func (c *Client) CreateBillingCheckout(ctx context.Context, body CreateBillingCheckoutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateBillingCheckoutRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListCards List vaulted cards
+//
+// The cards in this workspace's card vault, newest first, masked (never a number or security code). Filter by `reservationId` or `status`. Every reservation also carries its card as `card`. Needs the card vault on (`403 card_vault_disabled` otherwise).
+//
+// Corresponds with GET /v1/cards (the `ListCards` operationId).
+func (c *Client) ListCards(ctx context.Context, params *ListCardsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCardsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteCard Delete a vaulted card
+//
+// Wipes the card's number and security code from storage. The masked card stays (`status: "deleted"`), the reservation's `card.status` becomes `deleted`, and `reservation.card.deleted` fires. Reveal links already issued stop working. A second delete answers `410 card_deleted`. Free. Cards are also deleted automatically `deleteAfterDays` after check-out (`PATCH /v1/workspace/settings`).
+//
+// Corresponds with DELETE /v1/cards/{token} (the `DeleteCard` operationId).
+func (c *Client) DeleteCard(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteCardRequest(c.Server, token)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetCard Get a vaulted card
+//
+// One card from the card vault, masked, with its reveal history (who asked for a reveal link, when, and when and from where it was opened). Never the number or security code.
+//
+// Corresponds with GET /v1/cards/{token} (the `GetCard` operationId).
+func (c *Client) GetCard(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetCardRequest(c.Server, token)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RevealCardWithBody Create a one-time reveal link
+//
+// A single-use link, valid 10 minutes, to a page on `vault.repull.dev` that shows the card number, expiry, holder and — once per card — the security code. Open it in a browser (or an iframe) and press **Show card**; after that the link answers `410`. The API never returns the card number itself. Every reveal is logged (`GET /v1/cards/{token}` → `reveals`). Free. Optional body `{ "show": ["card"] }` to leave the security code out (default `["card", "cvc"]`).
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/cards/{token}/reveal (the `RevealCard` operationId).
+func (c *Client) RevealCardWithBody(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRevealCardRequestWithBody(c.Server, token, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RevealCard Create a one-time reveal link
+//
+// A single-use link, valid 10 minutes, to a page on `vault.repull.dev` that shows the card number, expiry, holder and — once per card — the security code. Open it in a browser (or an iframe) and press **Show card**; after that the link answers `410`. The API never returns the card number itself. Every reveal is logged (`GET /v1/cards/{token}` → `reveals`). Free. Optional body `{ "show": ["card"] }` to leave the security code out (default `["card", "cvc"]`).
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/cards/{token}/reveal (the `RevealCard` operationId).
+func (c *Client) RevealCard(ctx context.Context, token string, body RevealCardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRevealCardRequest(c.Server, token, body)
 	if err != nil {
 		return nil, err
 	}
@@ -28941,6 +29098,65 @@ func (c *Client) TestFireWebhook(ctx context.Context, id openapi_types.UUID, eve
 	return c.Client.Do(req)
 }
 
+// GetWorkspaceSettings Get workspace settings
+//
+// The workspace's settings. Today: the card vault (`cardVault`) — whether it is on, its status, the auto-delete window, its price and usage. A sub-workspace (`X-Workspace-Id`) reads its parent's setting.
+//
+// Corresponds with GET /v1/workspace/settings (the `GetWorkspaceSettings` operationId).
+func (c *Client) GetWorkspaceSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetWorkspaceSettingsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateWorkspaceSettingsWithBody Update workspace settings
+//
+// Turn the card vault on or off, or set how long cards are kept after check-out.
+//
+// `{ "cardVault": { "enabled": true } }` turns it on: every card that arrives on this workspace's (and its sub-workspaces') reservations from then on is tokenized, and the stored cards for current and future stays are tokenized at once (`tokenizedNow`; `GET` shows `cardsToTokenize` beforehand). **$0.03 per tokenized card**, once, on the monthly Repull invoice; reveals and deletes are free. It needs a paid Repull plan (`409 plan_required`) with a saved payment method (`409 payment_method_required`); nothing is created or billed when refused. `{ "cardVault": { "enabled": false } }` stops new tokens and charges; existing tokens stay and can still be deleted. `deleteAfterDays`: days after check-out before a card is deleted automatically (default 30, `null` = keep). Set on the parent workspace: a sub-workspace answers `403 forbidden`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/workspace/settings (the `UpdateWorkspaceSettings` operationId).
+func (c *Client) UpdateWorkspaceSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateWorkspaceSettingsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateWorkspaceSettings Update workspace settings
+//
+// Turn the card vault on or off, or set how long cards are kept after check-out.
+//
+// `{ "cardVault": { "enabled": true } }` turns it on: every card that arrives on this workspace's (and its sub-workspaces') reservations from then on is tokenized, and the stored cards for current and future stays are tokenized at once (`tokenizedNow`; `GET` shows `cardsToTokenize` beforehand). **$0.03 per tokenized card**, once, on the monthly Repull invoice; reveals and deletes are free. It needs a paid Repull plan (`409 plan_required`) with a saved payment method (`409 payment_method_required`); nothing is created or billed when refused. `{ "cardVault": { "enabled": false } }` stops new tokens and charges; existing tokens stay and can still be deleted. `deleteAfterDays`: days after check-out before a card is deleted automatically (default 30, `null` = keep). Set on the parent workspace: a sub-workspace answers `403 forbidden`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/workspace/settings (the `UpdateWorkspaceSettings` operationId).
+func (c *Client) UpdateWorkspaceSettings(ctx context.Context, body UpdateWorkspaceSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateWorkspaceSettingsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListWorkspaces List workspaces
 //
 // Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
@@ -29511,6 +29727,211 @@ func NewCreateBillingCheckoutRequestWithBody(server string, contentType string, 
 	}
 
 	operationPath := fmt.Sprintf("/v1/billing")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListCardsRequest constructs an http.Request for the ListCards method
+func NewListCardsRequest(server string, params *ListCardsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/cards")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ReservationId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "reservationId", *params.ReservationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteCardRequest constructs an http.Request for the DeleteCard method
+func NewDeleteCardRequest(server string, token string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/cards/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetCardRequest constructs an http.Request for the GetCard method
+func NewGetCardRequest(server string, token string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/cards/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRevealCardRequest calls the generic RevealCard builder with application/json body
+func NewRevealCardRequest(server string, token string, body RevealCardJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRevealCardRequestWithBody(server, token, "application/json", bodyReader)
+}
+
+// NewRevealCardRequestWithBody constructs an http.Request for the RevealCard method, with any body, and a specified content type
+func NewRevealCardRequestWithBody(server string, token string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/cards/%s/reveal", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -60591,6 +61012,73 @@ func NewTestFireWebhookRequest(server string, id openapi_types.UUID, eventType W
 	return req, nil
 }
 
+// NewGetWorkspaceSettingsRequest constructs an http.Request for the GetWorkspaceSettings method
+func NewGetWorkspaceSettingsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/workspace/settings")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateWorkspaceSettingsRequest calls the generic UpdateWorkspaceSettings builder with application/json body
+func NewUpdateWorkspaceSettingsRequest(server string, body UpdateWorkspaceSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateWorkspaceSettingsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewUpdateWorkspaceSettingsRequestWithBody constructs an http.Request for the UpdateWorkspaceSettings method, with any body, and a specified content type
+func NewUpdateWorkspaceSettingsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/workspace/settings")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListWorkspacesRequest constructs an http.Request for the ListWorkspaces method
 func NewListWorkspacesRequest(server string, params *ListWorkspacesParams) (*http.Request, error) {
 	var err error
@@ -60944,6 +61432,51 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/billing (the `CreateBillingCheckout` operationId).
 	CreateBillingCheckoutWithResponse(ctx context.Context, body CreateBillingCheckoutJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateBillingCheckoutClientResponse, error)
+
+	// ListCardsWithResponse List vaulted cards
+	//
+	// The cards in this workspace's card vault, newest first, masked (never a number or security code). Filter by `reservationId` or `status`. Every reservation also carries its card as `card`. Needs the card vault on (`403 card_vault_disabled` otherwise).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/cards (the `ListCards` operationId).
+	ListCardsWithResponse(ctx context.Context, params *ListCardsParams, reqEditors ...RequestEditorFn) (*ListCardsClientResponse, error)
+
+	// DeleteCardWithResponse Delete a vaulted card
+	//
+	// Wipes the card's number and security code from storage. The masked card stays (`status: "deleted"`), the reservation's `card.status` becomes `deleted`, and `reservation.card.deleted` fires. Reveal links already issued stop working. A second delete answers `410 card_deleted`. Free. Cards are also deleted automatically `deleteAfterDays` after check-out (`PATCH /v1/workspace/settings`).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/cards/{token} (the `DeleteCard` operationId).
+	DeleteCardWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*DeleteCardClientResponse, error)
+
+	// GetCardWithResponse Get a vaulted card
+	//
+	// One card from the card vault, masked, with its reveal history (who asked for a reveal link, when, and when and from where it was opened). Never the number or security code.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/cards/{token} (the `GetCard` operationId).
+	GetCardWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*GetCardClientResponse, error)
+
+	// RevealCardWithBodyWithResponse Create a one-time reveal link
+	//
+	// A single-use link, valid 10 minutes, to a page on `vault.repull.dev` that shows the card number, expiry, holder and — once per card — the security code. Open it in a browser (or an iframe) and press **Show card**; after that the link answers `410`. The API never returns the card number itself. Every reveal is logged (`GET /v1/cards/{token}` → `reveals`). Free. Optional body `{ "show": ["card"] }` to leave the security code out (default `["card", "cvc"]`).
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/cards/{token}/reveal (the `RevealCard` operationId).
+	RevealCardWithBodyWithResponse(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RevealCardClientResponse, error)
+
+	// RevealCardWithResponse Create a one-time reveal link
+	//
+	// A single-use link, valid 10 minutes, to a page on `vault.repull.dev` that shows the card number, expiry, holder and — once per card — the security code. Open it in a browser (or an iframe) and press **Show card**; after that the link answers `410`. The API never returns the card number itself. Every reveal is logged (`GET /v1/cards/{token}` → `reveals`). Free. Optional body `{ "show": ["card"] }` to leave the security code out (default `["card", "cvc"]`).
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/cards/{token}/reveal (the `RevealCard` operationId).
+	RevealCardWithResponse(ctx context.Context, token string, body RevealCardJSONRequestBody, reqEditors ...RequestEditorFn) (*RevealCardClientResponse, error)
 
 	// ListAirbnbAlterationsWithResponse List Airbnb alterations
 	//
@@ -71936,6 +72469,37 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/webhooks/{id}/test/{event_type} (the `TestFireWebhook` operationId).
 	TestFireWebhookWithResponse(ctx context.Context, id openapi_types.UUID, eventType WebhookEventType, reqEditors ...RequestEditorFn) (*TestFireWebhookClientResponse, error)
 
+	// GetWorkspaceSettingsWithResponse Get workspace settings
+	//
+	// The workspace's settings. Today: the card vault (`cardVault`) — whether it is on, its status, the auto-delete window, its price and usage. A sub-workspace (`X-Workspace-Id`) reads its parent's setting.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/workspace/settings (the `GetWorkspaceSettings` operationId).
+	GetWorkspaceSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetWorkspaceSettingsClientResponse, error)
+
+	// UpdateWorkspaceSettingsWithBodyWithResponse Update workspace settings
+	//
+	// Turn the card vault on or off, or set how long cards are kept after check-out.
+	//
+	// `{ "cardVault": { "enabled": true } }` turns it on: every card that arrives on this workspace's (and its sub-workspaces') reservations from then on is tokenized, and the stored cards for current and future stays are tokenized at once (`tokenizedNow`; `GET` shows `cardsToTokenize` beforehand). **$0.03 per tokenized card**, once, on the monthly Repull invoice; reveals and deletes are free. It needs a paid Repull plan (`409 plan_required`) with a saved payment method (`409 payment_method_required`); nothing is created or billed when refused. `{ "cardVault": { "enabled": false } }` stops new tokens and charges; existing tokens stay and can still be deleted. `deleteAfterDays`: days after check-out before a card is deleted automatically (default 30, `null` = keep). Set on the parent workspace: a sub-workspace answers `403 forbidden`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/workspace/settings (the `UpdateWorkspaceSettings` operationId).
+	UpdateWorkspaceSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateWorkspaceSettingsClientResponse, error)
+
+	// UpdateWorkspaceSettingsWithResponse Update workspace settings
+	//
+	// Turn the card vault on or off, or set how long cards are kept after check-out.
+	//
+	// `{ "cardVault": { "enabled": true } }` turns it on: every card that arrives on this workspace's (and its sub-workspaces') reservations from then on is tokenized, and the stored cards for current and future stays are tokenized at once (`tokenizedNow`; `GET` shows `cardsToTokenize` beforehand). **$0.03 per tokenized card**, once, on the monthly Repull invoice; reveals and deletes are free. It needs a paid Repull plan (`409 plan_required`) with a saved payment method (`409 payment_method_required`); nothing is created or billed when refused. `{ "cardVault": { "enabled": false } }` stops new tokens and charges; existing tokens stay and can still be deleted. `deleteAfterDays`: days after check-out before a card is deleted automatically (default 30, `null` = keep). Set on the parent workspace: a sub-workspace answers `403 forbidden`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/workspace/settings (the `UpdateWorkspaceSettings` operationId).
+	UpdateWorkspaceSettingsWithResponse(ctx context.Context, body UpdateWorkspaceSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceSettingsClientResponse, error)
+
 	// ListWorkspacesWithResponse List workspaces
 	//
 	// Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
@@ -72636,6 +73200,666 @@ func (r CreateBillingCheckoutClientResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CreateBillingCheckoutClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListCardsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Data []struct {
+			// Brand Card brand as the channel reports it.
+			//
+			// Example: mastercard
+			Brand *string `json:"brand"`
+
+			// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+			//
+			// Example: 2027-01-10
+			ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+			DeletedAt      *time.Time          `json:"deletedAt"`
+
+			// ExpMonth Example: 3
+			ExpMonth *int `json:"expMonth"`
+
+			// ExpYear Example: 2027
+			ExpYear *int `json:"expYear"`
+
+			// HolderName Example: Expedia VirtualCard
+			HolderName *string `json:"holderName"`
+
+			// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+			//
+			// Example: true
+			IsVirtual bool `json:"isVirtual"`
+
+			// Last4 Last 4 digits.
+			//
+			// Example: 4444
+			Last4 *string `json:"last4"`
+
+			// ReservationId Example: 700501
+			ReservationId *string `json:"reservationId"`
+
+			// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+			//
+			// Example: active
+			Status ListCards200JSONResponseBodyDataStatus `json:"status"`
+
+			// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+			//
+			// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+			Token *string `json:"token"`
+
+			// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+			TokenizedAt *time.Time `json:"tokenizedAt"`
+		} `json:"data"`
+
+		// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+		Pagination Pagination `json:"pagination"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListCardsClientResponse) GetJSON200() *struct {
+	Data []struct {
+		// Brand Card brand as the channel reports it.
+		//
+		// Example: mastercard
+		Brand *string `json:"brand"`
+
+		// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+		//
+		// Example: 2027-01-10
+		ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+		DeletedAt      *time.Time          `json:"deletedAt"`
+
+		// ExpMonth Example: 3
+		ExpMonth *int `json:"expMonth"`
+
+		// ExpYear Example: 2027
+		ExpYear *int `json:"expYear"`
+
+		// HolderName Example: Expedia VirtualCard
+		HolderName *string `json:"holderName"`
+
+		// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+		//
+		// Example: true
+		IsVirtual bool `json:"isVirtual"`
+
+		// Last4 Last 4 digits.
+		//
+		// Example: 4444
+		Last4 *string `json:"last4"`
+
+		// ReservationId Example: 700501
+		ReservationId *string `json:"reservationId"`
+
+		// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+		//
+		// Example: active
+		Status ListCards200JSONResponseBodyDataStatus `json:"status"`
+
+		// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+		//
+		// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+		Token *string `json:"token"`
+
+		// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+		TokenizedAt *time.Time `json:"tokenizedAt"`
+	} `json:"data"`
+
+	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+	Pagination Pagination `json:"pagination"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListCardsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListCardsClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListCardsClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ListCardsClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListCardsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListCardsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListCardsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListCardsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteCardClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Brand Card brand as the channel reports it.
+		//
+		// Example: mastercard
+		Brand *string `json:"brand"`
+
+		// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+		//
+		// Example: 2027-01-10
+		ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+		DeletedAt      *time.Time          `json:"deletedAt"`
+
+		// ExpMonth Example: 3
+		ExpMonth *int `json:"expMonth"`
+
+		// ExpYear Example: 2027
+		ExpYear *int `json:"expYear"`
+
+		// HolderName Example: Expedia VirtualCard
+		HolderName *string `json:"holderName"`
+
+		// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+		//
+		// Example: true
+		IsVirtual bool `json:"isVirtual"`
+
+		// Last4 Last 4 digits.
+		//
+		// Example: 4444
+		Last4 *string `json:"last4"`
+
+		// ReservationId Example: 700501
+		ReservationId *string `json:"reservationId"`
+
+		// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+		//
+		// Example: active
+		Status DeleteCard200JSONResponseBodyStatus `json:"status"`
+
+		// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+		//
+		// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+		Token *string `json:"token"`
+
+		// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+		TokenizedAt *time.Time `json:"tokenizedAt"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteCardClientResponse) GetJSON200() *struct {
+	// Brand Card brand as the channel reports it.
+	//
+	// Example: mastercard
+	Brand *string `json:"brand"`
+
+	// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+	//
+	// Example: 2027-01-10
+	ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+	DeletedAt      *time.Time          `json:"deletedAt"`
+
+	// ExpMonth Example: 3
+	ExpMonth *int `json:"expMonth"`
+
+	// ExpYear Example: 2027
+	ExpYear *int `json:"expYear"`
+
+	// HolderName Example: Expedia VirtualCard
+	HolderName *string `json:"holderName"`
+
+	// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+	//
+	// Example: true
+	IsVirtual bool `json:"isVirtual"`
+
+	// Last4 Last 4 digits.
+	//
+	// Example: 4444
+	Last4 *string `json:"last4"`
+
+	// ReservationId Example: 700501
+	ReservationId *string `json:"reservationId"`
+
+	// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+	//
+	// Example: active
+	Status DeleteCard200JSONResponseBodyStatus `json:"status"`
+
+	// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+	//
+	// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+	Token *string `json:"token"`
+
+	// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+	TokenizedAt *time.Time `json:"tokenizedAt"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteCardClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteCardClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteCardClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r DeleteCardClientResponse) GetJSON410() *Error {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r DeleteCardClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DeleteCardClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteCardClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteCardClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteCardClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteCardClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetCardClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Brand Card brand as the channel reports it.
+		//
+		// Example: mastercard
+		Brand *string `json:"brand"`
+
+		// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+		//
+		// Example: 2027-01-10
+		ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+		DeletedAt      *time.Time          `json:"deletedAt"`
+
+		// ExpMonth Example: 3
+		ExpMonth *int `json:"expMonth"`
+
+		// ExpYear Example: 2027
+		ExpYear *int `json:"expYear"`
+
+		// HolderName Example: Expedia VirtualCard
+		HolderName *string `json:"holderName"`
+
+		// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+		//
+		// Example: true
+		IsVirtual bool `json:"isVirtual"`
+
+		// Last4 Last 4 digits.
+		//
+		// Example: 4444
+		Last4 *string `json:"last4"`
+
+		// ReservationId Example: 700501
+		ReservationId *string `json:"reservationId"`
+		Reveals       []struct {
+			// CreatedAt When the link (or PCI session) was created.
+			CreatedAt time.Time `json:"createdAt"`
+
+			// CreatedBy Who asked for it: `apiKey:<id>`, `user:<id>` (dashboard) or `pci_session`.
+			//
+			// Example: apiKey:412
+			CreatedBy *string `json:"createdBy"`
+
+			// CvcShown Whether this view showed the security code (shown once per card).
+			CvcShown bool                                  `json:"cvcShown"`
+			Kind     GetCard200JSONResponseBodyRevealsKind `json:"kind"`
+
+			// OpenedAt When the link was used; `null` if never opened.
+			OpenedAt *time.Time `json:"openedAt"`
+
+			// OpenedByIp The IP address that opened it.
+			OpenedByIp *string                                   `json:"openedByIp"`
+			Scopes     []GetCard200JSONResponseBodyRevealsScopes `json:"scopes"`
+		} `json:"reveals"`
+
+		// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+		//
+		// Example: active
+		Status GetCard200JSONResponseBodyStatus `json:"status"`
+
+		// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+		//
+		// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+		Token *string `json:"token"`
+
+		// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+		TokenizedAt *time.Time `json:"tokenizedAt"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetCardClientResponse) GetJSON200() *struct {
+	// Brand Card brand as the channel reports it.
+	//
+	// Example: mastercard
+	Brand *string `json:"brand"`
+
+	// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+	//
+	// Example: 2027-01-10
+	ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+	DeletedAt      *time.Time          `json:"deletedAt"`
+
+	// ExpMonth Example: 3
+	ExpMonth *int `json:"expMonth"`
+
+	// ExpYear Example: 2027
+	ExpYear *int `json:"expYear"`
+
+	// HolderName Example: Expedia VirtualCard
+	HolderName *string `json:"holderName"`
+
+	// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+	//
+	// Example: true
+	IsVirtual bool `json:"isVirtual"`
+
+	// Last4 Last 4 digits.
+	//
+	// Example: 4444
+	Last4 *string `json:"last4"`
+
+	// ReservationId Example: 700501
+	ReservationId *string `json:"reservationId"`
+	Reveals       []struct {
+		// CreatedAt When the link (or PCI session) was created.
+		CreatedAt time.Time `json:"createdAt"`
+
+		// CreatedBy Who asked for it: `apiKey:<id>`, `user:<id>` (dashboard) or `pci_session`.
+		//
+		// Example: apiKey:412
+		CreatedBy *string `json:"createdBy"`
+
+		// CvcShown Whether this view showed the security code (shown once per card).
+		CvcShown bool                                  `json:"cvcShown"`
+		Kind     GetCard200JSONResponseBodyRevealsKind `json:"kind"`
+
+		// OpenedAt When the link was used; `null` if never opened.
+		OpenedAt *time.Time `json:"openedAt"`
+
+		// OpenedByIp The IP address that opened it.
+		OpenedByIp *string                                   `json:"openedByIp"`
+		Scopes     []GetCard200JSONResponseBodyRevealsScopes `json:"scopes"`
+	} `json:"reveals"`
+
+	// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+	//
+	// Example: active
+	Status GetCard200JSONResponseBodyStatus `json:"status"`
+
+	// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+	//
+	// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+	Token *string `json:"token"`
+
+	// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+	TokenizedAt *time.Time `json:"tokenizedAt"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetCardClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetCardClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetCardClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r GetCardClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetCardClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetCardClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetCardClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetCardClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetCardClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RevealCardClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *struct {
+		// ExpiresAt Example: 2026-12-30T17:15:00.000Z
+		ExpiresAt time.Time `json:"expiresAt"`
+
+		// Url Single-use page. Valid until `expiresAt`.
+		//
+		// Example: https://vault.repull.dev/r/Xq8LmN2pR4tVb7KzW3wYc6DhJ9sF1gAe
+		Url string `json:"url"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *Error
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error
+	// JSON410 the response for an HTTP 410 `application/json` response
+	JSON410 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r RevealCardClientResponse) GetJSON201() *struct {
+	// ExpiresAt Example: 2026-12-30T17:15:00.000Z
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// Url Single-use page. Valid until `expiresAt`.
+	//
+	// Example: https://vault.repull.dev/r/Xq8LmN2pR4tVb7KzW3wYc6DhJ9sF1gAe
+	Url string `json:"url"`
+} {
+	return r.JSON201
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RevealCardClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r RevealCardClientResponse) GetJSON402() *Error {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r RevealCardClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RevealCardClientResponse) GetJSON404() *Error {
+	return r.JSON404
+}
+
+// GetJSON410 returns the response for an HTTP 410 `application/json` response
+func (r RevealCardClientResponse) GetJSON410() *Error {
+	return r.JSON410
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RevealCardClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r RevealCardClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r RevealCardClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RevealCardClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RevealCardClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RevealCardClientResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -127039,6 +128263,8 @@ func (r ListListingRatePlansClientResponse) ContentType() string {
 type CreateListingRatePlanClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RatePlanResponse
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *RatePlanResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -127053,6 +128279,11 @@ type CreateListingRatePlanClientResponse struct {
 	JSON409 *Conflict
 	// JSON422 the response for an HTTP 422 `application/json` response
 	JSON422 *UnprocessableEntity
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CreateListingRatePlanClientResponse) GetJSON200() *RatePlanResponse {
+	return r.JSON200
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
@@ -132632,6 +133863,9 @@ type GetReservationClientResponse struct {
 		// Capabilities Only on `GET /v1/reservations/{id}` (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close.
 		Capabilities *ReservationActionCapabilities `json:"capabilities,omitempty"`
 
+		// Card Only for workspaces with the card vault on (`PATCH /v1/workspace/settings`); absent otherwise. The card stored on the reservation, masked, with its token: show it once with `POST /v1/cards/{token}/reveal`, wipe it with `DELETE /v1/cards/{token}`. Never the number or security code. `null` when the reservation has no stored card.
+		Card *VaultCard `json:"card,omitempty"`
+
 		// ChannelData Only with `?include=channel_data`. The booking as its channel describes it, from the same read as the channel's own endpoint: Airbnb — `GET /v1/channels/airbnb/reservations/{code}` (on the list: a row of `GET /v1/channels/airbnb/reservations`); Booking.com — the reservation as Booking.com returns it (detail only, read live); tiket.com — the rows of `GET /v1/channels/tiket/reservations`; Vrbo / Expedia — their live view (detail only). `null` for a direct booking, a stay that came through a PMS, or (on the list) a channel read live.
 		ChannelData interface{} `json:"channelData,omitempty"`
 
@@ -132843,6 +134077,9 @@ func (r GetReservationClientResponse) GetJSON200() *struct {
 
 	// Capabilities Only on `GET /v1/reservations/{id}` (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close.
 	Capabilities *ReservationActionCapabilities `json:"capabilities,omitempty"`
+
+	// Card Only for workspaces with the card vault on (`PATCH /v1/workspace/settings`); absent otherwise. The card stored on the reservation, masked, with its token: show it once with `POST /v1/cards/{token}/reveal`, wipe it with `DELETE /v1/cards/{token}`. Never the number or security code. `null` when the reservation has no stored card.
+	Card *VaultCard `json:"card,omitempty"`
 
 	// ChannelData Only with `?include=channel_data`. The booking as its channel describes it, from the same read as the channel's own endpoint: Airbnb — `GET /v1/channels/airbnb/reservations/{code}` (on the list: a row of `GET /v1/channels/airbnb/reservations`); Booking.com — the reservation as Booking.com returns it (detail only, read live); tiket.com — the rows of `GET /v1/channels/tiket/reservations`; Vrbo / Expedia — their live view (detail only). `null` for a direct booking, a stay that came through a PMS, or (on the list) a channel read live.
 	ChannelData interface{} `json:"channelData,omitempty"`
@@ -137591,6 +138828,356 @@ func (r TestFireWebhookClientResponse) ContentType() string {
 	return ""
 }
 
+type GetWorkspaceSettingsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		CardVault struct {
+			// CardsToTokenize While off: how many stored cards (current and future stays) turning it on would tokenize now, billed once each.
+			//
+			// Example: 20
+			CardsToTokenize *int `json:"cardsToTokenize,omitempty"`
+
+			// DeleteAfterDays Days after check-out before a card is deleted automatically. `null` keeps cards. Default 30.
+			//
+			// Example: 30
+			DeleteAfterDays *int `json:"deleteAfterDays"`
+
+			// DocsUrl Example: https://repull.dev/docs/card-vault
+			DocsUrl string `json:"docsUrl"`
+
+			// Enabled Whether the card vault is on for this workspace (and its sub-workspaces).
+			Enabled   bool       `json:"enabled"`
+			EnabledAt *time.Time `json:"enabledAt"`
+
+			// EnabledBy `apiKey:<id>` or `user:<id>`.
+			EnabledBy *string `json:"enabledBy"`
+
+			// PayUrl Where to pay the unpaid invoice, while suspended.
+			PayUrl *string `json:"payUrl"`
+
+			// PricePerCard Billed once per tokenized card on the monthly Repull invoice. Reveals and deletes are free.
+			PricePerCard struct {
+				// Amount Example: 0.03
+				Amount *float32 `json:"amount,omitempty"`
+
+				// Currency Example: USD
+				Currency *string `json:"currency,omitempty"`
+			} `json:"pricePerCard"`
+
+			// Status `suspended`: a Repull invoice is unpaid — no new cards are tokenized and reveals are refused until it is paid.
+			Status          GetWorkspaceSettings200JSONResponseBodyCardVaultStatus           `json:"status"`
+			SuspendedReason *GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason `json:"suspendedReason"`
+
+			// TokenizedNow On the PATCH that turned it on: how many stored cards were tokenized at once.
+			//
+			// Example: 20
+			TokenizedNow *int `json:"tokenizedNow,omitempty"`
+
+			// Usage While on: this month (UTC) and all time.
+			Usage *struct {
+				CostThisPeriodUsd   *float32   `json:"costThisPeriodUsd,omitempty"`
+				LastRevealAt        *time.Time `json:"lastRevealAt,omitempty"`
+				PeriodStart         *time.Time `json:"periodStart,omitempty"`
+				RevealsLast30Days   *int       `json:"revealsLast30Days,omitempty"`
+				TokenizedAllTime    *int       `json:"tokenizedAllTime,omitempty"`
+				TokenizedThisPeriod *int       `json:"tokenizedThisPeriod,omitempty"`
+			} `json:"usage,omitempty"`
+		} `json:"cardVault"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetWorkspaceSettingsClientResponse) GetJSON200() *struct {
+	CardVault struct {
+		// CardsToTokenize While off: how many stored cards (current and future stays) turning it on would tokenize now, billed once each.
+		//
+		// Example: 20
+		CardsToTokenize *int `json:"cardsToTokenize,omitempty"`
+
+		// DeleteAfterDays Days after check-out before a card is deleted automatically. `null` keeps cards. Default 30.
+		//
+		// Example: 30
+		DeleteAfterDays *int `json:"deleteAfterDays"`
+
+		// DocsUrl Example: https://repull.dev/docs/card-vault
+		DocsUrl string `json:"docsUrl"`
+
+		// Enabled Whether the card vault is on for this workspace (and its sub-workspaces).
+		Enabled   bool       `json:"enabled"`
+		EnabledAt *time.Time `json:"enabledAt"`
+
+		// EnabledBy `apiKey:<id>` or `user:<id>`.
+		EnabledBy *string `json:"enabledBy"`
+
+		// PayUrl Where to pay the unpaid invoice, while suspended.
+		PayUrl *string `json:"payUrl"`
+
+		// PricePerCard Billed once per tokenized card on the monthly Repull invoice. Reveals and deletes are free.
+		PricePerCard struct {
+			// Amount Example: 0.03
+			Amount *float32 `json:"amount,omitempty"`
+
+			// Currency Example: USD
+			Currency *string `json:"currency,omitempty"`
+		} `json:"pricePerCard"`
+
+		// Status `suspended`: a Repull invoice is unpaid — no new cards are tokenized and reveals are refused until it is paid.
+		Status          GetWorkspaceSettings200JSONResponseBodyCardVaultStatus           `json:"status"`
+		SuspendedReason *GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason `json:"suspendedReason"`
+
+		// TokenizedNow On the PATCH that turned it on: how many stored cards were tokenized at once.
+		//
+		// Example: 20
+		TokenizedNow *int `json:"tokenizedNow,omitempty"`
+
+		// Usage While on: this month (UTC) and all time.
+		Usage *struct {
+			CostThisPeriodUsd   *float32   `json:"costThisPeriodUsd,omitempty"`
+			LastRevealAt        *time.Time `json:"lastRevealAt,omitempty"`
+			PeriodStart         *time.Time `json:"periodStart,omitempty"`
+			RevealsLast30Days   *int       `json:"revealsLast30Days,omitempty"`
+			TokenizedAllTime    *int       `json:"tokenizedAllTime,omitempty"`
+			TokenizedThisPeriod *int       `json:"tokenizedThisPeriod,omitempty"`
+		} `json:"usage,omitempty"`
+	} `json:"cardVault"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetWorkspaceSettingsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetWorkspaceSettingsClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetWorkspaceSettingsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetWorkspaceSettingsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetWorkspaceSettingsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetWorkspaceSettingsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateWorkspaceSettingsClientResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		CardVault struct {
+			// CardsToTokenize While off: how many stored cards (current and future stays) turning it on would tokenize now, billed once each.
+			//
+			// Example: 20
+			CardsToTokenize *int `json:"cardsToTokenize,omitempty"`
+
+			// DeleteAfterDays Days after check-out before a card is deleted automatically. `null` keeps cards. Default 30.
+			//
+			// Example: 30
+			DeleteAfterDays *int `json:"deleteAfterDays"`
+
+			// DocsUrl Example: https://repull.dev/docs/card-vault
+			DocsUrl string `json:"docsUrl"`
+
+			// Enabled Whether the card vault is on for this workspace (and its sub-workspaces).
+			Enabled   bool       `json:"enabled"`
+			EnabledAt *time.Time `json:"enabledAt"`
+
+			// EnabledBy `apiKey:<id>` or `user:<id>`.
+			EnabledBy *string `json:"enabledBy"`
+
+			// PayUrl Where to pay the unpaid invoice, while suspended.
+			PayUrl *string `json:"payUrl"`
+
+			// PricePerCard Billed once per tokenized card on the monthly Repull invoice. Reveals and deletes are free.
+			PricePerCard struct {
+				// Amount Example: 0.03
+				Amount *float32 `json:"amount,omitempty"`
+
+				// Currency Example: USD
+				Currency *string `json:"currency,omitempty"`
+			} `json:"pricePerCard"`
+
+			// Status `suspended`: a Repull invoice is unpaid — no new cards are tokenized and reveals are refused until it is paid.
+			Status          UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus           `json:"status"`
+			SuspendedReason *UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason `json:"suspendedReason"`
+
+			// TokenizedNow On the PATCH that turned it on: how many stored cards were tokenized at once.
+			//
+			// Example: 20
+			TokenizedNow *int `json:"tokenizedNow,omitempty"`
+
+			// Usage While on: this month (UTC) and all time.
+			Usage *struct {
+				CostThisPeriodUsd   *float32   `json:"costThisPeriodUsd,omitempty"`
+				LastRevealAt        *time.Time `json:"lastRevealAt,omitempty"`
+				PeriodStart         *time.Time `json:"periodStart,omitempty"`
+				RevealsLast30Days   *int       `json:"revealsLast30Days,omitempty"`
+				TokenizedAllTime    *int       `json:"tokenizedAllTime,omitempty"`
+				TokenizedThisPeriod *int       `json:"tokenizedThisPeriod,omitempty"`
+			} `json:"usage,omitempty"`
+		} `json:"cardVault"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON402 the response for an HTTP 402 `application/json` response
+	JSON402 *Error
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *UnprocessableEntity
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateWorkspaceSettingsClientResponse) GetJSON200() *struct {
+	CardVault struct {
+		// CardsToTokenize While off: how many stored cards (current and future stays) turning it on would tokenize now, billed once each.
+		//
+		// Example: 20
+		CardsToTokenize *int `json:"cardsToTokenize,omitempty"`
+
+		// DeleteAfterDays Days after check-out before a card is deleted automatically. `null` keeps cards. Default 30.
+		//
+		// Example: 30
+		DeleteAfterDays *int `json:"deleteAfterDays"`
+
+		// DocsUrl Example: https://repull.dev/docs/card-vault
+		DocsUrl string `json:"docsUrl"`
+
+		// Enabled Whether the card vault is on for this workspace (and its sub-workspaces).
+		Enabled   bool       `json:"enabled"`
+		EnabledAt *time.Time `json:"enabledAt"`
+
+		// EnabledBy `apiKey:<id>` or `user:<id>`.
+		EnabledBy *string `json:"enabledBy"`
+
+		// PayUrl Where to pay the unpaid invoice, while suspended.
+		PayUrl *string `json:"payUrl"`
+
+		// PricePerCard Billed once per tokenized card on the monthly Repull invoice. Reveals and deletes are free.
+		PricePerCard struct {
+			// Amount Example: 0.03
+			Amount *float32 `json:"amount,omitempty"`
+
+			// Currency Example: USD
+			Currency *string `json:"currency,omitempty"`
+		} `json:"pricePerCard"`
+
+		// Status `suspended`: a Repull invoice is unpaid — no new cards are tokenized and reveals are refused until it is paid.
+		Status          UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus           `json:"status"`
+		SuspendedReason *UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason `json:"suspendedReason"`
+
+		// TokenizedNow On the PATCH that turned it on: how many stored cards were tokenized at once.
+		//
+		// Example: 20
+		TokenizedNow *int `json:"tokenizedNow,omitempty"`
+
+		// Usage While on: this month (UTC) and all time.
+		Usage *struct {
+			CostThisPeriodUsd   *float32   `json:"costThisPeriodUsd,omitempty"`
+			LastRevealAt        *time.Time `json:"lastRevealAt,omitempty"`
+			PeriodStart         *time.Time `json:"periodStart,omitempty"`
+			RevealsLast30Days   *int       `json:"revealsLast30Days,omitempty"`
+			TokenizedAllTime    *int       `json:"tokenizedAllTime,omitempty"`
+			TokenizedThisPeriod *int       `json:"tokenizedThisPeriod,omitempty"`
+		} `json:"usage,omitempty"`
+	} `json:"cardVault"`
+} {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r UpdateWorkspaceSettingsClientResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON402 returns the response for an HTTP 402 `application/json` response
+func (r UpdateWorkspaceSettingsClientResponse) GetJSON402() *Error {
+	return r.JSON402
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r UpdateWorkspaceSettingsClientResponse) GetJSON403() *Error {
+	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r UpdateWorkspaceSettingsClientResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r UpdateWorkspaceSettingsClientResponse) GetJSON422() *UnprocessableEntity {
+	return r.JSON422
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r UpdateWorkspaceSettingsClientResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateWorkspaceSettingsClientResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateWorkspaceSettingsClientResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateWorkspaceSettingsClientResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateWorkspaceSettingsClientResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListWorkspacesClientResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -138100,6 +139687,81 @@ func (c *ClientWithResponses) CreateBillingCheckoutWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseCreateBillingCheckoutClientResponse(rsp)
+}
+
+// ListCardsWithResponse List vaulted cards
+//
+// The cards in this workspace's card vault, newest first, masked (never a number or security code). Filter by `reservationId` or `status`. Every reservation also carries its card as `card`. Needs the card vault on (`403 card_vault_disabled` otherwise).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/cards (the `ListCards` operationId).
+func (c *ClientWithResponses) ListCardsWithResponse(ctx context.Context, params *ListCardsParams, reqEditors ...RequestEditorFn) (*ListCardsClientResponse, error) {
+	rsp, err := c.ListCards(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListCardsClientResponse(rsp)
+}
+
+// DeleteCardWithResponse Delete a vaulted card
+//
+// Wipes the card's number and security code from storage. The masked card stays (`status: "deleted"`), the reservation's `card.status` becomes `deleted`, and `reservation.card.deleted` fires. Reveal links already issued stop working. A second delete answers `410 card_deleted`. Free. Cards are also deleted automatically `deleteAfterDays` after check-out (`PATCH /v1/workspace/settings`).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/cards/{token} (the `DeleteCard` operationId).
+func (c *ClientWithResponses) DeleteCardWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*DeleteCardClientResponse, error) {
+	rsp, err := c.DeleteCard(ctx, token, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteCardClientResponse(rsp)
+}
+
+// GetCardWithResponse Get a vaulted card
+//
+// One card from the card vault, masked, with its reveal history (who asked for a reveal link, when, and when and from where it was opened). Never the number or security code.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/cards/{token} (the `GetCard` operationId).
+func (c *ClientWithResponses) GetCardWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*GetCardClientResponse, error) {
+	rsp, err := c.GetCard(ctx, token, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetCardClientResponse(rsp)
+}
+
+// RevealCardWithBodyWithResponse Create a one-time reveal link
+//
+// A single-use link, valid 10 minutes, to a page on `vault.repull.dev` that shows the card number, expiry, holder and — once per card — the security code. Open it in a browser (or an iframe) and press **Show card**; after that the link answers `410`. The API never returns the card number itself. Every reveal is logged (`GET /v1/cards/{token}` → `reveals`). Free. Optional body `{ "show": ["card"] }` to leave the security code out (default `["card", "cvc"]`).
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/cards/{token}/reveal (the `RevealCard` operationId).
+func (c *ClientWithResponses) RevealCardWithBodyWithResponse(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RevealCardClientResponse, error) {
+	rsp, err := c.RevealCardWithBody(ctx, token, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRevealCardClientResponse(rsp)
+}
+
+// RevealCardWithResponse Create a one-time reveal link
+//
+// A single-use link, valid 10 minutes, to a page on `vault.repull.dev` that shows the card number, expiry, holder and — once per card — the security code. Open it in a browser (or an iframe) and press **Show card**; after that the link answers `410`. The API never returns the card number itself. Every reveal is logged (`GET /v1/cards/{token}` → `reveals`). Free. Optional body `{ "show": ["card"] }` to leave the security code out (default `["card", "cvc"]`).
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/cards/{token}/reveal (the `RevealCard` operationId).
+func (c *ClientWithResponses) RevealCardWithResponse(ctx context.Context, token string, body RevealCardJSONRequestBody, reqEditors ...RequestEditorFn) (*RevealCardClientResponse, error) {
+	rsp, err := c.RevealCard(ctx, token, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRevealCardClientResponse(rsp)
 }
 
 // ListAirbnbAlterationsWithResponse List Airbnb alterations
@@ -153643,6 +155305,55 @@ func (c *ClientWithResponses) TestFireWebhookWithResponse(ctx context.Context, i
 	return ParseTestFireWebhookClientResponse(rsp)
 }
 
+// GetWorkspaceSettingsWithResponse Get workspace settings
+//
+// The workspace's settings. Today: the card vault (`cardVault`) — whether it is on, its status, the auto-delete window, its price and usage. A sub-workspace (`X-Workspace-Id`) reads its parent's setting.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/workspace/settings (the `GetWorkspaceSettings` operationId).
+func (c *ClientWithResponses) GetWorkspaceSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetWorkspaceSettingsClientResponse, error) {
+	rsp, err := c.GetWorkspaceSettings(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetWorkspaceSettingsClientResponse(rsp)
+}
+
+// UpdateWorkspaceSettingsWithBodyWithResponse Update workspace settings
+//
+// Turn the card vault on or off, or set how long cards are kept after check-out.
+//
+// `{ "cardVault": { "enabled": true } }` turns it on: every card that arrives on this workspace's (and its sub-workspaces') reservations from then on is tokenized, and the stored cards for current and future stays are tokenized at once (`tokenizedNow`; `GET` shows `cardsToTokenize` beforehand). **$0.03 per tokenized card**, once, on the monthly Repull invoice; reveals and deletes are free. It needs a paid Repull plan (`409 plan_required`) with a saved payment method (`409 payment_method_required`); nothing is created or billed when refused. `{ "cardVault": { "enabled": false } }` stops new tokens and charges; existing tokens stay and can still be deleted. `deleteAfterDays`: days after check-out before a card is deleted automatically (default 30, `null` = keep). Set on the parent workspace: a sub-workspace answers `403 forbidden`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/workspace/settings (the `UpdateWorkspaceSettings` operationId).
+func (c *ClientWithResponses) UpdateWorkspaceSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateWorkspaceSettingsClientResponse, error) {
+	rsp, err := c.UpdateWorkspaceSettingsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateWorkspaceSettingsClientResponse(rsp)
+}
+
+// UpdateWorkspaceSettingsWithResponse Update workspace settings
+//
+// Turn the card vault on or off, or set how long cards are kept after check-out.
+//
+// `{ "cardVault": { "enabled": true } }` turns it on: every card that arrives on this workspace's (and its sub-workspaces') reservations from then on is tokenized, and the stored cards for current and future stays are tokenized at once (`tokenizedNow`; `GET` shows `cardsToTokenize` beforehand). **$0.03 per tokenized card**, once, on the monthly Repull invoice; reveals and deletes are free. It needs a paid Repull plan (`409 plan_required`) with a saved payment method (`409 payment_method_required`); nothing is created or billed when refused. `{ "cardVault": { "enabled": false } }` stops new tokens and charges; existing tokens stay and can still be deleted. `deleteAfterDays`: days after check-out before a card is deleted automatically (default 30, `null` = keep). Set on the parent workspace: a sub-workspace answers `403 forbidden`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/workspace/settings (the `UpdateWorkspaceSettings` operationId).
+func (c *ClientWithResponses) UpdateWorkspaceSettingsWithResponse(ctx context.Context, body UpdateWorkspaceSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWorkspaceSettingsClientResponse, error) {
+	rsp, err := c.UpdateWorkspaceSettings(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateWorkspaceSettingsClientResponse(rsp)
+}
+
 // ListWorkspacesWithResponse List workspaces
 //
 // Every sub-workspace your workspace has opened, newest first: one per customer of yours, created by `POST /v1/connect` with `workspace` (or by Repull Migrate). Read or write a workspace's data by sending its `workspaceId` as `X-Workspace-Id`. Its webhook events arrive on your own webhook endpoints, tagged with `workspaceId`. Page with `pagination.nextCursor`.
@@ -154137,6 +155848,435 @@ func ParseCreateBillingCheckoutClientResponse(rsp *http.Response) (*CreateBillin
 
 	case rsp.StatusCode == 422:
 		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseListCardsClientResponse parses an HTTP response from a ListCardsWithResponse call
+func ParseListCardsClientResponse(rsp *http.Response) (*ListCardsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListCardsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Data []struct {
+				// Brand Card brand as the channel reports it.
+				//
+				// Example: mastercard
+				Brand *string `json:"brand"`
+
+				// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+				//
+				// Example: 2027-01-10
+				ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+				DeletedAt      *time.Time          `json:"deletedAt"`
+
+				// ExpMonth Example: 3
+				ExpMonth *int `json:"expMonth"`
+
+				// ExpYear Example: 2027
+				ExpYear *int `json:"expYear"`
+
+				// HolderName Example: Expedia VirtualCard
+				HolderName *string `json:"holderName"`
+
+				// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+				//
+				// Example: true
+				IsVirtual bool `json:"isVirtual"`
+
+				// Last4 Last 4 digits.
+				//
+				// Example: 4444
+				Last4 *string `json:"last4"`
+
+				// ReservationId Example: 700501
+				ReservationId *string `json:"reservationId"`
+
+				// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+				//
+				// Example: active
+				Status ListCards200JSONResponseBodyDataStatus `json:"status"`
+
+				// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+				//
+				// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+				Token *string `json:"token"`
+
+				// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+				TokenizedAt *time.Time `json:"tokenizedAt"`
+			} `json:"data"`
+
+			// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
+			Pagination Pagination `json:"pagination"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteCardClientResponse parses an HTTP response from a DeleteCardWithResponse call
+func ParseDeleteCardClientResponse(rsp *http.Response) (*DeleteCardClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteCardClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Brand Card brand as the channel reports it.
+			//
+			// Example: mastercard
+			Brand *string `json:"brand"`
+
+			// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+			//
+			// Example: 2027-01-10
+			ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+			DeletedAt      *time.Time          `json:"deletedAt"`
+
+			// ExpMonth Example: 3
+			ExpMonth *int `json:"expMonth"`
+
+			// ExpYear Example: 2027
+			ExpYear *int `json:"expYear"`
+
+			// HolderName Example: Expedia VirtualCard
+			HolderName *string `json:"holderName"`
+
+			// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+			//
+			// Example: true
+			IsVirtual bool `json:"isVirtual"`
+
+			// Last4 Last 4 digits.
+			//
+			// Example: 4444
+			Last4 *string `json:"last4"`
+
+			// ReservationId Example: 700501
+			ReservationId *string `json:"reservationId"`
+
+			// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+			//
+			// Example: active
+			Status DeleteCard200JSONResponseBodyStatus `json:"status"`
+
+			// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+			//
+			// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+			Token *string `json:"token"`
+
+			// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+			TokenizedAt *time.Time `json:"tokenizedAt"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetCardClientResponse parses an HTTP response from a GetCardWithResponse call
+func ParseGetCardClientResponse(rsp *http.Response) (*GetCardClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetCardClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Brand Card brand as the channel reports it.
+			//
+			// Example: mastercard
+			Brand *string `json:"brand"`
+
+			// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+			//
+			// Example: 2027-01-10
+			ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+			DeletedAt      *time.Time          `json:"deletedAt"`
+
+			// ExpMonth Example: 3
+			ExpMonth *int `json:"expMonth"`
+
+			// ExpYear Example: 2027
+			ExpYear *int `json:"expYear"`
+
+			// HolderName Example: Expedia VirtualCard
+			HolderName *string `json:"holderName"`
+
+			// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+			//
+			// Example: true
+			IsVirtual bool `json:"isVirtual"`
+
+			// Last4 Last 4 digits.
+			//
+			// Example: 4444
+			Last4 *string `json:"last4"`
+
+			// ReservationId Example: 700501
+			ReservationId *string `json:"reservationId"`
+			Reveals       []struct {
+				// CreatedAt When the link (or PCI session) was created.
+				CreatedAt time.Time `json:"createdAt"`
+
+				// CreatedBy Who asked for it: `apiKey:<id>`, `user:<id>` (dashboard) or `pci_session`.
+				//
+				// Example: apiKey:412
+				CreatedBy *string `json:"createdBy"`
+
+				// CvcShown Whether this view showed the security code (shown once per card).
+				CvcShown bool                                  `json:"cvcShown"`
+				Kind     GetCard200JSONResponseBodyRevealsKind `json:"kind"`
+
+				// OpenedAt When the link was used; `null` if never opened.
+				OpenedAt *time.Time `json:"openedAt"`
+
+				// OpenedByIp The IP address that opened it.
+				OpenedByIp *string                                   `json:"openedByIp"`
+				Scopes     []GetCard200JSONResponseBodyRevealsScopes `json:"scopes"`
+			} `json:"reveals"`
+
+			// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+			//
+			// Example: active
+			Status GetCard200JSONResponseBodyStatus `json:"status"`
+
+			// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+			//
+			// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+			Token *string `json:"token"`
+
+			// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+			TokenizedAt *time.Time `json:"tokenizedAt"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRevealCardClientResponse parses an HTTP response from a RevealCardWithResponse call
+func ParseRevealCardClientResponse(rsp *http.Response) (*RevealCardClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RevealCardClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest struct {
+			// ExpiresAt Example: 2026-12-30T17:15:00.000Z
+			ExpiresAt time.Time `json:"expiresAt"`
+
+			// Url Single-use page. Valid until `expiresAt`.
+			//
+			// Example: https://vault.repull.dev/r/Xq8LmN2pR4tVb7KzW3wYc6DhJ9sF1gAe
+			Url string `json:"url"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 
@@ -191920,6 +194060,13 @@ func ParseCreateListingRatePlanClientResponse(rsp *http.Response) (*CreateListin
 	}
 
 	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RatePlanResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
 		var dest RatePlanResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -195422,6 +197569,9 @@ func ParseGetReservationClientResponse(rsp *http.Response) (*GetReservationClien
 			// Capabilities Only on `GET /v1/reservations/{id}` (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close.
 			Capabilities *ReservationActionCapabilities `json:"capabilities,omitempty"`
 
+			// Card Only for workspaces with the card vault on (`PATCH /v1/workspace/settings`); absent otherwise. The card stored on the reservation, masked, with its token: show it once with `POST /v1/cards/{token}/reveal`, wipe it with `DELETE /v1/cards/{token}`. Never the number or security code. `null` when the reservation has no stored card.
+			Card *VaultCard `json:"card,omitempty"`
+
 			// ChannelData Only with `?include=channel_data`. The booking as its channel describes it, from the same read as the channel's own endpoint: Airbnb — `GET /v1/channels/airbnb/reservations/{code}` (on the list: a row of `GET /v1/channels/airbnb/reservations`); Booking.com — the reservation as Booking.com returns it (detail only, read live); tiket.com — the rows of `GET /v1/channels/tiket/reservations`; Vrbo / Expedia — their live view (detail only). `null` for a direct booking, a stay that came through a PMS, or (on the list) a channel read live.
 			ChannelData interface{} `json:"channelData,omitempty"`
 
@@ -198663,6 +200813,220 @@ func ParseTestFireWebhookClientResponse(rsp *http.Response) (*TestFireWebhookCli
 			return nil, err
 		}
 		response.JSON409 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetWorkspaceSettingsClientResponse parses an HTTP response from a GetWorkspaceSettingsWithResponse call
+func ParseGetWorkspaceSettingsClientResponse(rsp *http.Response) (*GetWorkspaceSettingsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetWorkspaceSettingsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			CardVault struct {
+				// CardsToTokenize While off: how many stored cards (current and future stays) turning it on would tokenize now, billed once each.
+				//
+				// Example: 20
+				CardsToTokenize *int `json:"cardsToTokenize,omitempty"`
+
+				// DeleteAfterDays Days after check-out before a card is deleted automatically. `null` keeps cards. Default 30.
+				//
+				// Example: 30
+				DeleteAfterDays *int `json:"deleteAfterDays"`
+
+				// DocsUrl Example: https://repull.dev/docs/card-vault
+				DocsUrl string `json:"docsUrl"`
+
+				// Enabled Whether the card vault is on for this workspace (and its sub-workspaces).
+				Enabled   bool       `json:"enabled"`
+				EnabledAt *time.Time `json:"enabledAt"`
+
+				// EnabledBy `apiKey:<id>` or `user:<id>`.
+				EnabledBy *string `json:"enabledBy"`
+
+				// PayUrl Where to pay the unpaid invoice, while suspended.
+				PayUrl *string `json:"payUrl"`
+
+				// PricePerCard Billed once per tokenized card on the monthly Repull invoice. Reveals and deletes are free.
+				PricePerCard struct {
+					// Amount Example: 0.03
+					Amount *float32 `json:"amount,omitempty"`
+
+					// Currency Example: USD
+					Currency *string `json:"currency,omitempty"`
+				} `json:"pricePerCard"`
+
+				// Status `suspended`: a Repull invoice is unpaid — no new cards are tokenized and reveals are refused until it is paid.
+				Status          GetWorkspaceSettings200JSONResponseBodyCardVaultStatus           `json:"status"`
+				SuspendedReason *GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason `json:"suspendedReason"`
+
+				// TokenizedNow On the PATCH that turned it on: how many stored cards were tokenized at once.
+				//
+				// Example: 20
+				TokenizedNow *int `json:"tokenizedNow,omitempty"`
+
+				// Usage While on: this month (UTC) and all time.
+				Usage *struct {
+					CostThisPeriodUsd   *float32   `json:"costThisPeriodUsd,omitempty"`
+					LastRevealAt        *time.Time `json:"lastRevealAt,omitempty"`
+					PeriodStart         *time.Time `json:"periodStart,omitempty"`
+					RevealsLast30Days   *int       `json:"revealsLast30Days,omitempty"`
+					TokenizedAllTime    *int       `json:"tokenizedAllTime,omitempty"`
+					TokenizedThisPeriod *int       `json:"tokenizedThisPeriod,omitempty"`
+				} `json:"usage,omitempty"`
+			} `json:"cardVault"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateWorkspaceSettingsClientResponse parses an HTTP response from a UpdateWorkspaceSettingsWithResponse call
+func ParseUpdateWorkspaceSettingsClientResponse(rsp *http.Response) (*UpdateWorkspaceSettingsClientResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateWorkspaceSettingsClientResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			CardVault struct {
+				// CardsToTokenize While off: how many stored cards (current and future stays) turning it on would tokenize now, billed once each.
+				//
+				// Example: 20
+				CardsToTokenize *int `json:"cardsToTokenize,omitempty"`
+
+				// DeleteAfterDays Days after check-out before a card is deleted automatically. `null` keeps cards. Default 30.
+				//
+				// Example: 30
+				DeleteAfterDays *int `json:"deleteAfterDays"`
+
+				// DocsUrl Example: https://repull.dev/docs/card-vault
+				DocsUrl string `json:"docsUrl"`
+
+				// Enabled Whether the card vault is on for this workspace (and its sub-workspaces).
+				Enabled   bool       `json:"enabled"`
+				EnabledAt *time.Time `json:"enabledAt"`
+
+				// EnabledBy `apiKey:<id>` or `user:<id>`.
+				EnabledBy *string `json:"enabledBy"`
+
+				// PayUrl Where to pay the unpaid invoice, while suspended.
+				PayUrl *string `json:"payUrl"`
+
+				// PricePerCard Billed once per tokenized card on the monthly Repull invoice. Reveals and deletes are free.
+				PricePerCard struct {
+					// Amount Example: 0.03
+					Amount *float32 `json:"amount,omitempty"`
+
+					// Currency Example: USD
+					Currency *string `json:"currency,omitempty"`
+				} `json:"pricePerCard"`
+
+				// Status `suspended`: a Repull invoice is unpaid — no new cards are tokenized and reveals are refused until it is paid.
+				Status          UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus           `json:"status"`
+				SuspendedReason *UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason `json:"suspendedReason"`
+
+				// TokenizedNow On the PATCH that turned it on: how many stored cards were tokenized at once.
+				//
+				// Example: 20
+				TokenizedNow *int `json:"tokenizedNow,omitempty"`
+
+				// Usage While on: this month (UTC) and all time.
+				Usage *struct {
+					CostThisPeriodUsd   *float32   `json:"costThisPeriodUsd,omitempty"`
+					LastRevealAt        *time.Time `json:"lastRevealAt,omitempty"`
+					PeriodStart         *time.Time `json:"periodStart,omitempty"`
+					RevealsLast30Days   *int       `json:"revealsLast30Days,omitempty"`
+					TokenizedAllTime    *int       `json:"tokenizedAllTime,omitempty"`
+					TokenizedThisPeriod *int       `json:"tokenizedThisPeriod,omitempty"`
+				} `json:"usage,omitempty"`
+			} `json:"cardVault"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 

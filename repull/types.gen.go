@@ -73,6 +73,54 @@ func (e AccountCalendarAccessChangedPayloadProvider) Valid() bool {
 	}
 }
 
+// Defines values for AccountCardVaultResumedEventEvent.
+const (
+	AccountCardVaultResumedEventEventAccountCardVaultResumed AccountCardVaultResumedEventEvent = "account.card_vault.resumed"
+)
+
+// Valid indicates whether the value is a known member of the AccountCardVaultResumedEventEvent enum.
+func (e AccountCardVaultResumedEventEvent) Valid() bool {
+	switch e {
+	case AccountCardVaultResumedEventEventAccountCardVaultResumed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountCardVaultSuspendedEventEvent.
+const (
+	AccountCardVaultSuspendedEventEventAccountCardVaultSuspended AccountCardVaultSuspendedEventEvent = "account.card_vault.suspended"
+)
+
+// Valid indicates whether the value is a known member of the AccountCardVaultSuspendedEventEvent enum.
+func (e AccountCardVaultSuspendedEventEvent) Valid() bool {
+	switch e {
+	case AccountCardVaultSuspendedEventEventAccountCardVaultSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AccountCardVaultSuspendedPayloadReason.
+const (
+	AccountCardVaultSuspendedPayloadReasonPaymentFailed         AccountCardVaultSuspendedPayloadReason = "payment_failed"
+	AccountCardVaultSuspendedPayloadReasonSubscriptionCancelled AccountCardVaultSuspendedPayloadReason = "subscription_cancelled"
+)
+
+// Valid indicates whether the value is a known member of the AccountCardVaultSuspendedPayloadReason enum.
+func (e AccountCardVaultSuspendedPayloadReason) Valid() bool {
+	switch e {
+	case AccountCardVaultSuspendedPayloadReasonPaymentFailed:
+		return true
+	case AccountCardVaultSuspendedPayloadReasonSubscriptionCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AccountCreatedEventEvent.
 const (
 	AccountCreatedEventEventAccountCreated AccountCreatedEventEvent = "account.created"
@@ -1704,13 +1752,13 @@ func (e AvailabilityWriteResultSyncedChannelsStatus) Valid() bool {
 
 // Defines values for BillingNoticeCode.
 const (
-	PaymentFailed BillingNoticeCode = "payment_failed"
+	BillingNoticeCodePaymentFailed BillingNoticeCode = "payment_failed"
 )
 
 // Valid indicates whether the value is a known member of the BillingNoticeCode enum.
 func (e BillingNoticeCode) Valid() bool {
 	switch e {
-	case PaymentFailed:
+	case BillingNoticeCodePaymentFailed:
 		return true
 	default:
 		return false
@@ -7369,6 +7417,21 @@ func (e ReservationCapabilitiesVerifiedAgainst) Valid() bool {
 	}
 }
 
+// Defines values for ReservationCardDeletedEventEvent.
+const (
+	ReservationCardDeletedEventEventReservationCardDeleted ReservationCardDeletedEventEvent = "reservation.card.deleted"
+)
+
+// Valid indicates whether the value is a known member of the ReservationCardDeletedEventEvent enum.
+func (e ReservationCardDeletedEventEvent) Valid() bool {
+	switch e {
+	case ReservationCardDeletedEventEventReservationCardDeleted:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReservationCardStatusChangedEventEvent.
 const (
 	ReservationCardStatusChangedEventEventReservationCardStatusChanged ReservationCardStatusChangedEventEvent = "reservation.card.status_changed"
@@ -7405,6 +7468,21 @@ func (e ReservationCardStatusChangedPayloadCardStatus) Valid() bool {
 	case ReservationCardStatusChangedPayloadCardStatusUnknown:
 		return true
 	case ReservationCardStatusChangedPayloadCardStatusVerified:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReservationCardTokenizedEventEvent.
+const (
+	ReservationCardTokenizedEventEventReservationCardTokenized ReservationCardTokenizedEventEvent = "reservation.card.tokenized"
+)
+
+// Valid indicates whether the value is a known member of the ReservationCardTokenizedEventEvent enum.
+func (e ReservationCardTokenizedEventEvent) Valid() bool {
+	switch e {
+	case ReservationCardTokenizedEventEventReservationCardTokenized:
 		return true
 	default:
 		return false
@@ -8476,6 +8554,30 @@ func (e UsageQuotaWarningPayloadScope) Valid() bool {
 	}
 }
 
+// Defines values for VaultCardStatus.
+const (
+	VaultCardStatusActive         VaultCardStatus = "active"
+	VaultCardStatusDeleted        VaultCardStatus = "deleted"
+	VaultCardStatusExpired        VaultCardStatus = "expired"
+	VaultCardStatusVaultSuspended VaultCardStatus = "vault_suspended"
+)
+
+// Valid indicates whether the value is a known member of the VaultCardStatus enum.
+func (e VaultCardStatus) Valid() bool {
+	switch e {
+	case VaultCardStatusActive:
+		return true
+	case VaultCardStatusDeleted:
+		return true
+	case VaultCardStatusExpired:
+		return true
+	case VaultCardStatusVaultSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VrboCalendarAccessManagedBy.
 const (
 	VrboCalendarAccessManagedByIntegratedSoftware VrboCalendarAccessManagedBy = "integrated_software"
@@ -8680,6 +8782,8 @@ func (e WebhookEventCatalogEntryDomain) Valid() bool {
 // Defines values for WebhookEventType.
 const (
 	WebhookEventTypeAccountCalendarAccessChanged         WebhookEventType = "account.calendar_access_changed"
+	WebhookEventTypeAccountCardVaultResumed              WebhookEventType = "account.card_vault.resumed"
+	WebhookEventTypeAccountCardVaultSuspended            WebhookEventType = "account.card_vault.suspended"
 	WebhookEventTypeAccountCreated                       WebhookEventType = "account.created"
 	WebhookEventTypeAccountDisconnected                  WebhookEventType = "account.disconnected"
 	WebhookEventTypeAccountImportCompleted               WebhookEventType = "account.import.completed"
@@ -8718,7 +8822,9 @@ const (
 	WebhookEventTypeReservationAlterationCreated         WebhookEventType = "reservation.alteration.created"
 	WebhookEventTypeReservationAlterationResponded       WebhookEventType = "reservation.alteration.responded"
 	WebhookEventTypeReservationCancelled                 WebhookEventType = "reservation.cancelled"
+	WebhookEventTypeReservationCardDeleted               WebhookEventType = "reservation.card.deleted"
 	WebhookEventTypeReservationCardStatusChanged         WebhookEventType = "reservation.card.status_changed"
+	WebhookEventTypeReservationCardTokenized             WebhookEventType = "reservation.card.tokenized"
 	WebhookEventTypeReservationCreated                   WebhookEventType = "reservation.created"
 	WebhookEventTypeReservationMessageReaction           WebhookEventType = "reservation.message.reaction"
 	WebhookEventTypeReservationMessageRead               WebhookEventType = "reservation.message.read"
@@ -8738,6 +8844,10 @@ const (
 func (e WebhookEventType) Valid() bool {
 	switch e {
 	case WebhookEventTypeAccountCalendarAccessChanged:
+		return true
+	case WebhookEventTypeAccountCardVaultResumed:
+		return true
+	case WebhookEventTypeAccountCardVaultSuspended:
 		return true
 	case WebhookEventTypeAccountCreated:
 		return true
@@ -8815,7 +8925,11 @@ func (e WebhookEventType) Valid() bool {
 		return true
 	case WebhookEventTypeReservationCancelled:
 		return true
+	case WebhookEventTypeReservationCardDeleted:
+		return true
 	case WebhookEventTypeReservationCardStatusChanged:
+		return true
+	case WebhookEventTypeReservationCardTokenized:
 		return true
 	case WebhookEventTypeReservationCreated:
 		return true
@@ -9151,6 +9265,153 @@ const (
 func (e CreateBillingCheckoutJSONBodyPlan) Valid() bool {
 	switch e {
 	case CreateBillingCheckoutJSONBodyPlanStarter:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListCardsParamsStatus.
+const (
+	ListCardsParamsStatusActive  ListCardsParamsStatus = "active"
+	ListCardsParamsStatusDeleted ListCardsParamsStatus = "deleted"
+	ListCardsParamsStatusExpired ListCardsParamsStatus = "expired"
+)
+
+// Valid indicates whether the value is a known member of the ListCardsParamsStatus enum.
+func (e ListCardsParamsStatus) Valid() bool {
+	switch e {
+	case ListCardsParamsStatusActive:
+		return true
+	case ListCardsParamsStatusDeleted:
+		return true
+	case ListCardsParamsStatusExpired:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListCards200JSONResponseBodyDataStatus.
+const (
+	ListCards200JSONResponseBodyDataStatusActive         ListCards200JSONResponseBodyDataStatus = "active"
+	ListCards200JSONResponseBodyDataStatusDeleted        ListCards200JSONResponseBodyDataStatus = "deleted"
+	ListCards200JSONResponseBodyDataStatusExpired        ListCards200JSONResponseBodyDataStatus = "expired"
+	ListCards200JSONResponseBodyDataStatusVaultSuspended ListCards200JSONResponseBodyDataStatus = "vault_suspended"
+)
+
+// Valid indicates whether the value is a known member of the ListCards200JSONResponseBodyDataStatus enum.
+func (e ListCards200JSONResponseBodyDataStatus) Valid() bool {
+	switch e {
+	case ListCards200JSONResponseBodyDataStatusActive:
+		return true
+	case ListCards200JSONResponseBodyDataStatusDeleted:
+		return true
+	case ListCards200JSONResponseBodyDataStatusExpired:
+		return true
+	case ListCards200JSONResponseBodyDataStatusVaultSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteCard200JSONResponseBodyStatus.
+const (
+	DeleteCard200JSONResponseBodyStatusActive         DeleteCard200JSONResponseBodyStatus = "active"
+	DeleteCard200JSONResponseBodyStatusDeleted        DeleteCard200JSONResponseBodyStatus = "deleted"
+	DeleteCard200JSONResponseBodyStatusExpired        DeleteCard200JSONResponseBodyStatus = "expired"
+	DeleteCard200JSONResponseBodyStatusVaultSuspended DeleteCard200JSONResponseBodyStatus = "vault_suspended"
+)
+
+// Valid indicates whether the value is a known member of the DeleteCard200JSONResponseBodyStatus enum.
+func (e DeleteCard200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case DeleteCard200JSONResponseBodyStatusActive:
+		return true
+	case DeleteCard200JSONResponseBodyStatusDeleted:
+		return true
+	case DeleteCard200JSONResponseBodyStatusExpired:
+		return true
+	case DeleteCard200JSONResponseBodyStatusVaultSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCard200JSONResponseBodyRevealsKind.
+const (
+	PciSession GetCard200JSONResponseBodyRevealsKind = "pci_session"
+	Reveal     GetCard200JSONResponseBodyRevealsKind = "reveal"
+)
+
+// Valid indicates whether the value is a known member of the GetCard200JSONResponseBodyRevealsKind enum.
+func (e GetCard200JSONResponseBodyRevealsKind) Valid() bool {
+	switch e {
+	case PciSession:
+		return true
+	case Reveal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCard200JSONResponseBodyRevealsScopes.
+const (
+	GetCard200JSONResponseBodyRevealsScopesCard GetCard200JSONResponseBodyRevealsScopes = "card"
+	GetCard200JSONResponseBodyRevealsScopesCvc  GetCard200JSONResponseBodyRevealsScopes = "cvc"
+)
+
+// Valid indicates whether the value is a known member of the GetCard200JSONResponseBodyRevealsScopes enum.
+func (e GetCard200JSONResponseBodyRevealsScopes) Valid() bool {
+	switch e {
+	case GetCard200JSONResponseBodyRevealsScopesCard:
+		return true
+	case GetCard200JSONResponseBodyRevealsScopesCvc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCard200JSONResponseBodyStatus.
+const (
+	GetCard200JSONResponseBodyStatusActive         GetCard200JSONResponseBodyStatus = "active"
+	GetCard200JSONResponseBodyStatusDeleted        GetCard200JSONResponseBodyStatus = "deleted"
+	GetCard200JSONResponseBodyStatusExpired        GetCard200JSONResponseBodyStatus = "expired"
+	GetCard200JSONResponseBodyStatusVaultSuspended GetCard200JSONResponseBodyStatus = "vault_suspended"
+)
+
+// Valid indicates whether the value is a known member of the GetCard200JSONResponseBodyStatus enum.
+func (e GetCard200JSONResponseBodyStatus) Valid() bool {
+	switch e {
+	case GetCard200JSONResponseBodyStatusActive:
+		return true
+	case GetCard200JSONResponseBodyStatusDeleted:
+		return true
+	case GetCard200JSONResponseBodyStatusExpired:
+		return true
+	case GetCard200JSONResponseBodyStatusVaultSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RevealCardJSONBodyShow.
+const (
+	RevealCardJSONBodyShowCard RevealCardJSONBodyShow = "card"
+	RevealCardJSONBodyShowCvc  RevealCardJSONBodyShow = "cvc"
+)
+
+// Valid indicates whether the value is a known member of the RevealCardJSONBodyShow enum.
+func (e RevealCardJSONBodyShow) Valid() bool {
+	switch e {
+	case RevealCardJSONBodyShowCard:
+		return true
+	case RevealCardJSONBodyShowCvc:
 		return true
 	default:
 		return false
@@ -24166,6 +24427,90 @@ func (e ListWebhookDeliveriesParamsStatus) Valid() bool {
 	}
 }
 
+// Defines values for GetWorkspaceSettings200JSONResponseBodyCardVaultStatus.
+const (
+	GetWorkspaceSettings200JSONResponseBodyCardVaultStatusActive    GetWorkspaceSettings200JSONResponseBodyCardVaultStatus = "active"
+	GetWorkspaceSettings200JSONResponseBodyCardVaultStatusOff       GetWorkspaceSettings200JSONResponseBodyCardVaultStatus = "off"
+	GetWorkspaceSettings200JSONResponseBodyCardVaultStatusSuspended GetWorkspaceSettings200JSONResponseBodyCardVaultStatus = "suspended"
+)
+
+// Valid indicates whether the value is a known member of the GetWorkspaceSettings200JSONResponseBodyCardVaultStatus enum.
+func (e GetWorkspaceSettings200JSONResponseBodyCardVaultStatus) Valid() bool {
+	switch e {
+	case GetWorkspaceSettings200JSONResponseBodyCardVaultStatusActive:
+		return true
+	case GetWorkspaceSettings200JSONResponseBodyCardVaultStatusOff:
+		return true
+	case GetWorkspaceSettings200JSONResponseBodyCardVaultStatusSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason.
+const (
+	GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonLessThannil           GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason = "<nil>"
+	GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonPaymentFailed         GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason = "payment_failed"
+	GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonSubscriptionCancelled GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason = "subscription_cancelled"
+)
+
+// Valid indicates whether the value is a known member of the GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason enum.
+func (e GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason) Valid() bool {
+	switch e {
+	case GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonLessThannil:
+		return true
+	case GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonPaymentFailed:
+		return true
+	case GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonSubscriptionCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus.
+const (
+	UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatusActive    UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus = "active"
+	UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatusOff       UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus = "off"
+	UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatusSuspended UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus = "suspended"
+)
+
+// Valid indicates whether the value is a known member of the UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus enum.
+func (e UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus) Valid() bool {
+	switch e {
+	case UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatusActive:
+		return true
+	case UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatusOff:
+		return true
+	case UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatusSuspended:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason.
+const (
+	UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonLessThannil           UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason = "<nil>"
+	UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonPaymentFailed         UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason = "payment_failed"
+	UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonSubscriptionCancelled UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason = "subscription_cancelled"
+)
+
+// Valid indicates whether the value is a known member of the UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason enum.
+func (e UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason) Valid() bool {
+	switch e {
+	case UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonLessThannil:
+		return true
+	case UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonPaymentFailed:
+		return true
+	case UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReasonSubscriptionCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListWorkspacesParamsActive.
 const (
 	ListWorkspacesParamsActiveAll   ListWorkspacesParamsActive = "all"
@@ -24297,6 +24642,84 @@ type AccountCalendarAccessChangedPayload struct {
 
 // AccountCalendarAccessChangedPayloadProvider defines model for AccountCalendarAccessChangedPayload.Provider.
 type AccountCalendarAccessChangedPayloadProvider string
+
+// AccountCardVaultResumedEvent defines model for AccountCardVaultResumedEvent.
+type AccountCardVaultResumedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for the account.card_vault.resumed event.
+	Data AccountCardVaultResumedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event AccountCardVaultResumedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// AccountCardVaultResumedEventEvent The event name. This field is `event`, not `type`.
+type AccountCardVaultResumedEventEvent string
+
+// AccountCardVaultResumedPayload Payload for the account.card_vault.resumed event.
+type AccountCardVaultResumedPayload struct {
+	SuspendedAt *time.Time `json:"suspendedAt,omitempty"`
+
+	// Tokenized Cards that arrived while suspended and were tokenized now.
+	Tokenized int `json:"tokenized"`
+}
+
+// AccountCardVaultSuspendedEvent defines model for AccountCardVaultSuspendedEvent.
+type AccountCardVaultSuspendedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for the account.card_vault.suspended event.
+	Data AccountCardVaultSuspendedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event AccountCardVaultSuspendedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// AccountCardVaultSuspendedEventEvent The event name. This field is `event`, not `type`.
+type AccountCardVaultSuspendedEventEvent string
+
+// AccountCardVaultSuspendedPayload Payload for the account.card_vault.suspended event.
+type AccountCardVaultSuspendedPayload struct {
+	DocsUrl *string `json:"docsUrl,omitempty"`
+
+	// PayUrl Where to pay the unpaid invoice.
+	PayUrl *string                                `json:"payUrl,omitempty"`
+	Reason AccountCardVaultSuspendedPayloadReason `json:"reason"`
+}
+
+// AccountCardVaultSuspendedPayloadReason defines model for AccountCardVaultSuspendedPayload.Reason.
+type AccountCardVaultSuspendedPayloadReason string
 
 // AccountCreatedEvent defines model for AccountCreatedEvent.
 type AccountCreatedEvent struct {
@@ -36036,6 +36459,9 @@ type QuotePricingSource string
 type RatePlan struct {
 	Active *bool `json:"active,omitempty"`
 
+	// AlreadyExisted Expedia, only on the answer to a derived-plan create that Partner Central already held at that discount (a retried request): the existing plan is returned with `200` and nothing was written.
+	AlreadyExisted *bool `json:"alreadyExisted,omitempty"`
+
 	// AlsoChanged Expedia, only on the answer to a derived-plan write that changed the discount: the other plans of the same kind on the room type, which Partner Central moved to the same discount.
 	AlsoChanged *[]string `json:"alsoChanged,omitempty"`
 
@@ -36618,6 +37044,9 @@ type Reservation struct {
 	// Capabilities Only on `GET /v1/reservations/{id}` (absent on list rows and webhooks): which reservation actions work on it right now, and when the window-bound ones open and close.
 	Capabilities *ReservationActionCapabilities `json:"capabilities,omitempty"`
 
+	// Card Only for workspaces with the card vault on (`PATCH /v1/workspace/settings`); absent otherwise. The card stored on the reservation, masked, with its token: show it once with `POST /v1/cards/{token}/reveal`, wipe it with `DELETE /v1/cards/{token}`. Never the number or security code. `null` when the reservation has no stored card.
+	Card *VaultCard `json:"card,omitempty"`
+
 	// ChannelData Only with `?include=channel_data`. The booking as its channel describes it, from the same read as the channel's own endpoint: Airbnb — `GET /v1/channels/airbnb/reservations/{code}` (on the list: a row of `GET /v1/channels/airbnb/reservations`); Booking.com — the reservation as Booking.com returns it (detail only, read live); tiket.com — the rows of `GET /v1/channels/tiket/reservations`; Vrbo / Expedia — their live view (detail only). `null` for a direct booking, a stay that came through a PMS, or (on the list) a channel read live.
 	ChannelData interface{} `json:"channelData,omitempty"`
 
@@ -37176,6 +37605,48 @@ type ReservationCapabilitiesManagedBy string
 // ReservationCapabilitiesVerifiedAgainst `sandbox` — run end to end on the vendor sandbox (Mews, Cloudbeds); `vendor_docs` — verified against the vendor's API documentation only. Null for direct bookings.
 type ReservationCapabilitiesVerifiedAgainst string
 
+// ReservationCardDeletedEvent defines model for ReservationCardDeletedEvent.
+type ReservationCardDeletedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `reservation.card.deleted`. `object` is the reservation as `GET /v1/reservations/{id}` returns it (with `card`); `card` is the masked card. Never the number or security code.
+	Data ReservationCardDeletedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event ReservationCardDeletedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// ReservationCardDeletedEventEvent The event name. This field is `event`, not `type`.
+type ReservationCardDeletedEventEvent string
+
+// ReservationCardDeletedPayload Payload for `reservation.card.deleted`. `object` is the reservation as `GET /v1/reservations/{id}` returns it (with `card`); `card` is the masked card. Never the number or security code.
+type ReservationCardDeletedPayload struct {
+	// Card A card in the card vault, masked. Never carries the card number or security code: see it once through `POST /v1/cards/{token}/reveal`.
+	Card VaultCard `json:"card"`
+
+	// Object Lightweight reservation snapshot delivered as `data.object` on every reservation webhook event. Stable across `reservation.created`, `reservation.updated`, and `reservation.cancelled`. Fetch the full reservation via `GET /v1/reservations/{id}` if you need pricing, guest contact info, or audit history — those are deliberately omitted to keep deliveries small.
+	//
+	// **Stay terms are the one exception to that rule.** `cancellationPolicy`, `checkInTime` and `checkOutTime` ride on every delivery, because the decisions they drive — is a refund owed, when can housekeeping turn the unit over — are made at the moment the webhook lands, not on a follow-up fetch. They are operational parameters of the booking, not contact or payment data. Guest email, payment method and payment reference stay off the snapshot; see `GET /v1/reservations/{id}`.
+	//
+	// All three are `null` when the source channel did not supply them. They are never defaulted: a fabricated policy is worse than a missing one.
+	Object ReservationWebhookObject `json:"object"`
+}
+
 // ReservationCardStatusChangedEvent defines model for ReservationCardStatusChangedEvent.
 type ReservationCardStatusChangedEvent struct {
 	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
@@ -37235,6 +37706,48 @@ type ReservationCardStatusChangedPayload struct {
 //
 // Example: verified
 type ReservationCardStatusChangedPayloadCardStatus string
+
+// ReservationCardTokenizedEvent defines model for ReservationCardTokenizedEvent.
+type ReservationCardTokenizedEvent struct {
+	// Account Which connected account produced this event. Null when it cannot be resolved — present-but-null rather than omitted, so a receiver can tell "unresolvable" from "an old event".
+	Account *WebhookEventAccount `json:"account,omitempty"`
+
+	// ApiVersion Example: 2026-04
+	ApiVersion string `json:"apiVersion"`
+
+	// Data Payload for `reservation.card.tokenized`. `object` is the reservation as `GET /v1/reservations/{id}` returns it (with `card`); `card` is the masked card. Never the number or security code.
+	Data ReservationCardTokenizedPayload `json:"data"`
+
+	// Event The event name. This field is `event`, not `type`.
+	Event ReservationCardTokenizedEventEvent `json:"event"`
+
+	// EventId Stable across every delivery and replay of this logical event — dedupe on it.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// Timestamp When this delivery was built.
+	Timestamp time.Time `json:"timestamp"`
+
+	// WorkspaceId The sub-workspace this event happened in. Present only on events from a sub-workspace your workspace opened (`POST /v1/connect` with `workspace`, or Repull Migrate); omitted on your own workspace's events. It is the same workspace as `workspaceId` on `POST /v1/connect` and `GET /v1/workspaces` and the `X-Workspace-Id` header, but those return it as a string (`"2042"`) while the event carries a JSON number (`2042`): compare as strings, e.g. `String(event.workspaceId) === workspace.workspaceId`.
+	//
+	// Example: 2042
+	WorkspaceId *int `json:"workspaceId,omitempty"`
+}
+
+// ReservationCardTokenizedEventEvent The event name. This field is `event`, not `type`.
+type ReservationCardTokenizedEventEvent string
+
+// ReservationCardTokenizedPayload Payload for `reservation.card.tokenized`. `object` is the reservation as `GET /v1/reservations/{id}` returns it (with `card`); `card` is the masked card. Never the number or security code.
+type ReservationCardTokenizedPayload struct {
+	// Card A card in the card vault, masked. Never carries the card number or security code: see it once through `POST /v1/cards/{token}/reveal`.
+	Card VaultCard `json:"card"`
+
+	// Object Lightweight reservation snapshot delivered as `data.object` on every reservation webhook event. Stable across `reservation.created`, `reservation.updated`, and `reservation.cancelled`. Fetch the full reservation via `GET /v1/reservations/{id}` if you need pricing, guest contact info, or audit history — those are deliberately omitted to keep deliveries small.
+	//
+	// **Stay terms are the one exception to that rule.** `cancellationPolicy`, `checkInTime` and `checkOutTime` ride on every delivery, because the decisions they drive — is a refund owed, when can housekeeping turn the unit over — are made at the moment the webhook lands, not on a follow-up fetch. They are operational parameters of the booking, not contact or payment data. Guest email, payment method and payment reference stay off the snapshot; see `GET /v1/reservations/{id}`.
+	//
+	// All three are `null` when the source channel did not supply them. They are never defaulted: a fabricated policy is worse than a missing one.
+	Object ReservationWebhookObject `json:"object"`
+}
 
 // ReservationCreateRequest Which fields a listing takes depends on whether it is managed in a PMS — see the operation description and `GET /v1/listings/{id}` → `capabilities.reservations`. A field the listing cannot take is refused by name (`422 unsupported_field`), never dropped. Send `listingId` for one unit, or `units` for several units in one booking.
 type ReservationCreateRequest struct {
@@ -38728,6 +39241,9 @@ type ReservationWebhookObject struct {
 	//
 	// Example: firm_14
 	CancellationPolicy *string `json:"cancellationPolicy,omitempty"`
+
+	// Card Same as `card` on `GET /v1/reservations/{id}`: only with the card vault on.
+	Card *VaultCard `json:"card,omitempty"`
 
 	// Channel Source channel — `airbnb`, `booking`, `vrbo`, `direct`, `owner`, `mid_stay_clean`, etc.
 	//
@@ -40419,6 +40935,60 @@ type UsageQuotaWarningPayload struct {
 // Example: daily_requests
 type UsageQuotaWarningPayloadScope string
 
+// VaultCard A card in the card vault, masked. Never carries the card number or security code: see it once through `POST /v1/cards/{token}/reveal`.
+type VaultCard struct {
+	// Brand Card brand as the channel reports it.
+	//
+	// Example: mastercard
+	Brand *string `json:"brand"`
+
+	// ChargeableFrom First day a virtual card can be charged (YYYY-MM-DD).
+	//
+	// Example: 2027-01-10
+	ChargeableFrom *openapi_types.Date `json:"chargeableFrom"`
+	DeletedAt      *time.Time          `json:"deletedAt"`
+
+	// ExpMonth Example: 3
+	ExpMonth *int `json:"expMonth"`
+
+	// ExpYear Example: 2027
+	ExpYear *int `json:"expYear"`
+
+	// HolderName Example: Expedia VirtualCard
+	HolderName *string `json:"holderName"`
+
+	// IsVirtual A channel's one-off virtual card (for example Expedia Collect or a Booking.com virtual card).
+	//
+	// Example: true
+	IsVirtual bool `json:"isVirtual"`
+
+	// Last4 Last 4 digits.
+	//
+	// Example: 4444
+	Last4 *string `json:"last4"`
+
+	// ReservationId Example: 700501
+	ReservationId *string `json:"reservationId"`
+
+	// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+	//
+	// Example: active
+	Status VaultCardStatus `json:"status"`
+
+	// Token The card token (`card_…`). `null` only while the vault is suspended and the card has not been tokenized yet (`status: "vault_suspended"`).
+	//
+	// Example: card_7Hq2LmX9pR4tVb8KzN3wYc6D
+	Token *string `json:"token"`
+
+	// TokenizedAt Example: 2026-12-30T17:00:00.000Z
+	TokenizedAt *time.Time `json:"tokenizedAt"`
+}
+
+// VaultCardStatus `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
+//
+// Example: active
+type VaultCardStatus string
+
 // VrboCalendarAccess Whether another tool manages a Vrbo account's calendar. Vrbo reports it per account; Repull asks when the account connects and once a day. While `managedBy` is set, Vrbo refuses price and availability changes from anyone else, so calendar sync is off for every unit of the account and turning it on returns `409 calendar_managed_elsewhere`. Bookings and messages keep working.
 type VrboCalendarAccess struct {
 	// CheckedAt When Vrbo was last asked. `null` until the first check.
@@ -41147,6 +41717,48 @@ type CreateBillingCheckoutJSONBody struct {
 
 // CreateBillingCheckoutJSONBodyPlan defines parameters for CreateBillingCheckout.
 type CreateBillingCheckoutJSONBodyPlan string
+
+// ListCardsParams defines parameters for ListCards.
+type ListCardsParams struct {
+	// ReservationId Only the cards of this reservation.
+	ReservationId *int `form:"reservationId,omitempty" json:"reservationId,omitempty"`
+
+	// Status Only cards in this state.
+	Status *ListCardsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+	Limit  *int                   `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor The cursor from the previous page (`pagination`).
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListCardsParamsStatus defines parameters for ListCards.
+type ListCardsParamsStatus string
+
+// ListCards200JSONResponseBodyDataStatus defines parameters for ListCards.
+type ListCards200JSONResponseBodyDataStatus string
+
+// DeleteCard200JSONResponseBodyStatus defines parameters for DeleteCard.
+type DeleteCard200JSONResponseBodyStatus string
+
+// GetCard200JSONResponseBodyRevealsKind defines parameters for GetCard.
+type GetCard200JSONResponseBodyRevealsKind string
+
+// GetCard200JSONResponseBodyRevealsScopes defines parameters for GetCard.
+type GetCard200JSONResponseBodyRevealsScopes string
+
+// GetCard200JSONResponseBodyStatus defines parameters for GetCard.
+type GetCard200JSONResponseBodyStatus string
+
+// RevealCardJSONBody defines parameters for RevealCard.
+type RevealCardJSONBody struct {
+	// Show What the page shows. `card` = number, expiry, holder; `cvc` = the security code (shown once per card).
+	//
+	// Example: ["card","cvc"]
+	Show *[]RevealCardJSONBodyShow `json:"show,omitempty"`
+}
+
+// RevealCardJSONBodyShow defines parameters for RevealCard.
+type RevealCardJSONBodyShow string
 
 // ListAirbnbAlterationsParams defines parameters for ListAirbnbAlterations.
 type ListAirbnbAlterationsParams struct {
@@ -51255,6 +51867,26 @@ type ReplayWebhookDeliveryJSONBody struct {
 	Force *bool `json:"force,omitempty"`
 }
 
+// GetWorkspaceSettings200JSONResponseBodyCardVaultStatus defines parameters for GetWorkspaceSettings.
+type GetWorkspaceSettings200JSONResponseBodyCardVaultStatus string
+
+// GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason defines parameters for GetWorkspaceSettings.
+type GetWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason string
+
+// UpdateWorkspaceSettingsJSONBody defines parameters for UpdateWorkspaceSettings.
+type UpdateWorkspaceSettingsJSONBody struct {
+	CardVault struct {
+		DeleteAfterDays *int  `json:"deleteAfterDays,omitempty"`
+		Enabled         *bool `json:"enabled,omitempty"`
+	} `json:"cardVault"`
+}
+
+// UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus defines parameters for UpdateWorkspaceSettings.
+type UpdateWorkspaceSettings200JSONResponseBodyCardVaultStatus string
+
+// UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason defines parameters for UpdateWorkspaceSettings.
+type UpdateWorkspaceSettings200JSONResponseBodyCardVaultSuspendedReason string
+
 // ListWorkspacesParams defines parameters for ListWorkspaces.
 type ListWorkspacesParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
@@ -51289,6 +51921,9 @@ type UpdateAvailabilityJSONRequestBody UpdateAvailabilityJSONBody
 
 // CreateBillingCheckoutJSONRequestBody defines body for CreateBillingCheckout for application/json ContentType.
 type CreateBillingCheckoutJSONRequestBody CreateBillingCheckoutJSONBody
+
+// RevealCardJSONRequestBody defines body for RevealCard for application/json ContentType.
+type RevealCardJSONRequestBody RevealCardJSONBody
 
 // CreateAirbnbAlterationJSONRequestBody defines body for CreateAirbnbAlteration for application/json ContentType.
 type CreateAirbnbAlterationJSONRequestBody = AirbnbAlterationCreateRequest
@@ -52043,6 +52678,9 @@ type UpdateWebhookJSONRequestBody UpdateWebhookJSONBody
 
 // ReplayWebhookDeliveryJSONRequestBody defines body for ReplayWebhookDelivery for application/json ContentType.
 type ReplayWebhookDeliveryJSONRequestBody ReplayWebhookDeliveryJSONBody
+
+// UpdateWorkspaceSettingsJSONRequestBody defines body for UpdateWorkspaceSettings for application/json ContentType.
+type UpdateWorkspaceSettingsJSONRequestBody UpdateWorkspaceSettingsJSONBody
 
 // Getter for additional properties for AirbnbAlteration. Returns the specified
 // element and whether it was found
@@ -59728,6 +60366,142 @@ func (t *WebhookEvent) MergeReservationCardStatusChangedEvent(v ReservationCardS
 	return err
 }
 
+// AsReservationCardTokenizedEvent returns the union data inside the WebhookEvent as a ReservationCardTokenizedEvent
+func (t WebhookEvent) AsReservationCardTokenizedEvent() (ReservationCardTokenizedEvent, error) {
+	var body ReservationCardTokenizedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromReservationCardTokenizedEvent overwrites any union data inside the WebhookEvent as the provided ReservationCardTokenizedEvent
+func (t *WebhookEvent) FromReservationCardTokenizedEvent(v ReservationCardTokenizedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"reservation.card.tokenized"}`))
+	t.union = b
+	return err
+}
+
+// MergeReservationCardTokenizedEvent performs a merge with any union data inside the WebhookEvent, using the provided ReservationCardTokenizedEvent
+func (t *WebhookEvent) MergeReservationCardTokenizedEvent(v ReservationCardTokenizedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"reservation.card.tokenized"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsReservationCardDeletedEvent returns the union data inside the WebhookEvent as a ReservationCardDeletedEvent
+func (t WebhookEvent) AsReservationCardDeletedEvent() (ReservationCardDeletedEvent, error) {
+	var body ReservationCardDeletedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromReservationCardDeletedEvent overwrites any union data inside the WebhookEvent as the provided ReservationCardDeletedEvent
+func (t *WebhookEvent) FromReservationCardDeletedEvent(v ReservationCardDeletedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"reservation.card.deleted"}`))
+	t.union = b
+	return err
+}
+
+// MergeReservationCardDeletedEvent performs a merge with any union data inside the WebhookEvent, using the provided ReservationCardDeletedEvent
+func (t *WebhookEvent) MergeReservationCardDeletedEvent(v ReservationCardDeletedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"reservation.card.deleted"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAccountCardVaultSuspendedEvent returns the union data inside the WebhookEvent as a AccountCardVaultSuspendedEvent
+func (t WebhookEvent) AsAccountCardVaultSuspendedEvent() (AccountCardVaultSuspendedEvent, error) {
+	var body AccountCardVaultSuspendedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAccountCardVaultSuspendedEvent overwrites any union data inside the WebhookEvent as the provided AccountCardVaultSuspendedEvent
+func (t *WebhookEvent) FromAccountCardVaultSuspendedEvent(v AccountCardVaultSuspendedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"account.card_vault.suspended"}`))
+	t.union = b
+	return err
+}
+
+// MergeAccountCardVaultSuspendedEvent performs a merge with any union data inside the WebhookEvent, using the provided AccountCardVaultSuspendedEvent
+func (t *WebhookEvent) MergeAccountCardVaultSuspendedEvent(v AccountCardVaultSuspendedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"account.card_vault.suspended"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAccountCardVaultResumedEvent returns the union data inside the WebhookEvent as a AccountCardVaultResumedEvent
+func (t WebhookEvent) AsAccountCardVaultResumedEvent() (AccountCardVaultResumedEvent, error) {
+	var body AccountCardVaultResumedEvent
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAccountCardVaultResumedEvent overwrites any union data inside the WebhookEvent as the provided AccountCardVaultResumedEvent
+func (t *WebhookEvent) FromAccountCardVaultResumedEvent(v AccountCardVaultResumedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"account.card_vault.resumed"}`))
+	t.union = b
+	return err
+}
+
+// MergeAccountCardVaultResumedEvent performs a merge with any union data inside the WebhookEvent, using the provided AccountCardVaultResumedEvent
+func (t *WebhookEvent) MergeAccountCardVaultResumedEvent(v AccountCardVaultResumedEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"event":"account.card_vault.resumed"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsBookingUnacknowledgedEvent returns the union data inside the WebhookEvent as a BookingUnacknowledgedEvent
 func (t WebhookEvent) AsBookingUnacknowledgedEvent() (BookingUnacknowledgedEvent, error) {
 	var body BookingUnacknowledgedEvent
@@ -61070,6 +61844,10 @@ func (t WebhookEvent) ValueByDiscriminator() (interface{}, error) {
 	switch discriminator {
 	case "account.calendar_access_changed":
 		return t.AsAccountCalendarAccessChangedEvent()
+	case "account.card_vault.resumed":
+		return t.AsAccountCardVaultResumedEvent()
+	case "account.card_vault.suspended":
+		return t.AsAccountCardVaultSuspendedEvent()
 	case "account.created":
 		return t.AsAccountCreatedEvent()
 	case "account.disconnected":
@@ -61146,8 +61924,12 @@ func (t WebhookEvent) ValueByDiscriminator() (interface{}, error) {
 		return t.AsReservationAlterationRespondedEvent()
 	case "reservation.cancelled":
 		return t.AsReservationCancelledEvent()
+	case "reservation.card.deleted":
+		return t.AsReservationCardDeletedEvent()
 	case "reservation.card.status_changed":
 		return t.AsReservationCardStatusChangedEvent()
+	case "reservation.card.tokenized":
+		return t.AsReservationCardTokenizedEvent()
 	case "reservation.created":
 		return t.AsReservationCreatedEvent()
 	case "reservation.message.reaction":
