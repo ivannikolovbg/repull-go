@@ -7420,6 +7420,48 @@ func (e ReservationFinancialsCardStatus) Valid() bool {
 	}
 }
 
+// Defines values for ReservationMealPlanCode.
+const (
+	ReservationMealPlanCodeAllInclusive      ReservationMealPlanCode = "all_inclusive"
+	ReservationMealPlanCodeBreakfast         ReservationMealPlanCode = "breakfast"
+	ReservationMealPlanCodeBreakfastAndLunch ReservationMealPlanCode = "breakfast_and_lunch"
+	ReservationMealPlanCodeDinner            ReservationMealPlanCode = "dinner"
+	ReservationMealPlanCodeFullBoard         ReservationMealPlanCode = "full_board"
+	ReservationMealPlanCodeHalfBoard         ReservationMealPlanCode = "half_board"
+	ReservationMealPlanCodeLunch             ReservationMealPlanCode = "lunch"
+	ReservationMealPlanCodeLunchAndDinner    ReservationMealPlanCode = "lunch_and_dinner"
+	ReservationMealPlanCodeNone              ReservationMealPlanCode = "none"
+	ReservationMealPlanCodeOther             ReservationMealPlanCode = "other"
+)
+
+// Valid indicates whether the value is a known member of the ReservationMealPlanCode enum.
+func (e ReservationMealPlanCode) Valid() bool {
+	switch e {
+	case ReservationMealPlanCodeAllInclusive:
+		return true
+	case ReservationMealPlanCodeBreakfast:
+		return true
+	case ReservationMealPlanCodeBreakfastAndLunch:
+		return true
+	case ReservationMealPlanCodeDinner:
+		return true
+	case ReservationMealPlanCodeFullBoard:
+		return true
+	case ReservationMealPlanCodeHalfBoard:
+		return true
+	case ReservationMealPlanCodeLunch:
+		return true
+	case ReservationMealPlanCodeLunchAndDinner:
+		return true
+	case ReservationMealPlanCodeNone:
+		return true
+	case ReservationMealPlanCodeOther:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReservationMessageReactionEventEvent.
 const (
 	ReservationMessageReactionEventEventReservationMessageReaction ReservationMessageReactionEventEvent = "reservation.message.reaction"
@@ -26327,7 +26369,7 @@ type AirbnbReservationDetail struct {
 	// PriceBreakdown Nightly rates, fees, taxes, discounts, `hostPayout`.
 	PriceBreakdown *map[string]interface{} `json:"priceBreakdown,omitempty"`
 
-	// RatePlanId The channel rate plan id the booking was sold on; null when not stated. Same as `financials.ratePlan.id` on `GET /v1/reservations/{id}`.
+	// RatePlanId The rate plan id the booking was sold on, from the source it was read from (the channel, or the PMS for a booking through a PMS); null when not stated. Same as `financials.ratePlan.id` on `GET /v1/reservations/{id}`.
 	RatePlanId *string `json:"ratePlanId,omitempty"`
 
 	// RatePlanName The rate plan's name; null when not stated. Same as `financials.ratePlan.name` on `GET /v1/reservations/{id}`.
@@ -36581,7 +36623,7 @@ type Reservation struct {
 	// Promotions Promotions the channel applied to the booking. `[]` when none were applied or the channel does not report them. For the discount amounts see `financials.host.discounts`.
 	Promotions *[]ReservationPromotion `json:"promotions,omitempty"`
 
-	// RatePlan The rate plan the booking was sold on, with what it includes. `null` when the channel did not state it. Filled for Booking.com reservations that carry their rate plan (`benefits` is then `[]`). `financials.ratePlan` keeps serving the id and name.
+	// RatePlan The rate plan the booking was sold on, with what it includes. `null` when the channel did not state it. Filled for Booking.com reservations that carry their rate plan (`benefits` is then `[]`), and whenever the channel stated a meal plan (`mealPlan`: Booking.com, Expedia, bookings through Cloudbeds) — then `id` and `name` may be null. `financials.ratePlan` keeps serving the id and name.
 	RatePlan *ReservationBookingRatePlan `json:"ratePlan,omitempty"`
 
 	// RespondBy On a `pending` Airbnb, Vrbo or Booking.com booking request (`pendingReason: host_approval`) that can still be answered: when it lapses (24 hours after the guest asked; on Booking.com, Booking's own request time). Accept or decline before then with `POST /v1/reservations/{id}/accept` / `/decline`. Absent on every other reservation, including bookings held for the guest's payment or verification — those have no host deadline.
@@ -36885,12 +36927,15 @@ type ReservationBookingRatePlan struct {
 	// Example: ["Breakfast","Free WiFi"]
 	Benefits []string `json:"benefits"`
 
-	// Id The channel's rate plan id.
+	// Id The rate plan id from the source the booking was read from: the channel's own rate plan id for a booking read from the channel (Booking.com, Expedia), or the PMS's rate id for a booking that came through a PMS (Cloudbeds) — see the reservation's `pmsReservationId` to tell them apart.
 	//
 	// Example: 9589912
 	Id *string `json:"id"`
 
-	// Name Rate plan name as the channel shows it.
+	// MealPlan The meals the booking includes. `null` when the channel did not state them. Booking.com: the booked room's meal plan. Expedia: the booked rate plan's meal value-adds (a plan with none is `none`). Bookings through Cloudbeds: the reservation's meal plans.
+	MealPlan *ReservationMealPlan `json:"mealPlan"`
+
+	// Name Rate plan name as that source shows it (for a booking through Cloudbeds, the rate plan's public name in Cloudbeds).
 	//
 	// Example: Breakfast
 	Name *string `json:"name"`
@@ -37315,9 +37360,9 @@ type ReservationFinancials struct {
 	// PaymentStatus Payment lifecycle status (e.g. `pending`, `paid`, `refunded`).
 	PaymentStatus *string `json:"paymentStatus,omitempty"`
 
-	// RatePlan The channel rate plan the booking was sold on. `null` when the channel did not state it. Filled for Booking.com Extranet reservations; `id` is the Booking.com rate id, or `null` when the rate plan no longer exists on the property.
+	// RatePlan The rate plan the booking was sold on. `null` when the source did not state it. Filled for Booking.com Extranet and Expedia reservations, and for bookings through Cloudbeds; `id` is `null` when the rate plan no longer exists on the property.
 	RatePlan *struct {
-		// Id Channel rate plan id (Booking.com rate id).
+		// Id The rate plan id from the source the booking was read from: the channel's (the Booking.com rate id, the Expedia rate plan id), or the PMS's rate id for a booking through a PMS (Cloudbeds) — `pmsReservationId` is set on those.
 		//
 		// Example: 70403228
 		Id *string `json:"id"`
@@ -37410,6 +37455,24 @@ type ReservationListResponse struct {
 	// Pagination Canonical cursor-based pagination envelope. Pass `nextCursor` back as `?cursor=` to fetch the next page; stop when `hasMore` is `false`. The cursor is opaque base64 — do not parse or construct it by hand.
 	Pagination *Pagination `json:"pagination,omitempty"`
 }
+
+// ReservationMealPlan The meals a booking includes, as a code you can branch on and the channel's own words.
+type ReservationMealPlan struct {
+	// Code What is included. `none` = no meals (room only, or meals offered at extra cost). `half_board` = breakfast and dinner; `full_board` = breakfast, lunch and dinner. `other` = the channel stated a meal plan in words Repull can't map — read `label`. The same codes as `mealPlan` on listing rate plans, plus `other`.
+	//
+	// Example: breakfast
+	Code ReservationMealPlanCode `json:"code"`
+
+	// Label The channel's own words, in the language the channel used (Booking.com writes it in the property contact's language). `null` when the channel gave none.
+	//
+	// Example: Breakfast is included in the room rate.
+	Label *string `json:"label"`
+}
+
+// ReservationMealPlanCode What is included. `none` = no meals (room only, or meals offered at extra cost). `half_board` = breakfast and dinner; `full_board` = breakfast, lunch and dinner. `other` = the channel stated a meal plan in words Repull can't map — read `label`. The same codes as `mealPlan` on listing rate plans, plus `other`.
+//
+// Example: breakfast
+type ReservationMealPlanCode string
 
 // ReservationMessageReactionEvent defines model for ReservationMessageReactionEvent.
 type ReservationMessageReactionEvent struct {
