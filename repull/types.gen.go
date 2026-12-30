@@ -35626,7 +35626,10 @@ type RatePlan struct {
 	Active *bool `json:"active,omitempty"`
 
 	// AlsoChanged Expedia, only on the answer to a derived-plan write that changed the discount: the other plans of the same kind on the room type, which Partner Central moved to the same discount.
-	AlsoChanged        *[]string `json:"alsoChanged,omitempty"`
+	AlsoChanged *[]string `json:"alsoChanged,omitempty"`
+
+	// AlsoCreated Expedia, only on the answer to a create of a `non_refundable` derived plan: the other plans Partner Central made with it (the non-refundable copy of the room type's package plan).
+	AlsoCreated        *[]string `json:"alsoCreated,omitempty"`
 	CancellationPolicy *struct {
 		BookingPolicyCode *int                            `json:"bookingPolicyCode,omitempty"`
 		BookingPolicyId   *string                         `json:"bookingPolicyId,omitempty"`
