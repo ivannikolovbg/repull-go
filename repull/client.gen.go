@@ -3580,7 +3580,7 @@ type ClientInterface interface {
 
 	// UpdateExpediaListingBookingSettingsWithBody Update the booking settings
 	//
-	// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+	// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3589,7 +3589,7 @@ type ClientInterface interface {
 
 	// UpdateExpediaListingBookingSettings Update the booking settings
 	//
-	// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+	// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -9270,11 +9270,11 @@ type ClientInterface interface {
 
 	// GetListingSettings Get a listing's booking settings
 	//
-	// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.
+	// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in, check-out and the same-day booking cut-off (`sameDayCutoff`).
 	//
 	// `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
 	//
-	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in, check-out and same-day booking cut-off are read from Partner Central (the property's) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 	//
@@ -9291,6 +9291,7 @@ type ClientInterface interface {
 	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
 	// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+	// - **Same-day booking cut-off** (`sameDayCutoff`, e.g. `{"sameDayCutoff": {"time": "20:00"}}` — no same-day bookings after 8 PM): Expedia gets Partner Central's same-day booking cut-off (any minute; `next_day` for times after midnight). Airbnb gets it as its advance notice (`20:00` = 4 hours) and Booking.com as its minimum advance reservation (`4H`), both counted back from midnight ending the check-in day, so they take whole hours. On those two it is the same setting as `advanceNotice`: send one of the two per channel. It replaces whatever notice they hold, also a longer one (48 hours becomes 4). On Booking.com one minimum advance reservation goes to every rate plan sold on the room, replacing per-rate values. On Expedia, check-in/out and the cut-off are two Partner Central calls: each field reports its own result, and a cut-off after a failed check-in/out call is rejected as `not_sent`.
 	// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 	//
 	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
@@ -9314,6 +9315,7 @@ type ClientInterface interface {
 	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
 	// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+	// - **Same-day booking cut-off** (`sameDayCutoff`, e.g. `{"sameDayCutoff": {"time": "20:00"}}` — no same-day bookings after 8 PM): Expedia gets Partner Central's same-day booking cut-off (any minute; `next_day` for times after midnight). Airbnb gets it as its advance notice (`20:00` = 4 hours) and Booking.com as its minimum advance reservation (`4H`), both counted back from midnight ending the check-in day, so they take whole hours. On those two it is the same setting as `advanceNotice`: send one of the two per channel. It replaces whatever notice they hold, also a longer one (48 hours becomes 4). On Booking.com one minimum advance reservation goes to every rate plan sold on the room, replacing per-rate values. On Expedia, check-in/out and the cut-off are two Partner Central calls: each field reports its own result, and a cut-off after a failed check-in/out call is rejected as `not_sent`.
 	// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 	//
 	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
@@ -16361,7 +16363,7 @@ func (c *Client) GetExpediaListingBookingSettings(ctx context.Context, id int, p
 
 // UpdateExpediaListingBookingSettingsWithBody Update the booking settings
 //
-// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 //
 // Takes any type of body and a specified content type.
 //
@@ -16380,7 +16382,7 @@ func (c *Client) UpdateExpediaListingBookingSettingsWithBody(ctx context.Context
 
 // UpdateExpediaListingBookingSettings Update the booking settings
 //
-// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -26548,11 +26550,11 @@ func (c *Client) GetListingSegments(ctx context.Context, id int, params *GetList
 
 // GetListingSettings Get a listing's booking settings
 //
-// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.
+// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in, check-out and the same-day booking cut-off (`sameDayCutoff`).
 //
 // `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
 //
-// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in, check-out and same-day booking cut-off are read from Partner Central (the property's) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
 //
 // Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 //
@@ -26579,6 +26581,7 @@ func (c *Client) GetListingSettings(ctx context.Context, id string, reqEditors .
 // - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 // - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
 // - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+// - **Same-day booking cut-off** (`sameDayCutoff`, e.g. `{"sameDayCutoff": {"time": "20:00"}}` — no same-day bookings after 8 PM): Expedia gets Partner Central's same-day booking cut-off (any minute; `next_day` for times after midnight). Airbnb gets it as its advance notice (`20:00` = 4 hours) and Booking.com as its minimum advance reservation (`4H`), both counted back from midnight ending the check-in day, so they take whole hours. On those two it is the same setting as `advanceNotice`: send one of the two per channel. It replaces whatever notice they hold, also a longer one (48 hours becomes 4). On Booking.com one minimum advance reservation goes to every rate plan sold on the room, replacing per-rate values. On Expedia, check-in/out and the cut-off are two Partner Central calls: each field reports its own result, and a cut-off after a failed check-in/out call is rejected as `not_sent`.
 // - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 //
 // **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
@@ -26612,6 +26615,7 @@ func (c *Client) UpdateListingSettingsWithBody(ctx context.Context, id string, c
 // - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 // - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
 // - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+// - **Same-day booking cut-off** (`sameDayCutoff`, e.g. `{"sameDayCutoff": {"time": "20:00"}}` — no same-day bookings after 8 PM): Expedia gets Partner Central's same-day booking cut-off (any minute; `next_day` for times after midnight). Airbnb gets it as its advance notice (`20:00` = 4 hours) and Booking.com as its minimum advance reservation (`4H`), both counted back from midnight ending the check-in day, so they take whole hours. On those two it is the same setting as `advanceNotice`: send one of the two per channel. It replaces whatever notice they hold, also a longer one (48 hours becomes 4). On Booking.com one minimum advance reservation goes to every rate plan sold on the room, replacing per-rate values. On Expedia, check-in/out and the cut-off are two Partner Central calls: each field reports its own result, and a cut-off after a failed check-in/out call is rejected as `not_sent`.
 // - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 //
 // **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
@@ -64435,7 +64439,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateExpediaListingBookingSettingsWithBodyWithResponse Update the booking settings
 	//
-	// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+	// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -64444,7 +64448,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateExpediaListingBookingSettingsWithResponse Update the booking settings
 	//
-	// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+	// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -70429,11 +70433,11 @@ type ClientWithResponsesInterface interface {
 
 	// GetListingSettingsWithResponse Get a listing's booking settings
 	//
-	// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.
+	// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in, check-out and the same-day booking cut-off (`sameDayCutoff`).
 	//
 	// `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
 	//
-	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+	// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in, check-out and same-day booking cut-off are read from Partner Central (the property's) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
 	//
 	// Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 	//
@@ -70452,6 +70456,7 @@ type ClientWithResponsesInterface interface {
 	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
 	// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+	// - **Same-day booking cut-off** (`sameDayCutoff`, e.g. `{"sameDayCutoff": {"time": "20:00"}}` — no same-day bookings after 8 PM): Expedia gets Partner Central's same-day booking cut-off (any minute; `next_day` for times after midnight). Airbnb gets it as its advance notice (`20:00` = 4 hours) and Booking.com as its minimum advance reservation (`4H`), both counted back from midnight ending the check-in day, so they take whole hours. On those two it is the same setting as `advanceNotice`: send one of the two per channel. It replaces whatever notice they hold, also a longer one (48 hours becomes 4). On Booking.com one minimum advance reservation goes to every rate plan sold on the room, replacing per-rate values. On Expedia, check-in/out and the cut-off are two Partner Central calls: each field reports its own result, and a cut-off after a failed check-in/out call is rejected as `not_sent`.
 	// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 	//
 	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
@@ -70475,6 +70480,7 @@ type ClientWithResponsesInterface interface {
 	// - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 	// - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
 	// - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+	// - **Same-day booking cut-off** (`sameDayCutoff`, e.g. `{"sameDayCutoff": {"time": "20:00"}}` — no same-day bookings after 8 PM): Expedia gets Partner Central's same-day booking cut-off (any minute; `next_day` for times after midnight). Airbnb gets it as its advance notice (`20:00` = 4 hours) and Booking.com as its minimum advance reservation (`4H`), both counted back from midnight ending the check-in day, so they take whole hours. On those two it is the same setting as `advanceNotice`: send one of the two per channel. It replaces whatever notice they hold, also a longer one (48 hours becomes 4). On Booking.com one minimum advance reservation goes to every rate plan sold on the room, replacing per-rate values. On Expedia, check-in/out and the cut-off are two Partner Central calls: each field reports its own result, and a cut-off after a failed check-in/out call is rejected as `not_sent`.
 	// - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 	//
 	// **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
@@ -127633,6 +127639,25 @@ type GetListingSettingsClientResponse struct {
 						Nights *int `json:"nights,omitempty"`
 					} `json:"value"`
 				} `json:"preparationTime,omitempty"`
+				SameDayCutoff *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Day *GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay `json:"day,omitempty"`
+
+						// Time Example: 20:00
+						Time *string `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"sameDayCutoff,omitempty"`
 			} `json:"airbnb,omitempty"`
 			Booking *struct {
 				AdvanceNotice *struct {
@@ -127739,6 +127764,25 @@ type GetListingSettingsClientResponse struct {
 						Nights *int `json:"nights,omitempty"`
 					} `json:"value"`
 				} `json:"preparationTime,omitempty"`
+				SameDayCutoff *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Day *GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay `json:"day,omitempty"`
+
+						// Time Example: 20:00
+						Time *string `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"sameDayCutoff,omitempty"`
 			} `json:"booking,omitempty"`
 			Expedia *struct {
 				AdvanceNotice *struct {
@@ -127845,6 +127889,25 @@ type GetListingSettingsClientResponse struct {
 						Nights *int `json:"nights,omitempty"`
 					} `json:"value"`
 				} `json:"preparationTime,omitempty"`
+				SameDayCutoff *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Day *GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay `json:"day,omitempty"`
+
+						// Time Example: 20:00
+						Time *string `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"sameDayCutoff,omitempty"`
 			} `json:"expedia,omitempty"`
 			Vrbo *struct {
 				AdvanceNotice *struct {
@@ -127951,6 +128014,25 @@ type GetListingSettingsClientResponse struct {
 						Nights *int `json:"nights,omitempty"`
 					} `json:"value"`
 				} `json:"preparationTime,omitempty"`
+				SameDayCutoff *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Day *GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay `json:"day,omitempty"`
+
+						// Time Example: 20:00
+						Time *string `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"sameDayCutoff,omitempty"`
 			} `json:"vrbo,omitempty"`
 		} `json:"channels"`
 		ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
@@ -128091,6 +128173,25 @@ func (r GetListingSettingsClientResponse) GetJSON200() *struct {
 					Nights *int `json:"nights,omitempty"`
 				} `json:"value"`
 			} `json:"preparationTime,omitempty"`
+			SameDayCutoff *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Day *GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay `json:"day,omitempty"`
+
+					// Time Example: 20:00
+					Time *string `json:"time,omitempty"`
+				} `json:"value"`
+			} `json:"sameDayCutoff,omitempty"`
 		} `json:"airbnb,omitempty"`
 		Booking *struct {
 			AdvanceNotice *struct {
@@ -128197,6 +128298,25 @@ func (r GetListingSettingsClientResponse) GetJSON200() *struct {
 					Nights *int `json:"nights,omitempty"`
 				} `json:"value"`
 			} `json:"preparationTime,omitempty"`
+			SameDayCutoff *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Day *GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay `json:"day,omitempty"`
+
+					// Time Example: 20:00
+					Time *string `json:"time,omitempty"`
+				} `json:"value"`
+			} `json:"sameDayCutoff,omitempty"`
 		} `json:"booking,omitempty"`
 		Expedia *struct {
 			AdvanceNotice *struct {
@@ -128303,6 +128423,25 @@ func (r GetListingSettingsClientResponse) GetJSON200() *struct {
 					Nights *int `json:"nights,omitempty"`
 				} `json:"value"`
 			} `json:"preparationTime,omitempty"`
+			SameDayCutoff *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Day *GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay `json:"day,omitempty"`
+
+					// Time Example: 20:00
+					Time *string `json:"time,omitempty"`
+				} `json:"value"`
+			} `json:"sameDayCutoff,omitempty"`
 		} `json:"expedia,omitempty"`
 		Vrbo *struct {
 			AdvanceNotice *struct {
@@ -128409,6 +128548,25 @@ func (r GetListingSettingsClientResponse) GetJSON200() *struct {
 					Nights *int `json:"nights,omitempty"`
 				} `json:"value"`
 			} `json:"preparationTime,omitempty"`
+			SameDayCutoff *struct {
+				// Fix Present when `supported` is false: where to change it instead.
+				Fix *string `json:"fix,omitempty"`
+
+				// Reason Present when `supported` is false: why.
+				Reason *string `json:"reason,omitempty"`
+
+				// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+				Source *GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource `json:"source"`
+
+				// Supported Whether this endpoint can change this setting on this channel.
+				Supported bool `json:"supported"`
+				Value     *struct {
+					Day *GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay `json:"day,omitempty"`
+
+					// Time Example: 20:00
+					Time *string `json:"time,omitempty"`
+				} `json:"value"`
+			} `json:"sameDayCutoff,omitempty"`
 		} `json:"vrbo,omitempty"`
 	} `json:"channels"`
 	ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
@@ -128498,7 +128656,7 @@ type UpdateListingSettingsClientResponse struct {
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                              `json:"code"`
@@ -128520,7 +128678,7 @@ type UpdateListingSettingsClientResponse struct {
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                               `json:"code"`
@@ -128542,7 +128700,7 @@ type UpdateListingSettingsClientResponse struct {
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                               `json:"code"`
@@ -128564,7 +128722,7 @@ type UpdateListingSettingsClientResponse struct {
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                            `json:"code"`
@@ -128579,7 +128737,7 @@ type UpdateListingSettingsClientResponse struct {
 			} `json:"vrbo,omitempty"`
 		} `json:"channels"`
 		Listing struct {
-			// Updated The listing's own values that changed.
+			// Updated The listing's own values that changed. A `sameDayCutoff` that Airbnb or Booking.com took is listed as `advanceNotice`, the listing value it sets.
 			Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
 		} `json:"listing"`
 
@@ -128697,6 +128855,25 @@ type UpdateListingSettingsClientResponse struct {
 							Nights *int `json:"nights,omitempty"`
 						} `json:"value"`
 					} `json:"preparationTime,omitempty"`
+					SameDayCutoff *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Day *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay `json:"day,omitempty"`
+
+							// Time Example: 20:00
+							Time *string `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"sameDayCutoff,omitempty"`
 				} `json:"airbnb,omitempty"`
 				Booking *struct {
 					AdvanceNotice *struct {
@@ -128803,6 +128980,25 @@ type UpdateListingSettingsClientResponse struct {
 							Nights *int `json:"nights,omitempty"`
 						} `json:"value"`
 					} `json:"preparationTime,omitempty"`
+					SameDayCutoff *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Day *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay `json:"day,omitempty"`
+
+							// Time Example: 20:00
+							Time *string `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"sameDayCutoff,omitempty"`
 				} `json:"booking,omitempty"`
 				Expedia *struct {
 					AdvanceNotice *struct {
@@ -128909,6 +129105,25 @@ type UpdateListingSettingsClientResponse struct {
 							Nights *int `json:"nights,omitempty"`
 						} `json:"value"`
 					} `json:"preparationTime,omitempty"`
+					SameDayCutoff *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Day *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay `json:"day,omitempty"`
+
+							// Time Example: 20:00
+							Time *string `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"sameDayCutoff,omitempty"`
 				} `json:"expedia,omitempty"`
 				Vrbo *struct {
 					AdvanceNotice *struct {
@@ -129015,6 +129230,25 @@ type UpdateListingSettingsClientResponse struct {
 							Nights *int `json:"nights,omitempty"`
 						} `json:"value"`
 					} `json:"preparationTime,omitempty"`
+					SameDayCutoff *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Day *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay `json:"day,omitempty"`
+
+							// Time Example: 20:00
+							Time *string `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"sameDayCutoff,omitempty"`
 				} `json:"vrbo,omitempty"`
 			} `json:"channels"`
 			ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
@@ -129056,7 +129290,7 @@ type UpdateListingSettingsClientResponse struct {
 
 				// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 				Rejected []struct {
-					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+					// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 					//
 					// Example: setting_not_supported
 					Code    string                                                             `json:"code"`
@@ -129094,7 +129328,7 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                              `json:"code"`
@@ -129116,7 +129350,7 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                               `json:"code"`
@@ -129138,7 +129372,7 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                               `json:"code"`
@@ -129160,7 +129394,7 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                            `json:"code"`
@@ -129175,7 +129409,7 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 		} `json:"vrbo,omitempty"`
 	} `json:"channels"`
 	Listing struct {
-		// Updated The listing's own values that changed.
+		// Updated The listing's own values that changed. A `sameDayCutoff` that Airbnb or Booking.com took is listed as `advanceNotice`, the listing value it sets.
 		Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
 	} `json:"listing"`
 
@@ -129293,6 +129527,25 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 						Nights *int `json:"nights,omitempty"`
 					} `json:"value"`
 				} `json:"preparationTime,omitempty"`
+				SameDayCutoff *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Day *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay `json:"day,omitempty"`
+
+						// Time Example: 20:00
+						Time *string `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"sameDayCutoff,omitempty"`
 			} `json:"airbnb,omitempty"`
 			Booking *struct {
 				AdvanceNotice *struct {
@@ -129399,6 +129652,25 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 						Nights *int `json:"nights,omitempty"`
 					} `json:"value"`
 				} `json:"preparationTime,omitempty"`
+				SameDayCutoff *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Day *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay `json:"day,omitempty"`
+
+						// Time Example: 20:00
+						Time *string `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"sameDayCutoff,omitempty"`
 			} `json:"booking,omitempty"`
 			Expedia *struct {
 				AdvanceNotice *struct {
@@ -129505,6 +129777,25 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 						Nights *int `json:"nights,omitempty"`
 					} `json:"value"`
 				} `json:"preparationTime,omitempty"`
+				SameDayCutoff *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Day *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay `json:"day,omitempty"`
+
+						// Time Example: 20:00
+						Time *string `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"sameDayCutoff,omitempty"`
 			} `json:"expedia,omitempty"`
 			Vrbo *struct {
 				AdvanceNotice *struct {
@@ -129611,6 +129902,25 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 						Nights *int `json:"nights,omitempty"`
 					} `json:"value"`
 				} `json:"preparationTime,omitempty"`
+				SameDayCutoff *struct {
+					// Fix Present when `supported` is false: where to change it instead.
+					Fix *string `json:"fix,omitempty"`
+
+					// Reason Present when `supported` is false: why.
+					Reason *string `json:"reason,omitempty"`
+
+					// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+					Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource `json:"source"`
+
+					// Supported Whether this endpoint can change this setting on this channel.
+					Supported bool `json:"supported"`
+					Value     *struct {
+						Day *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay `json:"day,omitempty"`
+
+						// Time Example: 20:00
+						Time *string `json:"time,omitempty"`
+					} `json:"value"`
+				} `json:"sameDayCutoff,omitempty"`
 			} `json:"vrbo,omitempty"`
 		} `json:"channels"`
 		ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
@@ -129664,7 +129974,7 @@ func (r UpdateListingSettingsClientResponse) GetJSON422() *struct {
 
 			// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 			Rejected []struct {
-				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+				// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 				//
 				// Example: setting_not_supported
 				Code    string                                                             `json:"code"`
@@ -142540,7 +142850,7 @@ func (c *ClientWithResponses) GetExpediaListingBookingSettingsWithResponse(ctx c
 
 // UpdateExpediaListingBookingSettingsWithBodyWithResponse Update the booking settings
 //
-// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -142555,7 +142865,7 @@ func (c *ClientWithResponses) UpdateExpediaListingBookingSettingsWithBodyWithRes
 
 // UpdateExpediaListingBookingSettingsWithResponse Update the booking settings
 //
-// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`).
+// Check-in window / check-out time (`checkInOut`) and cutoff times (`cutoffTimes`). The same-day booking cut-off (`cutoffTimes.bookingCutoffTime` / `bookingCutoffDay`) is a deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`: same Partner Central write.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -151238,11 +151548,11 @@ func (c *ClientWithResponses) GetListingSegmentsWithResponse(ctx context.Context
 
 // GetListingSettingsWithResponse Get a listing's booking settings
 //
-// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in and check-out.
+// A listing's booking settings on every channel it is connected to: advance notice, booking window, Instant Book, preparation time, check-in, check-out and the same-day booking cut-off (`sameDayCutoff`).
 //
 // `settings` holds the listing's own values. `channels.<channel>` gives, per setting, the value the channel has (`value`), whether this endpoint can change it there (`supported`), and where it comes from (`source`): `listing` (the listing's own value), `channel` (a value set for that channel only) or `channel_default` (nothing set — the channel keeps its own, for example what was set in the Booking.com Extranet).
 //
-// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in and check-out are read from Partner Central (the property's times) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
+// Values are Repull's stored copies — Airbnb's synced settings, and the Booking.com advance booking window Repull sends — so the call is fast. Expedia's check-in, check-out and same-day booking cut-off are read from Partner Central (the property's) and kept for 10 minutes, so the first read of a property can take up to about 25 seconds; when Partner Central does not answer in time they read `null`. For Booking.com, `lastPushedAt` and `lastPushError` say whether the window reached every Booking.com room.
 //
 // Returns `403 listing_inactive` when the listing is inactive, `404` when it is not in this workspace.
 //
@@ -151267,6 +151577,7 @@ func (c *ClientWithResponses) GetListingSettingsWithResponse(ctx context.Context
 // - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 // - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
 // - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+// - **Same-day booking cut-off** (`sameDayCutoff`, e.g. `{"sameDayCutoff": {"time": "20:00"}}` — no same-day bookings after 8 PM): Expedia gets Partner Central's same-day booking cut-off (any minute; `next_day` for times after midnight). Airbnb gets it as its advance notice (`20:00` = 4 hours) and Booking.com as its minimum advance reservation (`4H`), both counted back from midnight ending the check-in day, so they take whole hours. On those two it is the same setting as `advanceNotice`: send one of the two per channel. It replaces whatever notice they hold, also a longer one (48 hours becomes 4). On Booking.com one minimum advance reservation goes to every rate plan sold on the room, replacing per-rate values. On Expedia, check-in/out and the cut-off are two Partner Central calls: each field reports its own result, and a cut-off after a failed check-in/out call is rejected as `not_sent`.
 // - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 //
 // **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
@@ -151296,6 +151607,7 @@ func (c *ClientWithResponses) UpdateListingSettingsWithBodyWithResponse(ctx cont
 // - **Booking.com** — `advanceNotice` is the minimum advance reservation and `bookingWindow` the maximum. They are saved as the listing's Booking.com values (the same ones `PUT /v1/listings/{id}/content` sets with `policies.booking.advanceBooking`) and pushed to every Booking.com room the listing is sold under, night by night, each night keeping its own open or closed status. `null` in `channels.booking` removes the Booking.com value so the channel follows the listing again.
 // - **Airbnb** — Instant Book and check-in/out go to Airbnb's booking settings; advance notice, preparation time and booking window to its stay rules, merged onto what Airbnb holds so the other rules (minimum and maximum nights) are kept. Same write as `PUT /v1/channels/airbnb/listings/{id}/booking-settings`.
 // - **Expedia** — `checkIn` and `checkOut` go to Partner Central as the property's check-in and check-out times (hours of the day; `FLEXIBLE` is refused). They are the property's: every listing mapped to a unit of it shares them, and `detail` names the property, the room type and `unitListingIds`. The write waits up to 2 minutes for Partner Central; when it is still working the fields are rejected with `expedia_pending` and `detail.jobId` to poll (`GET /v1/channels/expedia/jobs/{jobId}`). Expedia keeps the booking window and advance notice on each rate plan (`advanceBooking` on `PUT /v1/channels/expedia/listings/{id}/rates/{ratePlanId}`), so `advanceNotice`, `bookingWindow`, `instantBook` and `preparationTime` are rejected for Expedia with where to change them.
+// - **Same-day booking cut-off** (`sameDayCutoff`, e.g. `{"sameDayCutoff": {"time": "20:00"}}` — no same-day bookings after 8 PM): Expedia gets Partner Central's same-day booking cut-off (any minute; `next_day` for times after midnight). Airbnb gets it as its advance notice (`20:00` = 4 hours) and Booking.com as its minimum advance reservation (`4H`), both counted back from midnight ending the check-in day, so they take whole hours. On those two it is the same setting as `advanceNotice`: send one of the two per channel. It replaces whatever notice they hold, also a longer one (48 hours becomes 4). On Booking.com one minimum advance reservation goes to every rate plan sold on the room, replacing per-rate values. On Expedia, check-in/out and the cut-off are two Partner Central calls: each field reports its own result, and a cut-off after a failed check-in/out call is rejected as `not_sent`.
 // - **Vrbo** — not changed here yet; each setting is reported as rejected with the endpoint to use (`/v1/channels/vrbo/listings/{id}/booking-settings`).
 //
 // **Nothing is dropped silently.** A setting a channel does not have (Instant Book or preparation time on Booking.com), or a value it cannot hold (36 hours of advance notice on Airbnb, more than 360 days on Booking.com), is listed under `channels.<channel>.rejected` with the reason and a `fix`, and the other settings and channels still apply. The answer is `200` when anything was applied, with `status` per channel (`applied`, `partially_applied`, `rejected`); when nothing was applied it is `422 settings_not_applied` with the same `channels` detail.
@@ -192127,6 +192439,25 @@ func ParseGetListingSettingsClientResponse(rsp *http.Response) (*GetListingSetti
 							Nights *int `json:"nights,omitempty"`
 						} `json:"value"`
 					} `json:"preparationTime,omitempty"`
+					SameDayCutoff *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Day *GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay `json:"day,omitempty"`
+
+							// Time Example: 20:00
+							Time *string `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"sameDayCutoff,omitempty"`
 				} `json:"airbnb,omitempty"`
 				Booking *struct {
 					AdvanceNotice *struct {
@@ -192233,6 +192564,25 @@ func ParseGetListingSettingsClientResponse(rsp *http.Response) (*GetListingSetti
 							Nights *int `json:"nights,omitempty"`
 						} `json:"value"`
 					} `json:"preparationTime,omitempty"`
+					SameDayCutoff *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Day *GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay `json:"day,omitempty"`
+
+							// Time Example: 20:00
+							Time *string `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"sameDayCutoff,omitempty"`
 				} `json:"booking,omitempty"`
 				Expedia *struct {
 					AdvanceNotice *struct {
@@ -192339,6 +192689,25 @@ func ParseGetListingSettingsClientResponse(rsp *http.Response) (*GetListingSetti
 							Nights *int `json:"nights,omitempty"`
 						} `json:"value"`
 					} `json:"preparationTime,omitempty"`
+					SameDayCutoff *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Day *GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay `json:"day,omitempty"`
+
+							// Time Example: 20:00
+							Time *string `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"sameDayCutoff,omitempty"`
 				} `json:"expedia,omitempty"`
 				Vrbo *struct {
 					AdvanceNotice *struct {
@@ -192445,6 +192814,25 @@ func ParseGetListingSettingsClientResponse(rsp *http.Response) (*GetListingSetti
 							Nights *int `json:"nights,omitempty"`
 						} `json:"value"`
 					} `json:"preparationTime,omitempty"`
+					SameDayCutoff *struct {
+						// Fix Present when `supported` is false: where to change it instead.
+						Fix *string `json:"fix,omitempty"`
+
+						// Reason Present when `supported` is false: why.
+						Reason *string `json:"reason,omitempty"`
+
+						// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+						Source *GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource `json:"source"`
+
+						// Supported Whether this endpoint can change this setting on this channel.
+						Supported bool `json:"supported"`
+						Value     *struct {
+							Day *GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay `json:"day,omitempty"`
+
+							// Time Example: 20:00
+							Time *string `json:"time,omitempty"`
+						} `json:"value"`
+					} `json:"sameDayCutoff,omitempty"`
 				} `json:"vrbo,omitempty"`
 			} `json:"channels"`
 			ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
@@ -192531,7 +192919,7 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                              `json:"code"`
@@ -192553,7 +192941,7 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                               `json:"code"`
@@ -192575,7 +192963,7 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                               `json:"code"`
@@ -192597,7 +192985,7 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                            `json:"code"`
@@ -192612,7 +193000,7 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 				} `json:"vrbo,omitempty"`
 			} `json:"channels"`
 			Listing struct {
-				// Updated The listing's own values that changed.
+				// Updated The listing's own values that changed. A `sameDayCutoff` that Airbnb or Booking.com took is listed as `advanceNotice`, the listing value it sets.
 				Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
 			} `json:"listing"`
 
@@ -192730,6 +193118,25 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 								Nights *int `json:"nights,omitempty"`
 							} `json:"value"`
 						} `json:"preparationTime,omitempty"`
+						SameDayCutoff *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Day *UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay `json:"day,omitempty"`
+
+								// Time Example: 20:00
+								Time *string `json:"time,omitempty"`
+							} `json:"value"`
+						} `json:"sameDayCutoff,omitempty"`
 					} `json:"airbnb,omitempty"`
 					Booking *struct {
 						AdvanceNotice *struct {
@@ -192836,6 +193243,25 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 								Nights *int `json:"nights,omitempty"`
 							} `json:"value"`
 						} `json:"preparationTime,omitempty"`
+						SameDayCutoff *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Day *UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay `json:"day,omitempty"`
+
+								// Time Example: 20:00
+								Time *string `json:"time,omitempty"`
+							} `json:"value"`
+						} `json:"sameDayCutoff,omitempty"`
 					} `json:"booking,omitempty"`
 					Expedia *struct {
 						AdvanceNotice *struct {
@@ -192942,6 +193368,25 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 								Nights *int `json:"nights,omitempty"`
 							} `json:"value"`
 						} `json:"preparationTime,omitempty"`
+						SameDayCutoff *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Day *UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay `json:"day,omitempty"`
+
+								// Time Example: 20:00
+								Time *string `json:"time,omitempty"`
+							} `json:"value"`
+						} `json:"sameDayCutoff,omitempty"`
 					} `json:"expedia,omitempty"`
 					Vrbo *struct {
 						AdvanceNotice *struct {
@@ -193048,6 +193493,25 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 								Nights *int `json:"nights,omitempty"`
 							} `json:"value"`
 						} `json:"preparationTime,omitempty"`
+						SameDayCutoff *struct {
+							// Fix Present when `supported` is false: where to change it instead.
+							Fix *string `json:"fix,omitempty"`
+
+							// Reason Present when `supported` is false: why.
+							Reason *string `json:"reason,omitempty"`
+
+							// Source `listing` — the channel holds the listing's own value (`settings`). `channel` — a value set for this channel only. `channel_default` — Repull holds no value; the channel keeps its own (for example what was set in the Booking.com Extranet). `null` when not supported.
+							Source *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource `json:"source"`
+
+							// Supported Whether this endpoint can change this setting on this channel.
+							Supported bool `json:"supported"`
+							Value     *struct {
+								Day *UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay `json:"day,omitempty"`
+
+								// Time Example: 20:00
+								Time *string `json:"time,omitempty"`
+							} `json:"value"`
+						} `json:"sameDayCutoff,omitempty"`
 					} `json:"vrbo,omitempty"`
 				} `json:"channels"`
 				ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
@@ -193109,7 +193573,7 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 
 					// Rejected Settings the channel did not take, each with the reason and the fix. Never dropped silently.
 					Rejected []struct {
-						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
+						// Code `setting_not_supported` — the channel has no such setting. `value_not_supported` — it has the setting but not this value. `conflicting_settings` — `sameDayCutoff` and `advanceNotice` were both sent for Airbnb or Booking.com, where they are one setting (`advanceNotice` is applied). `not_sent` — Expedia: check-in/out and the cut-off are two Partner Central calls, and the check-in/out call before the cut-off failed, so the cut-off was not sent. `channel_not_supported` — this endpoint does not change that channel yet (`fix` names the one that does). `channel_not_connected` — the listing is not on that channel. `booking_push_failed` — saved for Booking.com but Booking.com did not take it. `expedia_pending` — Partner Central was still applying it when the answer was sent (`detail.jobId`). Otherwise the channel's own error code (for example `listing_not_api_connected`, `airbnb_rejected`).
 						//
 						// Example: setting_not_supported
 						Code    string                                                             `json:"code"`
