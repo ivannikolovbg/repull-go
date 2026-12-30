@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.115 — 2026-12-30
+
+- Regenerated from the live spec (automated spec refresh).
+
 ## 0.2.114 — 2026-12-29
 
 New endpoints:
