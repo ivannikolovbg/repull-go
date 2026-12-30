@@ -45,3 +45,10 @@ const Offer = CreateAirbnbOfferJSONBodyTypeOffer
 
 // Deprecated: use CreateAirbnbOfferJSONBodyTypePreapproval.
 const Preapproval = CreateAirbnbOfferJSONBodyTypePreapproval
+
+// Backward-compatible alias for the BillingNoticeCode enum. The 2026-12-30
+// card-vault regen added `payment_failed` to the card-vault suspension reasons,
+// so oapi-codegen switched this constant to the type-prefixed form.
+
+// Deprecated: use BillingNoticeCodePaymentFailed.
+const PaymentFailed = BillingNoticeCodePaymentFailed
