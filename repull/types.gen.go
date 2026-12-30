@@ -6958,6 +6958,39 @@ func (e RatePlanCreateRequestType) Valid() bool {
 	}
 }
 
+// Defines values for RatePlanListResponseLinkErrorsChannel.
+const (
+	RatePlanListResponseLinkErrorsChannelExpedia RatePlanListResponseLinkErrorsChannel = "expedia"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanListResponseLinkErrorsChannel enum.
+func (e RatePlanListResponseLinkErrorsChannel) Valid() bool {
+	switch e {
+	case RatePlanListResponseLinkErrorsChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanListResponseLinkErrorsKind.
+const (
+	RatePlanListResponseLinkErrorsKindNonRefundable RatePlanListResponseLinkErrorsKind = "non_refundable"
+	RatePlanListResponseLinkErrorsKindPackage       RatePlanListResponseLinkErrorsKind = "package"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanListResponseLinkErrorsKind enum.
+func (e RatePlanListResponseLinkErrorsKind) Valid() bool {
+	switch e {
+	case RatePlanListResponseLinkErrorsKindNonRefundable:
+		return true
+	case RatePlanListResponseLinkErrorsKindPackage:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RatePlanUpdateRequestCancellationPolicy.
 const (
 	RatePlanUpdateRequestCancellationPolicyFlexible         RatePlanUpdateRequestCancellationPolicy = "flexible"
@@ -36891,9 +36924,26 @@ type RatePlanListResponse struct {
 	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
 	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
+	// LinkErrors Expedia, only when Partner Central could not say which plans are derived from which (for example a room type with several standalone plans): the plans are listed, but derived plans may show as `type: standalone`.
+	LinkErrors *[]struct {
+		Channel    *RatePlanListResponseLinkErrorsChannel `json:"channel,omitempty"`
+		Error      *string                                `json:"error,omitempty"`
+		Kind       *RatePlanListResponseLinkErrorsKind    `json:"kind,omitempty"`
+		RoomTypeId *string                                `json:"roomTypeId,omitempty"`
+	} `json:"linkErrors,omitempty"`
+
 	// SyncError A channel that could not be read (the others are listed); null when every channel answered.
 	SyncError *string `json:"syncError,omitempty"`
+
+	// Warnings Set with `linkErrors`: what the caller should know about the list.
+	Warnings *[]string `json:"warnings,omitempty"`
 }
+
+// RatePlanListResponseLinkErrorsChannel defines model for RatePlanListResponse.LinkErrors.Channel.
+type RatePlanListResponseLinkErrorsChannel string
+
+// RatePlanListResponseLinkErrorsKind defines model for RatePlanListResponse.LinkErrors.Kind.
+type RatePlanListResponseLinkErrorsKind string
 
 // RatePlanResponse defines model for RatePlanResponse.
 type RatePlanResponse struct {
