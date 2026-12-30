@@ -7039,6 +7039,21 @@ func (e RatePlanListResponseLinkErrorsChannel) Valid() bool {
 	}
 }
 
+// Defines values for RatePlanListResponseLinkErrorsCode.
+const (
+	DerivedNotAvailable RatePlanListResponseLinkErrorsCode = "derived_not_available"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanListResponseLinkErrorsCode enum.
+func (e RatePlanListResponseLinkErrorsCode) Valid() bool {
+	switch e {
+	case DerivedNotAvailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RatePlanListResponseLinkErrorsKind.
 const (
 	RatePlanListResponseLinkErrorsKindNonRefundable RatePlanListResponseLinkErrorsKind = "non_refundable"
@@ -36927,10 +36942,16 @@ type RatePlanCatalogResponse struct {
 					Max  *float32 `json:"max,omitempty"`
 					Note *string  `json:"note,omitempty"`
 				} `json:"adjustPercent,omitempty"`
+
+				// Available Whether Partner Central offers linked (derived) plans on this listing's room type right now; false on properties where it answers its sheet with an error (create is `422 derived_not_available`), null when it could not be checked.
+				Available           *bool                                              `json:"available,omitempty"`
 				FollowsClosed       *bool                                              `json:"followsClosed,omitempty"`
 				FollowsRestrictions *bool                                              `json:"followsRestrictions,omitempty"`
 				Kinds               *[]RatePlanCatalogResponseDataChannelsDerivedKinds `json:"kinds,omitempty"`
-				SharedDiscount      *string                                            `json:"sharedDiscount,omitempty"`
+
+				// Reason Set when `available` is false or null.
+				Reason         *string `json:"reason,omitempty"`
+				SharedDiscount *string `json:"sharedDiscount,omitempty"`
 			} `json:"derived,omitempty"`
 
 			// Fields Expedia: the plan fields a create / update takes.
@@ -37023,6 +37044,13 @@ type RatePlanCreateRequestType string
 
 // RatePlanListResponse defines model for RatePlanListResponse.
 type RatePlanListResponse struct {
+	// Capabilities Only when Partner Central does not offer linked plans on the listing's property right now.
+	Capabilities *struct {
+		Expedia *struct {
+			Derived       *bool   `json:"derived,omitempty"`
+			DerivedReason *string `json:"derivedReason,omitempty"`
+		} `json:"expedia,omitempty"`
+	} `json:"capabilities,omitempty"`
 	Data *[]RatePlan `json:"data,omitempty"`
 
 	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
@@ -37030,10 +37058,13 @@ type RatePlanListResponse struct {
 
 	// LinkErrors Expedia, only when Partner Central could not say which plans are derived from which (for example a room type with several standalone plans): the plans are listed, but derived plans may show as `type: standalone`.
 	LinkErrors *[]struct {
-		Channel    *RatePlanListResponseLinkErrorsChannel `json:"channel,omitempty"`
-		Error      *string                                `json:"error,omitempty"`
-		Kind       *RatePlanListResponseLinkErrorsKind    `json:"kind,omitempty"`
-		RoomTypeId *string                                `json:"roomTypeId,omitempty"`
+		Channel *RatePlanListResponseLinkErrorsChannel `json:"channel,omitempty"`
+
+		// Code Partner Central does not offer linked plans on the property right now.
+		Code       *RatePlanListResponseLinkErrorsCode `json:"code,omitempty"`
+		Error      *string                             `json:"error,omitempty"`
+		Kind       *RatePlanListResponseLinkErrorsKind `json:"kind,omitempty"`
+		RoomTypeId *string                             `json:"roomTypeId,omitempty"`
 	} `json:"linkErrors,omitempty"`
 
 	// SyncError A channel that could not be read (the others are listed); null when every channel answered.
@@ -37045,6 +37076,9 @@ type RatePlanListResponse struct {
 
 // RatePlanListResponseLinkErrorsChannel defines model for RatePlanListResponse.LinkErrors.Channel.
 type RatePlanListResponseLinkErrorsChannel string
+
+// RatePlanListResponseLinkErrorsCode Partner Central does not offer linked plans on the property right now.
+type RatePlanListResponseLinkErrorsCode string
 
 // RatePlanListResponseLinkErrorsKind defines model for RatePlanListResponse.LinkErrors.Kind.
 type RatePlanListResponseLinkErrorsKind string
