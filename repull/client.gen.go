@@ -7118,7 +7118,9 @@ type ClientInterface interface {
 	//
 	// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 	//
-	// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active. Reconnect the account, then activate the listings with `POST /v1/listings/status`.
+	// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active.
+	//
+	// **Reconnecting.** Reconnect the same account through Connect — the same Airbnb host, Booking.com property or PMS account, in the same workspace — and the listings this disconnect deactivated are switched back on automatically. Only those: a listing that was already inactive before the disconnect (held back by your plan, unlisted on Airbnb, or switched off by you) stays inactive, and so does one you activated and deactivated again in between. Your plan's listing limit still applies: listings past it stay inactive with `inactiveReason: plan_limit`. Connecting a different account restores nothing. For a Vrbo login or a Booking.com Extranet login, activate the listings after reconnecting with `POST /v1/listings/status`.
 	//
 	// The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
 	//
@@ -22924,7 +22926,9 @@ func (c *Client) ZeevouConnectCallback(ctx context.Context, params *ZeevouConnec
 //
 // **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 //
-// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active. Reconnect the account, then activate the listings with `POST /v1/listings/status`.
+// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active.
+//
+// **Reconnecting.** Reconnect the same account through Connect — the same Airbnb host, Booking.com property or PMS account, in the same workspace — and the listings this disconnect deactivated are switched back on automatically. Only those: a listing that was already inactive before the disconnect (held back by your plan, unlisted on Airbnb, or switched off by you) stays inactive, and so does one you activated and deactivated again in between. Your plan's listing limit still applies: listings past it stay inactive with `inactiveReason: plan_limit`. Connecting a different account restores nothing. For a Vrbo login or a Booking.com Extranet login, activate the listings after reconnecting with `POST /v1/listings/status`.
 //
 // The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
 //
@@ -68155,7 +68159,9 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 	//
-	// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active. Reconnect the account, then activate the listings with `POST /v1/listings/status`.
+	// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active.
+	//
+	// **Reconnecting.** Reconnect the same account through Connect — the same Airbnb host, Booking.com property or PMS account, in the same workspace — and the listings this disconnect deactivated are switched back on automatically. Only those: a listing that was already inactive before the disconnect (held back by your plan, unlisted on Airbnb, or switched off by you) stays inactive, and so does one you activated and deactivated again in between. Your plan's listing limit still applies: listings past it stay inactive with `inactiveReason: plan_limit`. Connecting a different account restores nothing. For a Vrbo login or a Booking.com Extranet login, activate the listings after reconnecting with `POST /v1/listings/status`.
 	//
 	// The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
 	//
@@ -132396,7 +132402,7 @@ type GetReservationClientResponse struct {
 		// GuestName Pre-resolved display name (`firstName lastName`) from the joined guest row. Undefined when no first name is available.
 		GuestName *string `json:"guestName,omitempty"`
 
-		// GuestNotes What the guest wrote with the booking, as the channel sent it. Booking.com puts the estimated arrival time and special requests here. Free text, never parsed. `null` when the guest left none.
+		// GuestNotes What the guest wrote with the booking, as the channel sent it. Booking.com puts the estimated arrival time and special requests here; on a Booking.com Request to Book (or inquiry) it is the message the guest asked with. Free text, never parsed. `null` when the guest left none.
 		//
 		// Example: Approximate time of arrival: between 15:00 and 16:00
 		GuestNotes *string `json:"guestNotes,omitempty"`
@@ -132608,7 +132614,7 @@ func (r GetReservationClientResponse) GetJSON200() *struct {
 	// GuestName Pre-resolved display name (`firstName lastName`) from the joined guest row. Undefined when no first name is available.
 	GuestName *string `json:"guestName,omitempty"`
 
-	// GuestNotes What the guest wrote with the booking, as the channel sent it. Booking.com puts the estimated arrival time and special requests here. Free text, never parsed. `null` when the guest left none.
+	// GuestNotes What the guest wrote with the booking, as the channel sent it. Booking.com puts the estimated arrival time and special requests here; on a Booking.com Request to Book (or inquiry) it is the message the guest asked with. Free text, never parsed. `null` when the guest left none.
 	//
 	// Example: Approximate time of arrival: between 15:00 and 16:00
 	GuestNotes *string `json:"guestNotes,omitempty"`
@@ -148080,7 +148086,9 @@ func (c *ClientWithResponses) ZeevouConnectCallbackWithResponse(ctx context.Cont
 //
 // **Which account.** Pass `accountId` — for Airbnb the host id (`accounts[].externalAccountId` from `GET /v1/connect/airbnb`), for Booking.com the hotel id, for `booking-extranet-login` the login's Booking.com account id (`accounts[].externalAccountId` from `GET /v1/connect/booking-extranet-login`), for `vrbo-login` the sign-in's Vrbo account id (`accounts[].externalAccountId` from `GET /v1/connect/vrbo-login`; the old sign-in id still works until 2027-02-12). It is optional only when the workspace has exactly one account for the provider. With several and no `accountId`, the call returns `422` with the account ids in `valid_values` instead of guessing. An `accountId` that is not connected to this workspace returns `404`. Disconnecting one account leaves the others connected.
 //
-// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active. Reconnect the account, then activate the listings with `POST /v1/listings/status`.
+// **What happens.** The account's stored authorization is removed and it stops syncing. Its listings are **deactivated**, not deleted: they stop counting toward your plan's listing limit, their data is kept, and they are returned in `listingsDeactivated`. A listing that is still connected through another account or channel stays active.
+//
+// **Reconnecting.** Reconnect the same account through Connect — the same Airbnb host, Booking.com property or PMS account, in the same workspace — and the listings this disconnect deactivated are switched back on automatically. Only those: a listing that was already inactive before the disconnect (held back by your plan, unlisted on Airbnb, or switched off by you) stays inactive, and so does one you activated and deactivated again in between. Your plan's listing limit still applies: listings past it stay inactive with `inactiveReason: plan_limit`. Connecting a different account restores nothing. For a Vrbo login or a Booking.com Extranet login, activate the listings after reconnecting with `POST /v1/listings/status`.
 //
 // The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
 //
@@ -195030,7 +195038,7 @@ func ParseGetReservationClientResponse(rsp *http.Response) (*GetReservationClien
 			// GuestName Pre-resolved display name (`firstName lastName`) from the joined guest row. Undefined when no first name is available.
 			GuestName *string `json:"guestName,omitempty"`
 
-			// GuestNotes What the guest wrote with the booking, as the channel sent it. Booking.com puts the estimated arrival time and special requests here. Free text, never parsed. `null` when the guest left none.
+			// GuestNotes What the guest wrote with the booking, as the channel sent it. Booking.com puts the estimated arrival time and special requests here; on a Booking.com Request to Book (or inquiry) it is the message the guest asked with. Free text, never parsed. `null` when the guest left none.
 			//
 			// Example: Approximate time of arrival: between 15:00 and 16:00
 			GuestNotes *string `json:"guestNotes,omitempty"`

@@ -3828,13 +3828,16 @@ func (e GuestPhoneType) Valid() bool {
 
 // Defines values for GuestReputationChannel.
 const (
-	GuestReputationChannelAirbnb GuestReputationChannel = "airbnb"
+	GuestReputationChannelAirbnb  GuestReputationChannel = "airbnb"
+	GuestReputationChannelBooking GuestReputationChannel = "booking"
 )
 
 // Valid indicates whether the value is a known member of the GuestReputationChannel enum.
 func (e GuestReputationChannel) Valid() bool {
 	switch e {
 	case GuestReputationChannelAirbnb:
+		return true
+	case GuestReputationChannelBooking:
 		return true
 	default:
 		return false
@@ -30664,8 +30667,9 @@ type GuestProfile struct {
 	VerificationLevel *string `json:"verificationLevel,omitempty"`
 }
 
-// GuestReputation A guest's Airbnb reputation, from Airbnb's reservation data (`guest_reputation`, `guest_joined_at`, `is_guest_verified`).
+// GuestReputation What the channel says about the guest. `channel` says which fields apply. **Airbnb** (`channel: "airbnb"`): from Airbnb's reservation data (`guest_reputation`, `guest_joined_at`, `is_guest_verified`) — `verified`, `reviewScore`, `reviewCount`, `categoryRatings`. **Booking.com** (`channel: "booking"`): from the guest's Request to Book (`guestInfo`) — `emailVerified`, `phoneVerified`, `completedStays`, `hasNoShow`, `hasPastMisconduct`, `domestic`, `stayedWithHostBefore`; Booking.com sends no reviews. `joinedAt` and `observedAt` apply to both. A signal the channel did not give is `null`. Never contains the guest's email address or phone number.
 type GuestReputation struct {
+	// CategoryRatings Airbnb only.
 	CategoryRatings *[]struct {
 		// Category e.g. `cleanliness`, `communication`, `respect_house_rules`.
 		//
@@ -30682,25 +30686,60 @@ type GuestReputation struct {
 	} `json:"categoryRatings,omitempty"`
 	Channel *GuestReputationChannel `json:"channel,omitempty"`
 
-	// JoinedAt Year and month the guest joined Airbnb.
+	// CompletedStays Booking.com only: completed stays on Booking.com, as Booking.com states it. `"5+"` means at least five; `null` when Booking.com gives no count.
+	//
+	// Example: 5+
+	CompletedStays *string `json:"completedStays,omitempty"`
+
+	// Domestic Booking.com only: the guest lives in the property's country.
+	//
+	// Example: true
+	Domestic *bool `json:"domestic,omitempty"`
+
+	// EmailVerified Booking.com only: the guest verified their email address with Booking.com.
+	//
+	// Example: true
+	EmailVerified *bool `json:"emailVerified,omitempty"`
+
+	// HasNoShow Booking.com only: the guest has a no-show on record.
+	//
+	// Example: false
+	HasNoShow *bool `json:"hasNoShow,omitempty"`
+
+	// HasPastMisconduct Booking.com only: the guest has past misconduct on record.
+	//
+	// Example: false
+	HasPastMisconduct *bool `json:"hasPastMisconduct,omitempty"`
+
+	// JoinedAt When the guest joined the channel: year and month on Airbnb (`2021-04`), the year on Booking.com (`2018`).
 	//
 	// Example: 2021-04
 	JoinedAt *string `json:"joinedAt,omitempty"`
 
-	// ObservedAt When Repull read it from Airbnb.
+	// ObservedAt When Repull read it from Airbnb; on Booking.com, when Booking.com last updated the request.
 	ObservedAt *time.Time `json:"observedAt,omitempty"`
 
-	// ReviewCount Reviews the guest received as the primary booker. `0` when Airbnb reports none.
+	// PhoneVerified Booking.com only: the guest verified their phone number with Booking.com.
+	//
+	// Example: false
+	PhoneVerified *bool `json:"phoneVerified,omitempty"`
+
+	// ReviewCount Airbnb only: reviews the guest received as the primary booker. `0` when Airbnb reports none.
 	//
 	// Example: 7
 	ReviewCount *int `json:"reviewCount,omitempty"`
 
-	// ReviewScore Average of the category ratings (1–5). `null` when the guest has no ratings.
+	// ReviewScore Airbnb only: average of the category ratings (1–5). `null` when the guest has no ratings.
 	//
 	// Example: 4.9
 	ReviewScore *float32 `json:"reviewScore,omitempty"`
 
-	// Verified Airbnb's `is_guest_verified`; `null` when Airbnb did not say.
+	// StayedWithHostBefore Booking.com only: the guest stayed with you before (Booking.com's `hasStayWithPartnerBefore`).
+	//
+	// Example: false
+	StayedWithHostBefore *bool `json:"stayedWithHostBefore,omitempty"`
+
+	// Verified Airbnb only: Airbnb's `is_guest_verified`; `null` when Airbnb did not say.
 	Verified *bool `json:"verified,omitempty"`
 }
 
@@ -36061,7 +36100,7 @@ type Reservation struct {
 	// GuestName Pre-resolved display name (`firstName lastName`) from the joined guest row. Undefined when no first name is available.
 	GuestName *string `json:"guestName,omitempty"`
 
-	// GuestNotes What the guest wrote with the booking, as the channel sent it. Booking.com puts the estimated arrival time and special requests here. Free text, never parsed. `null` when the guest left none.
+	// GuestNotes What the guest wrote with the booking, as the channel sent it. Booking.com puts the estimated arrival time and special requests here; on a Booking.com Request to Book (or inquiry) it is the message the guest asked with. Free text, never parsed. `null` when the guest left none.
 	//
 	// Example: Approximate time of arrival: between 15:00 and 16:00
 	GuestNotes *string `json:"guestNotes,omitempty"`
@@ -37555,10 +37594,10 @@ type ReservationPrimaryGuest struct {
 	// PhoneType Present whenever `phone` is. `airbnb_relay` when `phone` is a temporary Airbnb relay number (SMS only, expires 48h after checkout, shared across hosts, never a guest identifier); `guest` otherwise.
 	PhoneType *GuestPhoneType `json:"phoneType,omitempty"`
 
-	// Reputation Airbnb reservations only: the guest's Airbnb reputation as Airbnb last reported it — reviews from hosts, verified, joined. `null` when Airbnb has not given it (Airbnb shares guest details only for reservations that end after the host connected). Absent on other channels.
+	// Reputation Airbnb and Booking.com. **Airbnb:** the guest's Airbnb reputation as Airbnb last reported it — reviews from hosts, verified, joined. `null` when Airbnb has not given it (Airbnb shares guest details only for reservations that end after the host connected). **Booking.com:** on a reservation that came in as a Request to Book (or inquiry), the guest's trust details Booking.com sent with the request — email and phone verified, completed stays, year joined, no-shows, past misconduct, domestic, stayed with you before (`channel: "booking"`). Absent on a Booking.com reservation booked directly, and on other channels.
 	Reputation *GuestReputation `json:"reputation,omitempty"`
 
-	// ReputationAtBooking Airbnb reservations only: the same, as it was when this reservation first came in with it (kept, not refreshed). `null` when unknown. Absent on other channels.
+	// ReputationAtBooking The same, as it was when this reservation first came in with it (kept, not refreshed). `null` when unknown. On a Booking.com request it equals `reputation`: Booking.com gives the details only with the request. Absent where `reputation` is.
 	ReputationAtBooking *GuestReputation `json:"reputationAtBooking,omitempty"`
 }
 
@@ -38114,7 +38153,7 @@ type ReservationWebhookObject struct {
 	// ExtraBeds Same as `extraBeds` on `GET /v1/reservations/{id}`.
 	ExtraBeds *ReservationExtraBeds `json:"extraBeds,omitempty"`
 
-	// GuestNotes What the guest wrote with the booking — on Booking.com, the estimated arrival time and special requests. Free text. `null` when there were none.
+	// GuestNotes What the guest wrote with the booking — on Booking.com, the estimated arrival time and special requests, or on a Request to Book the message the guest asked with. Free text. `null` when there were none.
 	//
 	// Example: Approximate time of arrival: between 15:00 and 16:00
 	GuestNotes *string `json:"guestNotes,omitempty"`
@@ -38136,6 +38175,15 @@ type ReservationWebhookObject struct {
 
 	// PaymentCollection Same as `paymentCollection` on `GET /v1/reservations/{id}`.
 	PaymentCollection *ReservationPaymentCollection `json:"paymentCollection,omitempty"`
+
+	// PrimaryGuest Who booked, as `primaryGuest` on `GET /v1/reservations/{id}` but without the guest's email or phone. Omitted when the reservation has no guest. On a `reservation.request.*` event it carries what the channel says about the guest, so the host can decide when the request lands.
+	PrimaryGuest *struct {
+		// Reputation Same as `primaryGuest.reputation` on `GET /v1/reservations/{id}`: Airbnb reputation, or the Booking.com trust details of a Request to Book.
+		Reputation *GuestReputation `json:"reputation,omitempty"`
+
+		// ReputationAtBooking Same as `primaryGuest.reputationAtBooking` on `GET /v1/reservations/{id}`.
+		ReputationAtBooking *GuestReputation `json:"reputationAtBooking,omitempty"`
+	} `json:"primaryGuest,omitempty"`
 
 	// Promotions Same as `promotions` on `GET /v1/reservations/{id}`.
 	Promotions *[]ReservationPromotion `json:"promotions,omitempty"`
