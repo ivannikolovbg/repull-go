@@ -6415,6 +6415,27 @@ func (e RatePlanChannel) Valid() bool {
 	}
 }
 
+// Defines values for RatePlanDerivedKind.
+const (
+	RatePlanDerivedKindLessThannil   RatePlanDerivedKind = "<nil>"
+	RatePlanDerivedKindNonRefundable RatePlanDerivedKind = "non_refundable"
+	RatePlanDerivedKindPackage       RatePlanDerivedKind = "package"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanDerivedKind enum.
+func (e RatePlanDerivedKind) Valid() bool {
+	switch e {
+	case RatePlanDerivedKindLessThannil:
+		return true
+	case RatePlanDerivedKindNonRefundable:
+		return true
+	case RatePlanDerivedKindPackage:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RatePlanManagedBy.
 const (
 	RatePlanManagedByApi     RatePlanManagedBy = "api"
@@ -6745,6 +6766,24 @@ func (e RatePlanCatalogResponseDataChannelsChannel) Valid() bool {
 	}
 }
 
+// Defines values for RatePlanCatalogResponseDataChannelsDerivedKinds.
+const (
+	RatePlanCatalogResponseDataChannelsDerivedKindsNonRefundable RatePlanCatalogResponseDataChannelsDerivedKinds = "non_refundable"
+	RatePlanCatalogResponseDataChannelsDerivedKindsPackage       RatePlanCatalogResponseDataChannelsDerivedKinds = "package"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanCatalogResponseDataChannelsDerivedKinds enum.
+func (e RatePlanCatalogResponseDataChannelsDerivedKinds) Valid() bool {
+	switch e {
+	case RatePlanCatalogResponseDataChannelsDerivedKindsNonRefundable:
+		return true
+	case RatePlanCatalogResponseDataChannelsDerivedKindsPackage:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RatePlanCreateRequestCancellationPolicy.
 const (
 	RatePlanCreateRequestCancellationPolicyFlexible         RatePlanCreateRequestCancellationPolicy = "flexible"
@@ -6790,6 +6829,24 @@ func (e RatePlanCreateRequestChannel) Valid() bool {
 	case RatePlanCreateRequestChannelBooking:
 		return true
 	case RatePlanCreateRequestChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanCreateRequestDerivedKind.
+const (
+	RatePlanCreateRequestDerivedKindNonRefundable RatePlanCreateRequestDerivedKind = "non_refundable"
+	RatePlanCreateRequestDerivedKindPackage       RatePlanCreateRequestDerivedKind = "package"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanCreateRequestDerivedKind enum.
+func (e RatePlanCreateRequestDerivedKind) Valid() bool {
+	switch e {
+	case RatePlanCreateRequestDerivedKindNonRefundable:
+		return true
+	case RatePlanCreateRequestDerivedKindPackage:
 		return true
 	default:
 		return false
@@ -6880,6 +6937,24 @@ func (e RatePlanUpdateRequestCancellationPolicy) Valid() bool {
 	case RatePlanUpdateRequestCancellationPolicySuperStrict30:
 		return true
 	case RatePlanUpdateRequestCancellationPolicySuperStrict60:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanUpdateRequestDerivedKind.
+const (
+	RatePlanUpdateRequestDerivedKindNonRefundable RatePlanUpdateRequestDerivedKind = "non_refundable"
+	RatePlanUpdateRequestDerivedKindPackage       RatePlanUpdateRequestDerivedKind = "package"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanUpdateRequestDerivedKind enum.
+func (e RatePlanUpdateRequestDerivedKind) Valid() bool {
+	switch e {
+	case RatePlanUpdateRequestDerivedKindNonRefundable:
+		return true
+	case RatePlanUpdateRequestDerivedKindPackage:
 		return true
 	default:
 		return false
@@ -35485,7 +35560,10 @@ type QuotePricingSource string
 
 // RatePlan A Booking.com or Expedia rate plan.
 type RatePlan struct {
-	Active             *bool `json:"active,omitempty"`
+	Active *bool `json:"active,omitempty"`
+
+	// AlsoChanged Expedia, only on the answer to a derived-plan write that changed the discount: the other plans of the same kind on the room type, which Partner Central moved to the same discount.
+	AlsoChanged        *[]string `json:"alsoChanged,omitempty"`
 	CancellationPolicy *struct {
 		BookingPolicyCode *int                            `json:"bookingPolicyCode,omitempty"`
 		BookingPolicyId   *string                         `json:"bookingPolicyId,omitempty"`
@@ -35505,6 +35583,9 @@ type RatePlan struct {
 		FollowsCancellationPolicy *bool    `json:"followsCancellationPolicy,omitempty"`
 		FollowsClosed             *bool    `json:"followsClosed,omitempty"`
 		FollowsRestrictions       *bool    `json:"followsRestrictions,omitempty"`
+
+		// Kind Expedia: which kind of derived plan Partner Central made — `non_refundable` (sold to every traveler, non-refundable) or `package` (sold only in Expedia packages). Null on Booking.com.
+		Kind *RatePlanDerivedKind `json:"kind,omitempty"`
 
 		// ParentRatePlanId Example: booking:69393571
 		ParentRatePlanId *string `json:"parentRatePlanId,omitempty"`
@@ -35570,6 +35651,9 @@ type RatePlanCancellationPolicyCode string
 
 // RatePlanChannel defines model for RatePlan.Channel.
 type RatePlanChannel string
+
+// RatePlanDerivedKind Expedia: which kind of derived plan Partner Central made — `non_refundable` (sold to every traveler, non-refundable) or `package` (sold only in Expedia packages). Null on Booking.com.
+type RatePlanDerivedKind string
 
 // RatePlanManagedBy `api`: created through the API. `channel`: made on the channel (Extranet, Partner Central) or the listing's own plan.
 type RatePlanManagedBy string
@@ -35794,6 +35878,21 @@ type RatePlanCatalogResponse struct {
 			Capabilities *map[string]bool                            `json:"capabilities,omitempty"`
 			Channel      *RatePlanCatalogResponseDataChannelsChannel `json:"channel,omitempty"`
 
+			// Derived Expedia: how its derived plans work.
+			Derived *struct {
+				// AdjustAmount false: no fixed-amount derived plan.
+				AdjustAmount  *bool `json:"adjustAmount,omitempty"`
+				AdjustPercent *struct {
+					// Max Example: -1
+					Max  *float32 `json:"max,omitempty"`
+					Note *string  `json:"note,omitempty"`
+				} `json:"adjustPercent,omitempty"`
+				FollowsClosed       *bool                                              `json:"followsClosed,omitempty"`
+				FollowsRestrictions *bool                                              `json:"followsRestrictions,omitempty"`
+				Kinds               *[]RatePlanCatalogResponseDataChannelsDerivedKinds `json:"kinds,omitempty"`
+				SharedDiscount      *string                                            `json:"sharedDiscount,omitempty"`
+			} `json:"derived,omitempty"`
+
 			// Fields Expedia: the plan fields a create / update takes.
 			Fields *[]string `json:"fields,omitempty"`
 			Limits *struct {
@@ -35816,6 +35915,9 @@ type RatePlanCatalogResponse struct {
 // RatePlanCatalogResponseDataChannelsChannel defines model for RatePlanCatalogResponse.Data.Channels.Channel.
 type RatePlanCatalogResponseDataChannelsChannel string
 
+// RatePlanCatalogResponseDataChannelsDerivedKinds defines model for RatePlanCatalogResponse.Data.Channels.Derived.Kinds.
+type RatePlanCatalogResponseDataChannelsDerivedKinds string
+
 // RatePlanCreateRequest defines model for RatePlanCreateRequest.
 type RatePlanCreateRequest struct {
 	// BaseRate Expedia: the nightly rate.
@@ -35824,18 +35926,28 @@ type RatePlanCreateRequest struct {
 	// CancellationPolicy Booking.com. Without it a plan uses its parent's (derived) or the calendar plan's policy.
 	CancellationPolicy *RatePlanCreateRequestCancellationPolicy `json:"cancellationPolicy,omitempty"`
 	Channel            RatePlanCreateRequestChannel             `json:"channel"`
-	Derived            *struct {
-		// AdjustPercent Price change against the parent in percent, not 0.
+
+	// Confirm Expedia derived plans: Partner Central keeps one discount per kind and room type, so a discount that differs from the one the room type's other plans of that kind use changes them too. Send `true` to go ahead; without it that write is `422 confirmation_required` and nothing is sent.
+	Confirm *bool `json:"confirm,omitempty"`
+	Derived *struct {
+		// AdjustPercent Price change against the parent in percent, not 0. Expedia: a discount only (below 0), within the limits Partner Central sets for the property.
 		//
 		// Example: -10
 		AdjustPercent float32 `json:"adjustPercent"`
 
-		// FollowsCancellationPolicy Default: true without `cancellationPolicy`, false with one.
+		// FollowsCancellationPolicy Default: true without `cancellationPolicy`, false with one. Expedia: false for `non_refundable`, true for `package`.
 		FollowsCancellationPolicy *bool `json:"followsCancellationPolicy,omitempty"`
-		FollowsClosed             *bool `json:"followsClosed,omitempty"`
-		FollowsRestrictions       *bool `json:"followsRestrictions,omitempty"`
 
-		// ParentRatePlanId An active standalone plan of the same property.
+		// FollowsClosed Expedia: always true.
+		FollowsClosed *bool `json:"followsClosed,omitempty"`
+
+		// FollowsRestrictions Expedia: always true.
+		FollowsRestrictions *bool `json:"followsRestrictions,omitempty"`
+
+		// Kind Expedia, required there: `non_refundable` (sold to every traveler, non-refundable) or `package` (sold only in Expedia packages, under the parent's policy). `cancellationPolicy: "non_refundable"` alone means `non_refundable`.
+		Kind *RatePlanCreateRequestDerivedKind `json:"kind,omitempty"`
+
+		// ParentRatePlanId An active standalone plan of the same property (Booking.com) or of the listing's room type (Expedia, `expedia:<id>`).
 		//
 		// Example: booking:69393571
 		ParentRatePlanId string `json:"parentRatePlanId"`
@@ -35849,7 +35961,7 @@ type RatePlanCreateRequest struct {
 	// PropertyId Booking.com Hotel ID, when the listing is on several.
 	PropertyId *string `json:"propertyId,omitempty"`
 
-	// Type Booking.com. Default: `derived` when `derived` is sent, else `standalone`.
+	// Type Default: `derived` when `derived` is sent, else `standalone`.
 	Type                 *RatePlanCreateRequestType `json:"type,omitempty"`
 	AdditionalProperties map[string]interface{}     `json:"-"`
 }
@@ -35860,10 +35972,13 @@ type RatePlanCreateRequestCancellationPolicy string
 // RatePlanCreateRequestChannel defines model for RatePlanCreateRequest.Channel.
 type RatePlanCreateRequestChannel string
 
+// RatePlanCreateRequestDerivedKind Expedia, required there: `non_refundable` (sold to every traveler, non-refundable) or `package` (sold only in Expedia packages, under the parent's policy). `cancellationPolicy: "non_refundable"` alone means `non_refundable`.
+type RatePlanCreateRequestDerivedKind string
+
 // RatePlanCreateRequestMealPlan defines model for RatePlanCreateRequest.MealPlan.
 type RatePlanCreateRequestMealPlan string
 
-// RatePlanCreateRequestType Booking.com. Default: `derived` when `derived` is sent, else `standalone`.
+// RatePlanCreateRequestType Default: `derived` when `derived` is sent, else `standalone`.
 type RatePlanCreateRequestType string
 
 // RatePlanListResponse defines model for RatePlanListResponse.
@@ -35889,14 +36004,17 @@ type RatePlanUpdateRequest struct {
 	Active             *bool                                    `json:"active,omitempty"`
 	CancellationPolicy *RatePlanUpdateRequestCancellationPolicy `json:"cancellationPolicy,omitempty"`
 
-	// Confirm Required as `true` with a `pricingType` that changes a room-rate: you accept that Booking.com removes its prices. Without it the request is refused with `422 confirmation_required` and nothing is sent.
+	// Confirm Required as `true` with a `pricingType` that changes a room-rate: you accept that Booking.com removes its prices. Without it the request is refused with `422 confirmation_required` and nothing is sent. Expedia: required as `true` with a derived plan's new `adjustPercent` while other plans of the same kind on the room type use the old one (Partner Central moves them all).
 	Confirm *bool `json:"confirm,omitempty"`
+
+	// Derived Expedia: `{ adjustPercent }` on a derived plan, sent on its own (with `confirm` at most). Its parent and kind can't change.
 	Derived *struct {
-		AdjustPercent             *float32 `json:"adjustPercent,omitempty"`
-		FollowsCancellationPolicy *bool    `json:"followsCancellationPolicy,omitempty"`
-		FollowsClosed             *bool    `json:"followsClosed,omitempty"`
-		FollowsRestrictions       *bool    `json:"followsRestrictions,omitempty"`
-		ParentRatePlanId          *string  `json:"parentRatePlanId,omitempty"`
+		AdjustPercent             *float32                          `json:"adjustPercent,omitempty"`
+		FollowsCancellationPolicy *bool                             `json:"followsCancellationPolicy,omitempty"`
+		FollowsClosed             *bool                             `json:"followsClosed,omitempty"`
+		FollowsRestrictions       *bool                             `json:"followsRestrictions,omitempty"`
+		Kind                      *RatePlanUpdateRequestDerivedKind `json:"kind,omitempty"`
+		ParentRatePlanId          *string                           `json:"parentRatePlanId,omitempty"`
 	} `json:"derived,omitempty"`
 
 	// ListingIds The full set of listings to sell the plan on.
@@ -35937,6 +36055,9 @@ type RatePlanUpdateRequest struct {
 
 // RatePlanUpdateRequestCancellationPolicy defines model for RatePlanUpdateRequest.CancellationPolicy.
 type RatePlanUpdateRequestCancellationPolicy string
+
+// RatePlanUpdateRequestDerivedKind defines model for RatePlanUpdateRequest.Derived.Kind.
+type RatePlanUpdateRequestDerivedKind string
 
 // RatePlanUpdateRequestMealPlan defines model for RatePlanUpdateRequest.MealPlan.
 type RatePlanUpdateRequestMealPlan string
@@ -52907,6 +53028,14 @@ func (a *RatePlanCreateRequest) UnmarshalJSON(b []byte) error {
 		delete(object, "channel")
 	}
 
+	if raw, found := object["confirm"]; found {
+		err = json.Unmarshal(raw, &a.Confirm)
+		if err != nil {
+			return fmt.Errorf("error reading 'confirm': %w", err)
+		}
+		delete(object, "confirm")
+	}
+
 	if raw, found := object["derived"]; found {
 		err = json.Unmarshal(raw, &a.Derived)
 		if err != nil {
@@ -52991,6 +53120,13 @@ func (a RatePlanCreateRequest) MarshalJSON() ([]byte, error) {
 	object["channel"], err = json.Marshal(a.Channel)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'channel': %w", err)
+	}
+
+	if a.Confirm != nil {
+		object["confirm"], err = json.Marshal(a.Confirm)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'confirm': %w", err)
+		}
 	}
 
 	if a.Derived != nil {
