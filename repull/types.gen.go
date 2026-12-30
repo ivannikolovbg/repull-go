@@ -5637,6 +5637,7 @@ const (
 	ListingUpdatedPayloadAreaPricing         ListingUpdatedPayloadArea = "pricing"
 	ListingUpdatedPayloadAreaPromotions      ListingUpdatedPayloadArea = "promotions"
 	ListingUpdatedPayloadAreaRules           ListingUpdatedPayloadArea = "rules"
+	ListingUpdatedPayloadAreaStatus          ListingUpdatedPayloadArea = "status"
 	ListingUpdatedPayloadAreaSyncSettings    ListingUpdatedPayloadArea = "sync_settings"
 )
 
@@ -5654,6 +5655,8 @@ func (e ListingUpdatedPayloadArea) Valid() bool {
 	case ListingUpdatedPayloadAreaPromotions:
 		return true
 	case ListingUpdatedPayloadAreaRules:
+		return true
+	case ListingUpdatedPayloadAreaStatus:
 		return true
 	case ListingUpdatedPayloadAreaSyncSettings:
 		return true
@@ -34511,7 +34514,7 @@ type ListingUpdatedEvent struct {
 	// ApiVersion Example: 2026-04
 	ApiVersion string `json:"apiVersion"`
 
-	// Data Payload for `listing.updated`. Something about the listing changed on the channel — content, pricing, booking settings, house rules, availability, sync settings or promotions.
+	// Data Payload for `listing.updated`. Something about the listing changed on the channel — not only content: pricing, availability (open or closed nights), booking settings, house rules, sync settings, promotions or the listing's status on the channel. `area` says which.
 	Data ListingUpdatedPayload `json:"data"`
 
 	// Event The event name. This field is `event`, not `type`.
@@ -34532,9 +34535,9 @@ type ListingUpdatedEvent struct {
 // ListingUpdatedEventEvent The event name. This field is `event`, not `type`.
 type ListingUpdatedEventEvent string
 
-// ListingUpdatedPayload Payload for `listing.updated`. Something about the listing changed on the channel — content, pricing, booking settings, house rules, availability, sync settings or promotions.
+// ListingUpdatedPayload Payload for `listing.updated`. Something about the listing changed on the channel — not only content: pricing, availability (open or closed nights), booking settings, house rules, sync settings, promotions or the listing's status on the channel. `area` says which.
 type ListingUpdatedPayload struct {
-	// Area Which part moved. Airbnb sends one notification per area rather than a diff, so this is the signal for what to re-read. `promotions`: the listing’s Airbnb or Booking.com promotions changed — re-read `GET /v1/listings/{id}/promotions`.
+	// Area Which part moved. Airbnb sends one notification per area rather than a diff, so this is the signal for what to re-read. `promotions`: the listing’s Airbnb or Booking.com promotions changed — re-read `GET /v1/listings/{id}/promotions`. `pricing` / `availability`: prices or open/closed nights changed — re-read the calendar. `status`: the listing's status on the channel changed (`channelStatus` names it).
 	//
 	// Example: content
 	Area *ListingUpdatedPayloadArea `json:"area,omitempty"`
@@ -34547,7 +34550,7 @@ type ListingUpdatedPayload struct {
 	Revision           *time.Time              `json:"revision,omitempty"`
 }
 
-// ListingUpdatedPayloadArea Which part moved. Airbnb sends one notification per area rather than a diff, so this is the signal for what to re-read. `promotions`: the listing’s Airbnb or Booking.com promotions changed — re-read `GET /v1/listings/{id}/promotions`.
+// ListingUpdatedPayloadArea Which part moved. Airbnb sends one notification per area rather than a diff, so this is the signal for what to re-read. `promotions`: the listing’s Airbnb or Booking.com promotions changed — re-read `GET /v1/listings/{id}/promotions`. `pricing` / `availability`: prices or open/closed nights changed — re-read the calendar. `status`: the listing's status on the channel changed (`channelStatus` names it).
 //
 // Example: content
 type ListingUpdatedPayloadArea string
