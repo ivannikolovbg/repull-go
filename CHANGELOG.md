@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.117 — 2026-12-30
+
+- Card vault: list/get/delete cards, one-time reveal link, workspace settings (`cardVault`), `card` on reservations, card-vault webhook events; `ratePlan.mealPlan` on reservations.
+- `PaymentFailed` (BillingNoticeCode) is now generated as `BillingNoticeCodePaymentFailed`; the old name stays as a deprecated alias.
+
 ## 0.2.116 — 2026-12-30
 
 - Listing settings: new `sameDayCutoff` (same-day booking cut-off, e.g. `{"time": "20:00"}` = no same-day bookings after 8 PM) on `GET` and `PATCH /v1/listings/{id}/settings`, top level and per channel (Expedia, Airbnb, Booking.com) — vanio-repull-api#1220.
