@@ -12642,16 +12642,16 @@ func (e GetExpediaListingBookingSettings202JSONResponseBodyStatus) Valid() bool 
 
 // Defines values for UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay.
 const (
-	NextDay UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay = "NextDay"
-	SameDay UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay = "SameDay"
+	UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDayNextDay UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay = "NextDay"
+	UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDaySameDay UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay = "SameDay"
 )
 
 // Valid indicates whether the value is a known member of the UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay enum.
 func (e UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay) Valid() bool {
 	switch e {
-	case NextDay:
+	case UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDayNextDay:
 		return true
-	case SameDay:
+	case UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDaySameDay:
 		return true
 	default:
 		return false
@@ -19954,6 +19954,45 @@ func (e GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource
 	}
 }
 
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSourceChannel        GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSourceListing        GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay.
+const (
+	GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDayNextDay GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay = "next_day"
+	GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDaySameDay GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay enum.
+func (e GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDayNextDay:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource.
 const (
 	GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSourceChannel        GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource = "channel"
@@ -20104,6 +20143,45 @@ func (e GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourc
 	case GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourceChannelDefault:
 		return true
 	case GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSourceChannel        GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSourceListing        GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay.
+const (
+	GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDayNextDay GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay = "next_day"
+	GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDaySameDay GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay enum.
+func (e GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDayNextDay:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDaySameDay:
 		return true
 	default:
 		return false
@@ -20266,6 +20344,45 @@ func (e GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSourc
 	}
 }
 
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSourceChannel        GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSourceListing        GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay.
+const (
+	GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDayNextDay GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay = "next_day"
+	GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDaySameDay GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay enum.
+func (e GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDayNextDay:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource.
 const (
 	GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSourceChannel        GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource = "channel"
@@ -20422,6 +20539,45 @@ func (e GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource) 
 	}
 }
 
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSourceChannel        GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource = "channel"
+	GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSourceChannelDefault GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource = "channel_default"
+	GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSourceListing        GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSourceChannel:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSourceChannelDefault:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay.
+const (
+	GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDayNextDay GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay = "next_day"
+	GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDaySameDay GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay enum.
+func (e GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay) Valid() bool {
+	switch e {
+	case GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDayNextDay:
+		return true
+	case GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetListingSettings200JSONResponseBodyConnectedChannels.
 const (
 	GetListingSettings200JSONResponseBodyConnectedChannelsAirbnb  GetListingSettings200JSONResponseBodyConnectedChannels = "airbnb"
@@ -20476,6 +20632,24 @@ func (e UpdateListingSettingsJSONBodyChannelsAirbnbCheckInStart1) Valid() bool {
 	}
 }
 
+// Defines values for UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDay.
+const (
+	UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDayNextDay UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDay = "next_day"
+	UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDaySameDay UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDay enum.
+func (e UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDay) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDayNextDay:
+		return true
+	case UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1.
 const (
 	UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1FLEXIBLE UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd1 = "FLEXIBLE"
@@ -20500,6 +20674,24 @@ const (
 func (e UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1) Valid() bool {
 	switch e {
 	case UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDay.
+const (
+	UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDayNextDay UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDay = "next_day"
+	UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDaySameDay UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDay enum.
+func (e UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDay) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDayNextDay:
+		return true
+	case UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDaySameDay:
 		return true
 	default:
 		return false
@@ -20536,6 +20728,24 @@ func (e UpdateListingSettingsJSONBodyChannelsExpediaCheckInStart1) Valid() bool 
 	}
 }
 
+// Defines values for UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDay.
+const (
+	UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDayNextDay UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDay = "next_day"
+	UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDaySameDay UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDay enum.
+func (e UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDay) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDayNextDay:
+		return true
+	case UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1.
 const (
 	UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1FLEXIBLE UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd1 = "FLEXIBLE"
@@ -20560,6 +20770,24 @@ const (
 func (e UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1) Valid() bool {
 	switch e {
 	case UpdateListingSettingsJSONBodyChannelsVrboCheckInStart1FLEXIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDay.
+const (
+	UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDayNextDay UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDay = "next_day"
+	UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDaySameDay UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDay enum.
+func (e UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDay) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDayNextDay:
+		return true
+	case UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDaySameDay:
 		return true
 	default:
 		return false
@@ -20596,6 +20824,24 @@ func (e UpdateListingSettingsJSONBodyCheckInStart1) Valid() bool {
 	}
 }
 
+// Defines values for UpdateListingSettingsJSONBodySameDayCutoffDay.
+const (
+	UpdateListingSettingsJSONBodySameDayCutoffDayNextDay UpdateListingSettingsJSONBodySameDayCutoffDay = "next_day"
+	UpdateListingSettingsJSONBodySameDayCutoffDaySameDay UpdateListingSettingsJSONBodySameDayCutoffDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettingsJSONBodySameDayCutoffDay enum.
+func (e UpdateListingSettingsJSONBodySameDayCutoffDay) Valid() bool {
+	switch e {
+	case UpdateListingSettingsJSONBodySameDayCutoffDayNextDay:
+		return true
+	case UpdateListingSettingsJSONBodySameDayCutoffDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied.
 const (
 	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedAdvanceNotice   UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "advanceNotice"
@@ -20604,6 +20850,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedCheckOut        UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "checkOut"
 	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedInstantBook     UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "instantBook"
 	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedPreparationTime UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedSameDayCutoff   UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied enum.
@@ -20621,6 +20868,8 @@ func (e UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied) Valid() b
 		return true
 	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedPreparationTime:
 		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbAppliedSameDayCutoff:
+		return true
 	default:
 		return false
 	}
@@ -20634,6 +20883,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldCheckOut        UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "checkOut"
 	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldInstantBook     UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "instantBook"
 	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldPreparationTime UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldSameDayCutoff   UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField enum.
@@ -20650,6 +20900,8 @@ func (e UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedField) Val
 	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldInstantBook:
 		return true
 	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldPreparationTime:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsAirbnbRejectedFieldSameDayCutoff:
 		return true
 	default:
 		return false
@@ -20685,6 +20937,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedCheckOut        UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "checkOut"
 	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedInstantBook     UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "instantBook"
 	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedPreparationTime UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedSameDayCutoff   UpdateListingSettings200JSONResponseBodyChannelsBookingApplied = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsBookingApplied enum.
@@ -20702,6 +20955,8 @@ func (e UpdateListingSettings200JSONResponseBodyChannelsBookingApplied) Valid() 
 		return true
 	case UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedPreparationTime:
 		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingAppliedSameDayCutoff:
+		return true
 	default:
 		return false
 	}
@@ -20715,6 +20970,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldCheckOut        UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "checkOut"
 	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldInstantBook     UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "instantBook"
 	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldPreparationTime UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldSameDayCutoff   UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField enum.
@@ -20731,6 +20987,8 @@ func (e UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedField) Va
 	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldInstantBook:
 		return true
 	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldPreparationTime:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsBookingRejectedFieldSameDayCutoff:
 		return true
 	default:
 		return false
@@ -20766,6 +21024,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedCheckOut        UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "checkOut"
 	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedInstantBook     UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "instantBook"
 	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedPreparationTime UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedSameDayCutoff   UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied enum.
@@ -20783,6 +21042,8 @@ func (e UpdateListingSettings200JSONResponseBodyChannelsExpediaApplied) Valid() 
 		return true
 	case UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedPreparationTime:
 		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaAppliedSameDayCutoff:
+		return true
 	default:
 		return false
 	}
@@ -20796,6 +21057,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldCheckOut        UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "checkOut"
 	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldInstantBook     UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "instantBook"
 	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldPreparationTime UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldSameDayCutoff   UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField enum.
@@ -20812,6 +21074,8 @@ func (e UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedField) Va
 	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldInstantBook:
 		return true
 	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldPreparationTime:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsExpediaRejectedFieldSameDayCutoff:
 		return true
 	default:
 		return false
@@ -20847,6 +21111,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedCheckOut        UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "checkOut"
 	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedInstantBook     UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "instantBook"
 	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedPreparationTime UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedSameDayCutoff   UpdateListingSettings200JSONResponseBodyChannelsVrboApplied = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsVrboApplied enum.
@@ -20864,6 +21129,8 @@ func (e UpdateListingSettings200JSONResponseBodyChannelsVrboApplied) Valid() boo
 		return true
 	case UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedPreparationTime:
 		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboAppliedSameDayCutoff:
+		return true
 	default:
 		return false
 	}
@@ -20877,6 +21144,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldCheckOut        UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "checkOut"
 	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldInstantBook     UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "instantBook"
 	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldPreparationTime UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldSameDayCutoff   UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField enum.
@@ -20893,6 +21161,8 @@ func (e UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedField) Valid
 	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldInstantBook:
 		return true
 	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldPreparationTime:
+		return true
+	case UpdateListingSettings200JSONResponseBodyChannelsVrboRejectedFieldSameDayCutoff:
 		return true
 	default:
 		return false
@@ -20928,6 +21198,7 @@ const (
 	UpdateListingSettings200JSONResponseBodyListingUpdatedCheckOut        UpdateListingSettings200JSONResponseBodyListingUpdated = "checkOut"
 	UpdateListingSettings200JSONResponseBodyListingUpdatedInstantBook     UpdateListingSettings200JSONResponseBodyListingUpdated = "instantBook"
 	UpdateListingSettings200JSONResponseBodyListingUpdatedPreparationTime UpdateListingSettings200JSONResponseBodyListingUpdated = "preparationTime"
+	UpdateListingSettings200JSONResponseBodyListingUpdatedSameDayCutoff   UpdateListingSettings200JSONResponseBodyListingUpdated = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodyListingUpdated enum.
@@ -20944,6 +21215,8 @@ func (e UpdateListingSettings200JSONResponseBodyListingUpdated) Valid() bool {
 	case UpdateListingSettings200JSONResponseBodyListingUpdatedInstantBook:
 		return true
 	case UpdateListingSettings200JSONResponseBodyListingUpdatedPreparationTime:
+		return true
+	case UpdateListingSettings200JSONResponseBodyListingUpdatedSameDayCutoff:
 		return true
 	default:
 		return false
@@ -21106,6 +21379,45 @@ func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparatio
 	}
 }
 
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDayNextDay UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay = "next_day"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDaySameDay UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDayNextDay:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource.
 const (
 	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource = "channel"
@@ -21256,6 +21568,45 @@ func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparati
 	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSourceChannelDefault:
 		return true
 	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDayNextDay UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay = "next_day"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDaySameDay UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDayNextDay:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDaySameDay:
 		return true
 	default:
 		return false
@@ -21418,6 +21769,45 @@ func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparati
 	}
 }
 
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDayNextDay UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay = "next_day"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDaySameDay UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDayNextDay:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource.
 const (
 	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource = "channel"
@@ -21574,6 +21964,45 @@ func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationT
 	}
 }
 
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSourceChannel        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource = "channel"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSourceChannelDefault UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource = "channel_default"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSourceListing        UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource = "listing"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSourceChannel:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSourceChannelDefault:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSourceListing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay.
+const (
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDayNextDay UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay = "next_day"
+	UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDaySameDay UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay = "same_day"
+)
+
+// Valid indicates whether the value is a known member of the UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay enum.
+func (e UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay) Valid() bool {
+	switch e {
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDayNextDay:
+		return true
+	case UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDaySameDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateListingSettings200JSONResponseBodySettingsConnectedChannels.
 const (
 	UpdateListingSettings200JSONResponseBodySettingsConnectedChannelsAirbnb  UpdateListingSettings200JSONResponseBodySettingsConnectedChannels = "airbnb"
@@ -21606,6 +22035,7 @@ const (
 	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedCheckOut        UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "checkOut"
 	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedInstantBook     UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "instantBook"
 	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedPreparationTime UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "preparationTime"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedSameDayCutoff   UpdateListingSettings422JSONResponseBodyErrorChannelsApplied = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings422JSONResponseBodyErrorChannelsApplied enum.
@@ -21623,6 +22053,8 @@ func (e UpdateListingSettings422JSONResponseBodyErrorChannelsApplied) Valid() bo
 		return true
 	case UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedPreparationTime:
 		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsAppliedSameDayCutoff:
+		return true
 	default:
 		return false
 	}
@@ -21636,6 +22068,7 @@ const (
 	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldCheckOut        UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "checkOut"
 	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldInstantBook     UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "instantBook"
 	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldPreparationTime UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "preparationTime"
+	UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldSameDayCutoff   UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField = "sameDayCutoff"
 )
 
 // Valid indicates whether the value is a known member of the UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField enum.
@@ -21652,6 +22085,8 @@ func (e UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedField) Vali
 	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldInstantBook:
 		return true
 	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldPreparationTime:
+		return true
+	case UpdateListingSettings422JSONResponseBodyErrorChannelsRejectedFieldSameDayCutoff:
 		return true
 	default:
 		return false
@@ -43259,9 +43694,14 @@ type UpdateExpediaListingBookingSettingsJSONBody struct {
 		SelfCheckIn *string `json:"selfCheckIn,omitempty"`
 	} `json:"checkInOut,omitempty"`
 	CutoffTimes *struct {
+		// BookingCutoffDay `SameDay` (default) or `NextDay` (after midnight). Deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`, which sets the same Partner Central cut-off and the Airbnb and Booking.com equivalents in one call. Still works.
+		// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 		BookingCutoffDay *UpdateExpediaListingBookingSettingsJSONBodyCutoffTimesBookingCutoffDay `json:"bookingCutoffDay,omitempty"`
 
-		// BookingCutoffTime Example: 23:00
+		// BookingCutoffTime The same-day booking cut-off, "HH:MM". Deprecated alias of `sameDayCutoff` on `PATCH /v1/listings/{id}/settings`, which sets the same Partner Central cut-off and the Airbnb and Booking.com equivalents in one call. Still works.
+		//
+		// Example: 23:00
+		// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 		BookingCutoffTime *string `json:"bookingCutoffTime,omitempty"`
 
 		// CancellationTime Example: 18:00
@@ -48707,6 +49147,12 @@ type GetListingSettings200JSONResponseBodyChannelsAirbnbInstantBookSource string
 // GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource defines parameters for GetListingSettings.
 type GetListingSettings200JSONResponseBodyChannelsAirbnbPreparationTimeSource string
 
+// GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffSource string
+
+// GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsAirbnbSameDayCutoffValueDay string
+
 // GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource defines parameters for GetListingSettings.
 type GetListingSettings200JSONResponseBodyChannelsBookingAdvanceNoticeSource string
 
@@ -48746,6 +49192,12 @@ type GetListingSettings200JSONResponseBodyChannelsBookingInstantBookSource strin
 
 // GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource defines parameters for GetListingSettings.
 type GetListingSettings200JSONResponseBodyChannelsBookingPreparationTimeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffSource string
+
+// GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsBookingSameDayCutoffValueDay string
 
 // GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource defines parameters for GetListingSettings.
 type GetListingSettings200JSONResponseBodyChannelsExpediaAdvanceNoticeSource string
@@ -48787,6 +49239,12 @@ type GetListingSettings200JSONResponseBodyChannelsExpediaInstantBookSource strin
 // GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource defines parameters for GetListingSettings.
 type GetListingSettings200JSONResponseBodyChannelsExpediaPreparationTimeSource string
 
+// GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffSource string
+
+// GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsExpediaSameDayCutoffValueDay string
+
 // GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource defines parameters for GetListingSettings.
 type GetListingSettings200JSONResponseBodyChannelsVrboAdvanceNoticeSource string
 
@@ -48826,6 +49284,12 @@ type GetListingSettings200JSONResponseBodyChannelsVrboInstantBookSource string
 
 // GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource defines parameters for GetListingSettings.
 type GetListingSettings200JSONResponseBodyChannelsVrboPreparationTimeSource string
+
+// GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffSource string
+
+// GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay defines parameters for GetListingSettings.
+type GetListingSettings200JSONResponseBodyChannelsVrboSameDayCutoffValueDay string
 
 // GetListingSettings200JSONResponseBodyConnectedChannels defines parameters for GetListingSettings.
 type GetListingSettings200JSONResponseBodyConnectedChannels string
@@ -48880,6 +49344,17 @@ type UpdateListingSettingsJSONBody struct {
 			PreparationTime *struct {
 				Nights int `json:"nights"`
 			} `json:"preparationTime,omitempty"`
+
+			// SameDayCutoff The same-day booking cut-off: guests can book a stay starting today until this time. **Expedia**: Partner Central's same-day booking cut-off (any minute, `same_day` or `next_day`; the property's, shared by every unit). **Airbnb**: its advance notice, whole hours counted back from midnight ending the check-in day (`20:00` = 4 hours; `next_day` only as midnight). **Booking.com**: the minimum advance reservation, counted back from 24:00 of the stay date (`20:00` = `4H`; whole hours). On Airbnb and Booking.com it is the same setting as `advanceNotice`, so sending both for one channel refuses `sameDayCutoff` there (`conflicting_settings`). A value a channel cannot hold is refused for that channel (`value_not_supported`), never rounded. Vrbo: not supported yet.
+			SameDayCutoff *struct {
+				// Day `same_day` — on the check-in day. `next_day` — in the early hours after it (e.g. `02:00` for late arrivals). Midnight ending the check-in day is `{"time": "00:00", "day": "next_day"}`; `{"time": "00:00", "day": "same_day"}` takes no same-day bookings.
+				Day *UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDay `json:"day,omitempty"`
+
+				// Time The last time a same-day booking is taken, "HH:MM" (24-hour), in the property's local time.
+				//
+				// Example: 20:00
+				Time string `json:"time"`
+			} `json:"sameDayCutoff,omitempty"`
 		} `json:"airbnb,omitempty"`
 
 		// Booking Settings for this channel only. They win over the top-level values for this channel. On Booking.com, `null` for `advanceNotice` or `bookingWindow` removes the Booking.com value, so Booking.com follows the listing again.
@@ -48917,6 +49392,17 @@ type UpdateListingSettingsJSONBody struct {
 			PreparationTime *struct {
 				Nights int `json:"nights"`
 			} `json:"preparationTime,omitempty"`
+
+			// SameDayCutoff The same-day booking cut-off: guests can book a stay starting today until this time. **Expedia**: Partner Central's same-day booking cut-off (any minute, `same_day` or `next_day`; the property's, shared by every unit). **Airbnb**: its advance notice, whole hours counted back from midnight ending the check-in day (`20:00` = 4 hours; `next_day` only as midnight). **Booking.com**: the minimum advance reservation, counted back from 24:00 of the stay date (`20:00` = `4H`; whole hours). On Airbnb and Booking.com it is the same setting as `advanceNotice`, so sending both for one channel refuses `sameDayCutoff` there (`conflicting_settings`). A value a channel cannot hold is refused for that channel (`value_not_supported`), never rounded. Vrbo: not supported yet.
+			SameDayCutoff *struct {
+				// Day `same_day` — on the check-in day. `next_day` — in the early hours after it (e.g. `02:00` for late arrivals). Midnight ending the check-in day is `{"time": "00:00", "day": "next_day"}`; `{"time": "00:00", "day": "same_day"}` takes no same-day bookings.
+				Day *UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDay `json:"day,omitempty"`
+
+				// Time The last time a same-day booking is taken, "HH:MM" (24-hour), in the property's local time.
+				//
+				// Example: 20:00
+				Time string `json:"time"`
+			} `json:"sameDayCutoff,omitempty"`
 		} `json:"booking,omitempty"`
 
 		// Expedia Settings for this channel only. They win over the top-level values for this channel. On Booking.com, `null` for `advanceNotice` or `bookingWindow` removes the Booking.com value, so Booking.com follows the listing again.
@@ -48954,6 +49440,17 @@ type UpdateListingSettingsJSONBody struct {
 			PreparationTime *struct {
 				Nights int `json:"nights"`
 			} `json:"preparationTime,omitempty"`
+
+			// SameDayCutoff The same-day booking cut-off: guests can book a stay starting today until this time. **Expedia**: Partner Central's same-day booking cut-off (any minute, `same_day` or `next_day`; the property's, shared by every unit). **Airbnb**: its advance notice, whole hours counted back from midnight ending the check-in day (`20:00` = 4 hours; `next_day` only as midnight). **Booking.com**: the minimum advance reservation, counted back from 24:00 of the stay date (`20:00` = `4H`; whole hours). On Airbnb and Booking.com it is the same setting as `advanceNotice`, so sending both for one channel refuses `sameDayCutoff` there (`conflicting_settings`). A value a channel cannot hold is refused for that channel (`value_not_supported`), never rounded. Vrbo: not supported yet.
+			SameDayCutoff *struct {
+				// Day `same_day` — on the check-in day. `next_day` — in the early hours after it (e.g. `02:00` for late arrivals). Midnight ending the check-in day is `{"time": "00:00", "day": "next_day"}`; `{"time": "00:00", "day": "same_day"}` takes no same-day bookings.
+				Day *UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDay `json:"day,omitempty"`
+
+				// Time The last time a same-day booking is taken, "HH:MM" (24-hour), in the property's local time.
+				//
+				// Example: 20:00
+				Time string `json:"time"`
+			} `json:"sameDayCutoff,omitempty"`
 		} `json:"expedia,omitempty"`
 
 		// Vrbo Settings for this channel only. They win over the top-level values for this channel. On Booking.com, `null` for `advanceNotice` or `bookingWindow` removes the Booking.com value, so Booking.com follows the listing again.
@@ -48991,6 +49488,17 @@ type UpdateListingSettingsJSONBody struct {
 			PreparationTime *struct {
 				Nights int `json:"nights"`
 			} `json:"preparationTime,omitempty"`
+
+			// SameDayCutoff The same-day booking cut-off: guests can book a stay starting today until this time. **Expedia**: Partner Central's same-day booking cut-off (any minute, `same_day` or `next_day`; the property's, shared by every unit). **Airbnb**: its advance notice, whole hours counted back from midnight ending the check-in day (`20:00` = 4 hours; `next_day` only as midnight). **Booking.com**: the minimum advance reservation, counted back from 24:00 of the stay date (`20:00` = `4H`; whole hours). On Airbnb and Booking.com it is the same setting as `advanceNotice`, so sending both for one channel refuses `sameDayCutoff` there (`conflicting_settings`). A value a channel cannot hold is refused for that channel (`value_not_supported`), never rounded. Vrbo: not supported yet.
+			SameDayCutoff *struct {
+				// Day `same_day` — on the check-in day. `next_day` — in the early hours after it (e.g. `02:00` for late arrivals). Midnight ending the check-in day is `{"time": "00:00", "day": "next_day"}`; `{"time": "00:00", "day": "same_day"}` takes no same-day bookings.
+				Day *UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDay `json:"day,omitempty"`
+
+				// Time The last time a same-day booking is taken, "HH:MM" (24-hour), in the property's local time.
+				//
+				// Example: 20:00
+				Time string `json:"time"`
+			} `json:"sameDayCutoff,omitempty"`
 		} `json:"vrbo,omitempty"`
 	} `json:"channels,omitempty"`
 
@@ -49014,6 +49522,17 @@ type UpdateListingSettingsJSONBody struct {
 	PreparationTime *struct {
 		Nights int `json:"nights"`
 	} `json:"preparationTime,omitempty"`
+
+	// SameDayCutoff The same-day booking cut-off: guests can book a stay starting today until this time. **Expedia**: Partner Central's same-day booking cut-off (any minute, `same_day` or `next_day`; the property's, shared by every unit). **Airbnb**: its advance notice, whole hours counted back from midnight ending the check-in day (`20:00` = 4 hours; `next_day` only as midnight). **Booking.com**: the minimum advance reservation, counted back from 24:00 of the stay date (`20:00` = `4H`; whole hours). On Airbnb and Booking.com it is the same setting as `advanceNotice`, so sending both for one channel refuses `sameDayCutoff` there (`conflicting_settings`). A value a channel cannot hold is refused for that channel (`value_not_supported`), never rounded. Vrbo: not supported yet.
+	SameDayCutoff *struct {
+		// Day `same_day` — on the check-in day. `next_day` — in the early hours after it (e.g. `02:00` for late arrivals). Midnight ending the check-in day is `{"time": "00:00", "day": "next_day"}`; `{"time": "00:00", "day": "same_day"}` takes no same-day bookings.
+		Day *UpdateListingSettingsJSONBodySameDayCutoffDay `json:"day,omitempty"`
+
+		// Time The last time a same-day booking is taken, "HH:MM" (24-hour), in the property's local time.
+		//
+		// Example: 20:00
+		Time string `json:"time"`
+	} `json:"sameDayCutoff,omitempty"`
 }
 
 // UpdateListingSettingsJSONBodyChannelsAirbnbCheckInEnd0 defines parameters for UpdateListingSettings.
@@ -49038,6 +49557,9 @@ type UpdateListingSettingsJSONBody_Channels_Airbnb_CheckIn_Start struct {
 	union json.RawMessage
 }
 
+// UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDay defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsAirbnbSameDayCutoffDay string
+
 // UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0 defines parameters for UpdateListingSettings.
 type UpdateListingSettingsJSONBodyChannelsBookingCheckInEnd0 = int
 
@@ -49059,6 +49581,9 @@ type UpdateListingSettingsJSONBodyChannelsBookingCheckInStart1 string
 type UpdateListingSettingsJSONBody_Channels_Booking_CheckIn_Start struct {
 	union json.RawMessage
 }
+
+// UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDay defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsBookingSameDayCutoffDay string
 
 // UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0 defines parameters for UpdateListingSettings.
 type UpdateListingSettingsJSONBodyChannelsExpediaCheckInEnd0 = int
@@ -49082,6 +49607,9 @@ type UpdateListingSettingsJSONBody_Channels_Expedia_CheckIn_Start struct {
 	union json.RawMessage
 }
 
+// UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDay defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsExpediaSameDayCutoffDay string
+
 // UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0 defines parameters for UpdateListingSettings.
 type UpdateListingSettingsJSONBodyChannelsVrboCheckInEnd0 = int
 
@@ -49104,6 +49632,9 @@ type UpdateListingSettingsJSONBody_Channels_Vrbo_CheckIn_Start struct {
 	union json.RawMessage
 }
 
+// UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDay defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodyChannelsVrboSameDayCutoffDay string
+
 // UpdateListingSettingsJSONBodyCheckInEnd0 defines parameters for UpdateListingSettings.
 type UpdateListingSettingsJSONBodyCheckInEnd0 = int
 
@@ -49125,6 +49656,9 @@ type UpdateListingSettingsJSONBodyCheckInStart1 string
 type UpdateListingSettingsJSONBody_CheckIn_Start struct {
 	union json.RawMessage
 }
+
+// UpdateListingSettingsJSONBodySameDayCutoffDay defines parameters for UpdateListingSettings.
+type UpdateListingSettingsJSONBodySameDayCutoffDay string
 
 // UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodyChannelsAirbnbApplied string
@@ -49205,6 +49739,12 @@ type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbInstantBookSo
 // UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbPreparationTimeSource string
 
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsAirbnbSameDayCutoffValueDay string
+
 // UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingAdvanceNoticeSource string
 
@@ -49244,6 +49784,12 @@ type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingInstantBookS
 
 // UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingPreparationTimeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsBookingSameDayCutoffValueDay string
 
 // UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaAdvanceNoticeSource string
@@ -49285,6 +49831,12 @@ type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaInstantBookS
 // UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaPreparationTimeSource string
 
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsExpediaSameDayCutoffValueDay string
+
 // UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboAdvanceNoticeSource string
 
@@ -49324,6 +49876,12 @@ type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboInstantBookSour
 
 // UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboPreparationTimeSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffSource string
+
+// UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay defines parameters for UpdateListingSettings.
+type UpdateListingSettings200JSONResponseBodySettingsChannelsVrboSameDayCutoffValueDay string
 
 // UpdateListingSettings200JSONResponseBodySettingsConnectedChannels defines parameters for UpdateListingSettings.
 type UpdateListingSettings200JSONResponseBodySettingsConnectedChannels string
