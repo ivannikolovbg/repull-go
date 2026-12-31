@@ -2374,7 +2374,7 @@ type ClientInterface interface {
 	//
 	// **Length-of-stay limits.** Booking.com keeps a maximum stay of 1–90 nights and a minimum of 1–91; `0` removes the limit. A value outside that is refused with `422 restriction_out_of_range` naming the field — Booking.com would acknowledge it and then store something else (a `maxStayArrival` of 365 is stored as no maximum), so send `0` for "no limit". `minStay`/`maxStay` are stay-through limits (any stay covering the night); `minStayArrival`/`maxStayArrival` apply only to stays that start on the night.
 	//
-	// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"17610853","updates":[{"roomId":"1761085301","rateId":"70596570","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
+	// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"12340003","updates":[{"roomId":"1234000301","rateId":"30000002","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
 	//
 	// **Inventory is not part of a rate update.** `roomsToSell` on a `rates` update returns `422 inventory_not_in_rate_update`; send it as `type: "availability"` instead.
 	//
@@ -2413,7 +2413,7 @@ type ClientInterface interface {
 	//
 	// **Length-of-stay limits.** Booking.com keeps a maximum stay of 1–90 nights and a minimum of 1–91; `0` removes the limit. A value outside that is refused with `422 restriction_out_of_range` naming the field — Booking.com would acknowledge it and then store something else (a `maxStayArrival` of 365 is stored as no maximum), so send `0` for "no limit". `minStay`/`maxStay` are stay-through limits (any stay covering the night); `minStayArrival`/`maxStayArrival` apply only to stays that start on the night.
 	//
-	// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"17610853","updates":[{"roomId":"1761085301","rateId":"70596570","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
+	// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"12340003","updates":[{"roomId":"1234000301","rateId":"30000002","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
 	//
 	// **Inventory is not part of a rate update.** `roomsToSell` on a `rates` update returns `422 inventory_not_in_rate_update`; send it as `type: "availability"` instead.
 	//
@@ -2460,7 +2460,7 @@ type ClientInterface interface {
 	// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
 	//
 	// ```json
-	// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+	// {"property_id":"12340005","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
 	// ```
 	//
 	// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
@@ -2487,7 +2487,7 @@ type ClientInterface interface {
 	// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
 	//
 	// ```json
-	// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+	// {"property_id":"12340005","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
 	// ```
 	//
 	// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
@@ -3034,7 +3034,7 @@ type ClientInterface interface {
 	//
 	// **This does not change the listing in Repull.** `active` — what Repull bills and serves — is untouched by both actions and is deliberately not echoed in the response, so the two ideas can never be read as one field. To take a listing off the market on every channel at once, use `POST /v1/listings/{id}/offline`.
 	//
-	// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1554900501 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
+	// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1234000701 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
 	//
 	// **When Repull opens a property by itself.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. Activate with `POST /v1/listings/status` (or `PATCH /v1/listings/{id}`); its response has a `bookingProperties` entry per property saying whether it opened. Deactivating never closes a property that is already open — use `close` for that.
 	//
@@ -3057,7 +3057,7 @@ type ClientInterface interface {
 	//
 	// **This does not change the listing in Repull.** `active` — what Repull bills and serves — is untouched by both actions and is deliberately not echoed in the response, so the two ideas can never be read as one field. To take a listing off the market on every channel at once, use `POST /v1/listings/{id}/offline`.
 	//
-	// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1554900501 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
+	// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1234000701 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
 	//
 	// **When Repull opens a property by itself.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. Activate with `POST /v1/listings/status` (or `PATCH /v1/listings/{id}`); its response has a `bookingProperties` entry per property saying whether it opened. Deactivating never closes a property that is already open — use `close` for that.
 	//
@@ -8008,7 +8008,7 @@ type ClientInterface interface {
 
 	// SetListingsStatusWithBody Activate or deactivate listings in bulk
 	//
-	// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["4118", "4119"], "active": false }` to deactivate them, or `"active": true` to activate them.
+	// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["12345", "98701"], "active": false }` to deactivate them, or `"active": true` to activate them.
 	//
 	// An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.
 	//
@@ -8031,7 +8031,7 @@ type ClientInterface interface {
 
 	// SetListingsStatus Activate or deactivate listings in bulk
 	//
-	// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["4118", "4119"], "active": false }` to deactivate them, or `"active": true` to activate them.
+	// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["12345", "98701"], "active": false }` to deactivate them, or `"active": true` to activate them.
 	//
 	// An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.
 	//
@@ -9209,7 +9209,7 @@ type ClientInterface interface {
 	//
 	// The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).
 	//
-	// The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.
+	// The id (`booking:30000003`) is the value reservations carry in `financials.ratePlan.id`.
 	//
 	// Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
 	//
@@ -10462,7 +10462,7 @@ type ClientInterface interface {
 
 	// GetTransactionStatement Download the original payout statement
 	//
-	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
+	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_1234567890_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
 	//
 	// Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 	GetTransactionStatement(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -14533,7 +14533,7 @@ func (c *Client) GetBookingAvailability(ctx context.Context, params *GetBookingA
 //
 // **Length-of-stay limits.** Booking.com keeps a maximum stay of 1–90 nights and a minimum of 1–91; `0` removes the limit. A value outside that is refused with `422 restriction_out_of_range` naming the field — Booking.com would acknowledge it and then store something else (a `maxStayArrival` of 365 is stored as no maximum), so send `0` for "no limit". `minStay`/`maxStay` are stay-through limits (any stay covering the night); `minStayArrival`/`maxStayArrival` apply only to stays that start on the night.
 //
-// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"17610853","updates":[{"roomId":"1761085301","rateId":"70596570","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
+// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"12340003","updates":[{"roomId":"1234000301","rateId":"30000002","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
 //
 // **Inventory is not part of a rate update.** `roomsToSell` on a `rates` update returns `422 inventory_not_in_rate_update`; send it as `type: "availability"` instead.
 //
@@ -14581,7 +14581,7 @@ func (c *Client) UpdateBookingAvailabilityWithBody(ctx context.Context, contentT
 //
 // **Length-of-stay limits.** Booking.com keeps a maximum stay of 1–90 nights and a minimum of 1–91; `0` removes the limit. A value outside that is refused with `422 restriction_out_of_range` naming the field — Booking.com would acknowledge it and then store something else (a `maxStayArrival` of 365 is stored as no maximum), so send `0` for "no limit". `minStay`/`maxStay` are stay-through limits (any stay covering the night); `minStayArrival`/`maxStayArrival` apply only to stays that start on the night.
 //
-// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"17610853","updates":[{"roomId":"1761085301","rateId":"70596570","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
+// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"12340003","updates":[{"roomId":"1234000301","rateId":"30000002","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
 //
 // **Inventory is not part of a rate update.** `roomsToSell` on a `rates` update returns `422 inventory_not_in_rate_update`; send it as `type: "availability"` instead.
 //
@@ -14647,7 +14647,7 @@ func (c *Client) GetBookingCharges(ctx context.Context, params *GetBookingCharge
 // **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
 //
 // ```json
-// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+// {"property_id":"12340005","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
 // ```
 //
 // An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
@@ -14684,7 +14684,7 @@ func (c *Client) UpdateBookingChargesWithBody(ctx context.Context, contentType s
 // **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
 //
 // ```json
-// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+// {"property_id":"12340005","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
 // ```
 //
 // An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
@@ -15581,7 +15581,7 @@ func (c *Client) RenameBookingProperty(ctx context.Context, id int, params *Rena
 //
 // **This does not change the listing in Repull.** `active` — what Repull bills and serves — is untouched by both actions and is deliberately not echoed in the response, so the two ideas can never be read as one field. To take a listing off the market on every channel at once, use `POST /v1/listings/{id}/offline`.
 //
-// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1554900501 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
+// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1234000701 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
 //
 // **When Repull opens a property by itself.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. Activate with `POST /v1/listings/status` (or `PATCH /v1/listings/{id}`); its response has a `bookingProperties` entry per property saying whether it opened. Deactivating never closes a property that is already open — use `close` for that.
 //
@@ -15614,7 +15614,7 @@ func (c *Client) BookingPropertyActionWithBody(ctx context.Context, id int, para
 //
 // **This does not change the listing in Repull.** `active` — what Repull bills and serves — is untouched by both actions and is deliberately not echoed in the response, so the two ideas can never be read as one field. To take a listing off the market on every channel at once, use `POST /v1/listings/{id}/offline`.
 //
-// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1554900501 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
+// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1234000701 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
 //
 // **When Repull opens a property by itself.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. Activate with `POST /v1/listings/status` (or `PATCH /v1/listings/{id}`); its response has a `bookingProperties` entry per property saying whether it opened. Deactivating never closes a property that is already open — use `close` for that.
 //
@@ -24576,7 +24576,7 @@ func (c *Client) BulkListingPromotions(ctx context.Context, body BulkListingProm
 
 // SetListingsStatusWithBody Activate or deactivate listings in bulk
 //
-// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["4118", "4119"], "active": false }` to deactivate them, or `"active": true` to activate them.
+// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["12345", "98701"], "active": false }` to deactivate them, or `"active": true` to activate them.
 //
 // An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.
 //
@@ -24609,7 +24609,7 @@ func (c *Client) SetListingsStatusWithBody(ctx context.Context, contentType stri
 
 // SetListingsStatus Activate or deactivate listings in bulk
 //
-// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["4118", "4119"], "active": false }` to deactivate them, or `"active": true` to activate them.
+// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["12345", "98701"], "active": false }` to deactivate them, or `"active": true` to activate them.
 //
 // An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.
 //
@@ -26527,7 +26527,7 @@ func (c *Client) GetListingQuality(ctx context.Context, id int, params *GetListi
 //
 // The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).
 //
-// The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.
+// The id (`booking:30000003`) is the value reservations carry in `financials.ratePlan.id`.
 //
 // Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
 //
@@ -28574,7 +28574,7 @@ func (c *Client) RefreshTransactions(ctx context.Context, body RefreshTransactio
 
 // GetTransactionStatement Download the original payout statement
 //
-// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
+// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_1234567890_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
 //
 // Corresponds with GET /v1/transactions/{id}/statement (the `GetTransactionStatement` operationId).
 func (c *Client) GetTransactionStatement(ctx context.Context, id string, params *GetTransactionStatementParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -63695,7 +63695,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Length-of-stay limits.** Booking.com keeps a maximum stay of 1–90 nights and a minimum of 1–91; `0` removes the limit. A value outside that is refused with `422 restriction_out_of_range` naming the field — Booking.com would acknowledge it and then store something else (a `maxStayArrival` of 365 is stored as no maximum), so send `0` for "no limit". `minStay`/`maxStay` are stay-through limits (any stay covering the night); `minStayArrival`/`maxStayArrival` apply only to stays that start on the night.
 	//
-	// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"17610853","updates":[{"roomId":"1761085301","rateId":"70596570","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
+	// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"12340003","updates":[{"roomId":"1234000301","rateId":"30000002","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
 	//
 	// **Inventory is not part of a rate update.** `roomsToSell` on a `rates` update returns `422 inventory_not_in_rate_update`; send it as `type: "availability"` instead.
 	//
@@ -63734,7 +63734,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **Length-of-stay limits.** Booking.com keeps a maximum stay of 1–90 nights and a minimum of 1–91; `0` removes the limit. A value outside that is refused with `422 restriction_out_of_range` naming the field — Booking.com would acknowledge it and then store something else (a `maxStayArrival` of 365 is stored as no maximum), so send `0` for "no limit". `minStay`/`maxStay` are stay-through limits (any stay covering the night); `minStayArrival`/`maxStayArrival` apply only to stays that start on the night.
 	//
-	// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"17610853","updates":[{"roomId":"1761085301","rateId":"70596570","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
+	// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"12340003","updates":[{"roomId":"1234000301","rateId":"30000002","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
 	//
 	// **Inventory is not part of a rate update.** `roomsToSell` on a `rates` update returns `422 inventory_not_in_rate_update`; send it as `type: "availability"` instead.
 	//
@@ -63783,7 +63783,7 @@ type ClientWithResponsesInterface interface {
 	// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
 	//
 	// ```json
-	// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+	// {"property_id":"12340005","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
 	// ```
 	//
 	// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
@@ -63810,7 +63810,7 @@ type ClientWithResponsesInterface interface {
 	// **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
 	//
 	// ```json
-	// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+	// {"property_id":"12340005","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
 	// ```
 	//
 	// An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
@@ -64377,7 +64377,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **This does not change the listing in Repull.** `active` — what Repull bills and serves — is untouched by both actions and is deliberately not echoed in the response, so the two ideas can never be read as one field. To take a listing off the market on every channel at once, use `POST /v1/listings/{id}/offline`.
 	//
-	// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1554900501 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
+	// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1234000701 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
 	//
 	// **When Repull opens a property by itself.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. Activate with `POST /v1/listings/status` (or `PATCH /v1/listings/{id}`); its response has a `bookingProperties` entry per property saying whether it opened. Deactivating never closes a property that is already open — use `close` for that.
 	//
@@ -64400,7 +64400,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// **This does not change the listing in Repull.** `active` — what Repull bills and serves — is untouched by both actions and is deliberately not echoed in the response, so the two ideas can never be read as one field. To take a listing off the market on every channel at once, use `POST /v1/listings/{id}/offline`.
 	//
-	// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1554900501 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
+	// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1234000701 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
 	//
 	// **When Repull opens a property by itself.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. Activate with `POST /v1/listings/status` (or `PATCH /v1/listings/{id}`); its response has a `bookingProperties` entry per property saying whether it opened. Deactivating never closes a property that is already open — use `close` for that.
 	//
@@ -69629,7 +69629,7 @@ type ClientWithResponsesInterface interface {
 
 	// SetListingsStatusWithBodyWithResponse Activate or deactivate listings in bulk
 	//
-	// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["4118", "4119"], "active": false }` to deactivate them, or `"active": true` to activate them.
+	// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["12345", "98701"], "active": false }` to deactivate them, or `"active": true` to activate them.
 	//
 	// An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.
 	//
@@ -69652,7 +69652,7 @@ type ClientWithResponsesInterface interface {
 
 	// SetListingsStatusWithResponse Activate or deactivate listings in bulk
 	//
-	// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["4118", "4119"], "active": false }` to deactivate them, or `"active": true` to activate them.
+	// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["12345", "98701"], "active": false }` to deactivate them, or `"active": true` to activate them.
 	//
 	// An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.
 	//
@@ -70876,7 +70876,7 @@ type ClientWithResponsesInterface interface {
 	//
 	// The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).
 	//
-	// The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.
+	// The id (`booking:30000003`) is the value reservations carry in `financials.ratePlan.id`.
 	//
 	// Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
 	//
@@ -72203,7 +72203,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetTransactionStatementWithResponse Download the original payout statement
 	//
-	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
+	// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_1234567890_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -72988,7 +72988,7 @@ type GetBillingClientResponse struct {
 				// Connectivity `ota` when the listing is connected to a booking channel (even if also to a PMS), `pms` when only a PMS connects it.
 				Connectivity *GetBilling200JSONResponseBodyBillableByListingConnectivity `json:"connectivity,omitempty"`
 
-				// ListingId Example: 34488
+				// ListingId Example: 98712
 				ListingId *string `json:"listingId,omitempty"`
 				Name      *string `json:"name,omitempty"`
 
@@ -73075,7 +73075,7 @@ func (r GetBillingClientResponse) GetJSON200() *struct {
 			// Connectivity `ota` when the listing is connected to a booking channel (even if also to a PMS), `pms` when only a PMS connects it.
 			Connectivity *GetBilling200JSONResponseBodyBillableByListingConnectivity `json:"connectivity,omitempty"`
 
-			// ListingId Example: 34488
+			// ListingId Example: 98712
 			ListingId *string `json:"listingId,omitempty"`
 			Name      *string `json:"name,omitempty"`
 
@@ -73272,7 +73272,7 @@ type ListCardsClientResponse struct {
 			// Example: 4444
 			Last4 *string `json:"last4"`
 
-			// ReservationId Example: 700501
+			// ReservationId Example: 987610
 			ReservationId *string `json:"reservationId"`
 
 			// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
@@ -73335,7 +73335,7 @@ func (r ListCardsClientResponse) GetJSON200() *struct {
 		// Example: 4444
 		Last4 *string `json:"last4"`
 
-		// ReservationId Example: 700501
+		// ReservationId Example: 987610
 		ReservationId *string `json:"reservationId"`
 
 		// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
@@ -73442,7 +73442,7 @@ type DeleteCardClientResponse struct {
 		// Example: 4444
 		Last4 *string `json:"last4"`
 
-		// ReservationId Example: 700501
+		// ReservationId Example: 987610
 		ReservationId *string `json:"reservationId"`
 
 		// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
@@ -73504,7 +73504,7 @@ func (r DeleteCardClientResponse) GetJSON200() *struct {
 	// Example: 4444
 	Last4 *string `json:"last4"`
 
-	// ReservationId Example: 700501
+	// ReservationId Example: 987610
 	ReservationId *string `json:"reservationId"`
 
 	// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
@@ -73617,7 +73617,7 @@ type GetCardClientResponse struct {
 		// Example: 4444
 		Last4 *string `json:"last4"`
 
-		// ReservationId Example: 700501
+		// ReservationId Example: 987610
 		ReservationId *string `json:"reservationId"`
 		Reveals       []struct {
 			// CreatedAt When the link (or PCI session) was created.
@@ -73697,7 +73697,7 @@ func (r GetCardClientResponse) GetJSON200() *struct {
 	// Example: 4444
 	Last4 *string `json:"last4"`
 
-	// ReservationId Example: 700501
+	// ReservationId Example: 987610
 	ReservationId *string `json:"reservationId"`
 	Reveals       []struct {
 		// CreatedAt When the link (or PCI session) was created.
@@ -74618,7 +74618,7 @@ type GetAirbnbListingClientResponse struct {
 
 		// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 		//
-		// Example: Centre Oxford bright single room D
+		// Example: Bright single room near the centre
 		PublicName *string `json:"publicName,omitempty"`
 
 		// ThumbnailUrl Cover photo URL for the listing. **Only present when the caller passes `?include=thumbnail`.** `null` when the listing has no cover photo stored — the listing is still returned.
@@ -74649,7 +74649,7 @@ func (r GetAirbnbListingClientResponse) GetJSON200() *struct {
 
 	// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 	//
-	// Example: Centre Oxford bright single room D
+	// Example: Bright single room near the centre
 	PublicName *string `json:"publicName,omitempty"`
 
 	// ThumbnailUrl Cover photo URL for the listing. **Only present when the caller passes `?include=thumbnail`.** `null` when the listing has no cover photo stored — the listing is still returned.
@@ -76543,7 +76543,7 @@ type GetAirbnbContentReviewsClientResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
 		Data struct {
-			// AirbnbListingId Example: 1287102331028457223
+			// AirbnbListingId Example: 1234567890123456001
 			AirbnbListingId string `json:"airbnbListingId"`
 
 			// Fields One entry per field Airbnb has reviewed. A field Airbnb has not reviewed yet is not listed.
@@ -76655,7 +76655,7 @@ type GetAirbnbContentReviewsClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAirbnbContentReviewsClientResponse) GetJSON200() *struct {
 	Data struct {
-		// AirbnbListingId Example: 1287102331028457223
+		// AirbnbListingId Example: 1234567890123456001
 		AirbnbListingId string `json:"airbnbListingId"`
 
 		// Fields One entry per field Airbnb has reviewed. A field Airbnb has not reviewed yet is not listed.
@@ -76818,7 +76818,7 @@ type GetAirbnbListingContractClientResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
 		Data struct {
-			// AirbnbListingId Example: 1287102331028457223
+			// AirbnbListingId Example: 1234567890123456001
 			AirbnbListingId string `json:"airbnbListingId"`
 
 			// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
@@ -76888,7 +76888,7 @@ type GetAirbnbListingContractClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetAirbnbListingContractClientResponse) GetJSON200() *struct {
 	Data struct {
-		// AirbnbListingId Example: 1287102331028457223
+		// AirbnbListingId Example: 1234567890123456001
 		AirbnbListingId string `json:"airbnbListingId"`
 
 		// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
@@ -77009,7 +77009,7 @@ type SetAirbnbListingContractReasonsClientResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
 		Data struct {
-			// AirbnbListingId Example: 1287102331028457223
+			// AirbnbListingId Example: 1234567890123456001
 			AirbnbListingId string `json:"airbnbListingId"`
 
 			// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
@@ -77078,7 +77078,7 @@ type SetAirbnbListingContractReasonsClientResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r SetAirbnbListingContractReasonsClientResponse) GetJSON200() *struct {
 	Data struct {
-		// AirbnbListingId Example: 1287102331028457223
+		// AirbnbListingId Example: 1234567890123456001
 		AirbnbListingId string `json:"airbnbListingId"`
 
 		// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
@@ -82133,7 +82133,7 @@ type GetAirbnbPropertyClientResponse struct {
 			Transit              *string `json:"transit,omitempty"`
 		} `json:"descriptions,omitempty"`
 
-		// HostId Example: 22756813
+		// HostId Example: 11110002
 		HostId *string `json:"hostId,omitempty"`
 
 		// HotelId Example: airbnb:1516536547027629608
@@ -82266,7 +82266,7 @@ func (r GetAirbnbPropertyClientResponse) GetJSON200() *struct {
 		Transit              *string `json:"transit,omitempty"`
 	} `json:"descriptions,omitempty"`
 
-	// HostId Example: 22756813
+	// HostId Example: 11110002
 	HostId *string `json:"hostId,omitempty"`
 
 	// HotelId Example: airbnb:1516536547027629608
@@ -82452,7 +82452,7 @@ type UpdateAirbnbPropertyClientResponse struct {
 				Transit              *string `json:"transit,omitempty"`
 			} `json:"descriptions,omitempty"`
 
-			// HostId Example: 22756813
+			// HostId Example: 11110002
 			HostId *string `json:"hostId,omitempty"`
 
 			// HotelId Example: airbnb:1516536547027629608
@@ -82597,7 +82597,7 @@ func (r UpdateAirbnbPropertyClientResponse) GetJSON200() *struct {
 			Transit              *string `json:"transit,omitempty"`
 		} `json:"descriptions,omitempty"`
 
-		// HostId Example: 22756813
+		// HostId Example: 11110002
 		HostId *string `json:"hostId,omitempty"`
 
 		// HotelId Example: airbnb:1516536547027629608
@@ -85000,7 +85000,7 @@ type GetBookingListingDetailsClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85054,7 +85054,7 @@ func (r GetBookingListingDetailsClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85165,7 +85165,7 @@ type UpdateBookingListingDetailsClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85233,7 +85233,7 @@ func (r UpdateBookingListingDetailsClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85358,7 +85358,7 @@ type DeleteBookingListingPhotosClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85407,7 +85407,7 @@ func (r DeleteBookingListingPhotosClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85513,7 +85513,7 @@ type ListBookingListingPhotosClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85615,7 +85615,7 @@ func (r ListBookingListingPhotosClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85774,7 +85774,7 @@ type UpdateBookingListingPhotoClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85849,7 +85849,7 @@ func (r UpdateBookingListingPhotoClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -85981,7 +85981,7 @@ type AddBookingListingPhotosClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -86024,7 +86024,7 @@ func (r AddBookingListingPhotosClientResponse) GetJSON201() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -86124,7 +86124,7 @@ type SetBookingListingCoverPhotoClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -86174,7 +86174,7 @@ func (r SetBookingListingCoverPhotoClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -86281,7 +86281,7 @@ type ReorderBookingListingPhotosClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -86327,7 +86327,7 @@ func (r ReorderBookingListingPhotosClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -86617,7 +86617,7 @@ type GetBookingListingQualityClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -86776,7 +86776,7 @@ func (r GetBookingListingQualityClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -86992,7 +86992,7 @@ type GetBookingListingRoomsClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -87088,7 +87088,7 @@ func (r GetBookingListingRoomsClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -87241,7 +87241,7 @@ type UpdateBookingListingRoomsClientResponse struct {
 			// HotelId Example: 17319836
 			HotelId *string `json:"hotelId,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -87392,7 +87392,7 @@ func (r UpdateBookingListingRoomsClientResponse) GetJSON200() *struct {
 		// HotelId Example: 17319836
 		HotelId *string `json:"hotelId,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -88061,7 +88061,7 @@ type GetBookingHostProfileClientResponse struct {
 
 		// ListingId Repull listing id echoed back.
 		//
-		// Example: 30084
+		// Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// Messages Host messages by type, then by Booking.com language code. `aboutHost` = Booking.com `owner_info` ("about the host" / "about the company"), `neighbourhood` = `neighborhood_info`, `welcome` = `welcome_message`, `familyTips` = Booking.com family tips. One message per type and language, at most 2,000 characters. Languages: ar, bg, ca, cs, da, de, el, en-gb, en-us, es, es-ar, es-mx, et, fi, fr, he, hi, hr, hu, id, is, it, ja, ka, ko, lt, lv, ms, nl, no, pl, pt-br, pt-pt, ro, ru, sk, sl, sr, sv, th, tl, tr, uk, vi, zh-cn, zh-tw.
@@ -88125,7 +88125,7 @@ func (r GetBookingHostProfileClientResponse) GetJSON200() *struct {
 
 	// ListingId Repull listing id echoed back.
 	//
-	// Example: 30084
+	// Example: 98708
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Messages Host messages by type, then by Booking.com language code. `aboutHost` = Booking.com `owner_info` ("about the host" / "about the company"), `neighbourhood` = `neighborhood_info`, `welcome` = `welcome_message`, `familyTips` = Booking.com family tips. One message per type and language, at most 2,000 characters. Languages: ar, bg, ca, cs, da, de, el, en-gb, en-us, es, es-ar, es-mx, et, fi, fr, he, hi, hr, hu, id, is, it, ja, ka, ko, lt, lv, ms, nl, no, pl, pt-br, pt-pt, ro, ru, sk, sl, sr, sv, th, tl, tr, uk, vi, zh-cn, zh-tw.
@@ -118755,7 +118755,7 @@ type WithdrawConversationPreapprovalClientResponse struct {
 		// Channel Example: vrbo
 		Channel *string `json:"channel"`
 
-		// ConversationId Example: 166599
+		// ConversationId Example: 9870003
 		ConversationId string                                                   `json:"conversationId"`
 		Status         WithdrawConversationPreapproval200JSONResponseBodyStatus `json:"status"`
 	}
@@ -118780,7 +118780,7 @@ func (r WithdrawConversationPreapprovalClientResponse) GetJSON200() *struct {
 	// Channel Example: vrbo
 	Channel *string `json:"channel"`
 
-	// ConversationId Example: 166599
+	// ConversationId Example: 9870003
 	ConversationId string                                                   `json:"conversationId"`
 	Status         WithdrawConversationPreapproval200JSONResponseBodyStatus `json:"status"`
 } {
@@ -118862,7 +118862,7 @@ type PreapproveConversationClientResponse struct {
 		// Channel Example: airbnb
 		Channel PreapproveConversation201JSONResponseBodyChannel `json:"channel"`
 
-		// ConversationId Example: 164743
+		// ConversationId Example: 9870001
 		ConversationId string `json:"conversationId"`
 
 		// ExpiresAt When the guest can no longer book on the pre-approval, if the channel reported it.
@@ -118898,7 +118898,7 @@ func (r PreapproveConversationClientResponse) GetJSON201() *struct {
 	// Channel Example: airbnb
 	Channel PreapproveConversation201JSONResponseBodyChannel `json:"channel"`
 
-	// ConversationId Example: 164743
+	// ConversationId Example: 9870001
 	ConversationId string `json:"conversationId"`
 
 	// ExpiresAt When the guest can no longer book on the pre-approval, if the channel reported it.
@@ -118987,7 +118987,7 @@ type CreateConversationSpecialOfferClientResponse struct {
 	JSON201 *struct {
 		// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 		//
-		// Example: 955656266214757921
+		// Example: 1234567890123456004
 		AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 		// Channel The channel the offer is on.
@@ -119003,7 +119003,7 @@ type CreateConversationSpecialOfferClientResponse struct {
 
 		// ConversationId Repull conversation id the offer was sent on.
 		//
-		// Example: 164743
+		// Example: 9870001
 		ConversationId string     `json:"conversationId"`
 		CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -119066,7 +119066,7 @@ type CreateConversationSpecialOfferClientResponse struct {
 
 		// ListingId Repull listing id, when known.
 		//
-		// Example: 23892
+		// Example: 98705
 		ListingId *string `json:"listingId,omitempty"`
 
 		// Message The message sent to the guest with the offer (VRBO).
@@ -119112,7 +119112,7 @@ type CreateConversationSpecialOfferClientResponse struct {
 func (r CreateConversationSpecialOfferClientResponse) GetJSON201() *struct {
 	// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 	//
-	// Example: 955656266214757921
+	// Example: 1234567890123456004
 	AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 	// Channel The channel the offer is on.
@@ -119128,7 +119128,7 @@ func (r CreateConversationSpecialOfferClientResponse) GetJSON201() *struct {
 
 	// ConversationId Repull conversation id the offer was sent on.
 	//
-	// Example: 164743
+	// Example: 9870001
 	ConversationId string     `json:"conversationId"`
 	CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -119191,7 +119191,7 @@ func (r CreateConversationSpecialOfferClientResponse) GetJSON201() *struct {
 
 	// ListingId Repull listing id, when known.
 	//
-	// Example: 23892
+	// Example: 98705
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Message The message sent to the guest with the offer (VRBO).
@@ -119294,7 +119294,7 @@ type PreviewConversationSpecialOfferClientResponse struct {
 	JSON200 *struct {
 		// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 		//
-		// Example: 955656266214757921
+		// Example: 1234567890123456004
 		AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 		// Channel The channel the offer is on.
@@ -119310,7 +119310,7 @@ type PreviewConversationSpecialOfferClientResponse struct {
 
 		// ConversationId Repull conversation id the offer was sent on.
 		//
-		// Example: 164743
+		// Example: 9870001
 		ConversationId string     `json:"conversationId"`
 		CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -119373,7 +119373,7 @@ type PreviewConversationSpecialOfferClientResponse struct {
 
 		// ListingId Repull listing id, when known.
 		//
-		// Example: 23892
+		// Example: 98705
 		ListingId *string `json:"listingId,omitempty"`
 
 		// Message The message sent to the guest with the offer (VRBO).
@@ -119417,7 +119417,7 @@ type PreviewConversationSpecialOfferClientResponse struct {
 func (r PreviewConversationSpecialOfferClientResponse) GetJSON200() *struct {
 	// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 	//
-	// Example: 955656266214757921
+	// Example: 1234567890123456004
 	AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 	// Channel The channel the offer is on.
@@ -119433,7 +119433,7 @@ func (r PreviewConversationSpecialOfferClientResponse) GetJSON200() *struct {
 
 	// ConversationId Repull conversation id the offer was sent on.
 	//
-	// Example: 164743
+	// Example: 9870001
 	ConversationId string     `json:"conversationId"`
 	CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -119496,7 +119496,7 @@ func (r PreviewConversationSpecialOfferClientResponse) GetJSON200() *struct {
 
 	// ListingId Repull listing id, when known.
 	//
-	// Example: 23892
+	// Example: 98705
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Message The message sent to the guest with the offer (VRBO).
@@ -119595,7 +119595,7 @@ type WithdrawConversationSpecialOfferClientResponse struct {
 		// Channel Example: airbnb
 		Channel WithdrawConversationSpecialOffer200JSONResponseBodyChannel `json:"channel"`
 
-		// ConversationId Example: 164743
+		// ConversationId Example: 9870001
 		ConversationId string `json:"conversationId"`
 
 		// Id Example: 1459920384
@@ -119625,7 +119625,7 @@ func (r WithdrawConversationSpecialOfferClientResponse) GetJSON200() *struct {
 	// Channel Example: airbnb
 	Channel WithdrawConversationSpecialOffer200JSONResponseBodyChannel `json:"channel"`
 
-	// ConversationId Example: 164743
+	// ConversationId Example: 9870001
 	ConversationId string `json:"conversationId"`
 
 	// Id Example: 1459920384
@@ -119711,7 +119711,7 @@ type GetConversationSpecialOfferClientResponse struct {
 	JSON200 *struct {
 		// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 		//
-		// Example: 955656266214757921
+		// Example: 1234567890123456004
 		AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 		// Channel The channel the offer is on.
@@ -119727,7 +119727,7 @@ type GetConversationSpecialOfferClientResponse struct {
 
 		// ConversationId Repull conversation id the offer was sent on.
 		//
-		// Example: 164743
+		// Example: 9870001
 		ConversationId string     `json:"conversationId"`
 		CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -119790,7 +119790,7 @@ type GetConversationSpecialOfferClientResponse struct {
 
 		// ListingId Repull listing id, when known.
 		//
-		// Example: 23892
+		// Example: 98705
 		ListingId *string `json:"listingId,omitempty"`
 
 		// Message The message sent to the guest with the offer (VRBO).
@@ -119834,7 +119834,7 @@ type GetConversationSpecialOfferClientResponse struct {
 func (r GetConversationSpecialOfferClientResponse) GetJSON200() *struct {
 	// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 	//
-	// Example: 955656266214757921
+	// Example: 1234567890123456004
 	AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 	// Channel The channel the offer is on.
@@ -119850,7 +119850,7 @@ func (r GetConversationSpecialOfferClientResponse) GetJSON200() *struct {
 
 	// ConversationId Repull conversation id the offer was sent on.
 	//
-	// Example: 164743
+	// Example: 9870001
 	ConversationId string     `json:"conversationId"`
 	CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -119913,7 +119913,7 @@ func (r GetConversationSpecialOfferClientResponse) GetJSON200() *struct {
 
 	// ListingId Repull listing id, when known.
 	//
-	// Example: 23892
+	// Example: 98705
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Message The message sent to the guest with the offer (VRBO).
@@ -120923,12 +120923,12 @@ type ListHotelsClientResponse struct {
 
 			// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise.
 			//
-			// Example: 22756813
+			// Example: 11110002
 			HostId *string `json:"hostId,omitempty"`
 
 			// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 			//
-			// Example: 30910
+			// Example: 98711
 			Id   *string `json:"id,omitempty"`
 			Name *string `json:"name,omitempty"`
 
@@ -120964,12 +120964,12 @@ func (r ListHotelsClientResponse) GetJSON200() *struct {
 
 		// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise.
 		//
-		// Example: 22756813
+		// Example: 11110002
 		HostId *string `json:"hostId,omitempty"`
 
 		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 		//
-		// Example: 30910
+		// Example: 98711
 		Id   *string `json:"id,omitempty"`
 		Name *string `json:"name,omitempty"`
 
@@ -121043,7 +121043,7 @@ type GetHotelClientResponse struct {
 
 		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 		//
-		// Example: 30910
+		// Example: 98711
 		Id   *string `json:"id,omitempty"`
 		Name *string `json:"name,omitempty"`
 
@@ -121087,7 +121087,7 @@ func (r GetHotelClientResponse) GetJSON200() *struct {
 
 	// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 	//
-	// Example: 30910
+	// Example: 98711
 	Id   *string `json:"id,omitempty"`
 	Name *string `json:"name,omitempty"`
 
@@ -121178,7 +121178,7 @@ type ListInquiriesClientResponse struct {
 
 			// ConversationId Repull conversation id — pass it to `POST /v1/conversations/{id}/pre-approval` or `/special-offers`.
 			//
-			// Example: 164743
+			// Example: 9870001
 			ConversationId *string    `json:"conversationId"`
 			CreatedAt      *time.Time `json:"createdAt"`
 
@@ -121193,12 +121193,12 @@ type ListInquiriesClientResponse struct {
 
 			// Guest Who asked. Airbnb shares only the guest’s first name before they book; the last name and phone number arrive on the reservation (`GET /v1/reservations/{id}`) once they do.
 			Guest struct {
-				// FirstName Example: Ximena
+				// FirstName Example: Ada
 				FirstName *string `json:"firstName,omitempty"`
 
 				// Id Repull guest id.
 				//
-				// Example: 365763
+				// Example: 9876543
 				Id *string `json:"id,omitempty"`
 
 				// Reputation Airbnb inquiries only: the guest's Airbnb reputation (reviews from hosts, verified, joined). Airbnb gives it on a guest's reservations, not on inquiries, so it is known only for a guest who has booked or requested one of your listings before; otherwise `null`. Absent on other channels.
@@ -121223,10 +121223,10 @@ type ListInquiriesClientResponse struct {
 
 			// Id Repull inquiry id.
 			//
-			// Example: 25173
+			// Example: 987001
 			Id string `json:"id"`
 
-			// ListingId Example: 23892
+			// ListingId Example: 98705
 			ListingId *string `json:"listingId"`
 
 			// RelayedBy A PMS (e.g. `hostaway`, `guesty`) this inquiry arrives through. When set, it cannot be pre-approved or offered from Repull — act on it in that PMS.
@@ -121272,7 +121272,7 @@ func (r ListInquiriesClientResponse) GetJSON200() *struct {
 
 		// ConversationId Repull conversation id — pass it to `POST /v1/conversations/{id}/pre-approval` or `/special-offers`.
 		//
-		// Example: 164743
+		// Example: 9870001
 		ConversationId *string    `json:"conversationId"`
 		CreatedAt      *time.Time `json:"createdAt"`
 
@@ -121287,12 +121287,12 @@ func (r ListInquiriesClientResponse) GetJSON200() *struct {
 
 		// Guest Who asked. Airbnb shares only the guest’s first name before they book; the last name and phone number arrive on the reservation (`GET /v1/reservations/{id}`) once they do.
 		Guest struct {
-			// FirstName Example: Ximena
+			// FirstName Example: Ada
 			FirstName *string `json:"firstName,omitempty"`
 
 			// Id Repull guest id.
 			//
-			// Example: 365763
+			// Example: 9876543
 			Id *string `json:"id,omitempty"`
 
 			// Reputation Airbnb inquiries only: the guest's Airbnb reputation (reviews from hosts, verified, joined). Airbnb gives it on a guest's reservations, not on inquiries, so it is known only for a guest who has booked or requested one of your listings before; otherwise `null`. Absent on other channels.
@@ -121317,10 +121317,10 @@ func (r ListInquiriesClientResponse) GetJSON200() *struct {
 
 		// Id Repull inquiry id.
 		//
-		// Example: 25173
+		// Example: 987001
 		Id string `json:"id"`
 
-		// ListingId Example: 23892
+		// ListingId Example: 98705
 		ListingId *string `json:"listingId"`
 
 		// RelayedBy A PMS (e.g. `hostaway`, `guesty`) this inquiry arrives through. When set, it cannot be pre-approved or offered from Repull — act on it in that PMS.
@@ -122119,7 +122119,7 @@ type GetListingClientResponse struct {
 
 			// Line1 Street address: number and street.
 			//
-			// Example: 2700 Northwest 2nd Avenue
+			// Example: 123 Example Street
 			Line1 *string `json:"line1,omitempty"`
 
 			// Line2 Apartment, unit, suite or building.
@@ -122129,7 +122129,7 @@ type GetListingClientResponse struct {
 
 			// PostalCode Postal or ZIP code.
 			//
-			// Example: 33127
+			// Example: 33101
 			PostalCode *string `json:"postalCode,omitempty"`
 
 			// State State, province or region.
@@ -122139,7 +122139,7 @@ type GetListingClientResponse struct {
 
 			// Street Street line as stored on the listing. Kept for existing integrations; same value as `line1` unless the listing has no street of its own.
 			//
-			// Example: 2700 Northwest 2nd Avenue
+			// Example: 123 Example Street
 			Street *string `json:"street,omitempty"`
 		} `json:"address,omitempty"`
 
@@ -122198,7 +122198,7 @@ type GetListingClientResponse struct {
 		Hotel *struct {
 			// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property (listings Airbnb grouped by host and address).
 			//
-			// Example: booking:255832
+			// Example: booking:987608
 			Id     *string                                   `json:"id,omitempty"`
 			Name   *string                                   `json:"name,omitempty"`
 			Source *GetListing200JSONResponseBodyHotelSource `json:"source,omitempty"`
@@ -122246,7 +122246,7 @@ type GetListingClientResponse struct {
 
 		// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 		//
-		// Example: Centre Oxford bright single room D
+		// Example: Bright single room near the centre
 		PublicName *string `json:"publicName,omitempty"`
 
 		// Rooms **Only present with `?include=rooms`.** Each room and its beds. `[]` when none are stored.
@@ -122308,7 +122308,7 @@ func (r GetListingClientResponse) GetJSON200() *struct {
 
 		// Line1 Street address: number and street.
 		//
-		// Example: 2700 Northwest 2nd Avenue
+		// Example: 123 Example Street
 		Line1 *string `json:"line1,omitempty"`
 
 		// Line2 Apartment, unit, suite or building.
@@ -122318,7 +122318,7 @@ func (r GetListingClientResponse) GetJSON200() *struct {
 
 		// PostalCode Postal or ZIP code.
 		//
-		// Example: 33127
+		// Example: 33101
 		PostalCode *string `json:"postalCode,omitempty"`
 
 		// State State, province or region.
@@ -122328,7 +122328,7 @@ func (r GetListingClientResponse) GetJSON200() *struct {
 
 		// Street Street line as stored on the listing. Kept for existing integrations; same value as `line1` unless the listing has no street of its own.
 		//
-		// Example: 2700 Northwest 2nd Avenue
+		// Example: 123 Example Street
 		Street *string `json:"street,omitempty"`
 	} `json:"address,omitempty"`
 
@@ -122387,7 +122387,7 @@ func (r GetListingClientResponse) GetJSON200() *struct {
 	Hotel *struct {
 		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property (listings Airbnb grouped by host and address).
 		//
-		// Example: booking:255832
+		// Example: booking:987608
 		Id     *string                                   `json:"id,omitempty"`
 		Name   *string                                   `json:"name,omitempty"`
 		Source *GetListing200JSONResponseBodyHotelSource `json:"source,omitempty"`
@@ -122435,7 +122435,7 @@ func (r GetListingClientResponse) GetJSON200() *struct {
 
 	// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 	//
-	// Example: Centre Oxford bright single room D
+	// Example: Bright single room near the centre
 	PublicName *string `json:"publicName,omitempty"`
 
 	// Rooms **Only present with `?include=rooms`.** Each room and its beds. `[]` when none are stored.
@@ -123035,7 +123035,7 @@ type GetListingCalendarSettingsClientResponse struct {
 		// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
 		ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId *string `json:"listingId,omitempty"`
 
 		// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
@@ -123107,7 +123107,7 @@ func (r GetListingCalendarSettingsClientResponse) GetJSON200() *struct {
 	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
 	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId *string `json:"listingId,omitempty"`
 
 	// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
@@ -123221,7 +123221,7 @@ type UpdateListingCalendarSettingsClientResponse struct {
 		// Example: 2
 		DefaultMinNights *int `json:"defaultMinNights,omitempty"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId *string `json:"listingId,omitempty"`
 
 		// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
@@ -123290,7 +123290,7 @@ func (r UpdateListingCalendarSettingsClientResponse) GetJSON200() *struct {
 	// Example: 2
 	DefaultMinNights *int `json:"defaultMinNights,omitempty"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId *string `json:"listingId,omitempty"`
 
 	// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
@@ -123383,7 +123383,7 @@ type GetListingCalendarSyncClientResponse struct {
 
 			// PlatformId The listing's id on the channel.
 			//
-			// Example: 5121372
+			// Example: 3210001
 			PlatformId *string `json:"platformId"`
 			Problems   []struct {
 				// Date Example: 2026-12-18
@@ -123431,7 +123431,7 @@ type GetListingCalendarSyncClientResponse struct {
 			SyncEnabled bool `json:"syncEnabled"`
 		} `json:"channels"`
 
-		// ListingId Example: 6199
+		// ListingId Example: 98704
 		ListingId string `json:"listingId"`
 	}
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -123464,7 +123464,7 @@ func (r GetListingCalendarSyncClientResponse) GetJSON200() *struct {
 
 		// PlatformId The listing's id on the channel.
 		//
-		// Example: 5121372
+		// Example: 3210001
 		PlatformId *string `json:"platformId"`
 		Problems   []struct {
 			// Date Example: 2026-12-18
@@ -123512,7 +123512,7 @@ func (r GetListingCalendarSyncClientResponse) GetJSON200() *struct {
 		SyncEnabled bool `json:"syncEnabled"`
 	} `json:"channels"`
 
-	// ListingId Example: 6199
+	// ListingId Example: 98704
 	ListingId string `json:"listingId"`
 } {
 	return r.JSON200
@@ -125005,7 +125005,7 @@ type GetLengthOfStayDiscountsClientResponse struct {
 				Percent int `json:"percent"`
 			} `json:"discounts,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
@@ -125046,7 +125046,7 @@ func (r GetLengthOfStayDiscountsClientResponse) GetJSON200() *struct {
 			Percent int `json:"percent"`
 		} `json:"discounts,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
@@ -125126,7 +125126,7 @@ type SetLengthOfStayDiscountsClientResponse struct {
 				Percent int `json:"percent"`
 			} `json:"discounts,omitempty"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
@@ -125205,7 +125205,7 @@ func (r SetLengthOfStayDiscountsClientResponse) GetJSON200() *struct {
 			Percent int `json:"percent"`
 		} `json:"discounts,omitempty"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId *string `json:"listingId,omitempty"`
 
 		// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
@@ -127880,7 +127880,7 @@ type GetListingQualityClientResponse struct {
 			} `json:"expedia,omitempty"`
 		} `json:"channels"`
 
-		// ListingId Example: 30084
+		// ListingId Example: 98708
 		ListingId string `json:"listingId"`
 
 		// NotConnected Channels this listing is not connected to.
@@ -128154,7 +128154,7 @@ func (r GetListingQualityClientResponse) GetJSON200() *struct {
 		} `json:"expedia,omitempty"`
 	} `json:"channels"`
 
-	// ListingId Example: 30084
+	// ListingId Example: 98708
 	ListingId string `json:"listingId"`
 
 	// NotConnected Channels this listing is not connected to.
@@ -129298,7 +129298,7 @@ type GetListingSettingsClientResponse struct {
 		} `json:"channels"`
 		ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId string `json:"listingId"`
 
 		// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
@@ -129832,7 +129832,7 @@ func (r GetListingSettingsClientResponse) GetJSON200() *struct {
 	} `json:"channels"`
 	ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId string `json:"listingId"`
 
 	// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
@@ -130514,7 +130514,7 @@ type UpdateListingSettingsClientResponse struct {
 			} `json:"channels"`
 			ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
 
-			// ListingId Example: 4118
+			// ListingId Example: 12345
 			ListingId string `json:"listingId"`
 
 			// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
@@ -131186,7 +131186,7 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 		} `json:"channels"`
 		ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId string `json:"listingId"`
 
 		// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
@@ -132770,7 +132770,7 @@ type GetPropertyClientResponse struct {
 
 		// Address Street line only, as stored on the listing — no unit, state or postal code. Kept for existing integrations; read `addressDetails` for the full postal address.
 		//
-		// Example: 2700 Northwest 2nd Avenue
+		// Example: 123 Example Street
 		Address *string `json:"address,omitempty"`
 
 		// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
@@ -132826,7 +132826,7 @@ type GetPropertyClientResponse struct {
 
 		// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 		//
-		// Example: Centre Oxford bright single room D
+		// Example: Bright single room near the centre
 		PublicName *string `json:"publicName,omitempty"`
 
 		// Status Derived from `listings.active`.
@@ -132850,7 +132850,7 @@ func (r GetPropertyClientResponse) GetJSON200() *struct {
 
 	// Address Street line only, as stored on the listing — no unit, state or postal code. Kept for existing integrations; read `addressDetails` for the full postal address.
 	//
-	// Example: 2700 Northwest 2nd Avenue
+	// Example: 123 Example Street
 	Address *string `json:"address,omitempty"`
 
 	// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
@@ -132906,7 +132906,7 @@ func (r GetPropertyClientResponse) GetJSON200() *struct {
 
 	// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 	//
-	// Example: Centre Oxford bright single room D
+	// Example: Bright single room near the centre
 	PublicName *string `json:"publicName,omitempty"`
 
 	// Status Derived from `listings.active`.
@@ -133463,7 +133463,7 @@ type GetReservationSummaryClientResponse struct {
 
 			// ListingId Present when grouped by `listing`.
 			//
-			// Example: 4011
+			// Example: 98703
 			ListingId *string `json:"listingId,omitempty"`
 
 			// ListingName Present when grouped by `listing`.
@@ -133563,7 +133563,7 @@ type GetReservationSummaryClientResponse struct {
 
 			// ListingId Present when grouped by `listing`.
 			//
-			// Example: 4011
+			// Example: 98703
 			ListingId *string `json:"listingId,omitempty"`
 
 			// ListingName Present when grouped by `listing`.
@@ -133671,7 +133671,7 @@ func (r GetReservationSummaryClientResponse) GetJSON200() *struct {
 
 		// ListingId Present when grouped by `listing`.
 		//
-		// Example: 4011
+		// Example: 98703
 		ListingId *string `json:"listingId,omitempty"`
 
 		// ListingName Present when grouped by `listing`.
@@ -133771,7 +133771,7 @@ func (r GetReservationSummaryClientResponse) GetJSON200() *struct {
 
 		// ListingId Present when grouped by `listing`.
 		//
-		// Example: 4011
+		// Example: 98703
 		ListingId *string `json:"listingId,omitempty"`
 
 		// ListingName Present when grouped by `listing`.
@@ -133942,7 +133942,7 @@ type GetReservationClientResponse struct {
 
 		// ConversationId The conversation with this guest — pass it to `GET /v1/conversations/{id}` and `/v1/conversations/{id}/messages`. It is the same conversation from inquiry through pre-approval to the confirmed booking, and the same id the message webhooks carry, so a booking links straight to the messages that led to it. `null` when the channel has no conversation for this booking.
 		//
-		// Example: 164743
+		// Example: 9870001
 		ConversationId *string `json:"conversationId,omitempty"`
 
 		// CreatedAt When the reservation row was created in Repull (not the booking-on-channel timestamp).
@@ -133989,7 +133989,7 @@ type GetReservationClientResponse struct {
 
 		// InquiryId The inquiry this booking came from (`GET /v1/inquiries`), when the guest asked before booking. When an inquiry turns into a booking, `inquiry.updated` fires with `status: "booked"` and this reservation's id. `null` for bookings with no inquiry.
 		//
-		// Example: 25173
+		// Example: 987001
 		InquiryId *string `json:"inquiryId,omitempty"`
 
 		// ListingId Internal Repull listing ID this reservation is on.
@@ -134157,7 +134157,7 @@ func (r GetReservationClientResponse) GetJSON200() *struct {
 
 	// ConversationId The conversation with this guest — pass it to `GET /v1/conversations/{id}` and `/v1/conversations/{id}/messages`. It is the same conversation from inquiry through pre-approval to the confirmed booking, and the same id the message webhooks carry, so a booking links straight to the messages that led to it. `null` when the channel has no conversation for this booking.
 	//
-	// Example: 164743
+	// Example: 9870001
 	ConversationId *string `json:"conversationId,omitempty"`
 
 	// CreatedAt When the reservation row was created in Repull (not the booking-on-channel timestamp).
@@ -134204,7 +134204,7 @@ func (r GetReservationClientResponse) GetJSON200() *struct {
 
 	// InquiryId The inquiry this booking came from (`GET /v1/inquiries`), when the guest asked before booking. When an inquiry turns into a booking, `inquiry.updated` fires with `status: "booked"` and this reservation's id. `null` for bookings with no inquiry.
 	//
-	// Example: 25173
+	// Example: 987001
 	InquiryId *string `json:"inquiryId,omitempty"`
 
 	// ListingId Internal Repull listing ID this reservation is on.
@@ -134456,7 +134456,7 @@ type AcceptReservationRequestClientResponse struct {
 		// Example: airbnb
 		Channel string `json:"channel"`
 
-		// ConfirmationCode Example: HM9J2MFR3W
+		// ConfirmationCode Example: HMEXAMPLE2
 		ConfirmationCode string                                                    `json:"confirmationCode"`
 		DeclineReason    *AcceptReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
@@ -134465,7 +134465,7 @@ type AcceptReservationRequestClientResponse struct {
 		// Example: guesty
 		Pms *string `json:"pms,omitempty"`
 
-		// ReservationId Example: 236354
+		// ReservationId Example: 987601
 		ReservationId string `json:"reservationId"`
 
 		// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
@@ -134498,7 +134498,7 @@ func (r AcceptReservationRequestClientResponse) GetJSON200() *struct {
 	// Example: airbnb
 	Channel string `json:"channel"`
 
-	// ConfirmationCode Example: HM9J2MFR3W
+	// ConfirmationCode Example: HMEXAMPLE2
 	ConfirmationCode string                                                    `json:"confirmationCode"`
 	DeclineReason    *AcceptReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
@@ -134507,7 +134507,7 @@ func (r AcceptReservationRequestClientResponse) GetJSON200() *struct {
 	// Example: guesty
 	Pms *string `json:"pms,omitempty"`
 
-	// ReservationId Example: 236354
+	// ReservationId Example: 987601
 	ReservationId string `json:"reservationId"`
 
 	// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
@@ -135030,7 +135030,7 @@ type DeclineReservationRequestClientResponse struct {
 		// Example: airbnb
 		Channel string `json:"channel"`
 
-		// ConfirmationCode Example: HM9J2MFR3W
+		// ConfirmationCode Example: HMEXAMPLE2
 		ConfirmationCode string                                                     `json:"confirmationCode"`
 		DeclineReason    *DeclineReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
@@ -135039,7 +135039,7 @@ type DeclineReservationRequestClientResponse struct {
 		// Example: guesty
 		Pms *string `json:"pms,omitempty"`
 
-		// ReservationId Example: 236354
+		// ReservationId Example: 987601
 		ReservationId string `json:"reservationId"`
 
 		// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
@@ -135072,7 +135072,7 @@ func (r DeclineReservationRequestClientResponse) GetJSON200() *struct {
 	// Example: airbnb
 	Channel string `json:"channel"`
 
-	// ConfirmationCode Example: HM9J2MFR3W
+	// ConfirmationCode Example: HMEXAMPLE2
 	ConfirmationCode string                                                     `json:"confirmationCode"`
 	DeclineReason    *DeclineReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
@@ -135081,7 +135081,7 @@ func (r DeclineReservationRequestClientResponse) GetJSON200() *struct {
 	// Example: guesty
 	Pms *string `json:"pms,omitempty"`
 
-	// ReservationId Example: 236354
+	// ReservationId Example: 987601
 	ReservationId string `json:"reservationId"`
 
 	// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
@@ -135184,10 +135184,10 @@ type ReportGuestMisconductClientResponse struct {
 
 		// Id The Repull reservation id.
 		//
-		// Example: 236400
+		// Example: 987602
 		Id string `json:"id"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId *string `json:"listingId"`
 
 		// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -135273,10 +135273,10 @@ func (r ReportGuestMisconductClientResponse) GetJSON200() *struct {
 
 	// Id The Repull reservation id.
 	//
-	// Example: 236400
+	// Example: 987602
 	Id string `json:"id"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId *string `json:"listingId"`
 
 	// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -135422,10 +135422,10 @@ type ReportInvalidCardClientResponse struct {
 
 		// Id The Repull reservation id.
 		//
-		// Example: 236400
+		// Example: 987602
 		Id string `json:"id"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId *string `json:"listingId"`
 
 		// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -135511,10 +135511,10 @@ func (r ReportInvalidCardClientResponse) GetJSON200() *struct {
 
 	// Id The Repull reservation id.
 	//
-	// Example: 236400
+	// Example: 987602
 	Id string `json:"id"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId *string `json:"listingId"`
 
 	// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -135660,10 +135660,10 @@ type ReportNoShowClientResponse struct {
 
 		// Id The Repull reservation id.
 		//
-		// Example: 236400
+		// Example: 987602
 		Id string `json:"id"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId *string `json:"listingId"`
 
 		// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -135749,10 +135749,10 @@ func (r ReportNoShowClientResponse) GetJSON200() *struct {
 
 	// Id The Repull reservation id.
 	//
-	// Example: 236400
+	// Example: 987602
 	Id string `json:"id"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId *string `json:"listingId"`
 
 	// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -135935,7 +135935,7 @@ type GetReservationVirtualCardClientResponse struct {
 
 		// ReservationId The Repull reservation id.
 		//
-		// Example: 700501
+		// Example: 987610
 		ReservationId string `json:"reservationId"`
 
 		// Source Where Repull got the card: `email` (Expedia's booking email), `partner_central` (Expedia Partner Central), `channel` (the channel's booking data).
@@ -136014,7 +136014,7 @@ func (r GetReservationVirtualCardClientResponse) GetJSON200() *struct {
 
 	// ReservationId The Repull reservation id.
 	//
-	// Example: 700501
+	// Example: 987610
 	ReservationId string `json:"reservationId"`
 
 	// Source Where Repull got the card: `email` (Expedia's booking email), `partner_central` (Expedia Partner Central), `channel` (the channel's booking data).
@@ -136660,7 +136660,7 @@ type GetSandboxClientResponse struct {
 
 			// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 			//
-			// Example: 2210
+			// Example: 87655
 			WorkspaceId *string `json:"workspaceId,omitempty"`
 		} `json:"data,omitempty"`
 	}
@@ -136703,7 +136703,7 @@ func (r GetSandboxClientResponse) GetJSON200() *struct {
 
 		// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 		//
-		// Example: 2210
+		// Example: 87655
 		WorkspaceId *string `json:"workspaceId,omitempty"`
 	} `json:"data,omitempty"`
 } {
@@ -136792,7 +136792,7 @@ type CreateSandboxClientResponse struct {
 
 			// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 			//
-			// Example: 2210
+			// Example: 87655
 			WorkspaceId *string `json:"workspaceId,omitempty"`
 		} `json:"data,omitempty"`
 	}
@@ -136826,7 +136826,7 @@ type CreateSandboxClientResponse struct {
 
 			// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 			//
-			// Example: 2210
+			// Example: 87655
 			WorkspaceId *string `json:"workspaceId,omitempty"`
 		} `json:"data,omitempty"`
 	}
@@ -136868,7 +136868,7 @@ func (r CreateSandboxClientResponse) GetJSON200() *struct {
 
 		// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 		//
-		// Example: 2210
+		// Example: 87655
 		WorkspaceId *string `json:"workspaceId,omitempty"`
 	} `json:"data,omitempty"`
 } {
@@ -136905,7 +136905,7 @@ func (r CreateSandboxClientResponse) GetJSON201() *struct {
 
 		// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 		//
-		// Example: 2210
+		// Example: 87655
 		WorkspaceId *string `json:"workspaceId,omitempty"`
 	} `json:"data,omitempty"`
 } {
@@ -142790,7 +142790,7 @@ func (c *ClientWithResponses) GetBookingAvailabilityWithResponse(ctx context.Con
 //
 // **Length-of-stay limits.** Booking.com keeps a maximum stay of 1–90 nights and a minimum of 1–91; `0` removes the limit. A value outside that is refused with `422 restriction_out_of_range` naming the field — Booking.com would acknowledge it and then store something else (a `maxStayArrival` of 365 is stored as no maximum), so send `0` for "no limit". `minStay`/`maxStay` are stay-through limits (any stay covering the night); `minStayArrival`/`maxStayArrival` apply only to stays that start on the night.
 //
-// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"17610853","updates":[{"roomId":"1761085301","rateId":"70596570","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
+// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"12340003","updates":[{"roomId":"1234000301","rateId":"30000002","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
 //
 // **Inventory is not part of a rate update.** `roomsToSell` on a `rates` update returns `422 inventory_not_in_rate_update`; send it as `type: "availability"` instead.
 //
@@ -142835,7 +142835,7 @@ func (c *ClientWithResponses) UpdateBookingAvailabilityWithBodyWithResponse(ctx 
 //
 // **Length-of-stay limits.** Booking.com keeps a maximum stay of 1–90 nights and a minimum of 1–91; `0` removes the limit. A value outside that is refused with `422 restriction_out_of_range` naming the field — Booking.com would acknowledge it and then store something else (a `maxStayArrival` of 365 is stored as no maximum), so send `0` for "no limit". `minStay`/`maxStay` are stay-through limits (any stay covering the night); `minStayArrival`/`maxStayArrival` apply only to stays that start on the night.
 //
-// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"17610853","updates":[{"roomId":"1761085301","rateId":"70596570","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
+// **Occupancy-based pricing (`type: "derived-pricing"`).** The nightly price you write with `type: "rates"` is the price for `leadingOccupancy` guests (the rate plan's `maxPersons`). Each item in `occupancies` prices another party size relative to it: `additional` is a signed amount in the rate currency, `percentage` a signed percent. The rule applies to every night, date-specific prices included. A write replaces the rate plan's whole rule set; `"occupancies": []` removes every rule. Example — EUR 12.01 off for 1 and 2 guests on a 3-guest rate: `{"type":"derived-pricing","property_id":"12340003","updates":[{"roomId":"1234000301","rateId":"30000002","leadingOccupancy":3,"occupancies":[{"persons":2,"additional":-12.01},{"persons":1,"additional":-12.01}]}]}`. The rules are read back after the write, and at any time on `GET /v1/channels/booking/properties/{id}/rooms` (`rates[].occupancyPricing`). A wrong shape is `422 invalid_params` naming the field; a rule Booking.com refuses is `422 booking_rejected` with its code.
 //
 // **Inventory is not part of a rate update.** `roomsToSell` on a `rates` update returns `422 inventory_not_in_rate_update`; send it as `type: "availability"` instead.
 //
@@ -142895,7 +142895,7 @@ func (c *ClientWithResponses) GetBookingChargesWithResponse(ctx context.Context,
 // **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
 //
 // ```json
-// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+// {"property_id":"12340005","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
 // ```
 //
 // An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
@@ -142928,7 +142928,7 @@ func (c *ClientWithResponses) UpdateBookingChargesWithBodyWithResponse(ctx conte
 // **Removing a charge:** send the charge with `configuration: null` on each period to clear, using the `from` date `GET` returns for that period:
 //
 // ```json
-// {"property_id":"17734092","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
+// {"property_id":"12340005","charges":{"property_charges":[{"charge_key":{"type":"PETFEE","guest_origin":"ANY","travel_purpose":"ANY"},"charge_periods":[{"applicable":{"from":"2026-11-26"},"configuration":null}]}]}}
 // ```
 //
 // An amount of `0` and an empty `charge_periods` do not remove a charge — Booking.com refuses both, and so does this endpoint, with `422 invalid_params` naming the field. A write Booking.com refuses is `422 booking_rejected` with Booking.com's own reason.
@@ -143705,7 +143705,7 @@ func (c *ClientWithResponses) RenameBookingPropertyWithResponse(ctx context.Cont
 //
 // **This does not change the listing in Repull.** `active` — what Repull bills and serves — is untouched by both actions and is deliberately not echoed in the response, so the two ideas can never be read as one field. To take a listing off the market on every channel at once, use `POST /v1/listings/{id}/offline`.
 //
-// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1554900501 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
+// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1234000701 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
 //
 // **When Repull opens a property by itself.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. Activate with `POST /v1/listings/status` (or `PATCH /v1/listings/{id}`); its response has a `bookingProperties` entry per property saying whether it opened. Deactivating never closes a property that is already open — use `close` for that.
 //
@@ -143734,7 +143734,7 @@ func (c *ClientWithResponses) BookingPropertyActionWithBodyWithResponse(ctx cont
 //
 // **This does not change the listing in Repull.** `active` — what Repull bills and serves — is untouched by both actions and is deliberately not echoed in the response, so the two ideas can never be read as one field. To take a listing off the market on every channel at once, use `POST /v1/listings/{id}/offline`.
 //
-// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1554900501 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
+// **Opening and closing the property on Booking.com.** `open` runs Booking.com's readiness check and, only if it passes, opens the property. On a property that is not ready it changes nothing and answers **`422 booking_rejected`** with Booking.com's own reasons in `blockers` (for example "Room 1234000701 does not have kitchen or kitchenette"), so it is safe to ask. It opens a property Booking.com has in a build stage (`XML: Being built`, `XML: Ready to open`) or closed; an open property answers `changed: false`. `close` closes the property on Booking.com, with an optional `reason` (default `PROPERTY_NOT_AVAILABLE`). An inactive listing cannot be opened (`403 listing_inactive`), and neither can a property another inactive listing shares.
 //
 // **When Repull opens a property by itself.** Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes. Activate with `POST /v1/listings/status` (or `PATCH /v1/listings/{id}`); its response has a `bookingProperties` entry per property saying whether it opened. Deactivating never closes a property that is already open — use `close` for that.
 //
@@ -151379,7 +151379,7 @@ func (c *ClientWithResponses) BulkListingPromotionsWithResponse(ctx context.Cont
 
 // SetListingsStatusWithBodyWithResponse Activate or deactivate listings in bulk
 //
-// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["4118", "4119"], "active": false }` to deactivate them, or `"active": true` to activate them.
+// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["12345", "98701"], "active": false }` to deactivate them, or `"active": true` to activate them.
 //
 // An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.
 //
@@ -151408,7 +151408,7 @@ func (c *ClientWithResponses) SetListingsStatusWithBodyWithResponse(ctx context.
 
 // SetListingsStatusWithResponse Activate or deactivate listings in bulk
 //
-// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["4118", "4119"], "active": false }` to deactivate them, or `"active": true` to activate them.
+// Sets up to 500 listings active or inactive in one call. Send `{ "listingIds": ["12345", "98701"], "active": false }` to deactivate them, or `"active": true` to activate them.
 //
 // An inactive listing is not counted toward your plan's listing limit or billed. It is NOT deleted and nothing is pushed to the upstream channel (Airbnb / Booking.com / your PMS) — its data is kept, and activating it imports anything it is missing, including its calendar. Until then it cannot be read, changed, or receive webhooks.
 //
@@ -153076,7 +153076,7 @@ func (c *ClientWithResponses) GetListingQualityWithResponse(ctx context.Context,
 //
 // The Booking.com and Expedia rate plans of the listing, in one model. A Booking.com plan belongs to the property (`scope: property`) and is sold on the rooms in `rooms`; `isCalendarPlan` marks the plan the listing calendar prices. Derived plans follow their parent's price; standalone plans other than the calendar plan are priced with `PUT /v1/channels/booking/availability` (`rateId` = `channelRatePlanId`).
 //
-// The id (`booking:70596571`) is the value reservations carry in `financials.ratePlan.id`.
+// The id (`booking:30000003`) is the value reservations carry in `financials.ratePlan.id`.
 //
 // Airbnb and Vrbo have no rate plans: `channel=airbnb` or `channel=vrbo` is `422 rate_plans_not_supported`.
 //
@@ -154881,7 +154881,7 @@ func (c *ClientWithResponses) RefreshTransactionsWithResponse(ctx context.Contex
 
 // GetTransactionStatementWithResponse Download the original payout statement
 //
-// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_5463377687_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
+// Downloads the channel's ORIGINAL payout statement — the authoritative settlement record a host reconciles against — for a payout transaction. `{id}` is the payout `transactionId` (e.g. `booking_payout_1234567890_bank_transfer`). Repull serves the stored bytes itself (no channel session), so unlike the channel's own link it never expires or leaks a session. PDF by default; pass `?format=csv` for the CSV remittance. Returns `404` when no statement was captured for the payout (e.g. an upcoming payout, or a channel that has none). A statement is the channel's original document and cannot be redacted, so it is served only when every booking it lists is on an active listing: `404 not_found` when the payout paid only bookings on listings inactive in Repull (the ledger does not serve that payout either), and `403 listing_inactive` (with `reason: "statement_covers_inactive_listings"`) when it also paid some on active listings (the ledger shows those only).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -155773,7 +155773,7 @@ func ParseGetBillingClientResponse(rsp *http.Response) (*GetBillingClientRespons
 					// Connectivity `ota` when the listing is connected to a booking channel (even if also to a PMS), `pms` when only a PMS connects it.
 					Connectivity *GetBilling200JSONResponseBodyBillableByListingConnectivity `json:"connectivity,omitempty"`
 
-					// ListingId Example: 34488
+					// ListingId Example: 98712
 					ListingId *string `json:"listingId,omitempty"`
 					Name      *string `json:"name,omitempty"`
 
@@ -155941,7 +155941,7 @@ func ParseListCardsClientResponse(rsp *http.Response) (*ListCardsClientResponse,
 				// Example: 4444
 				Last4 *string `json:"last4"`
 
-				// ReservationId Example: 700501
+				// ReservationId Example: 987610
 				ReservationId *string `json:"reservationId"`
 
 				// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
@@ -156045,7 +156045,7 @@ func ParseDeleteCardClientResponse(rsp *http.Response) (*DeleteCardClientRespons
 			// Example: 4444
 			Last4 *string `json:"last4"`
 
-			// ReservationId Example: 700501
+			// ReservationId Example: 987610
 			ReservationId *string `json:"reservationId"`
 
 			// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
@@ -156159,7 +156159,7 @@ func ParseGetCardClientResponse(rsp *http.Response) (*GetCardClientResponse, err
 			// Example: 4444
 			Last4 *string `json:"last4"`
 
-			// ReservationId Example: 700501
+			// ReservationId Example: 987610
 			ReservationId *string `json:"reservationId"`
 			Reveals       []struct {
 				// CreatedAt When the link (or PCI session) was created.
@@ -156900,7 +156900,7 @@ func ParseGetAirbnbListingClientResponse(rsp *http.Response) (*GetAirbnbListingC
 
 			// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 			//
-			// Example: Centre Oxford bright single room D
+			// Example: Bright single room near the centre
 			PublicName *string `json:"publicName,omitempty"`
 
 			// ThumbnailUrl Cover photo URL for the listing. **Only present when the caller passes `?include=thumbnail`.** `null` when the listing has no cover photo stored — the listing is still returned.
@@ -158175,7 +158175,7 @@ func ParseGetAirbnbContentReviewsClientResponse(rsp *http.Response) (*GetAirbnbC
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Data struct {
-				// AirbnbListingId Example: 1287102331028457223
+				// AirbnbListingId Example: 1234567890123456001
 				AirbnbListingId string `json:"airbnbListingId"`
 
 				// Fields One entry per field Airbnb has reviewed. A field Airbnb has not reviewed yet is not listed.
@@ -158339,7 +158339,7 @@ func ParseGetAirbnbListingContractClientResponse(rsp *http.Response) (*GetAirbnb
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Data struct {
-				// AirbnbListingId Example: 1287102331028457223
+				// AirbnbListingId Example: 1234567890123456001
 				AirbnbListingId string `json:"airbnbListingId"`
 
 				// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
@@ -158461,7 +158461,7 @@ func ParseSetAirbnbListingContractReasonsClientResponse(rsp *http.Response) (*Se
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Data struct {
-				// AirbnbListingId Example: 1287102331028457223
+				// AirbnbListingId Example: 1234567890123456001
 				AirbnbListingId string `json:"airbnbListingId"`
 
 				// AvailableReasonTypes The reasons Airbnb lets this listing use (it depends on the country and on Luxe).
@@ -162180,7 +162180,7 @@ func ParseGetAirbnbPropertyClientResponse(rsp *http.Response) (*GetAirbnbPropert
 				Transit              *string `json:"transit,omitempty"`
 			} `json:"descriptions,omitempty"`
 
-			// HostId Example: 22756813
+			// HostId Example: 11110002
 			HostId *string `json:"hostId,omitempty"`
 
 			// HotelId Example: airbnb:1516536547027629608
@@ -162365,7 +162365,7 @@ func ParseUpdateAirbnbPropertyClientResponse(rsp *http.Response) (*UpdateAirbnbP
 					Transit              *string `json:"transit,omitempty"`
 				} `json:"descriptions,omitempty"`
 
-				// HostId Example: 22756813
+				// HostId Example: 11110002
 				HostId *string `json:"hostId,omitempty"`
 
 				// HotelId Example: airbnb:1516536547027629608
@@ -164232,7 +164232,7 @@ func ParseGetBookingListingDetailsClientResponse(rsp *http.Response) (*GetBookin
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -164348,7 +164348,7 @@ func ParseUpdateBookingListingDetailsClientResponse(rsp *http.Response) (*Update
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -164478,7 +164478,7 @@ func ParseDeleteBookingListingPhotosClientResponse(rsp *http.Response) (*DeleteB
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -164589,7 +164589,7 @@ func ParseListBookingListingPhotosClientResponse(rsp *http.Response) (*ListBooki
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -164753,7 +164753,7 @@ func ParseUpdateBookingListingPhotoClientResponse(rsp *http.Response) (*UpdateBo
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -164890,7 +164890,7 @@ func ParseAddBookingListingPhotosClientResponse(rsp *http.Response) (*AddBooking
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -164995,7 +164995,7 @@ func ParseSetBookingListingCoverPhotoClientResponse(rsp *http.Response) (*SetBoo
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -165107,7 +165107,7 @@ func ParseReorderBookingListingPhotosClientResponse(rsp *http.Response) (*Reorde
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -165372,7 +165372,7 @@ func ParseGetBookingListingQualityClientResponse(rsp *http.Response) (*GetBookin
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -165593,7 +165593,7 @@ func ParseGetBookingListingRoomsClientResponse(rsp *http.Response) (*GetBookingL
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -165751,7 +165751,7 @@ func ParseUpdateBookingListingRoomsClientResponse(rsp *http.Response) (*UpdateBo
 				// HotelId Example: 17319836
 				HotelId *string `json:"hotelId,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// OtherHotelIds Other Booking.com properties this listing is published under (pass one as `?hotel_id=`).
@@ -166344,7 +166344,7 @@ func ParseGetBookingHostProfileClientResponse(rsp *http.Response) (*GetBookingHo
 
 			// ListingId Repull listing id echoed back.
 			//
-			// Example: 30084
+			// Example: 98708
 			ListingId *string `json:"listingId,omitempty"`
 
 			// Messages Host messages by type, then by Booking.com language code. `aboutHost` = Booking.com `owner_info` ("about the host" / "about the company"), `neighbourhood` = `neighborhood_info`, `welcome` = `welcome_message`, `familyTips` = Booking.com family tips. One message per type and language, at most 2,000 characters. Languages: ar, bg, ca, cs, da, de, el, en-gb, en-us, es, es-ar, es-mx, et, fi, fr, he, hi, hr, hu, id, is, it, ja, ka, ko, lt, lv, ms, nl, no, pl, pt-br, pt-pt, ro, ru, sk, sl, sr, sv, th, tl, tr, uk, vi, zh-cn, zh-tw.
@@ -187491,7 +187491,7 @@ func ParseWithdrawConversationPreapprovalClientResponse(rsp *http.Response) (*Wi
 			// Channel Example: vrbo
 			Channel *string `json:"channel"`
 
-			// ConversationId Example: 166599
+			// ConversationId Example: 9870003
 			ConversationId string                                                   `json:"conversationId"`
 			Status         WithdrawConversationPreapproval200JSONResponseBodyStatus `json:"status"`
 		}
@@ -187576,7 +187576,7 @@ func ParsePreapproveConversationClientResponse(rsp *http.Response) (*PreapproveC
 			// Channel Example: airbnb
 			Channel PreapproveConversation201JSONResponseBodyChannel `json:"channel"`
 
-			// ConversationId Example: 164743
+			// ConversationId Example: 9870001
 			ConversationId string `json:"conversationId"`
 
 			// ExpiresAt When the guest can no longer book on the pre-approval, if the channel reported it.
@@ -187670,7 +187670,7 @@ func ParseCreateConversationSpecialOfferClientResponse(rsp *http.Response) (*Cre
 		var dest struct {
 			// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 			//
-			// Example: 955656266214757921
+			// Example: 1234567890123456004
 			AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 			// Channel The channel the offer is on.
@@ -187686,7 +187686,7 @@ func ParseCreateConversationSpecialOfferClientResponse(rsp *http.Response) (*Cre
 
 			// ConversationId Repull conversation id the offer was sent on.
 			//
-			// Example: 164743
+			// Example: 9870001
 			ConversationId string     `json:"conversationId"`
 			CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -187749,7 +187749,7 @@ func ParseCreateConversationSpecialOfferClientResponse(rsp *http.Response) (*Cre
 
 			// ListingId Repull listing id, when known.
 			//
-			// Example: 23892
+			// Example: 98705
 			ListingId *string `json:"listingId,omitempty"`
 
 			// Message The message sent to the guest with the offer (VRBO).
@@ -187857,7 +187857,7 @@ func ParsePreviewConversationSpecialOfferClientResponse(rsp *http.Response) (*Pr
 		var dest struct {
 			// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 			//
-			// Example: 955656266214757921
+			// Example: 1234567890123456004
 			AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 			// Channel The channel the offer is on.
@@ -187873,7 +187873,7 @@ func ParsePreviewConversationSpecialOfferClientResponse(rsp *http.Response) (*Pr
 
 			// ConversationId Repull conversation id the offer was sent on.
 			//
-			// Example: 164743
+			// Example: 9870001
 			ConversationId string     `json:"conversationId"`
 			CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -187936,7 +187936,7 @@ func ParsePreviewConversationSpecialOfferClientResponse(rsp *http.Response) (*Pr
 
 			// ListingId Repull listing id, when known.
 			//
-			// Example: 23892
+			// Example: 98705
 			ListingId *string `json:"listingId,omitempty"`
 
 			// Message The message sent to the guest with the offer (VRBO).
@@ -188038,7 +188038,7 @@ func ParseWithdrawConversationSpecialOfferClientResponse(rsp *http.Response) (*W
 			// Channel Example: airbnb
 			Channel WithdrawConversationSpecialOffer200JSONResponseBodyChannel `json:"channel"`
 
-			// ConversationId Example: 164743
+			// ConversationId Example: 9870001
 			ConversationId string `json:"conversationId"`
 
 			// Id Example: 1459920384
@@ -188129,7 +188129,7 @@ func ParseGetConversationSpecialOfferClientResponse(rsp *http.Response) (*GetCon
 		var dest struct {
 			// AirbnbListingId Airbnb listing id the offer is for (a string — it exceeds 2^53).
 			//
-			// Example: 955656266214757921
+			// Example: 1234567890123456004
 			AirbnbListingId *string `json:"airbnbListingId,omitempty"`
 
 			// Channel The channel the offer is on.
@@ -188145,7 +188145,7 @@ func ParseGetConversationSpecialOfferClientResponse(rsp *http.Response) (*GetCon
 
 			// ConversationId Repull conversation id the offer was sent on.
 			//
-			// Example: 164743
+			// Example: 9870001
 			ConversationId string     `json:"conversationId"`
 			CreatedAt      *time.Time `json:"createdAt,omitempty"`
 
@@ -188208,7 +188208,7 @@ func ParseGetConversationSpecialOfferClientResponse(rsp *http.Response) (*GetCon
 
 			// ListingId Repull listing id, when known.
 			//
-			// Example: 23892
+			// Example: 98705
 			ListingId *string `json:"listingId,omitempty"`
 
 			// Message The message sent to the guest with the offer (VRBO).
@@ -188966,12 +188966,12 @@ func ParseListHotelsClientResponse(rsp *http.Response) (*ListHotelsClientRespons
 
 				// HostId Airbnb properties: the Airbnb account that owns it. Null otherwise.
 				//
-				// Example: 22756813
+				// Example: 11110002
 				HostId *string `json:"hostId,omitempty"`
 
 				// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 				//
-				// Example: 30910
+				// Example: 98711
 				Id   *string `json:"id,omitempty"`
 				Name *string `json:"name,omitempty"`
 
@@ -189036,7 +189036,7 @@ func ParseGetHotelClientResponse(rsp *http.Response) (*GetHotelClientResponse, e
 
 			// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property.
 			//
-			// Example: 30910
+			// Example: 98711
 			Id   *string `json:"id,omitempty"`
 			Name *string `json:"name,omitempty"`
 
@@ -189122,7 +189122,7 @@ func ParseListInquiriesClientResponse(rsp *http.Response) (*ListInquiriesClientR
 
 				// ConversationId Repull conversation id — pass it to `POST /v1/conversations/{id}/pre-approval` or `/special-offers`.
 				//
-				// Example: 164743
+				// Example: 9870001
 				ConversationId *string    `json:"conversationId"`
 				CreatedAt      *time.Time `json:"createdAt"`
 
@@ -189137,12 +189137,12 @@ func ParseListInquiriesClientResponse(rsp *http.Response) (*ListInquiriesClientR
 
 				// Guest Who asked. Airbnb shares only the guest’s first name before they book; the last name and phone number arrive on the reservation (`GET /v1/reservations/{id}`) once they do.
 				Guest struct {
-					// FirstName Example: Ximena
+					// FirstName Example: Ada
 					FirstName *string `json:"firstName,omitempty"`
 
 					// Id Repull guest id.
 					//
-					// Example: 365763
+					// Example: 9876543
 					Id *string `json:"id,omitempty"`
 
 					// Reputation Airbnb inquiries only: the guest's Airbnb reputation (reviews from hosts, verified, joined). Airbnb gives it on a guest's reservations, not on inquiries, so it is known only for a guest who has booked or requested one of your listings before; otherwise `null`. Absent on other channels.
@@ -189167,10 +189167,10 @@ func ParseListInquiriesClientResponse(rsp *http.Response) (*ListInquiriesClientR
 
 				// Id Repull inquiry id.
 				//
-				// Example: 25173
+				// Example: 987001
 				Id string `json:"id"`
 
-				// ListingId Example: 23892
+				// ListingId Example: 98705
 				ListingId *string `json:"listingId"`
 
 				// RelayedBy A PMS (e.g. `hostaway`, `guesty`) this inquiry arrives through. When set, it cannot be pre-approved or offered from Repull — act on it in that PMS.
@@ -189774,7 +189774,7 @@ func ParseGetListingClientResponse(rsp *http.Response) (*GetListingClientRespons
 
 				// Line1 Street address: number and street.
 				//
-				// Example: 2700 Northwest 2nd Avenue
+				// Example: 123 Example Street
 				Line1 *string `json:"line1,omitempty"`
 
 				// Line2 Apartment, unit, suite or building.
@@ -189784,7 +189784,7 @@ func ParseGetListingClientResponse(rsp *http.Response) (*GetListingClientRespons
 
 				// PostalCode Postal or ZIP code.
 				//
-				// Example: 33127
+				// Example: 33101
 				PostalCode *string `json:"postalCode,omitempty"`
 
 				// State State, province or region.
@@ -189794,7 +189794,7 @@ func ParseGetListingClientResponse(rsp *http.Response) (*GetListingClientRespons
 
 				// Street Street line as stored on the listing. Kept for existing integrations; same value as `line1` unless the listing has no street of its own.
 				//
-				// Example: 2700 Northwest 2nd Avenue
+				// Example: 123 Example Street
 				Street *string `json:"street,omitempty"`
 			} `json:"address,omitempty"`
 
@@ -189853,7 +189853,7 @@ func ParseGetListingClientResponse(rsp *http.Response) (*GetListingClientRespons
 			Hotel *struct {
 				// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property (listings Airbnb grouped by host and address).
 				//
-				// Example: booking:255832
+				// Example: booking:987608
 				Id     *string                                   `json:"id,omitempty"`
 				Name   *string                                   `json:"name,omitempty"`
 				Source *GetListing200JSONResponseBodyHotelSource `json:"source,omitempty"`
@@ -189901,7 +189901,7 @@ func ParseGetListingClientResponse(rsp *http.Response) (*GetListingClientRespons
 
 			// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 			//
-			// Example: Centre Oxford bright single room D
+			// Example: Bright single room near the centre
 			PublicName *string `json:"publicName,omitempty"`
 
 			// Rooms **Only present with `?include=rooms`.** Each room and its beds. `[]` when none are stored.
@@ -190370,7 +190370,7 @@ func ParseGetListingCalendarSettingsClientResponse(rsp *http.Response) (*GetList
 			// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
 			ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
-			// ListingId Example: 4118
+			// ListingId Example: 12345
 			ListingId *string `json:"listingId,omitempty"`
 
 			// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
@@ -190481,7 +190481,7 @@ func ParseUpdateListingCalendarSettingsClientResponse(rsp *http.Response) (*Upda
 			// Example: 2
 			DefaultMinNights *int `json:"defaultMinNights,omitempty"`
 
-			// ListingId Example: 4118
+			// ListingId Example: 12345
 			ListingId *string `json:"listingId,omitempty"`
 
 			// MinNightsByWeekday Minimum stay for stays starting on a given weekday.
@@ -190571,7 +190571,7 @@ func ParseGetListingCalendarSyncClientResponse(rsp *http.Response) (*GetListingC
 
 				// PlatformId The listing's id on the channel.
 				//
-				// Example: 5121372
+				// Example: 3210001
 				PlatformId *string `json:"platformId"`
 				Problems   []struct {
 					// Date Example: 2026-12-18
@@ -190619,7 +190619,7 @@ func ParseGetListingCalendarSyncClientResponse(rsp *http.Response) (*GetListingC
 				SyncEnabled bool `json:"syncEnabled"`
 			} `json:"channels"`
 
-			// ListingId Example: 6199
+			// ListingId Example: 98704
 			ListingId string `json:"listingId"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -191763,7 +191763,7 @@ func ParseGetLengthOfStayDiscountsClientResponse(rsp *http.Response) (*GetLength
 					Percent int `json:"percent"`
 				} `json:"discounts,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
@@ -191836,7 +191836,7 @@ func ParseSetLengthOfStayDiscountsClientResponse(rsp *http.Response) (*SetLength
 					Percent int `json:"percent"`
 				} `json:"discounts,omitempty"`
 
-				// ListingId Example: 30084
+				// ListingId Example: 98708
 				ListingId *string `json:"listingId,omitempty"`
 
 				// Managed False while the listing never set tiers: its weekly and monthly discounts are shown as the 7- and 28-night tiers.
@@ -193981,7 +193981,7 @@ func ParseGetListingQualityClientResponse(rsp *http.Response) (*GetListingQualit
 				} `json:"expedia,omitempty"`
 			} `json:"channels"`
 
-			// ListingId Example: 30084
+			// ListingId Example: 98708
 			ListingId string `json:"listingId"`
 
 			// NotConnected Channels this listing is not connected to.
@@ -195024,7 +195024,7 @@ func ParseGetListingSettingsClientResponse(rsp *http.Response) (*GetListingSetti
 			} `json:"channels"`
 			ConnectedChannels []GetListingSettings200JSONResponseBodyConnectedChannels `json:"connectedChannels"`
 
-			// ListingId Example: 4118
+			// ListingId Example: 12345
 			ListingId string `json:"listingId"`
 
 			// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
@@ -195703,7 +195703,7 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 				} `json:"channels"`
 				ConnectedChannels []UpdateListingSettings200JSONResponseBodySettingsConnectedChannels `json:"connectedChannels"`
 
-				// ListingId Example: 4118
+				// ListingId Example: 12345
 				ListingId string `json:"listingId"`
 
 				// Settings The listing's own values — what a publish sends, and what a channel follows unless it has its own value.
@@ -196897,7 +196897,7 @@ func ParseGetPropertyClientResponse(rsp *http.Response) (*GetPropertyClientRespo
 
 			// Address Street line only, as stored on the listing — no unit, state or postal code. Kept for existing integrations; read `addressDetails` for the full postal address.
 			//
-			// Example: 2700 Northwest 2nd Avenue
+			// Example: 123 Example Street
 			Address *string `json:"address,omitempty"`
 
 			// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
@@ -196953,7 +196953,7 @@ func ParseGetPropertyClientResponse(rsp *http.Response) (*GetPropertyClientRespo
 
 			// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 			//
-			// Example: Centre Oxford bright single room D
+			// Example: Bright single room near the centre
 			PublicName *string `json:"publicName,omitempty"`
 
 			// Status Derived from `listings.active`.
@@ -197390,7 +197390,7 @@ func ParseGetReservationSummaryClientResponse(rsp *http.Response) (*GetReservati
 
 				// ListingId Present when grouped by `listing`.
 				//
-				// Example: 4011
+				// Example: 98703
 				ListingId *string `json:"listingId,omitempty"`
 
 				// ListingName Present when grouped by `listing`.
@@ -197490,7 +197490,7 @@ func ParseGetReservationSummaryClientResponse(rsp *http.Response) (*GetReservati
 
 				// ListingId Present when grouped by `listing`.
 				//
-				// Example: 4011
+				// Example: 98703
 				ListingId *string `json:"listingId,omitempty"`
 
 				// ListingName Present when grouped by `listing`.
@@ -197658,7 +197658,7 @@ func ParseGetReservationClientResponse(rsp *http.Response) (*GetReservationClien
 
 			// ConversationId The conversation with this guest — pass it to `GET /v1/conversations/{id}` and `/v1/conversations/{id}/messages`. It is the same conversation from inquiry through pre-approval to the confirmed booking, and the same id the message webhooks carry, so a booking links straight to the messages that led to it. `null` when the channel has no conversation for this booking.
 			//
-			// Example: 164743
+			// Example: 9870001
 			ConversationId *string `json:"conversationId,omitempty"`
 
 			// CreatedAt When the reservation row was created in Repull (not the booking-on-channel timestamp).
@@ -197705,7 +197705,7 @@ func ParseGetReservationClientResponse(rsp *http.Response) (*GetReservationClien
 
 			// InquiryId The inquiry this booking came from (`GET /v1/inquiries`), when the guest asked before booking. When an inquiry turns into a booking, `inquiry.updated` fires with `status: "booked"` and this reservation's id. `null` for bookings with no inquiry.
 			//
-			// Example: 25173
+			// Example: 987001
 			InquiryId *string `json:"inquiryId,omitempty"`
 
 			// ListingId Internal Repull listing ID this reservation is on.
@@ -197941,7 +197941,7 @@ func ParseAcceptReservationRequestClientResponse(rsp *http.Response) (*AcceptRes
 			// Example: airbnb
 			Channel string `json:"channel"`
 
-			// ConfirmationCode Example: HM9J2MFR3W
+			// ConfirmationCode Example: HMEXAMPLE2
 			ConfirmationCode string                                                    `json:"confirmationCode"`
 			DeclineReason    *AcceptReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
@@ -197950,7 +197950,7 @@ func ParseAcceptReservationRequestClientResponse(rsp *http.Response) (*AcceptRes
 			// Example: guesty
 			Pms *string `json:"pms,omitempty"`
 
-			// ReservationId Example: 236354
+			// ReservationId Example: 987601
 			ReservationId string `json:"reservationId"`
 
 			// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
@@ -198318,7 +198318,7 @@ func ParseDeclineReservationRequestClientResponse(rsp *http.Response) (*DeclineR
 			// Example: airbnb
 			Channel string `json:"channel"`
 
-			// ConfirmationCode Example: HM9J2MFR3W
+			// ConfirmationCode Example: HMEXAMPLE2
 			ConfirmationCode string                                                     `json:"confirmationCode"`
 			DeclineReason    *DeclineReservationRequest200JSONResponseBodyDeclineReason `json:"declineReason"`
 
@@ -198327,7 +198327,7 @@ func ParseDeclineReservationRequestClientResponse(rsp *http.Response) (*DeclineR
 			// Example: guesty
 			Pms *string `json:"pms,omitempty"`
 
-			// ReservationId Example: 236354
+			// ReservationId Example: 987601
 			ReservationId string `json:"reservationId"`
 
 			// Status What the channel was asked to do and did not refuse. The reservation itself moves when the channel’s own update lands, usually within seconds — that is when `reservation.request.updated` fires (`requestStatus` `accepted` or `declined`), plus `reservation.created` for an accepted request.
@@ -198435,10 +198435,10 @@ func ParseReportGuestMisconductClientResponse(rsp *http.Response) (*ReportGuestM
 
 			// Id The Repull reservation id.
 			//
-			// Example: 236400
+			// Example: 987602
 			Id string `json:"id"`
 
-			// ListingId Example: 4118
+			// ListingId Example: 12345
 			ListingId *string `json:"listingId"`
 
 			// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -198591,10 +198591,10 @@ func ParseReportInvalidCardClientResponse(rsp *http.Response) (*ReportInvalidCar
 
 			// Id The Repull reservation id.
 			//
-			// Example: 236400
+			// Example: 987602
 			Id string `json:"id"`
 
-			// ListingId Example: 4118
+			// ListingId Example: 12345
 			ListingId *string `json:"listingId"`
 
 			// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -198747,10 +198747,10 @@ func ParseReportNoShowClientResponse(rsp *http.Response) (*ReportNoShowClientRes
 
 			// Id The Repull reservation id.
 			//
-			// Example: 236400
+			// Example: 987602
 			Id string `json:"id"`
 
-			// ListingId Example: 4118
+			// ListingId Example: 12345
 			ListingId *string `json:"listingId"`
 
 			// Released A no-show or a cancel for an invalid card frees the nights: where they were reopened. `null` when no nights changed.
@@ -198940,7 +198940,7 @@ func ParseGetReservationVirtualCardClientResponse(rsp *http.Response) (*GetReser
 
 			// ReservationId The Repull reservation id.
 			//
-			// Example: 700501
+			// Example: 987610
 			ReservationId string `json:"reservationId"`
 
 			// Source Where Repull got the card: `email` (Expedia's booking email), `partner_central` (Expedia Partner Central), `channel` (the channel's booking data).
@@ -199420,7 +199420,7 @@ func ParseGetSandboxClientResponse(rsp *http.Response) (*GetSandboxClientRespons
 
 				// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 				//
-				// Example: 2210
+				// Example: 87655
 				WorkspaceId *string `json:"workspaceId,omitempty"`
 			} `json:"data,omitempty"`
 		}
@@ -199506,7 +199506,7 @@ func ParseCreateSandboxClientResponse(rsp *http.Response) (*CreateSandboxClientR
 
 				// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 				//
-				// Example: 2210
+				// Example: 87655
 				WorkspaceId *string `json:"workspaceId,omitempty"`
 			} `json:"data,omitempty"`
 		}
@@ -199545,7 +199545,7 @@ func ParseCreateSandboxClientResponse(rsp *http.Response) (*CreateSandboxClientR
 
 				// WorkspaceId Send it as `X-Workspace-Id` with your own API key to read the sandbox.
 				//
-				// Example: 2210
+				// Example: 87655
 				WorkspaceId *string `json:"workspaceId,omitempty"`
 			} `json:"data,omitempty"`
 		}
