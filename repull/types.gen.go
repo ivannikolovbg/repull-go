@@ -24917,7 +24917,7 @@ type AccountDisconnectedEventEvent string
 type AccountDisconnectedPayload struct {
 	// AccountId The disconnected account's `externalAccountId` — the platform's own account id: Airbnb host id; Booking.com hotel id (`booking`); the Booking.com account id behind the Extranet login (`booking_extranet`); Vrbo's account id (`vrbo`); the PMS's own account or company id. `null` when the platform id is not known yet (a Vrbo sign-in before its account id is captured, a PMS that does not expose one); never a Repull id.
 	//
-	// Example: 79730216
+	// Example: 11110001
 	AccountId *string `json:"accountId,omitempty"`
 
 	// ConnectionId Our connection record id: the `X-Account-Id` value, the same as `account.id`. `null` only when the account has no connection record (e.g. a Vrbo sign-in in a workspace with no Vrbo connection). A string in this event.
@@ -24930,7 +24930,7 @@ type AccountDisconnectedPayload struct {
 
 	// Listings The listings this account holds in your workspace — the ones that stop syncing until it is reconnected. Identity only; inactive listings included. Matches `channels[].account` on `GET /v1/listings`. Empty when the account has no listings here.
 	Listings *[]struct {
-		// Id Example: 4118
+		// Id Example: 12345
 		Id *int `json:"id,omitempty"`
 
 		// Name Example: Ocean View Villa
@@ -24949,7 +24949,7 @@ type AccountDisconnectedPayload struct {
 
 	// WorkspaceId PriceLabs only: the workspace the revoked key belonged to, as a JSON number. Other providers do not send it — read the sub-workspace from the event's top-level `workspaceId`.
 	//
-	// Example: 1204
+	// Example: 87654
 	WorkspaceId *int `json:"workspaceId,omitempty"`
 }
 
@@ -25392,7 +25392,7 @@ type AirbnbAccess struct {
 	Accounts []struct {
 		// Account What `account` on a send takes.
 		//
-		// Example: airbnb:228981432
+		// Example: airbnb:11110005
 		Account        string     `json:"account"`
 		DisconnectedAt *time.Time `json:"disconnectedAt"`
 
@@ -25401,7 +25401,7 @@ type AirbnbAccess struct {
 		// Example: false
 		IsSuperhost *bool `json:"isSuperhost,omitempty"`
 
-		// Name Example: Team Co-Host
+		// Name Example: Co-host
 		Name *string                  `json:"name"`
 		Role AirbnbAccessAccountsRole `json:"role"`
 
@@ -25411,7 +25411,7 @@ type AirbnbAccess struct {
 
 	// DefaultAccount The account that acts when none is named: the conversation's own account while connected, else the listing's owner, else a connected co-host. Null when none is connected.
 	//
-	// Example: airbnb:483175841
+	// Example: airbnb:11110006
 	DefaultAccount *string `json:"defaultAccount"`
 }
 
@@ -25472,7 +25472,7 @@ type AirbnbAlteration struct {
 
 	// NewAirbnbListingId The same transfer target as Airbnb spells it (the Airbnb listing id). Present alongside `newListingId`; it is also the only one of the two that is set when the destination listing has not been imported into this workspace.
 	//
-	// Example: 18871326
+	// Example: 11223345
 	NewAirbnbListingId *string `json:"newAirbnbListingId,omitempty"`
 
 	// NewCheckIn Proposed new check-in.
@@ -25491,7 +25491,7 @@ type AirbnbAlteration struct {
 
 	// NewListingId Repull listing id the alteration moves the reservation to — a **listing transfer**. `null` when the alteration does not change the listing, which is the usual case. Compare it with the reservation's current `listingId` to render the move. Like every id on this API it is a string.
 	//
-	// Example: 4118
+	// Example: 12345
 	NewListingId *string `json:"newListingId,omitempty"`
 
 	// NewTotalPrice Proposed new total price (decimal string).
@@ -25542,7 +25542,7 @@ type AirbnbAlteration struct {
 type AirbnbAlterationCreateRequest struct {
 	// AirbnbListingId The transfer target as the **Airbnb** listing id, for callers who hold that instead of the Repull id. Prefer `listing_id`. Sending both is allowed only when they name the same listing.
 	//
-	// Example: 18871326
+	// Example: 11223345
 	AirbnbListingId *string `json:"airbnb_listing_id,omitempty"`
 
 	// CheckIn New check-in date, `YYYY-MM-DD`.
@@ -25587,7 +25587,7 @@ type AirbnbAlterationCreateRequest struct {
 
 	// ListingId Move the reservation to this listing — a **listing transfer**. This is the **Repull** listing id (the `id` from `GET /v1/properties`), the same id every other Airbnb channel route takes; Repull verifies you own it, that it is active and connected to Airbnb, and translates it to the Airbnb listing id before sending it. Airbnb decides whether to honour the move.
 	//
-	// Example: 4118
+	// Example: 12345
 	ListingId *int `json:"listing_id,omitempty"`
 
 	// NumberOfGuests New guest count for the stay.
@@ -25776,7 +25776,7 @@ type AirbnbConnectionSyncCategory string
 type AirbnbConnectionHost struct {
 	// AirbnbUserId Upstream Airbnb user id.
 	//
-	// Example: 719854265
+	// Example: 11110003
 	AirbnbUserId string `json:"airbnbUserId"`
 
 	// DeactivatedAt When the host was last marked inactive. Null on currently-connected hosts.
@@ -25956,7 +25956,7 @@ type AirbnbListing struct {
 
 	// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 	//
-	// Example: Centre Oxford bright single room D
+	// Example: Bright single room near the centre
 	PublicName *string `json:"publicName,omitempty"`
 
 	// ThumbnailUrl Cover photo URL for the listing. **Only present when the caller passes `?include=thumbnail`.** `null` when the listing has no cover photo stored — the listing is still returned.
@@ -26165,7 +26165,7 @@ type AirbnbOptimizeBulkRequest struct {
 	Items     []struct {
 		Exclusions *[]AirbnbOptimizePeriod `json:"exclusions,omitempty"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId     int    `json:"listingId"`
 		OpportunityId string `json:"opportunityId"`
 	} `json:"items"`
@@ -26256,7 +26256,7 @@ type AirbnbOptimizeDecisionResult struct {
 	// Holds The listing's active holds after the decision.
 	Holds []AirbnbOptimizeHold `json:"holds"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId     string `json:"listingId"`
 	OpportunityId string `json:"opportunityId"`
 }
@@ -26311,7 +26311,7 @@ type AirbnbOptimizeHold struct {
 	// InForce Today (in the listing's timezone) is inside the booking period: the nights are closed on the other channels now.
 	InForce bool `json:"inForce"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId string `json:"listingId"`
 
 	// Nights A range of dates, both ends included.
@@ -26369,7 +26369,7 @@ type AirbnbOptimizeListingResponse struct {
 		// Holds The listing's active holds.
 		Holds []AirbnbOptimizeHold `json:"holds"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId     string                      `json:"listingId"`
 		Opportunities []AirbnbOptimizeOpportunity `json:"opportunities"`
 	} `json:"data,omitempty"`
@@ -26446,7 +26446,7 @@ type AirbnbOptimizeOpportunity struct {
 	// Example: f7d9c2a4-5b1e-4f0a-9c3d-2e8b6a1f4d70
 	Id string `json:"id"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId string `json:"listingId"`
 
 	// State `open`: no decision yet. `opted_in` / `opted_out`: the latest decision. `expired`: the booking period is over. `gone`: Airbnb withdrew it.
@@ -26527,7 +26527,7 @@ type AirbnbOptimizeWindowObject struct {
 	// Example: 812
 	Id string `json:"id"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId string `json:"listingId"`
 
 	// Nights A range of dates, both ends included.
@@ -26593,7 +26593,7 @@ type AirbnbOptimizeWorkspaceResponse struct {
 	Data *[]struct {
 		AirbnbListingId string `json:"airbnbListingId"`
 
-		// ListingId Example: 4118
+		// ListingId Example: 12345
 		ListingId     string                      `json:"listingId"`
 		ListingName   *string                     `json:"listingName"`
 		Opportunities []AirbnbOptimizeOpportunity `json:"opportunities"`
@@ -26833,7 +26833,7 @@ type AirbnbReservation struct {
 
 	// GuestAirbnbId The guest's Airbnb user id, as a string — the number in the guest's airbnb.com profile URL. Not the same as `guestId`, which is the guest in Repull (`GET /v1/guests/{id}`). `null` when Airbnb has not given it.
 	//
-	// Example: 248029928
+	// Example: 22220001
 	GuestAirbnbId  *string `json:"guestAirbnbId,omitempty"`
 	GuestCount     *int    `json:"guestCount"`
 	GuestFirstName *string `json:"guestFirstName,omitempty"`
@@ -26861,7 +26861,7 @@ type AirbnbReservation struct {
 
 	// ListingId The Repull listing id (`GET /v1/listings/{id}`).
 	//
-	// Example: 42343
+	// Example: 98716
 	ListingId *string `json:"listingId"`
 
 	// Payout What the host is expected to receive, in `payoutCurrency`.
@@ -26874,7 +26874,7 @@ type AirbnbReservation struct {
 
 	// ReservationId The same stay on the unified reservations API: `GET /v1/reservations/{id}`. Null only while that record is still being created.
 	//
-	// Example: 667929
+	// Example: 987609
 	ReservationId *string `json:"reservationId"`
 
 	// Status Normalised status. Airbnb's own value is in `airbnbStatus`.
@@ -26930,7 +26930,7 @@ type AirbnbReservationDetail struct {
 	CheckOut                 openapi_types.Date `json:"checkOut"`
 	CheckOutTime             *string            `json:"checkOutTime,omitempty"`
 
-	// ConfirmationCode Example: HMAS8FEPJM
+	// ConfirmationCode Example: HMEXAMPLE5
 	ConfirmationCode string `json:"confirmationCode"`
 
 	// CreatedAt When Repull first stored this reservation.
@@ -26946,7 +26946,7 @@ type AirbnbReservationDetail struct {
 
 	// GuestAirbnbId The guest's Airbnb user id, as a string — the number in the guest's airbnb.com profile URL. Same as `airbnb.guestAirbnbId`. `null` when Airbnb has not given it.
 	//
-	// Example: 248029928
+	// Example: 22220001
 	GuestAirbnbId *string `json:"guestAirbnbId"`
 	GuestCount    *int    `json:"guestCount"`
 
@@ -26961,13 +26961,13 @@ type AirbnbReservationDetail struct {
 
 	// Id The unified reservation id (same as `reservationId`).
 	//
-	// Example: 667929
+	// Example: 987609
 	Id            string  `json:"id"`
 	InternalNotes *string `json:"internalNotes,omitempty"`
 
 	// ListingId The Repull listing id.
 	//
-	// Example: 42343
+	// Example: 98716
 	ListingId string `json:"listingId"`
 
 	// PaymentStatus Example: paid
@@ -26992,7 +26992,7 @@ type AirbnbReservationDetail struct {
 
 	// ReservationId The unified reservation id: `GET /v1/reservations/{id}`.
 	//
-	// Example: 667929
+	// Example: 987609
 	ReservationId string `json:"reservationId"`
 
 	// Status Airbnb's status as stored on the reservation (`accept`, `cancelled`, `decline`, `pending_voided`, …). The normalised value is `airbnb.status`.
@@ -27124,7 +27124,7 @@ type AirbnbSeamlessEntry struct {
 	// LastError Why the last setup failed, or why it was disconnected.
 	LastError *string `json:"lastError"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId string `json:"listingId"`
 
 	// LockPreview The lock Repull sends (or would send) to Airbnb. `null` when no smart lock is connected to the listing.
@@ -27330,7 +27330,7 @@ type AirbnbTransaction struct {
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CollapsedLineCount *int `json:"collapsedLineCount,omitempty"`
 
-	// ConfirmationCode Example: HMRQ8FC4YN
+	// ConfirmationCode Example: HMEXAMPLE4
 	ConfirmationCode *string `json:"confirmationCode,omitempty"`
 
 	// Currency Example: USD
@@ -27402,7 +27402,7 @@ type AirbnbTransaction struct {
 
 	// TransactionId Stable id. A Payout row: Airbnb's payout id. A settled line: `<payoutId>:<type>:<confirmationCode>:<n>`. An upcoming line: `upcoming:<accountId>:<type>:<confirmationCode>:<date>:<n>`. Identical on every refresh; upsert on it.
 	//
-	// Example: M-HQLLNSWKUWK7R:reservation:HMRQ8FC4YN:1
+	// Example: M-HQLLNSWKUWK7R:reservation:HMEXAMPLE4:1
 	TransactionId string `json:"transactionId"`
 
 	// Type Airbnb's line type, verbatim: `Payout`, `Reservation`, `Adjustment`, `Resolution Payout`, `Resolution Adjustment`, `Cancellation Fee`, `Pass Through Tot`, ….
@@ -27445,7 +27445,7 @@ type AlterationWebhookObject struct {
 
 	// Id Repull-internal alteration id (`reservation_alterations.id`).
 	//
-	// Example: 4471
+	// Example: 9871
 	Id int `json:"id"`
 
 	// Initiator Who requested the alteration.
@@ -27496,7 +27496,7 @@ type AppConnectionHealth struct {
 	RecentErrors []struct {
 		At *time.Time `json:"at,omitempty"`
 
-		// Endpoint Example: /calendar/batch/4118
+		// Endpoint Example: /calendar/batch/12345
 		Endpoint *string `json:"endpoint,omitempty"`
 		Message  *string `json:"message,omitempty"`
 
@@ -27846,7 +27846,7 @@ type BookingAvailabilityUpdateStatus string
 
 // BookingAvailabilityUpdateRequest Body for `PUT /v1/channels/booking/availability`. `type` selects which of Booking.com's writes to perform. Date ranges are inclusive at both ends everywhere in this body.
 //
-// Example: {"property_id":"17610853","type":"derived-pricing","updates":[{"leadingOccupancy":3,"occupancies":[{"additional":-12.01,"persons":2},{"additional":-12.01,"persons":1}],"rateId":"70596570","roomId":"1761085301"}]}
+// Example: {"property_id":"12340003","type":"derived-pricing","updates":[{"leadingOccupancy":3,"occupancies":[{"additional":-12.01,"persons":2},{"additional":-12.01,"persons":1}],"rateId":"30000002","roomId":"1234000301"}]}
 type BookingAvailabilityUpdateRequest struct {
 	// PropertyId Booking.com hotel/property id (numeric; accepted as int or numeric string).
 	PropertyId BookingAvailabilityUpdateRequest_PropertyId `json:"property_id"`
@@ -28202,12 +28202,12 @@ type BookingDerivedPricingUpdate struct {
 
 	// RateId Booking.com rate-plan id. Its `pricingType` must be `RLO` or `OBP`.
 	//
-	// Example: 70596570
+	// Example: 30000002
 	RateId string `json:"rateId"`
 
 	// RoomId Booking.com room id.
 	//
-	// Example: 1761085301
+	// Example: 1234000301
 	RoomId string `json:"roomId"`
 }
 
@@ -28292,7 +28292,7 @@ type BookingHostProfile struct {
 
 	// ListingId Repull listing id echoed back.
 	//
-	// Example: 30084
+	// Example: 98708
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Messages Host messages by type, then by Booking.com language code. `aboutHost` = Booking.com `owner_info` ("about the host" / "about the company"), `neighbourhood` = `neighborhood_info`, `welcome` = `welcome_message`, `familyTips` = Booking.com family tips. One message per type and language, at most 2,000 characters. Languages: ar, bg, ca, cs, da, de, el, en-gb, en-us, es, es-ar, es-mx, et, fi, fr, he, hi, hr, hu, id, is, it, ja, ka, ko, lt, lv, ms, nl, no, pl, pt-br, pt-pt, ro, ru, sk, sl, sr, sv, th, tl, tr, uk, vi, zh-cn, zh-tw.
@@ -28495,7 +28495,7 @@ type BookingHostProfileWriteResponse struct {
 
 	// ListingId Repull listing id echoed back.
 	//
-	// Example: 30084
+	// Example: 98708
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Messages Host messages by type, then by Booking.com language code. `aboutHost` = Booking.com `owner_info` ("about the host" / "about the company"), `neighbourhood` = `neighborhood_info`, `welcome` = `welcome_message`, `familyTips` = Booking.com family tips. One message per type and language, at most 2,000 characters. Languages: ar, bg, ca, cs, da, de, el, en-gb, en-us, es, es-ar, es-mx, et, fi, fr, he, hi, hr, hu, id, is, it, ja, ka, ko, lt, lv, ms, nl, no, pl, pt-br, pt-pt, ro, ru, sk, sl, sr, sv, th, tl, tr, uk, vi, zh-cn, zh-tw.
@@ -28856,7 +28856,7 @@ type BookingPropertyListResponse = []BookingProperty
 
 // BookingPropertyOpenResult What happened to one Booking.com property when its listing was activated. Repull opens a Booking.com property automatically only while every listing mapped to it is active. Keep a listing that is not ready inactive and its property is never opened; activate it and Repull opens the property, provided Booking.com's own readiness check passes.
 type BookingPropertyOpenResult struct {
-	// Blockers Booking.com's own reasons it will not open the property, e.g. "Room 1554900501 does not have kitchen or kitchenette". Empty unless `outcome` is `refused`.
+	// Blockers Booking.com's own reasons it will not open the property, e.g. "Room 1234000701 does not have kitchen or kitchenette". Empty unless `outcome` is `refused`.
 	Blockers []string `json:"blockers"`
 
 	// BookingStatus Booking.com's status for the property before anything was sent, e.g. `XML: Ready to open`, when it was read.
@@ -28891,7 +28891,7 @@ type BookingPropertyRenameResponse struct {
 	// HotelId Example: 17319836
 	HotelId *string `json:"hotelId,omitempty"`
 
-	// ListingId Example: 30084
+	// ListingId Example: 98708
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Name The name Booking.com holds now, read back.
@@ -29442,7 +29442,7 @@ type BookingRoomSettingsResponse struct {
 	// ImportNotice Added to the body of every data read (reservations, conversations and messages, listings and properties, calendar, transactions and payouts, reviews, guests, inquiries, summaries — unified and per channel) while an import of a connected account in scope is still running: the first import after connecting, a room mapping or a reconnect. Lists, totals and counts in that response are not final — an item not imported yet is missing, not absent. A per-channel read is in scope of that channel's imports, and `?account_id=` narrows it to that account. The same response's `dataFreshness` says `reason: "importing"`. It disappears once the import completes (the `account.import.completed` webhook) or fails. Tell the user the import is still running; never present missing items as empty or totals as final.
 	ImportNotice *ImportNotice `json:"importNotice,omitempty"`
 
-	// ListingId Example: 30084
+	// ListingId Example: 98708
 	ListingId *string `json:"listingId,omitempty"`
 	Occupancy *struct {
 		// MaxAdults Example: 2
@@ -29664,7 +29664,7 @@ type BulkPricingItem struct {
 	// Dates Example: ["2026-05-14","2026-05-15"]
 	Dates []openapi_types.Date `json:"dates"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId string `json:"listingId"`
 }
 
@@ -29726,15 +29726,15 @@ type ChannelAvailability struct {
 
 	// HotelId The Booking.com property id.
 	//
-	// Example: 17436439
+	// Example: 12340002
 	HotelId string `json:"hotelId"`
 
-	// PropertyId Example: 4118
+	// PropertyId Example: 12345
 	PropertyId string `json:"propertyId"`
 
 	// RoomId The Booking.com room id this listing is mapped to.
 	//
-	// Example: 1743643901
+	// Example: 1234000201
 	RoomId string                    `json:"roomId"`
 	Source ChannelAvailabilitySource `json:"source"`
 }
@@ -29923,7 +29923,7 @@ type ChannelRatePlanNight struct {
 
 	// RatePlanId The id `PUT /v1/availability/{propertyId}` and `/v1/listings/{id}/rate-plans` take.
 	//
-	// Example: booking:69881241
+	// Example: booking:30000004
 	RatePlanId string `json:"ratePlanId"`
 }
 
@@ -30164,7 +30164,7 @@ type ConnectProviderSession struct {
 
 	// WorkspaceId PriceLabs only, when the request opened a sub-workspace (`workspace.name`).
 	//
-	// Example: 1204
+	// Example: 87654
 	WorkspaceId *string `json:"workspaceId,omitempty"`
 }
 
@@ -30189,7 +30189,7 @@ type ConnectSession struct {
 
 	// WorkspaceId Present when the session lands on a sub-workspace (`workspace` or `X-Workspace-Id` on the request): the workspace the connection lands in. Read and write it with `X-Workspace-Id`; on a migrate session, track the import with `GET /v1/migrations/{workspaceId}`.
 	//
-	// Example: 1204
+	// Example: 87654
 	WorkspaceId *string `json:"workspaceId,omitempty"`
 }
 
@@ -30368,7 +30368,7 @@ type ConnectStatus struct {
 
 		// ExternalAccountId Airbnb: the host id, as a string (it can exceed 2^53). Booking.com: the hotel id. Vrbo: Vrbo's own account id; `null` until it is captured at sign-in. Extranet: the Booking.com account id. PMS: the PMS account id.
 		//
-		// Example: 79730216
+		// Example: 11110001
 		ExternalAccountId *string `json:"externalAccountId,omitempty"`
 
 		// FixUrl Booking.com: a link that opens room mapping for this hotel (no new Connect session needed). Vrbo: a durable link that opens hosted Connect on this account's sign-in form. Send the host to it when `action` is set; present whenever `action` is.
@@ -30765,12 +30765,12 @@ type ConversationMessageStatusChangedPayload struct {
 
 	// ConversationId The conversation (`GET /v1/conversations/{id}`).
 	//
-	// Example: 549555
+	// Example: 9870005
 	ConversationId string `json:"conversationId"`
 
 	// MessageId The message, as `id` on the send response and on `GET /v1/conversations/{id}/messages`.
 	//
-	// Example: 1861207
+	// Example: 987000030
 	MessageId string `json:"messageId"`
 
 	// Status The new delivery status.
@@ -30889,7 +30889,7 @@ type Error struct {
 	Error struct {
 		// AirbnbListingId Airbnb's own id for that listing, so the host can find it in Airbnb. Present on `code: "listing_not_api_connected"` (HTTP 403).
 		//
-		// Example: 22616426
+		// Example: 11223344
 		AirbnbListingId *string `json:"airbnb_listing_id,omitempty"`
 
 		// BillingUrl Where to pay for the plan: the payment link set for your account, or the dashboard billing page. Present on `billing_required` (HTTP 402).
@@ -30946,17 +30946,17 @@ type Error struct {
 
 		// ListingId The single Repull listing the error is about. Present on `code: "listing_not_api_connected"` (HTTP 403).
 		//
-		// Example: 23901
+		// Example: 98707
 		ListingId *string `json:"listing_id,omitempty"`
 
 		// ListingIds Every inactive listing the request involved. Present on `code: "listing_inactive"` (HTTP 403) — activate these ids and retry.
 		//
-		// Example: ["4118"]
+		// Example: ["12345"]
 		ListingIds *[]string `json:"listing_ids,omitempty"`
 
 		// Listings The same inactive listings with their names, so you can show the user which ones to activate. Present on `code: "listing_inactive"` (HTTP 403). `name` is null only when the request did not resolve it.
 		Listings *[]struct {
-			// Id Example: 4118
+			// Id Example: 12345
 			Id string `json:"id"`
 
 			// Name Example: Lakeview Loft
@@ -31511,7 +31511,7 @@ type GroupHold struct {
 		// Held Example: 5
 		Held *int `json:"held,omitempty"`
 
-		// ListingId Example: 30908
+		// ListingId Example: 98709
 		ListingId *string `json:"listingId,omitempty"`
 	} `json:"units,omitempty"`
 	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
@@ -31541,7 +31541,7 @@ type GroupHoldCreateRequest struct {
 	Units     []struct {
 		EndDate *openapi_types.Date `json:"endDate,omitempty"`
 
-		// ListingId Example: 30908
+		// ListingId Example: 98709
 		ListingId int `json:"listingId"`
 
 		// Quantity Example: 5
@@ -31918,12 +31918,12 @@ type ImportNotice struct {
 	// DocsUrl Example: https://repull.dev/docs/imports
 	DocsUrl string `json:"docsUrl"`
 
-	// Fix Example: Follow it on GET /v1/connections/airbnb:477790856/imports or wait for the account.import.completed webhook, then read again. Most accounts finish in 5 to 15 minutes; accounts with hundreds of listings can take an hour or more.
+	// Fix Example: Follow it on GET /v1/connections/airbnb:11110007/imports or wait for the account.import.completed webhook, then read again. Most accounts finish in 5 to 15 minutes; accounts with hundreds of listings can take an hour or more.
 	Fix string `json:"fix"`
 
 	// Imports The running imports in scope of this request.
 	Imports []struct {
-		// AccountId Example: 477790856
+		// AccountId Example: 11110007
 		AccountId string `json:"accountId"`
 
 		// Channel Display name of the channel or PMS.
@@ -31933,7 +31933,7 @@ type ImportNotice struct {
 
 		// Connection The `{id}` of `GET /v1/connections/{id}/imports`: `{provider}:{accountId}`.
 		//
-		// Example: airbnb:477790856
+		// Example: airbnb:11110007
 		Connection string `json:"connection"`
 
 		// ImportId The import's id on `GET /v1/connections/{id}/imports` and in the `account.import.*` webhooks.
@@ -31964,7 +31964,7 @@ type ImportNotice struct {
 		Trigger        ImportNoticeImportsTrigger `json:"trigger"`
 	} `json:"imports"`
 
-	// Message Example: An import is still running for Airbnb account 477790856 (started 17 minutes ago; listings, reservations, conversations still importing). Lists, totals and counts in this response are not final: items that have not been imported yet are missing, not absent. Read again once the import completes.
+	// Message Example: An import is still running for Airbnb account 11110007 (started 17 minutes ago; listings, reservations, conversations still importing). Lists, totals and counts in this response are not final: items that have not been imported yet are missing, not absent. Read again once the import completes.
 	Message string `json:"message"`
 }
 
@@ -32071,7 +32071,7 @@ type InquiryWebhookObject struct {
 
 	// ConversationId Pass to `POST /v1/conversations/{id}/pre-approval` or `/special-offers`.
 	//
-	// Example: 164743
+	// Example: 9870001
 	ConversationId *string    `json:"conversationId,omitempty"`
 	CreatedAt      *time.Time `json:"createdAt,omitempty"`
 	ExpectedPayout *struct {
@@ -32097,10 +32097,10 @@ type InquiryWebhookObject struct {
 
 	// Id Repull inquiry id.
 	//
-	// Example: 25173
+	// Example: 987001
 	Id string `json:"id"`
 
-	// ListingId Example: 23892
+	// ListingId Example: 98705
 	ListingId *string `json:"listingId,omitempty"`
 
 	// RelayedBy A PMS that relays this inquiry; when set, answer it in that PMS.
@@ -32277,7 +32277,7 @@ type Listing struct {
 
 		// Line1 Street address: number and street.
 		//
-		// Example: 2700 Northwest 2nd Avenue
+		// Example: 123 Example Street
 		Line1 *string `json:"line1,omitempty"`
 
 		// Line2 Apartment, unit, suite or building.
@@ -32287,7 +32287,7 @@ type Listing struct {
 
 		// PostalCode Postal or ZIP code.
 		//
-		// Example: 33127
+		// Example: 33101
 		PostalCode *string `json:"postalCode,omitempty"`
 
 		// State State, province or region.
@@ -32297,7 +32297,7 @@ type Listing struct {
 
 		// Street Street line as stored on the listing. Kept for existing integrations; same value as `line1` unless the listing has no street of its own.
 		//
-		// Example: 2700 Northwest 2nd Avenue
+		// Example: 123 Example Street
 		Street *string `json:"street,omitempty"`
 	} `json:"address,omitempty"`
 
@@ -32356,7 +32356,7 @@ type Listing struct {
 	Hotel *struct {
 		// Id A Repull hotel id, `booking:<hotelId>` for a Booking.com property, or `airbnb:<propertyId>` for an Airbnb property (listings Airbnb grouped by host and address).
 		//
-		// Example: booking:255832
+		// Example: booking:987608
 		Id     *string             `json:"id,omitempty"`
 		Name   *string             `json:"name,omitempty"`
 		Source *ListingHotelSource `json:"source,omitempty"`
@@ -32401,7 +32401,7 @@ type Listing struct {
 
 	// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 	//
-	// Example: Centre Oxford bright single room D
+	// Example: Bright single room near the centre
 	PublicName *string `json:"publicName,omitempty"`
 
 	// Rooms **Only present with `?include=rooms`.** Each room and its beds. `[]` when none are stored.
@@ -33199,7 +33199,7 @@ type ListingContentUpdateRequest struct {
 
 		// PropertyName Vrbo's internal "Property name" — hosts see it, guests never do. Without it Vrbo gets the listing `title`.
 		//
-		// Example: 202 Creekside
+		// Example: 101 Lakeview
 		PropertyName *string `json:"propertyName,omitempty"`
 
 		// RoomDescriptions Room description by room name (`rooms[].roomName`), shown on the Vrbo room of the same name. Vrbo can replace a room description but not clear it.
@@ -34354,7 +34354,7 @@ type ListingPublishStatusConnection struct {
 
 	// PlatformId The listing's id on the channel — Airbnb listing id, Booking.com room/property id, VRBO listing number.
 	//
-	// Example: 5121372
+	// Example: 3210001
 	PlatformId *string `json:"platformId,omitempty"`
 
 	// Since ISO timestamp the connection was first established.
@@ -35299,7 +35299,7 @@ type Migration struct {
 
 	// WorkspaceId Pass as `X-Workspace-Id` to read this property manager's listings, reservations and conversations through the regular endpoints.
 	//
-	// Example: 1204
+	// Example: 87654
 	WorkspaceId string `json:"workspaceId"`
 }
 
@@ -35601,7 +35601,7 @@ type PaymentWebhookObject struct {
 	// CustomerId Example: 1
 	CustomerId int `json:"customerId"`
 
-	// Id Example: 277919
+	// Id Example: 9876501
 	Id        int  `json:"id"`
 	ListingId *int `json:"listingId,omitempty"`
 
@@ -35860,7 +35860,7 @@ type PostalAddress struct {
 
 	// Line1 Street address: number and street.
 	//
-	// Example: 2700 Northwest 2nd Avenue
+	// Example: 123 Example Street
 	Line1 *string `json:"line1"`
 
 	// Line2 Apartment, unit, suite or building.
@@ -35870,7 +35870,7 @@ type PostalAddress struct {
 
 	// PostalCode Postal or ZIP code.
 	//
-	// Example: 33127
+	// Example: 33101
 	PostalCode *string `json:"postalCode"`
 
 	// State State, province or region.
@@ -35985,7 +35985,7 @@ type PromotionBulkRequest struct {
 	// Changes `update` only: the same fields as updating one promotion, applied to each listing’s promotion of `promotion.channel` and `promotion.type` (narrowed by `promotion.name` when the listing has several). `rules`, when sent, replace the old rules whole. A Booking.com promotion that also covers other listings’ rooms needs `confirmShared: true`, and is changed once even when several of those listings are in `listingIds`.
 	Changes *PromotionUpdateRequest `json:"changes,omitempty"`
 
-	// ListingIds Repull listing ids. The ids as reads return them (strings such as `"4118"`) are accepted too.
+	// ListingIds Repull listing ids. The ids as reads return them (strings such as `"12345"`) are accepted too.
 	ListingIds []int          `json:"listingIds"`
 	Promotion  PromotionInput `json:"promotion"`
 }
@@ -36267,7 +36267,7 @@ type Property struct {
 
 	// Address Street line only, as stored on the listing — no unit, state or postal code. Kept for existing integrations; read `addressDetails` for the full postal address.
 	//
-	// Example: 2700 Northwest 2nd Avenue
+	// Example: 123 Example Street
 	Address *string `json:"address,omitempty"`
 
 	// AddressDetails The full postal address, unit included. Returned on every active row of `GET /v1/properties`, `GET /v1/properties/{id}`, `GET /v1/listings` and `GET /v1/listings/{id}` (on listings, these fields sit inside `address`). Each part is read from the listing first, then from the connected channels (Airbnb, Vrbo, Booking.com), so `line2` carries the apartment or unit number that tells units in the same building apart. A part nobody has stored is `null`. Reservations use the same shape for the guest's own address (`primaryGuest.address`).
@@ -36320,7 +36320,7 @@ type Property struct {
 
 	// PublicName The title guests see on the channel (e.g. the Airbnb listing title). `name` is the host's internal nickname for the listing; show `publicName` in anything a guest or end user reads. Present on inactive rows too.
 	//
-	// Example: Centre Oxford bright single room D
+	// Example: Bright single room near the centre
 	PublicName *string `json:"publicName,omitempty"`
 
 	// Status Derived from `listings.active`.
@@ -36351,7 +36351,7 @@ type PropertyAvailability struct {
 
 	// PropertyId Repull property id (equal to `listings.id`), emitted as a string like every other id in the API.
 	//
-	// Example: 4118
+	// Example: 12345
 	PropertyId string `json:"propertyId"`
 
 	// StoredWindow The first and last date Repull holds a calendar for this property, whatever window you asked for. Outside it nothing is stored, so an empty read there means "not covered", never "nothing set". (The Airbnb channel read returned this as `data.coverage`.)
@@ -36593,7 +36593,7 @@ type RatePlan struct {
 
 	// ChannelRatePlanId The id on the channel (Booking.com: the `rateId` of availability writes).
 	//
-	// Example: 70596571
+	// Example: 30000003
 	ChannelRatePlanId *string `json:"channelRatePlanId,omitempty"`
 	Derived           *struct {
 		// AdjustPercent Price change against the parent in percent (-10 = 10% cheaper).
@@ -36616,7 +36616,7 @@ type RatePlan struct {
 
 	// Id Channel and channel id. The same value as `financials.ratePlan.id` on reservations.
 	//
-	// Example: booking:70596571
+	// Example: booking:30000003
 	Id *string `json:"id,omitempty"`
 
 	// IsCalendarPlan The plan the listing calendar prices. It can't be deactivated, unlinked or made derived.
@@ -36771,7 +36771,7 @@ type RatePlanAvailabilityBatchWriteRequest struct {
 
 		// RatePlanId `booking:<id>` (or the bare Booking.com id) or `expedia:<id>`: a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or an `id` from `GET /v1/listings/{id}/rate-plans`.
 		//
-		// Example: booking:69881241
+		// Example: booking:30000004
 		RatePlanId string `json:"ratePlanId"`
 
 		// Verify Read prices and restrictions back off Booking.com after the write, so `applied` says what Booking.com holds.
@@ -36867,7 +36867,7 @@ type RatePlanAvailabilityWriteRequest struct {
 
 	// RatePlanId `booking:<id>` (or the bare Booking.com id) or `expedia:<id>`: a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or an `id` from `GET /v1/listings/{id}/rate-plans`.
 	//
-	// Example: booking:69881241
+	// Example: booking:30000004
 	RatePlanId string `json:"ratePlanId"`
 
 	// Verify Read prices and restrictions back off Booking.com after the write, so `applied` says what Booking.com holds.
@@ -37174,7 +37174,7 @@ type RecordAccount struct {
 
 	// ExternalAccountId The platform's own account id: Airbnb host id; Booking.com hotel id (`booking`); the Booking.com account id behind the Extranet login (`booking_extranet`); Vrbo's account id (`vrbo`); the PMS's own account or company id. `null` when the platform id is not known yet (a Vrbo sign-in before its account id is captured, a PMS that does not expose one); never a Repull id.
 	//
-	// Example: 79730216
+	// Example: 11110001
 	ExternalAccountId *string `json:"externalAccountId,omitempty"`
 
 	// HotelId Booking.com only: the hotel (property) id the record belongs to. A `booking_extranet` account (a Booking.com account) can cover several hotels; this says which one.
@@ -37288,7 +37288,7 @@ type Reservation struct {
 
 	// ConversationId The conversation with this guest — pass it to `GET /v1/conversations/{id}` and `/v1/conversations/{id}/messages`. It is the same conversation from inquiry through pre-approval to the confirmed booking, and the same id the message webhooks carry, so a booking links straight to the messages that led to it. `null` when the channel has no conversation for this booking.
 	//
-	// Example: 164743
+	// Example: 9870001
 	ConversationId *string `json:"conversationId,omitempty"`
 
 	// CreatedAt When the reservation row was created in Repull (not the booking-on-channel timestamp).
@@ -37332,7 +37332,7 @@ type Reservation struct {
 
 	// InquiryId The inquiry this booking came from (`GET /v1/inquiries`), when the guest asked before booking. When an inquiry turns into a booking, `inquiry.updated` fires with `status: "booked"` and this reservation's id. `null` for bookings with no inquiry.
 	//
-	// Example: 25173
+	// Example: 987001
 	InquiryId *string `json:"inquiryId,omitempty"`
 
 	// ListingId Internal Repull listing ID this reservation is on.
@@ -37995,7 +37995,7 @@ type ReservationCreateRequest struct {
 
 	// ListingId Internal Repull property id — see `GET /v1/properties`. Required unless `units` is sent (then optional, and one of its lines).
 	//
-	// Example: 4118
+	// Example: 12345
 	ListingId *int `json:"listingId,omitempty"`
 
 	// Notes PMS listings only: booking notes stored in the PMS.
@@ -38048,10 +38048,10 @@ type ReservationCreateResponse struct {
 
 	// Id Pass to `GET /v1/reservations/{id}` for the full record. A string, like every id in API responses.
 	//
-	// Example: 215708
+	// Example: 987605
 	Id *string `json:"id,omitempty"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Platform Example: direct
@@ -38062,13 +38062,13 @@ type ReservationCreateResponse struct {
 
 	// Reservations Multi-unit bookings (`units`): every unit of the booking, each its own reservation — the first is the one described above. `pms.reservationId` is the one booking in the PMS.
 	Reservations *[]struct {
-		// ConfirmationCode Example: CB3279855914878-2
+		// ConfirmationCode Example: CB1234567890123-2
 		ConfirmationCode *string `json:"confirmationCode,omitempty"`
 
-		// Id Example: 215709
+		// Id Example: 987606
 		Id *string `json:"id,omitempty"`
 
-		// ListingId Example: 30909
+		// ListingId Example: 98710
 		ListingId *string `json:"listingId,omitempty"`
 
 		// Status Example: confirmed
@@ -38348,12 +38348,12 @@ type ReservationMessageReactionPayload struct {
 	// ExternalThreadId Example: 2648057088
 	ExternalThreadId *string `json:"externalThreadId,omitempty"`
 
-	// ListingId Example: 23893
+	// ListingId Example: 98706
 	ListingId *int `json:"listingId,omitempty"`
 
 	// MessageId The message reacted to.
 	//
-	// Example: 1854462
+	// Example: 987000020
 	MessageId *string `json:"messageId,omitempty"`
 	Reaction  *struct {
 		// At When it was added; for `removed`, when Repull saw it go.
@@ -38369,10 +38369,10 @@ type ReservationMessageReactionPayload struct {
 		Id *string `json:"id,omitempty"`
 	} `json:"reaction,omitempty"`
 
-	// ReservationId Example: 235970
+	// ReservationId Example: 987603
 	ReservationId *int `json:"reservationId,omitempty"`
 
-	// ThreadId Example: 900301
+	// ThreadId Example: 9870006
 	ThreadId *string `json:"threadId,omitempty"`
 }
 
@@ -38419,12 +38419,12 @@ type ReservationMessageReadPayload struct {
 	// ExternalThreadId Example: 2648057088
 	ExternalThreadId *string `json:"externalThreadId,omitempty"`
 
-	// ListingId Example: 23893
+	// ListingId Example: 98706
 	ListingId *int `json:"listingId,omitempty"`
 
 	// MessageId The newest message the guest has read. Its `readAt` is now set.
 	//
-	// Example: 1854462
+	// Example: 987000020
 	MessageId *string `json:"messageId,omitempty"`
 
 	// ReadAt When the guest read it, as the channel reports it.
@@ -38433,12 +38433,12 @@ type ReservationMessageReadPayload struct {
 	// Reader Who did something on a message.
 	Reader *MessageActor `json:"reader,omitempty"`
 
-	// ReservationId Example: 235970
+	// ReservationId Example: 987603
 	ReservationId *int `json:"reservationId,omitempty"`
 
 	// ThreadId The conversation id (`GET /v1/conversations/{id}`).
 	//
-	// Example: 900301
+	// Example: 9870006
 	ThreadId *string `json:"threadId,omitempty"`
 }
 
@@ -38528,7 +38528,7 @@ type ReservationMessageReceivedPayload struct {
 
 	// MessageId Repull message id, as `GET /v1/conversations/{id}/messages` returns it (`id`).
 	//
-	// Example: 1847801
+	// Example: 987000001
 	MessageId *string `json:"messageId,omitempty"`
 
 	// ReservationId The reservation the conversation belongs to. `null` for an inquiry, or a message that arrived before its booking was imported (`reservation.thread.assigned` fires when it is attached).
@@ -38562,7 +38562,7 @@ type ReservationMessageReceivedPayload struct {
 
 	// ThreadId The Repull conversation id: the numeric id, as a string. Pass it as `{id}` to `GET /v1/conversations/{id}` and `GET /v1/conversations/{id}/messages`.
 	//
-	// Example: 532457
+	// Example: 9870004
 	ThreadId *string `json:"threadId,omitempty"`
 
 	// TranslatedBody English translation, when one has been computed.
@@ -38610,7 +38610,7 @@ type ReservationMessageSentPayload struct {
 	// Channel Example: airbnb
 	Channel *string `json:"channel,omitempty"`
 
-	// ConfirmationCode Example: HMJTFCEDFB
+	// ConfirmationCode Example: HMEXAMPLE3
 	ConfirmationCode *string                                 `json:"confirmationCode,omitempty"`
 	Direction        *ReservationMessageSentPayloadDirection `json:"direction,omitempty"`
 
@@ -38638,15 +38638,15 @@ type ReservationMessageSentPayload struct {
 	HotelId     *string `json:"hotelId,omitempty"`
 	IsAutomated *bool   `json:"isAutomated,omitempty"`
 
-	// ListingId Example: 23893
+	// ListingId Example: 98706
 	ListingId *int `json:"listingId,omitempty"`
 
 	// MessageId Repull message id, as `GET /v1/conversations/{id}/messages` returns it.
 	//
-	// Example: 1854462
+	// Example: 987000020
 	MessageId *string `json:"messageId,omitempty"`
 
-	// ReservationId Example: 235970
+	// ReservationId Example: 987603
 	ReservationId *int       `json:"reservationId,omitempty"`
 	Revision      *time.Time `json:"revision,omitempty"`
 
@@ -38670,7 +38670,7 @@ type ReservationMessageSentPayload struct {
 
 	// ThreadId The Repull conversation id (numeric, as a string), for `GET /v1/conversations/{id}`.
 	//
-	// Example: 900301
+	// Example: 9870006
 	ThreadId       *string `json:"threadId,omitempty"`
 	TranslatedBody *string `json:"translatedBody,omitempty"`
 }
@@ -38721,7 +38721,7 @@ type ReservationMessageUpdatedPayload struct {
 	// Channel Example: airbnb
 	Channel *string `json:"channel,omitempty"`
 
-	// ConfirmationCode Example: HMJTFCEDFB
+	// ConfirmationCode Example: HMEXAMPLE3
 	ConfirmationCode *string                                    `json:"confirmationCode,omitempty"`
 	Direction        *ReservationMessageUpdatedPayloadDirection `json:"direction,omitempty"`
 
@@ -38746,16 +38746,16 @@ type ReservationMessageUpdatedPayload struct {
 	HotelId     *string `json:"hotelId,omitempty"`
 	IsAutomated *bool   `json:"isAutomated,omitempty"`
 
-	// ListingId Example: 23893
+	// ListingId Example: 98706
 	ListingId *int `json:"listingId,omitempty"`
 
-	// MessageId Example: 1854462
+	// MessageId Example: 987000020
 	MessageId *string `json:"messageId,omitempty"`
 
 	// PreviousBody The text before the edit.
 	PreviousBody *string `json:"previousBody,omitempty"`
 
-	// ReservationId Example: 235970
+	// ReservationId Example: 987603
 	ReservationId *int `json:"reservationId,omitempty"`
 
 	// Revision Same as `editedAt`.
@@ -38772,7 +38772,7 @@ type ReservationMessageUpdatedPayload struct {
 
 	// ThreadId The Repull conversation id (numeric, as a string), for `GET /v1/conversations/{id}`.
 	//
-	// Example: 900301
+	// Example: 9870006
 	ThreadId       *string `json:"threadId,omitempty"`
 	TranslatedBody *string `json:"translatedBody,omitempty"`
 }
@@ -38986,7 +38986,7 @@ type ReservationQuoteRequest struct {
 	// Example: 3
 	GuestCount *int `json:"guestCount,omitempty"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId int `json:"listingId"`
 
 	// UnitId Quote one unit (`GET /v1/listings/{id}` → `units[].id`).
@@ -39015,7 +39015,7 @@ type ReservationQuoteResponse struct {
 	// Currency Example: USD
 	Currency *string `json:"currency,omitempty"`
 
-	// ListingId Example: 4118
+	// ListingId Example: 12345
 	ListingId *string `json:"listingId,omitempty"`
 
 	// Provider The PMS that priced it.
@@ -39226,7 +39226,7 @@ type ReservationUnitLine struct {
 
 	// ListingId The listing (room type).
 	//
-	// Example: 30908
+	// Example: 98709
 	ListingId int `json:"listingId"`
 
 	// Quantity How many units of it. Must be 1 with `unitId`.
@@ -39259,7 +39259,7 @@ type ReservationUpdateRequest struct {
 
 	// ListingId Move the reservation to another property in this workspace. Combined with dates, it is applied as ONE move so the access code is re-issued once.
 	//
-	// Example: 4119
+	// Example: 98701
 	ListingId *int `json:"listingId,omitempty"`
 
 	// Total Booking.com stay change only: the new total for the whole stay, in the booking's currency, on a Booking.com booking that has checked in (with or without `checkOut`, and nothing else). Refused by name (`422 unsupported_field`) on any other reservation.
@@ -39407,7 +39407,7 @@ type ReservationVirtualCard struct {
 
 	// DetailsUrl The path that returns the full card, when `detailsAvailable`. `null` otherwise.
 	//
-	// Example: /v1/reservations/700501/virtual-card
+	// Example: /v1/reservations/987610/virtual-card
 	DetailsUrl *string `json:"detailsUrl"`
 
 	// ExpiresOn Last day the card can be charged (YYYY-MM-DD).
@@ -39467,7 +39467,7 @@ type ReservationWebhookObject struct {
 
 	// ConversationId The conversation with this guest — pass it to `GET /v1/conversations/{id}` and `/v1/conversations/{id}/messages`. It is the same conversation from inquiry through pre-approval to the confirmed booking, and the same id the message webhooks carry, so a booking links straight to the messages that led to it. `null` when the channel has no conversation for this booking.
 	//
-	// Example: 164743
+	// Example: 9870001
 	ConversationId *string `json:"conversationId,omitempty"`
 
 	// CustomerId Workspace (customer) id this reservation belongs to.
@@ -39495,7 +39495,7 @@ type ReservationWebhookObject struct {
 
 	// InquiryId The inquiry this booking came from (`GET /v1/inquiries`), when the guest asked before booking. When an inquiry turns into a booking, `inquiry.updated` fires with `status: "booked"` and this reservation's id. `null` for bookings with no inquiry.
 	//
-	// Example: 25173
+	// Example: 987001
 	InquiryId *string `json:"inquiryId,omitempty"`
 
 	// ListingId Repull listing id this reservation is on.
@@ -39550,7 +39550,7 @@ type Resolution struct {
 
 	// ConfirmationCode Airbnb confirmation code of the reservation the case is on.
 	//
-	// Example: HMZKMYCBC5
+	// Example: HMEXAMPLE6
 	ConfirmationCode *string    `json:"confirmationCode,omitempty"`
 	CreatedAt        *time.Time `json:"createdAt,omitempty"`
 
@@ -39870,7 +39870,7 @@ type SendMessagePart struct {
 type SendMessageRequest struct {
 	// Account Airbnb conversations: send as exactly this connected account — the listing's owner or one of its co-hosts — e.g. your team co-host. Never swapped for another account: if it is disconnected or not on the listing, nothing is sent and the error says why. Omit it and the conversation's own account sends while it is connected, otherwise the listing's owner, otherwise a connected co-host. Connected accounts are on `GET /v1/connect`.
 	//
-	// Example: airbnb:483175841
+	// Example: airbnb:11110006
 	Account *string `json:"account,omitempty"`
 
 	// Attachments Files to send. See the per-channel table above. On a conversation a connected PMS relays, files go through the PMS — `422 pms_write_unsupported` when its API cannot send them (`capabilities.pms.conversations.attachments` on `GET /v1/connect/{provider}`).
@@ -40767,7 +40767,7 @@ type Transaction struct {
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CollapsedLineCount *int `json:"collapsedLineCount,omitempty"`
 
-	// ConfirmationCode Example: 5463377687
+	// ConfirmationCode Example: 1234567890
 	ConfirmationCode *string `json:"confirmationCode,omitempty"`
 
 	// Currency Example: NOK
@@ -40803,7 +40803,7 @@ type Transaction struct {
 
 	// ListingId The Repull listing id. A string, like every id in API responses. The channel's own listing id is in `details` (e.g. `details.airbnb.airbnbListingId`).
 	//
-	// Example: 4118
+	// Example: 12345
 	ListingId *string `json:"listingId,omitempty"`
 
 	// OnInactiveListing Deprecated: always `false`. Rows on listings inactive in Repull (not billed) are never served, so no row is on one. Activate the listings to see their rows.
@@ -40856,7 +40856,7 @@ type Transaction struct {
 
 	// TransactionId Stable id of the transaction. Upsert on it. Airbnb rows: `c<workspace>:<the line's Airbnb ledger id>` (the ledger id alone is `details.airbnb.transactionId`); Expedia rows: `expedia:<property id>:payment:<id>` / `…:invoice:<number>`.
 	//
-	// Example: booking_payout_5463377687_bank_transfer
+	// Example: booking_payout_1234567890_bank_transfer
 	TransactionId *string `json:"transactionId"`
 
 	// Type Transaction type: `Payout`, `Reservation`, `Refund`, ….
@@ -40914,7 +40914,7 @@ type TransactionDetails struct {
 
 		// TransactionId The line's id on the Airbnb ledger: the payout id for a payout, `<payoutId>:<type>:<confirmationCode>:<n>` for a line.
 		//
-		// Example: M-HQLLNSWKUWK7R:reservation:HMRQ8FC4YN:1
+		// Example: M-HQLLNSWKUWK7R:reservation:HMEXAMPLE4:1
 		TransactionId *string `json:"transactionId,omitempty"`
 
 		// UnavailableFields What Airbnb's transaction history does not carry: `taxes` (those Airbnb remits itself), `guest_paid_total`, `original_transaction_id`, `currency_conversion`, `management_fee`.
@@ -41003,7 +41003,7 @@ type UnitBlock struct {
 	// Type `blocked` — out of sale (owner stay, event); `out_of_service` — maintenance; `hold` — kept for `guest` until `expiresAt`. Null when the PMS did not say.
 	Type  *UnitBlockType `json:"type,omitempty"`
 	Units *[]struct {
-		// ListingId Example: 30908
+		// ListingId Example: 98709
 		ListingId *string `json:"listingId,omitempty"`
 
 		// UnitId Example: 679314-2
@@ -41038,7 +41038,7 @@ type UnitBlockCreateRequest struct {
 	StartDate openapi_types.Date         `json:"startDate"`
 	Type      UnitBlockCreateRequestType `json:"type"`
 	Units     []struct {
-		// ListingId Example: 30908
+		// ListingId Example: 98709
 		ListingId int `json:"listingId"`
 
 		// UnitId Example: 679314-2
@@ -41162,7 +41162,7 @@ type VaultCard struct {
 	// Example: 4444
 	Last4 *string `json:"last4"`
 
-	// ReservationId Example: 700501
+	// ReservationId Example: 987610
 	ReservationId *string `json:"reservationId"`
 
 	// Status `active` — stored, can be revealed. `deleted` — number and security code wiped (`DELETE /v1/cards/{token}` or `deleteAfterDays` after check-out). `expired` — the card's expiry month has passed. `vault_suspended` — the card arrived while the vault was suspended for an unpaid invoice; it is tokenized when the invoice is paid.
@@ -41246,11 +41246,11 @@ type VrboChannelAvailability struct {
 		ReservationRef *string  `json:"reservationRef,omitempty"`
 	} `json:"days"`
 
-	// PropertyId Example: 50652
+	// PropertyId Example: 98717
 	PropertyId string                        `json:"propertyId"`
 	Source     VrboChannelAvailabilitySource `json:"source"`
 
-	// VrboListingNumber Example: 5608138
+	// VrboListingNumber Example: 3210002
 	VrboListingNumber string  `json:"vrboListingNumber"`
 	Warning           *string `json:"warning,omitempty"`
 }
@@ -41484,7 +41484,7 @@ type WebhookEvent struct {
 type WebhookEventAccount struct {
 	// ExternalAccountId The platform's own account id: Airbnb host id; Booking.com hotel id (`booking`); the Booking.com account id behind the Extranet login (`booking_extranet`); Vrbo's account id (`vrbo`); the PMS's own account or company id. `null` when the platform id is not known yet (a Vrbo sign-in before its account id is captured, a PMS that does not expose one); never a Repull id.
 	//
-	// Example: 79730216
+	// Example: 11110001
 	ExternalAccountId *string `json:"externalAccountId,omitempty"`
 
 	// Id Our connection record id: the `X-Account-Id` value, the same as `account.id`. `null` only when the account has no connection record (e.g. a Vrbo sign-in in a workspace with no Vrbo connection).
@@ -41600,14 +41600,14 @@ type Workspace struct {
 	// Name Example: Seaside Rentals
 	Name string `json:"name"`
 
-	// WorkspaceId Example: 1204
+	// WorkspaceId Example: 87654
 	WorkspaceId string `json:"workspaceId"`
 }
 
 // WorkspaceCreatedVia `connect` — opened by a Connect session; `migrate` — opened by Repull Migrate.
 type WorkspaceCreatedVia string
 
-// Account Example: airbnb:79730216
+// Account Example: airbnb:11110001
 type Account = string
 
 // AirbnbAccountId Example: 1772489413932732258
@@ -42449,7 +42449,7 @@ type GetAirbnbCheckoutGuide200JSONResponseBody_Data_Item struct {
 
 	// ListingAirbnbId Repull's id for the listing's Airbnb connection.
 	//
-	// Example: 4071
+	// Example: 98799
 	ListingAirbnbId string `json:"listingAirbnbId"`
 
 	// TaskType The task, lower-case: gather towels, throw trash, turn things off, lock up, return keys, or additional requests (the free-text request). Same values as `checkoutTasks[].taskType` on `PUT /v1/listings/{id}/content`. Airbnb may add types: handle unknown values.
@@ -43379,7 +43379,7 @@ type CreateAirbnbOfferJSONBody struct {
 
 	// ListingId Offer only (required): the AIRBNB listing id, as a string.
 	//
-	// Example: 955656266214757921
+	// Example: 1234567890123456004
 	ListingId *string `json:"listing_id,omitempty"`
 
 	// Nights Offer only (required).
@@ -43833,7 +43833,7 @@ type AirbnbSetupJSONBody struct {
 
 	// ListingId A Repull listing id. `add-room`: the listing to create as a room. `link-listing` / `unlink-listing`: the Airbnb listing to move in or out. `create-property`: optional, the listing to copy the shared settings from.
 	//
-	// Example: 41821
+	// Example: 98714
 	ListingId *int `json:"listing_id,omitempty"`
 
 	// Name `create-property`: the property name guests see.
@@ -48561,7 +48561,7 @@ type CreatePriceLabsKeyJSONBody struct {
 
 	// ListingIds Only these listings of the workspace (`GET /v1/properties`). Omit for every listing, new ones included.
 	//
-	// Example: ["4118","4119"]
+	// Example: ["12345","98701"]
 	ListingIds *[]string `json:"listingIds,omitempty"`
 }
 
@@ -48945,7 +48945,7 @@ type ListConnectionUnits200JSONResponseBodyStatus string
 
 // ListConversationsParams defines parameters for ListConversations.
 type ListConversationsParams struct {
-	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:79730216`, `booking:17627428`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
+	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:11110001`, `booking:12340004`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
 	Account *Account `form:"account,omitempty" json:"account,omitempty"`
 
 	// Cursor Opaque cursor returned in the previous response's `pagination.nextCursor`. Omit to fetch the first page.
@@ -49084,7 +49084,7 @@ type CreateConversationSpecialOfferJSONBody struct {
 
 	// ListingId Repull listing id to offer. Defaults to the listing the conversation is about.
 	//
-	// Example: 23892
+	// Example: 98705
 	ListingId *int `json:"listingId,omitempty"`
 
 	// Message VRBO: the message sent to the guest with the offer (a friendly default otherwise).
@@ -51110,7 +51110,7 @@ type ReplaceSeasonalRuleGroup200JSONResponseBodyPricingModel string
 
 // ListPropertiesParams defines parameters for ListProperties.
 type ListPropertiesParams struct {
-	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:79730216`, `booking:17627428`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
+	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:11110001`, `booking:12340004`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
 	Account *Account `form:"account,omitempty" json:"account,omitempty"`
 
 	// Limit Page size (max 100). Requests over the cap return 422.
@@ -51196,7 +51196,7 @@ type GetQuoteParams struct {
 
 // ListReservationsParams defines parameters for ListReservations.
 type ListReservationsParams struct {
-	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:79730216`, `booking:17627428`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
+	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:11110001`, `booking:12340004`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
 	Account *Account `form:"account,omitempty" json:"account,omitempty"`
 
 	// Limit Page size (max 100). Requests over the cap return 422.
@@ -51337,7 +51337,7 @@ type QuoteReservationParams struct {
 
 // GetReservationSummaryParams defines parameters for GetReservationSummary.
 type GetReservationSummaryParams struct {
-	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:79730216`, `booking:17627428`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
+	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:11110001`, `booking:12340004`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
 	Account *Account `form:"account,omitempty" json:"account,omitempty"`
 
 	// From First day of the period.
@@ -51746,7 +51746,7 @@ type GetReservationVirtualCard200JSONResponseBodySource string
 
 // ListReviewsParams defines parameters for ListReviews.
 type ListReviewsParams struct {
-	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:79730216`, `booking:17627428`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
+	// Account Only the records of one connected account, as `provider:externalAccountId` — the pair from a webhook `account` block, `connect.session.completed`, or `GET /v1/connect/{provider}` → `accounts`. `externalAccountId` is the platform's own id (e.g. `airbnb:11110001`, `booking:12340004`, `booking_extranet:20123456`). The old Extranet / Vrbo login ids (`booking_extranet:88`, `vrbo:46`) still work until 2027-02-12. A record belongs to an account when it is on that account's listings and on its channel (a PMS account: came in through that PMS). An account with no listings returns an empty page.
 	Account *Account `form:"account,omitempty" json:"account,omitempty"`
 
 	// Cursor Opaque cursor returned in the previous response's `pagination.nextCursor`.
