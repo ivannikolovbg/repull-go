@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.120 — 2026-12-31
+
+- Docs: spec examples use made-up ids (a real listing id had been copied into the `ListingPublishBookingAccepted` and listing-settings examples). Also picks up current descriptions for disconnecting a connection, applying mappings and deactivating a workspace.
+
 ## 0.2.119 — 2026-12-31
 
 - Fix: batch rate-plan write models no longer re-declare `channels` or `ratePlanId` (the Booking.com-only rule is in the description).
