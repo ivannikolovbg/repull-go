@@ -6736,12 +6736,15 @@ func (e RatePlanType) Valid() bool {
 // Defines values for RatePlanAvailabilityBatchWriteRequestItemsChannels.
 const (
 	RatePlanAvailabilityBatchWriteRequestItemsChannelsBooking RatePlanAvailabilityBatchWriteRequestItemsChannels = "booking"
+	RatePlanAvailabilityBatchWriteRequestItemsChannelsExpedia RatePlanAvailabilityBatchWriteRequestItemsChannels = "expedia"
 )
 
 // Valid indicates whether the value is a known member of the RatePlanAvailabilityBatchWriteRequestItemsChannels enum.
 func (e RatePlanAvailabilityBatchWriteRequestItemsChannels) Valid() bool {
 	switch e {
 	case RatePlanAvailabilityBatchWriteRequestItemsChannelsBooking:
+		return true
+	case RatePlanAvailabilityBatchWriteRequestItemsChannelsExpedia:
 		return true
 	default:
 		return false
@@ -36714,14 +36717,16 @@ type RatePlanType string
 
 // RatePlanAvailabilityBatchWriteRequest defines model for RatePlanAvailabilityBatchWriteRequest.
 type RatePlanAvailabilityBatchWriteRequest struct {
-	// Items Booking.com rate plans only. An Expedia rate plan (`expedia:<id>`) is written one listing at a time with `PUT /v1/availability/{propertyId}`.
+	// Items Booking.com rate plans only: `ratePlanId` is `booking:<id>` (or the bare Booking.com id) and `channels`, if sent, is `["booking"]`. An Expedia rate plan (`expedia:<id>`) is written one listing at a time with `PUT /v1/availability/{propertyId}`.
 	Items []struct {
 		// Available `false` stops sale of the room on Booking.com on these dates (same as `closed: true`).
 		Available *bool `json:"available,omitempty"`
 
 		// AvailableUnits Rooms to sell.
-		AvailableUnits *int                                                  `json:"availableUnits,omitempty"`
-		Channels       *[]RatePlanAvailabilityBatchWriteRequestItemsChannels `json:"channels,omitempty"`
+		AvailableUnits *int `json:"availableUnits,omitempty"`
+
+		// Channels Optional. A rate-plan write reaches the plan's channel only.
+		Channels *[]RatePlanAvailabilityBatchWriteRequestItemsChannels `json:"channels,omitempty"`
 
 		// Closed Booking.com stop-sell for the room on these dates.
 		Closed            *bool `json:"closed,omitempty"`
@@ -36764,7 +36769,9 @@ type RatePlanAvailabilityBatchWriteRequest struct {
 		// PropertyId The listing (Booking.com room) to write.
 		PropertyId int `json:"propertyId"`
 
-		// RatePlanId `booking:<id>` (or the bare Booking.com id). Expedia plans are not taken in a batch.
+		// RatePlanId `booking:<id>` (or the bare Booking.com id) or `expedia:<id>`: a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or an `id` from `GET /v1/listings/{id}/rate-plans`.
+		//
+		// Example: booking:69881241
 		RatePlanId string `json:"ratePlanId"`
 
 		// Verify Read prices and restrictions back off Booking.com after the write, so `applied` says what Booking.com holds.
