@@ -34248,7 +34248,7 @@ type ListingPublishBookingAccepted struct {
 	StartedAt *time.Time                          `json:"startedAt,omitempty"`
 	Status    ListingPublishBookingAcceptedStatus `json:"status"`
 
-	// StatusUrl Example: /v1/listings/43939/publish-status
+	// StatusUrl Example: /v1/listings/12345/publish-status
 	StatusUrl string `json:"statusUrl"`
 }
 

@@ -7167,6 +7167,8 @@ type ClientInterface interface {
 	//
 	// The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
 	//
+	// **Airbnb listings are released on Airbnb.** Disconnecting an Airbnb account also tells Airbnb to stop syncing each of its listings with Repull (the listing's sync setting on Airbnb goes back to unconnected), so Airbnb no longer lists Repull as the software managing them; the listings stay live on Airbnb and the host manages them there. A listing that another of your workspaces still uses through the same connected Airbnb account is left connected. Reconnecting the account connects the listings again.
+	//
 	// **Booking.com Extranet login.** The login stops syncing, its hotels are kept but made inactive, and its listings are deactivated as above. Its connection record stays, with status `disconnected`; the response carries its `connectionId`. Sends `account.disconnected` with reason `manual_disconnect`. Nothing changes on Booking.com: the user the host invited stays in their Extranet until the host removes it there (Account → Users). To connect again, start a new Connect session.
 	//
 	// **PMS.** A workspace has one connection per PMS, so no `accountId` is needed. Disconnecting stops syncing, clears the stored credentials and deactivates the connection's listings; nothing is deleted, and reservations and messages stay. The response also carries `connectionId`. The PMS's own webhook subscription is left in place, because the same PMS account can be connected to another workspace (such as a Repull Migrate workspace). Reconnect with a new Connect session.
@@ -7342,6 +7344,8 @@ type ClientInterface interface {
 	//
 	// One instruction per unit: `{unitId, listingId}` maps, `{unitId, listingId: null}` unmaps, `{unitId, create: true}` creates a listing. Answers per unit.
 	//
+	// Mapping a unit to another listing moves the unit's existing reservations (past, upcoming and cancelled), their conversations and reviews to that listing, and new bookings land there; the old listing is kept as it is. Unmapping a unit leaves its existing reservations where they are.
+	//
 	// Vrbo: nothing is imported when the account is signed in. Applying a mapping that maps at least one unit starts the import: upcoming bookings and the last 30 days of messages first, then the whole account history. Follow it on `GET /v1/connect/vrbo-login` (`accounts[].import`).
 	//
 	// Auth: a Repull API key, or a Connect session token (`sessionId`) while the hosted flow is mapping.
@@ -7354,6 +7358,8 @@ type ClientInterface interface {
 	// ApplyConnectionMappings Map, unmap or create listings for units
 	//
 	// One instruction per unit: `{unitId, listingId}` maps, `{unitId, listingId: null}` unmaps, `{unitId, create: true}` creates a listing. Answers per unit.
+	//
+	// Mapping a unit to another listing moves the unit's existing reservations (past, upcoming and cancelled), their conversations and reviews to that listing, and new bookings land there; the old listing is kept as it is. Unmapping a unit leaves its existing reservations where they are.
 	//
 	// Vrbo: nothing is imported when the account is signed in. Applying a mapping that maps at least one unit starts the import: upcoming bookings and the last 30 days of messages first, then the whole account history. Follow it on `GET /v1/connect/vrbo-login` (`accounts[].import`).
 	//
@@ -10760,7 +10766,7 @@ type ClientInterface interface {
 
 	// DeactivateWorkspace Deactivate a workspace
 	//
-	// Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
+	// Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing else is changed on the channels themselves, except that each Airbnb listing is released on Airbnb, as `DELETE /v1/connect/airbnb` does: Airbnb stops syncing it with Repull, and the listing stays live there. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
 	//
 	// Corresponds with POST /v1/workspaces/{workspaceId}/deactivate (the `DeactivateWorkspace` operationId).
 	DeactivateWorkspace(ctx context.Context, workspaceId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -23099,6 +23105,8 @@ func (c *Client) ZeevouConnectCallback(ctx context.Context, params *ZeevouConnec
 //
 // The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
 //
+// **Airbnb listings are released on Airbnb.** Disconnecting an Airbnb account also tells Airbnb to stop syncing each of its listings with Repull (the listing's sync setting on Airbnb goes back to unconnected), so Airbnb no longer lists Repull as the software managing them; the listings stay live on Airbnb and the host manages them there. A listing that another of your workspaces still uses through the same connected Airbnb account is left connected. Reconnecting the account connects the listings again.
+//
 // **Booking.com Extranet login.** The login stops syncing, its hotels are kept but made inactive, and its listings are deactivated as above. Its connection record stays, with status `disconnected`; the response carries its `connectionId`. Sends `account.disconnected` with reason `manual_disconnect`. Nothing changes on Booking.com: the user the host invited stays in their Extranet until the host removes it there (Account → Users). To connect again, start a new Connect session.
 //
 // **PMS.** A workspace has one connection per PMS, so no `accountId` is needed. Disconnecting stops syncing, clears the stored credentials and deactivates the connection's listings; nothing is deleted, and reservations and messages stay. The response also carries `connectionId`. The PMS's own webhook subscription is left in place, because the same PMS account can be connected to another workspace (such as a Repull Migrate workspace). Reconnect with a new Connect session.
@@ -23384,6 +23392,8 @@ func (c *Client) SearchConnectionListingOptions(ctx context.Context, id string, 
 //
 // One instruction per unit: `{unitId, listingId}` maps, `{unitId, listingId: null}` unmaps, `{unitId, create: true}` creates a listing. Answers per unit.
 //
+// Mapping a unit to another listing moves the unit's existing reservations (past, upcoming and cancelled), their conversations and reviews to that listing, and new bookings land there; the old listing is kept as it is. Unmapping a unit leaves its existing reservations where they are.
+//
 // Vrbo: nothing is imported when the account is signed in. Applying a mapping that maps at least one unit starts the import: upcoming bookings and the last 30 days of messages first, then the whole account history. Follow it on `GET /v1/connect/vrbo-login` (`accounts[].import`).
 //
 // Auth: a Repull API key, or a Connect session token (`sessionId`) while the hosted flow is mapping.
@@ -23406,6 +23416,8 @@ func (c *Client) ApplyConnectionMappingsWithBody(ctx context.Context, id string,
 // ApplyConnectionMappings Map, unmap or create listings for units
 //
 // One instruction per unit: `{unitId, listingId}` maps, `{unitId, listingId: null}` unmaps, `{unitId, create: true}` creates a listing. Answers per unit.
+//
+// Mapping a unit to another listing moves the unit's existing reservations (past, upcoming and cancelled), their conversations and reviews to that listing, and new bookings land there; the old listing is kept as it is. Unmapping a unit leaves its existing reservations where they are.
 //
 // Vrbo: nothing is imported when the account is signed in. Applying a mapping that maps at least one unit starts the import: upcoming bookings and the last 30 days of messages first, then the whole account history. Follow it on `GET /v1/connect/vrbo-login` (`accounts[].import`).
 //
@@ -29186,7 +29198,7 @@ func (c *Client) ListWorkspaces(ctx context.Context, params *ListWorkspacesParam
 
 // DeactivateWorkspace Deactivate a workspace
 //
-// Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
+// Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing else is changed on the channels themselves, except that each Airbnb listing is released on Airbnb, as `DELETE /v1/connect/airbnb` does: Airbnb stops syncing it with Repull, and the listing stays live there. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
 //
 // Corresponds with POST /v1/workspaces/{workspaceId}/deactivate (the `DeactivateWorkspace` operationId).
 func (c *Client) DeactivateWorkspace(ctx context.Context, workspaceId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -68714,6 +68726,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
 	//
+	// **Airbnb listings are released on Airbnb.** Disconnecting an Airbnb account also tells Airbnb to stop syncing each of its listings with Repull (the listing's sync setting on Airbnb goes back to unconnected), so Airbnb no longer lists Repull as the software managing them; the listings stay live on Airbnb and the host manages them there. A listing that another of your workspaces still uses through the same connected Airbnb account is left connected. Reconnecting the account connects the listings again.
+	//
 	// **Booking.com Extranet login.** The login stops syncing, its hotels are kept but made inactive, and its listings are deactivated as above. Its connection record stays, with status `disconnected`; the response carries its `connectionId`. Sends `account.disconnected` with reason `manual_disconnect`. Nothing changes on Booking.com: the user the host invited stays in their Extranet until the host removes it there (Account → Users). To connect again, start a new Connect session.
 	//
 	// **PMS.** A workspace has one connection per PMS, so no `accountId` is needed. Disconnecting stops syncing, clears the stored credentials and deactivates the connection's listings; nothing is deleted, and reservations and messages stay. The response also carries `connectionId`. The PMS's own webhook subscription is left in place, because the same PMS account can be connected to another workspace (such as a Repull Migrate workspace). Reconnect with a new Connect session.
@@ -68899,6 +68913,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// One instruction per unit: `{unitId, listingId}` maps, `{unitId, listingId: null}` unmaps, `{unitId, create: true}` creates a listing. Answers per unit.
 	//
+	// Mapping a unit to another listing moves the unit's existing reservations (past, upcoming and cancelled), their conversations and reviews to that listing, and new bookings land there; the old listing is kept as it is. Unmapping a unit leaves its existing reservations where they are.
+	//
 	// Vrbo: nothing is imported when the account is signed in. Applying a mapping that maps at least one unit starts the import: upcoming bookings and the last 30 days of messages first, then the whole account history. Follow it on `GET /v1/connect/vrbo-login` (`accounts[].import`).
 	//
 	// Auth: a Repull API key, or a Connect session token (`sessionId`) while the hosted flow is mapping.
@@ -68911,6 +68927,8 @@ type ClientWithResponsesInterface interface {
 	// ApplyConnectionMappingsWithResponse Map, unmap or create listings for units
 	//
 	// One instruction per unit: `{unitId, listingId}` maps, `{unitId, listingId: null}` unmaps, `{unitId, create: true}` creates a listing. Answers per unit.
+	//
+	// Mapping a unit to another listing moves the unit's existing reservations (past, upcoming and cancelled), their conversations and reviews to that listing, and new bookings land there; the old listing is kept as it is. Unmapping a unit leaves its existing reservations where they are.
 	//
 	// Vrbo: nothing is imported when the account is signed in. Applying a mapping that maps at least one unit starts the import: upcoming bookings and the last 30 days of messages first, then the whole account history. Follow it on `GET /v1/connect/vrbo-login` (`accounts[].import`).
 	//
@@ -72525,7 +72543,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeactivateWorkspaceWithResponse Deactivate a workspace
 	//
-	// Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
+	// Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing else is changed on the channels themselves, except that each Airbnb listing is released on Airbnb, as `DELETE /v1/connect/airbnb` does: Airbnb stops syncing it with Repull, and the listing stays live there. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -129984,12 +130002,12 @@ type UpdateListingSettingsClientResponse struct {
 			Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
 		} `json:"listing"`
 
-		// ListingId Example: 43939
+		// ListingId Example: 12345
 		ListingId string `json:"listingId"`
 
 		// Settings The settings after the change, as `GET` returns them.
 		//
-		// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"43939","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
+		// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"12345","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
 		Settings *struct {
 			// Channels One entry per connected channel: each setting's effective value and where it comes from.
 			Channels struct {
@@ -130656,12 +130674,12 @@ func (r UpdateListingSettingsClientResponse) GetJSON200() *struct {
 		Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
 	} `json:"listing"`
 
-	// ListingId Example: 43939
+	// ListingId Example: 12345
 	ListingId string `json:"listingId"`
 
 	// Settings The settings after the change, as `GET` returns them.
 	//
-	// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"43939","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
+	// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"12345","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
 	Settings *struct {
 		// Channels One entry per connected channel: each setting's effective value and where it comes from.
 		Channels struct {
@@ -150080,6 +150098,8 @@ func (c *ClientWithResponses) ZeevouConnectCallbackWithResponse(ctx context.Cont
 //
 // The change is all or nothing. For Airbnb, the host can also revoke access on Airbnb's side (Account → Privacy & sharing → Connected apps); that alone does not update this workspace, so call this endpoint as well.
 //
+// **Airbnb listings are released on Airbnb.** Disconnecting an Airbnb account also tells Airbnb to stop syncing each of its listings with Repull (the listing's sync setting on Airbnb goes back to unconnected), so Airbnb no longer lists Repull as the software managing them; the listings stay live on Airbnb and the host manages them there. A listing that another of your workspaces still uses through the same connected Airbnb account is left connected. Reconnecting the account connects the listings again.
+//
 // **Booking.com Extranet login.** The login stops syncing, its hotels are kept but made inactive, and its listings are deactivated as above. Its connection record stays, with status `disconnected`; the response carries its `connectionId`. Sends `account.disconnected` with reason `manual_disconnect`. Nothing changes on Booking.com: the user the host invited stays in their Extranet until the host removes it there (Account → Users). To connect again, start a new Connect session.
 //
 // **PMS.** A workspace has one connection per PMS, so no `accountId` is needed. Disconnecting stops syncing, clears the stored credentials and deactivates the connection's listings; nothing is deleted, and reservations and messages stay. The response also carries `connectionId`. The PMS's own webhook subscription is left in place, because the same PMS account can be connected to another workspace (such as a Repull Migrate workspace). Reconnect with a new Connect session.
@@ -150331,6 +150351,8 @@ func (c *ClientWithResponses) SearchConnectionListingOptionsWithResponse(ctx con
 //
 // One instruction per unit: `{unitId, listingId}` maps, `{unitId, listingId: null}` unmaps, `{unitId, create: true}` creates a listing. Answers per unit.
 //
+// Mapping a unit to another listing moves the unit's existing reservations (past, upcoming and cancelled), their conversations and reviews to that listing, and new bookings land there; the old listing is kept as it is. Unmapping a unit leaves its existing reservations where they are.
+//
 // Vrbo: nothing is imported when the account is signed in. Applying a mapping that maps at least one unit starts the import: upcoming bookings and the last 30 days of messages first, then the whole account history. Follow it on `GET /v1/connect/vrbo-login` (`accounts[].import`).
 //
 // Auth: a Repull API key, or a Connect session token (`sessionId`) while the hosted flow is mapping.
@@ -150349,6 +150371,8 @@ func (c *ClientWithResponses) ApplyConnectionMappingsWithBodyWithResponse(ctx co
 // ApplyConnectionMappingsWithResponse Map, unmap or create listings for units
 //
 // One instruction per unit: `{unitId, listingId}` maps, `{unitId, listingId: null}` unmaps, `{unitId, create: true}` creates a listing. Answers per unit.
+//
+// Mapping a unit to another listing moves the unit's existing reservations (past, upcoming and cancelled), their conversations and reviews to that listing, and new bookings land there; the old listing is kept as it is. Unmapping a unit leaves its existing reservations where they are.
 //
 // Vrbo: nothing is imported when the account is signed in. Applying a mapping that maps at least one unit starts the import: upcoming bookings and the last 30 days of messages first, then the whole account history. Follow it on `GET /v1/connect/vrbo-login` (`accounts[].import`).
 //
@@ -155389,7 +155413,7 @@ func (c *ClientWithResponses) ListWorkspacesWithResponse(ctx context.Context, pa
 
 // DeactivateWorkspaceWithResponse Deactivate a workspace
 //
-// Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing is changed on the channels themselves. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
+// Offboard one of your customers. Disconnects every account still connected in the sub-workspace (Airbnb hosts, Booking.com properties, Booking.com Extranet logins, Vrbo sign-ins, Expedia logins, PMSs), deactivates its listings so they stop counting toward your plan, and marks the workspace inactive. Nothing is deleted: its listings, reservations and conversations are kept, and it stays in `GET /v1/workspaces` with `active: false` and `deactivatedAt`. Nothing else is changed on the channels themselves, except that each Airbnb listing is released on Airbnb, as `DELETE /v1/connect/airbnb` does: Airbnb stops syncing it with Repull, and the listing stays live there. Calling it again is safe. Undo it with `POST /v1/workspaces/{workspaceId}/reactivate`. Workspace names don't have to be unique; the `workspaceId` (or your own `externalRef`) identifies a workspace.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -195167,12 +195191,12 @@ func ParseUpdateListingSettingsClientResponse(rsp *http.Response) (*UpdateListin
 				Updated *[]UpdateListingSettings200JSONResponseBodyListingUpdated `json:"updated,omitempty"`
 			} `json:"listing"`
 
-			// ListingId Example: 43939
+			// ListingId Example: 12345
 			ListingId string `json:"listingId"`
 
 			// Settings The settings after the change, as `GET` returns them.
 			//
-			// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"43939","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
+			// Example: {"channels":{"booking":{"advanceNotice":{"source":"channel","supported":true,"value":{"hours":24}},"bookingWindow":{"source":"channel_default","supported":true,"value":null},"instantBook":{"fix":"Leave `instantBook` out for Booking.com, or send it as `channels.airbnb.instantBook` to change Airbnb only.","reason":"Booking.com has no request-to-book mode: every Booking.com booking is instant.","source":null,"supported":false,"value":null},"lastPushError":null,"lastPushedAt":"2026-12-25T17:02:11.000Z"}},"connectedChannels":["booking"],"listingId":"12345","settings":{"advanceNotice":{"hours":13},"bookingWindow":{"days":null,"unlimited":null},"preparationTime":{"nights":null}}}
 			Settings *struct {
 				// Channels One entry per connected channel: each setting's effective value and where it comes from.
 				Channels struct {
