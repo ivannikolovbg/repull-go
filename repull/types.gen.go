@@ -6547,6 +6547,45 @@ func (e RatePlanMealPlan) Valid() bool {
 	}
 }
 
+// Defines values for RatePlanOccupancyRulesApplied.
+const (
+	RatePlanOccupancyRulesAppliedMismatch RatePlanOccupancyRulesApplied = "mismatch"
+	RatePlanOccupancyRulesAppliedVerified RatePlanOccupancyRulesApplied = "verified"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanOccupancyRulesApplied enum.
+func (e RatePlanOccupancyRulesApplied) Valid() bool {
+	switch e {
+	case RatePlanOccupancyRulesAppliedMismatch:
+		return true
+	case RatePlanOccupancyRulesAppliedVerified:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanPricingModel.
+const (
+	RatePlanPricingModelLessThannil    RatePlanPricingModel = "<nil>"
+	RatePlanPricingModelOccupancyBased RatePlanPricingModel = "occupancy_based"
+	RatePlanPricingModelPerDay         RatePlanPricingModel = "per_day"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanPricingModel enum.
+func (e RatePlanPricingModel) Valid() bool {
+	switch e {
+	case RatePlanPricingModelLessThannil:
+		return true
+	case RatePlanPricingModelOccupancyBased:
+		return true
+	case RatePlanPricingModelPerDay:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RatePlanPricingType.
 const (
 	RatePlanPricingTypeLessThannil RatePlanPricingType = "<nil>"
@@ -6742,12 +6781,15 @@ func (e RatePlanAvailabilityBatchWriteResultApplied) Valid() bool {
 // Defines values for RatePlanAvailabilityWriteRequestChannels.
 const (
 	RatePlanAvailabilityWriteRequestChannelsBooking RatePlanAvailabilityWriteRequestChannels = "booking"
+	RatePlanAvailabilityWriteRequestChannelsExpedia RatePlanAvailabilityWriteRequestChannels = "expedia"
 )
 
 // Valid indicates whether the value is a known member of the RatePlanAvailabilityWriteRequestChannels enum.
 func (e RatePlanAvailabilityWriteRequestChannels) Valid() bool {
 	switch e {
 	case RatePlanAvailabilityWriteRequestChannelsBooking:
+		return true
+	case RatePlanAvailabilityWriteRequestChannelsExpedia:
 		return true
 	default:
 		return false
@@ -6787,12 +6829,33 @@ func (e RatePlanAvailabilityWriteResultApplied) Valid() bool {
 // Defines values for RatePlanAvailabilityWriteResultChannel.
 const (
 	RatePlanAvailabilityWriteResultChannelBooking RatePlanAvailabilityWriteResultChannel = "booking"
+	RatePlanAvailabilityWriteResultChannelExpedia RatePlanAvailabilityWriteResultChannel = "expedia"
 )
 
 // Valid indicates whether the value is a known member of the RatePlanAvailabilityWriteResultChannel enum.
 func (e RatePlanAvailabilityWriteResultChannel) Valid() bool {
 	switch e {
 	case RatePlanAvailabilityWriteResultChannelBooking:
+		return true
+	case RatePlanAvailabilityWriteResultChannelExpedia:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RatePlanAvailabilityWriteResultPricingModel.
+const (
+	RatePlanAvailabilityWriteResultPricingModelOccupancyBased RatePlanAvailabilityWriteResultPricingModel = "occupancy_based"
+	RatePlanAvailabilityWriteResultPricingModelPerDay         RatePlanAvailabilityWriteResultPricingModel = "per_day"
+)
+
+// Valid indicates whether the value is a known member of the RatePlanAvailabilityWriteResultPricingModel enum.
+func (e RatePlanAvailabilityWriteResultPricingModel) Valid() bool {
+	switch e {
+	case RatePlanAvailabilityWriteResultPricingModelOccupancyBased:
+		return true
+	case RatePlanAvailabilityWriteResultPricingModelPerDay:
 		return true
 	default:
 		return false
@@ -36561,6 +36624,16 @@ type RatePlan struct {
 	MealPlan  *RatePlanMealPlan  `json:"mealPlan,omitempty"`
 	Name      *string            `json:"name,omitempty"`
 
+	// OccupancyRules Expedia, only on the answer to a PATCH with `occupancyRules`: what the plan now holds.
+	OccupancyRules *struct {
+		AdditionalPerGuest *float32                       `json:"additionalPerGuest,omitempty"`
+		Applied            *RatePlanOccupancyRulesApplied `json:"applied,omitempty"`
+		LeadingOccupancy   *int                           `json:"leadingOccupancy,omitempty"`
+	} `json:"occupancyRules,omitempty"`
+
+	// PricingModel Expedia: how the property prices — `per_day` (one rate per night for the guests the plan includes) or `occupancy_based` (a rate per guest count: `occupancyPrices` on `PUT /v1/availability/{propertyId}`). Set per property in Partner Central. Null when Partner Central did not say.
+	PricingModel *RatePlanPricingModel `json:"pricingModel,omitempty"`
+
 	// PricingType Booking.com: the pricing type of the plan's room-rates; `mixed` when its rooms differ, null when it is sold on none. Change it with PATCH `pricingType`.
 	PricingType *RatePlanPricingType `json:"pricingType,omitempty"`
 
@@ -36615,6 +36688,12 @@ type RatePlanManagedBy string
 // RatePlanMealPlan defines model for RatePlan.MealPlan.
 type RatePlanMealPlan string
 
+// RatePlanOccupancyRulesApplied defines model for RatePlan.OccupancyRules.Applied.
+type RatePlanOccupancyRulesApplied string
+
+// RatePlanPricingModel Expedia: how the property prices — `per_day` (one rate per night for the guests the plan includes) or `occupancy_based` (a rate per guest count: `occupancyPrices` on `PUT /v1/availability/{propertyId}`). Set per property in Partner Central. Null when Partner Central did not say.
+type RatePlanPricingModel string
+
 // RatePlanPricingType Booking.com: the pricing type of the plan's room-rates; `mixed` when its rooms differ, null when it is sold on none. Change it with PATCH `pricingType`.
 type RatePlanPricingType string
 
@@ -36635,15 +36714,14 @@ type RatePlanType string
 
 // RatePlanAvailabilityBatchWriteRequest defines model for RatePlanAvailabilityBatchWriteRequest.
 type RatePlanAvailabilityBatchWriteRequest struct {
+	// Items Booking.com rate plans only. An Expedia rate plan (`expedia:<id>`) is written one listing at a time with `PUT /v1/availability/{propertyId}`.
 	Items []struct {
 		// Available `false` stops sale of the room on Booking.com on these dates (same as `closed: true`).
 		Available *bool `json:"available,omitempty"`
 
 		// AvailableUnits Rooms to sell.
-		AvailableUnits *int `json:"availableUnits,omitempty"`
-
-		// Channels Optional. A rate-plan write reaches Booking.com only.
-		Channels *[]RatePlanAvailabilityBatchWriteRequestItemsChannels `json:"channels,omitempty"`
+		AvailableUnits *int                                                  `json:"availableUnits,omitempty"`
+		Channels       *[]RatePlanAvailabilityBatchWriteRequestItemsChannels `json:"channels,omitempty"`
 
 		// Closed Booking.com stop-sell for the room on these dates.
 		Closed            *bool `json:"closed,omitempty"`
@@ -36677,18 +36755,16 @@ type RatePlanAvailabilityBatchWriteRequest struct {
 		// MinNightsArrival Minimum stay for a stay arriving on these nights.
 		MinNightsArrival *int `json:"minNightsArrival,omitempty"`
 
-		// OccupancyPrices Instead of `price`: the price for the rate plan's full occupancy (the entry with the most guests) and, optionally, a single-guest price (`guests: 1`). Prices for other guest counts come from occupancy rules (`PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` with `occupancyRules`).
+		// OccupancyPrices Instead of `price`. Booking.com: the price for the rate plan's full occupancy (the entry with the most guests) and, optionally, a single-guest price (`guests: 1`); prices for other guest counts come from occupancy rules (`PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` with `occupancyRules`). Expedia: a rate for each guest count you send (1 up to the room type's maximum), on a property with `pricingModel: occupancy_based` only — on a `per_day` property it is `422 pricing_model_not_supported`, naming the model and how to switch.
 		OccupancyPrices *[]OccupancyPrice `json:"occupancyPrices,omitempty"`
 
-		// Price Nightly price. The guest count is the rate plan's own (read from Booking.com).
+		// Price Nightly price. The guest count is the rate plan's own (read from Booking.com). Expedia: only on a property with `pricingModel: per_day`.
 		Price *float32 `json:"price,omitempty"`
 
 		// PropertyId The listing (Booking.com room) to write.
 		PropertyId int `json:"propertyId"`
 
-		// RatePlanId `booking:<id>` (or the bare Booking.com id): a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or from `GET /v1/listings/{id}/rate-plans`.
-		//
-		// Example: booking:69881241
+		// RatePlanId `booking:<id>` (or the bare Booking.com id). Expedia plans are not taken in a batch.
 		RatePlanId string `json:"ratePlanId"`
 
 		// Verify Read prices and restrictions back off Booking.com after the write, so `applied` says what Booking.com holds.
@@ -36736,7 +36812,7 @@ type RatePlanAvailabilityBatchWriteResult struct {
 // RatePlanAvailabilityBatchWriteResultApplied defines model for RatePlanAvailabilityBatchWriteResult.Applied.
 type RatePlanAvailabilityBatchWriteResultApplied string
 
-// RatePlanAvailabilityWriteRequest Write one Booking.com rate plan of this listing's room, on Booking.com only — the write `PUT /v1/channels/booking/availability` makes. Repull's stored calendar is not changed, so a later calendar push can set these nights again. Consecutive dates are sent as one range.
+// RatePlanAvailabilityWriteRequest Write one Booking.com or Expedia rate plan of this listing's room, on that channel only — for Booking.com the write `PUT /v1/channels/booking/availability` makes; for Expedia (`expedia:<id>`) Partner Central's bulk rates write, read back. Repull's stored calendar is not changed, so a later calendar push can set these nights again. Consecutive dates are sent as one range.
 type RatePlanAvailabilityWriteRequest struct {
 	// Available `false` stops sale of the room on Booking.com on these dates (same as `closed: true`).
 	Available *bool `json:"available,omitempty"`
@@ -36744,7 +36820,7 @@ type RatePlanAvailabilityWriteRequest struct {
 	// AvailableUnits Rooms to sell.
 	AvailableUnits *int `json:"availableUnits,omitempty"`
 
-	// Channels Optional. A rate-plan write reaches Booking.com only.
+	// Channels Optional. A rate-plan write reaches the plan's channel only.
 	Channels *[]RatePlanAvailabilityWriteRequestChannels `json:"channels,omitempty"`
 
 	// Closed Booking.com stop-sell for the room on these dates.
@@ -36776,13 +36852,13 @@ type RatePlanAvailabilityWriteRequest struct {
 	// MinNightsArrival Minimum stay for a stay arriving on these nights.
 	MinNightsArrival *int `json:"minNightsArrival,omitempty"`
 
-	// OccupancyPrices Instead of `price`: the price for the rate plan's full occupancy (the entry with the most guests) and, optionally, a single-guest price (`guests: 1`). Prices for other guest counts come from occupancy rules (`PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` with `occupancyRules`).
+	// OccupancyPrices Instead of `price`. Booking.com: the price for the rate plan's full occupancy (the entry with the most guests) and, optionally, a single-guest price (`guests: 1`); prices for other guest counts come from occupancy rules (`PATCH /v1/listings/{id}/rate-plans/{ratePlanId}` with `occupancyRules`). Expedia: a rate for each guest count you send (1 up to the room type's maximum), on a property with `pricingModel: occupancy_based` only — on a `per_day` property it is `422 pricing_model_not_supported`, naming the model and how to switch.
 	OccupancyPrices *[]OccupancyPrice `json:"occupancyPrices,omitempty"`
 
-	// Price Nightly price. The guest count is the rate plan's own (read from Booking.com).
+	// Price Nightly price. The guest count is the rate plan's own (read from Booking.com). Expedia: only on a property with `pricingModel: per_day`.
 	Price *float32 `json:"price,omitempty"`
 
-	// RatePlanId `booking:<id>` (or the bare Booking.com id): a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or from `GET /v1/listings/{id}/rate-plans`.
+	// RatePlanId `booking:<id>` (or the bare Booking.com id) or `expedia:<id>`: a `ratePlanId` from `rates[]` on `GET /v1/availability/{propertyId}?source=channel`, or an `id` from `GET /v1/listings/{id}/rate-plans`.
 	//
 	// Example: booking:69881241
 	RatePlanId string `json:"ratePlanId"`
@@ -36804,12 +36880,34 @@ type RatePlanAvailabilityWriteResult struct {
 	Channel      *RatePlanAvailabilityWriteResultChannel `json:"channel,omitempty"`
 	Dates        *int                                    `json:"dates,omitempty"`
 	HotelId      *string                                 `json:"hotelId,omitempty"`
-	PropertyId   *string                                 `json:"propertyId,omitempty"`
-	RatePlanId   *string                                 `json:"ratePlanId,omitempty"`
+
+	// Mismatches Expedia: nights Partner Central reads back differently (`field` is `price`, `occupancyPrices.<guests>`, `minNights`, …; `got: null` = not in the read-back).
+	Mismatches *[]struct {
+		Date  *openapi_types.Date `json:"date,omitempty"`
+		Field *string             `json:"field,omitempty"`
+		Got   interface{}         `json:"got,omitempty"`
+		Sent  interface{}         `json:"sent,omitempty"`
+	} `json:"mismatches,omitempty"`
+
+	// PricingModel Expedia: how the property prices.
+	PricingModel *RatePlanAvailabilityWriteResultPricingModel `json:"pricingModel,omitempty"`
+	PropertyId   *string                                      `json:"propertyId,omitempty"`
+
+	// Ranges Expedia: each date range sent and whether Partner Central took it.
+	Ranges *[]struct {
+		End   *openapi_types.Date `json:"end,omitempty"`
+		Error *string             `json:"error,omitempty"`
+		Ok    *bool               `json:"ok,omitempty"`
+		Start *openapi_types.Date `json:"start,omitempty"`
+	} `json:"ranges,omitempty"`
+	RatePlanId *string `json:"ratePlanId,omitempty"`
 
 	// Rates The price write's report (when a price was sent): the same body `PUT /v1/channels/booking/availability` with `type: "rates"` returns.
 	Rates  *map[string]interface{} `json:"rates,omitempty"`
 	RoomId *string                 `json:"roomId,omitempty"`
+
+	// Warning Expedia: set while the property's rates & availability sync is on — the listing calendar is unchanged, so the next push of these nights sends its values.
+	Warning *string `json:"warning,omitempty"`
 }
 
 // RatePlanAvailabilityWriteResultApplied `verified`: read back, Booking.com holds what was sent. `acknowledged`: Booking.com took it and nothing was read back (`verify: false`, or rooms to sell). `unverified`: not read back. `mismatch`: read back and some nights differ. `partial`: one part landed and another did not. `rejected`: Booking.com refused it.
@@ -36817,6 +36915,9 @@ type RatePlanAvailabilityWriteResultApplied string
 
 // RatePlanAvailabilityWriteResultChannel defines model for RatePlanAvailabilityWriteResult.Channel.
 type RatePlanAvailabilityWriteResultChannel string
+
+// RatePlanAvailabilityWriteResultPricingModel Expedia: how the property prices.
+type RatePlanAvailabilityWriteResultPricingModel string
 
 // RatePlanCatalogResponse defines model for RatePlanCatalogResponse.
 type RatePlanCatalogResponse struct {
@@ -37017,7 +37118,7 @@ type RatePlanUpdateRequest struct {
 	MealPlan     *RatePlanUpdateRequestMealPlan `json:"mealPlan,omitempty"`
 	Name         *string                        `json:"name,omitempty"`
 
-	// OccupancyRules Booking.com only, sent on its own (with `verify` and `propertyId` at most): the rate plan's occupancy rules — prices for fewer guests derived from the full-occupancy price. The list REPLACES the rules the rate plan has; `[]` removes them. Read back unless `verify: false`.
+	// OccupancyRules Sent on its own (with `verify` and `propertyId` at most). Booking.com: the rate plan's occupancy rules — prices for fewer guests derived from the full-occupancy price. The list REPLACES the rules the rate plan has; `[]` removes them. Read back unless `verify: false`. Expedia (property on `pricingModel: occupancy_based`; `per_day` is `422 pricing_model_not_supported`): `leadingOccupancy` is the guests the base rate covers and `occupancies` the guest counts above it with `additional` growing by one charge per extra guest (`[{persons: 3, additional: 15}, {persons: 4, additional: 30}]` = 15 per extra guest; `[]` = no charge); percentages and fewer guests than `leadingOccupancy` are refused. Read back from Partner Central.
 	OccupancyRules *struct {
 		// LeadingOccupancy The guest count the nightly price is for: the rate plan's `maxPersons`. Any other value is refused, because Booking.com would drop every nightly price on the rate plan.
 		LeadingOccupancy int `json:"leadingOccupancy"`
