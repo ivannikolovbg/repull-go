@@ -9777,10 +9777,9 @@ func (e GetAirbnbBookingSettings200JSONResponseBodyDataCheckInStart1) Valid() bo
 
 // Defines values for GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory.
 const (
-	GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryEveryone              GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory = "everyone"
-	GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryExperiencedGuestsOnly GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory = "experienced_guests_only"
-	GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryOff                   GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory = "off"
-	GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryRecommendedGuestsOnly GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory = "recommended_guests_only"
+	GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryEveryone           GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory = "everyone"
+	GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryOff                GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory = "off"
+	GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryWellReviewedGuests GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory = "well_reviewed_guests"
 )
 
 // Valid indicates whether the value is a known member of the GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory enum.
@@ -9788,11 +9787,9 @@ func (e GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory)
 	switch e {
 	case GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryEveryone:
 		return true
-	case GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryExperiencedGuestsOnly:
-		return true
 	case GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryOff:
 		return true
-	case GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryRecommendedGuestsOnly:
+	case GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategoryWellReviewedGuests:
 		return true
 	default:
 		return false
@@ -9982,6 +9979,7 @@ const (
 	UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategoryExperiencedGuestsOnly UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategory = "experienced_guests_only"
 	UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategoryOff                   UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategory = "off"
 	UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategoryRecommendedGuestsOnly UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategory = "recommended_guests_only"
+	UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategoryWellReviewedGuests    UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategory = "well_reviewed_guests"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategory enum.
@@ -9994,6 +9992,8 @@ func (e UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategory) Valid() boo
 	case UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategoryOff:
 		return true
 	case UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategoryRecommendedGuestsOnly:
+		return true
+	case UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategoryWellReviewedGuests:
 		return true
 	default:
 		return false
@@ -10161,10 +10161,9 @@ func (e UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsCheckInStart1)
 
 // Defines values for UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory.
 const (
-	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryEveryone              UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory = "everyone"
-	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryExperiencedGuestsOnly UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory = "experienced_guests_only"
-	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryOff                   UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory = "off"
-	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryRecommendedGuestsOnly UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory = "recommended_guests_only"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryEveryone           UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory = "everyone"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryOff                UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory = "off"
+	UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryWellReviewedGuests UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory = "well_reviewed_guests"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory enum.
@@ -10172,11 +10171,9 @@ func (e UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGue
 	switch e {
 	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryEveryone:
 		return true
-	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryExperiencedGuestsOnly:
-		return true
 	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryOff:
 		return true
-	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryRecommendedGuestsOnly:
+	case UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategoryWellReviewedGuests:
 		return true
 	default:
 		return false
@@ -11823,11 +11820,10 @@ func (e GetAirbnbProperty200JSONResponseBodyAttributesCheckOutTime1) Valid() boo
 
 // Defines values for GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory.
 const (
-	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryEveryone              GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "everyone"
-	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryExperiencedGuestsOnly GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "experienced_guests_only"
-	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryLessThannil           GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "<nil>"
-	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryOff                   GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "off"
-	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryRecommendedGuestsOnly GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "recommended_guests_only"
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryEveryone           GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "everyone"
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryLessThannil        GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "<nil>"
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryOff                GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "off"
+	GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryWellReviewedGuests GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory = "well_reviewed_guests"
 )
 
 // Valid indicates whether the value is a known member of the GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory enum.
@@ -11835,13 +11831,11 @@ func (e GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategory) 
 	switch e {
 	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryEveryone:
 		return true
-	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryExperiencedGuestsOnly:
-		return true
 	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryLessThannil:
 		return true
 	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryOff:
 		return true
-	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryRecommendedGuestsOnly:
+	case GetAirbnbProperty200JSONResponseBodyAttributesInstantBookGuestCategoryWellReviewedGuests:
 		return true
 	default:
 		return false
@@ -11962,6 +11956,7 @@ const (
 	UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryExperiencedGuestsOnly UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory = "experienced_guests_only"
 	UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryOff                   UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory = "off"
 	UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryRecommendedGuestsOnly UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory = "recommended_guests_only"
+	UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryWellReviewedGuests    UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory = "well_reviewed_guests"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory enum.
@@ -11974,6 +11969,8 @@ func (e UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory) Valid() bool {
 	case UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryOff:
 		return true
 	case UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryRecommendedGuestsOnly:
+		return true
+	case UpdateAirbnbPropertyJSONBodyInstantBookGuestCategoryWellReviewedGuests:
 		return true
 	default:
 		return false
@@ -12060,11 +12057,10 @@ func (e UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesCheckOutTime1) 
 
 // Defines values for UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory.
 const (
-	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryEveryone              UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "everyone"
-	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryExperiencedGuestsOnly UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "experienced_guests_only"
-	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryLessThannil           UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "<nil>"
-	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryOff                   UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "off"
-	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryRecommendedGuestsOnly UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "recommended_guests_only"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryEveryone           UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "everyone"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryLessThannil        UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "<nil>"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryOff                UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "off"
+	UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryWellReviewedGuests UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory = "well_reviewed_guests"
 )
 
 // Valid indicates whether the value is a known member of the UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategory enum.
@@ -12072,13 +12068,11 @@ func (e UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGues
 	switch e {
 	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryEveryone:
 		return true
-	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryExperiencedGuestsOnly:
-		return true
 	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryLessThannil:
 		return true
 	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryOff:
 		return true
-	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryRecommendedGuestsOnly:
+	case UpdateAirbnbProperty200JSONResponseBodyPropertyAttributesInstantBookGuestCategoryWellReviewedGuests:
 		return true
 	default:
 		return false
@@ -42240,7 +42234,9 @@ type UpdateAirbnbBookingSettingsJSONBody struct {
 
 	// InstantBook Send `enabled`, `guestCategory`, or `enabled` + `requiresGoodTrackRecord`. `requiresGoodTrackRecord` alone is refused — it selects WHICH guests may Instant Book, so it needs `enabled: true` (or an explicit category) with it. Contradictory combinations are refused.
 	InstantBook *struct {
-		Enabled                 *bool                                                        `json:"enabled,omitempty"`
+		Enabled *bool `json:"enabled,omitempty"`
+
+		// GuestCategory Which guests may Instant Book: `everyone`, `well_reviewed_guests` (only guests with a good track record on Airbnb) or `off` (request-to-book). `experienced_guests_only` and `recommended_guests_only` are older names, still accepted, for `well_reviewed_guests`; a read returns `well_reviewed_guests`.
 		GuestCategory           *UpdateAirbnbBookingSettingsJSONBodyInstantBookGuestCategory `json:"guestCategory,omitempty"`
 		RequiresGoodTrackRecord *bool                                                        `json:"requiresGoodTrackRecord,omitempty"`
 	} `json:"instantBook,omitempty"`
@@ -43544,7 +43540,9 @@ type UpdateAirbnbPropertyJSONBody struct {
 		PetCapacity                 *int  `json:"petCapacity,omitempty"`
 	} `json:"houseRules,omitempty"`
 	InstantBook *struct {
-		Enabled                 *bool                                                 `json:"enabled,omitempty"`
+		Enabled *bool `json:"enabled,omitempty"`
+
+		// GuestCategory Airbnb's values: `everyone`, `well_reviewed_guests`, `off`. `experienced_guests_only` and `recommended_guests_only` are older names for `well_reviewed_guests`.
 		GuestCategory           *UpdateAirbnbPropertyJSONBodyInstantBookGuestCategory `json:"guestCategory,omitempty"`
 		RequiresGoodTrackRecord *bool                                                 `json:"requiresGoodTrackRecord,omitempty"`
 	} `json:"instantBook,omitempty"`

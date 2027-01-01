@@ -75215,10 +75215,10 @@ type GetAirbnbBookingSettingsClientResponse struct {
 				// Enabled `false` when the category is `off` — the listing is request-to-book.
 				Enabled *bool `json:"enabled,omitempty"`
 
-				// GuestCategory Which guests may Instant Book.
+				// GuestCategory Which guests may Instant Book: `everyone`, `well_reviewed_guests` (only guests with a good track record on Airbnb) or `off` (request-to-book). These are Airbnb's own values.
 				GuestCategory *GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory `json:"guestCategory,omitempty"`
 
-				// RequiresGoodTrackRecord `true` for `experienced_guests_only` / `recommended_guests_only` — Airbnb calls this a good track record.
+				// RequiresGoodTrackRecord `true` for `well_reviewed_guests` — Airbnb calls this a good track record.
 				RequiresGoodTrackRecord *bool `json:"requiresGoodTrackRecord,omitempty"`
 			} `json:"instantBook,omitempty"`
 
@@ -75352,10 +75352,10 @@ func (r GetAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 			// Enabled `false` when the category is `off` — the listing is request-to-book.
 			Enabled *bool `json:"enabled,omitempty"`
 
-			// GuestCategory Which guests may Instant Book.
+			// GuestCategory Which guests may Instant Book: `everyone`, `well_reviewed_guests` (only guests with a good track record on Airbnb) or `off` (request-to-book). These are Airbnb's own values.
 			GuestCategory *GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory `json:"guestCategory,omitempty"`
 
-			// RequiresGoodTrackRecord `true` for `experienced_guests_only` / `recommended_guests_only` — Airbnb calls this a good track record.
+			// RequiresGoodTrackRecord `true` for `well_reviewed_guests` — Airbnb calls this a good track record.
 			RequiresGoodTrackRecord *bool `json:"requiresGoodTrackRecord,omitempty"`
 		} `json:"instantBook,omitempty"`
 
@@ -75549,10 +75549,10 @@ type UpdateAirbnbBookingSettingsClientResponse struct {
 					// Enabled `false` when the category is `off` — the listing is request-to-book.
 					Enabled *bool `json:"enabled,omitempty"`
 
-					// GuestCategory Which guests may Instant Book.
+					// GuestCategory Which guests may Instant Book: `everyone`, `well_reviewed_guests` (only guests with a good track record on Airbnb) or `off` (request-to-book). These are Airbnb's own values.
 					GuestCategory *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory `json:"guestCategory,omitempty"`
 
-					// RequiresGoodTrackRecord `true` for `experienced_guests_only` / `recommended_guests_only` — Airbnb calls this a good track record.
+					// RequiresGoodTrackRecord `true` for `well_reviewed_guests` — Airbnb calls this a good track record.
 					RequiresGoodTrackRecord *bool `json:"requiresGoodTrackRecord,omitempty"`
 				} `json:"instantBook,omitempty"`
 
@@ -75690,10 +75690,10 @@ func (r UpdateAirbnbBookingSettingsClientResponse) GetJSON200() *struct {
 				// Enabled `false` when the category is `off` — the listing is request-to-book.
 				Enabled *bool `json:"enabled,omitempty"`
 
-				// GuestCategory Which guests may Instant Book.
+				// GuestCategory Which guests may Instant Book: `everyone`, `well_reviewed_guests` (only guests with a good track record on Airbnb) or `off` (request-to-book). These are Airbnb's own values.
 				GuestCategory *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory `json:"guestCategory,omitempty"`
 
-				// RequiresGoodTrackRecord `true` for `experienced_guests_only` / `recommended_guests_only` — Airbnb calls this a good track record.
+				// RequiresGoodTrackRecord `true` for `well_reviewed_guests` — Airbnb calls this a good track record.
 				RequiresGoodTrackRecord *bool `json:"requiresGoodTrackRecord,omitempty"`
 			} `json:"instantBook,omitempty"`
 
@@ -157385,10 +157385,10 @@ func ParseGetAirbnbBookingSettingsClientResponse(rsp *http.Response) (*GetAirbnb
 					// Enabled `false` when the category is `off` — the listing is request-to-book.
 					Enabled *bool `json:"enabled,omitempty"`
 
-					// GuestCategory Which guests may Instant Book.
+					// GuestCategory Which guests may Instant Book: `everyone`, `well_reviewed_guests` (only guests with a good track record on Airbnb) or `off` (request-to-book). These are Airbnb's own values.
 					GuestCategory *GetAirbnbBookingSettings200JSONResponseBodyDataInstantBookGuestCategory `json:"guestCategory,omitempty"`
 
-					// RequiresGoodTrackRecord `true` for `experienced_guests_only` / `recommended_guests_only` — Airbnb calls this a good track record.
+					// RequiresGoodTrackRecord `true` for `well_reviewed_guests` — Airbnb calls this a good track record.
 					RequiresGoodTrackRecord *bool `json:"requiresGoodTrackRecord,omitempty"`
 				} `json:"instantBook,omitempty"`
 
@@ -157581,10 +157581,10 @@ func ParseUpdateAirbnbBookingSettingsClientResponse(rsp *http.Response) (*Update
 						// Enabled `false` when the category is `off` — the listing is request-to-book.
 						Enabled *bool `json:"enabled,omitempty"`
 
-						// GuestCategory Which guests may Instant Book.
+						// GuestCategory Which guests may Instant Book: `everyone`, `well_reviewed_guests` (only guests with a good track record on Airbnb) or `off` (request-to-book). These are Airbnb's own values.
 						GuestCategory *UpdateAirbnbBookingSettings200JSONResponseBodyDataSettingsInstantBookGuestCategory `json:"guestCategory,omitempty"`
 
-						// RequiresGoodTrackRecord `true` for `experienced_guests_only` / `recommended_guests_only` — Airbnb calls this a good track record.
+						// RequiresGoodTrackRecord `true` for `well_reviewed_guests` — Airbnb calls this a good track record.
 						RequiresGoodTrackRecord *bool `json:"requiresGoodTrackRecord,omitempty"`
 					} `json:"instantBook,omitempty"`
 
