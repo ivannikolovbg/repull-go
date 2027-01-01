@@ -33183,7 +33183,7 @@ type ListingContentUpdateRequest struct {
 		// Example: {"checkoutInstructions":{"instructionOne":"Please check your belongings before you leave.","lockTheDoors":true},"climateControl":{"fireplace":true,"fireplace:description":"Fireplace in the bright, open living area."},"outdoor":{"outdoorSpace":"yes","outdoorSpace:yes:outdoorAreasGroup:balcony":true,"outdoorSpace:yes:outdoorAreasGroup:balcony:description":"Two private balconies with mountain views."}}
 		Amenities *map[string]map[string]ListingContentUpdateRequest_Vrbo_Amenities_AdditionalProperties `json:"amenities,omitempty"`
 
-		// CustomRules Vrbo's own house rules (at most 3, shown in Vrbo's house rules). The listing's full `policies.houseRules` text follows the Vrbo description under HOUSE RULES (Vrbo has no other free-text place for it), unless the description already contains it.
+		// CustomRules Vrbo's own house rules (at most 3, up to 150 characters each, shown in Vrbo's house rules). The listing's full `policies.houseRules` text follows the Vrbo description under HOUSE RULES (Vrbo has no other free-text place for it), unless the description already contains it.
 		CustomRules *[]string `json:"customRules,omitempty"`
 
 		// Description The Vrbo description, when it differs from the listing's own `description` (at least 200 characters; a paragraph naming another platform is left out, as Vrbo refuses it). Without it Vrbo gets `description`, then the summary sections. `policies.houseRules` follows it under HOUSE RULES unless it already contains them.
@@ -41205,13 +41205,18 @@ type VrboCalendarAccessManagedBy string
 // VrboCalendarJobQueued defines model for VrboCalendarJobQueued.
 type VrboCalendarJobQueued struct {
 	Data *struct {
-		JobId  *string `json:"jobId,omitempty"`
-		Nights *int    `json:"nights,omitempty"`
+		JobId *string `json:"jobId,omitempty"`
+
+		// Nights Nights queued for Vrbo.
+		Nights *int `json:"nights,omitempty"`
 
 		// Status Example: queued
 		Status *string `json:"status,omitempty"`
 	} `json:"data,omitempty"`
 	VrboListingNumber *string `json:"vrboListingNumber,omitempty"`
+
+	// Warning Present when some nights were not written, e.g. nights after the end of the calendar (today + 1,095 days) — the same `warning` the other answers of this write carry.
+	Warning *string `json:"warning,omitempty"`
 }
 
 // VrboChannelAvailability `GET /v1/availability/{propertyId}?source=channel` on a Vrbo listing: Vrbo's calendar, read live (one Vrbo read for the window).
@@ -46936,6 +46941,8 @@ type UpdateVrboListingHouseRulesJSONBody struct {
 		Allowed *bool   `json:"allowed,omitempty"`
 		Note    *string `json:"note,omitempty"`
 	} `json:"children,omitempty"`
+
+	// CustomRules Up to 3 rules of your own, at most 150 characters each. Replaces the current list.
 	CustomRules *[]string `json:"customRules,omitempty"`
 	Events      *struct {
 		Allowed           *bool   `json:"allowed,omitempty"`
@@ -46943,8 +46950,10 @@ type UpdateVrboListingHouseRulesJSONBody struct {
 		MaxAttendees      *int    `json:"maxAttendees,omitempty"`
 		Note              *string `json:"note,omitempty"`
 	} `json:"events,omitempty"`
-	MaxAdults      *int    `json:"maxAdults,omitempty"`
-	MaxGuests      *int    `json:"maxGuests,omitempty"`
+	MaxAdults *int `json:"maxAdults,omitempty"`
+	MaxGuests *int `json:"maxGuests,omitempty"`
+
+	// MinimumAge `null` or `0` removes the minimum age.
 	MinimumAge     *int    `json:"minimumAge,omitempty"`
 	MinimumAgeNote *string `json:"minimumAgeNote,omitempty"`
 	OccupancyNote  *string `json:"occupancyNote,omitempty"`
