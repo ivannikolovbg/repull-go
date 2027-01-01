@@ -42373,7 +42373,7 @@ type UpdateAirbnbListingCancellation200JSONResponseBody struct {
 			Property []string `json:"property"`
 		} `json:"appliedTo,omitempty"`
 		Cancellation *struct {
-			// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
+			// EligiblePolicies The policies Airbnb lets this listing use, as Airbnb reports them. A write of any other is refused with `422`. The non-refundable option is not listed: Airbnb offers it on top of the short-stay policy, so it is set and read with `nonRefundable`. `null` until the listing is next synced after this field shipped (Dec 2026); the write still checks with Airbnb live.
 			EligiblePolicies *[]struct {
 				// Deprecated Airbnb keeps it only on listings that already use it.
 				Deprecated bool `json:"deprecated"`
@@ -42398,8 +42398,10 @@ type UpdateAirbnbListingCancellation200JSONResponseBody struct {
 			LongStayPolicy *string `json:"longStayPolicy"`
 			NonRefundable  struct {
 				// DiscountPercent Whole-percent discount a guest gets for giving up refundability.
-				DiscountPercent *int  `json:"discountPercent,omitempty"`
-				Enabled         *bool `json:"enabled,omitempty"`
+				DiscountPercent *int `json:"discountPercent,omitempty"`
+
+				// Enabled Whether Airbnb offers the non-refundable rate on this listing (its CANCEL_TIERED_PRICING_NON_REFUNDABLE option), as Airbnb reports it after a write or a pull.
+				Enabled *bool `json:"enabled,omitempty"`
 
 				// PriceFactor Airbnb's own representation: `1 - discountPercent/100`.
 				PriceFactor *float32 `json:"priceFactor,omitempty"`
